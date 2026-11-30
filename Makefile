@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-up test-postgres up
+.PHONY: help install hooks keycloak-dev-users check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-up test-postgres up
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -76,6 +76,11 @@ test-postgres: db-up ## Migration tests against the local Postgres (needs Docker
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build
+
+KEYCLOAK_ADMIN_PASSWORD ?= vendoriq-local
+
+keycloak-dev-users: ## Create dev users in two orgs in the running Keycloak (needs DEV_USER_PASSWORD)
+	docker compose exec -T -e DEV_USER_PASSWORD -e KC_ADMIN_PASSWORD=$(KEYCLOAK_ADMIN_PASSWORD) keycloak bash -s < infra/keycloak/seed-dev-users.sh
 
 # A fresh clone has no backend/.env, which docker-compose.yml loads. Start
 # from the example; never overwrite an existing one. The stack runs without

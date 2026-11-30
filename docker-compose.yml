@@ -6,6 +6,7 @@
 #   postgres — local Postgres 16 + pgvector; the backend uses it by default,
 #              so `docker compose up` never touches Supabase
 #   redis    — In-memory cache for cert results + rate limit tracking
+#   keycloak — identity provider (OIDC) on 127.0.0.1:8080, realm "vendoriq"
 #
 # Why Redis?
 #   Cert cache reads currently go to Supabase (80ms network round trip).
@@ -111,6 +112,38 @@ services:
     restart: unless-stopped
 
 
+  # ── Keycloak (identity provider) ────────────────────────────────────────────
+  # Realm "vendoriq" is imported from infra/keycloak/realm on first start and
+  # then kept in the keycloak_data volume; an import never overwrites an
+  # existing realm. After changing the realm file:
+  #   docker compose rm -sf keycloak && docker volume rm <project>_keycloak_data
+  # Dev mode (embedded H2, plain HTTP) is local-only; see docs/adr/0006.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1@sha256:3f3c5f8e03c614774b4bd9173b88391fefa4153bfc010d8012d59ad825377332
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-vendoriq-local}"   # local-only throwaway
+      # Tokens carry this issuer whether the browser or the backend container
+      # (via http://keycloak:8080) asks; the backend validates against it.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"   # this machine only
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./infra/keycloak/realm:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl; bash's /dev/tcp asks the management port
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+
 volumes:
   postgres_data:
     # Named volume — the local database survives restarts; `down -v` wipes it
@@ -122,3 +155,6 @@ volumes:
   redis_data:
     # Named volume — Redis AOF persistence
     # Cert cache survives Redis restarts
+
+  keycloak_data:
+    # Named volume — Keycloak's dev database (realm, users, TOTP secrets)
