@@ -1,13 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { EvaluationResult } from "../api/types";
-import { ROUTER_FUTURE } from "../routerFuture";
 import { evaluationReport, evaluationResult } from "../test/fixtures";
 import ResultView from "./ResultView";
 
 function renderResult(result: EvaluationResult, report = evaluationReport()) {
   render(
-    <MemoryRouter future={ROUTER_FUTURE}>
+    <MemoryRouter>
       <ResultView result={result} report={report} reportError={null} />
     </MemoryRouter>,
   );
@@ -90,7 +89,7 @@ test("OFAC possible match with entries is shown, never as clear", () => {
 
 test("missing report shows a note instead of agent evidence", () => {
   render(
-    <MemoryRouter future={ROUTER_FUTURE}>
+    <MemoryRouter>
       <ResultView result={evaluationResult()} report={null} reportError="Per-analysis evidence couldn't be loaded (404)." />
     </MemoryRouter>,
   );

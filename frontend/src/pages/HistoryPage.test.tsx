@@ -2,7 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { EvaluationSummary } from "../api/types";
-import { ROUTER_FUTURE } from "../routerFuture";
 import { json, mockFetch, on } from "../test/fetchMock";
 import HistoryPage from "./HistoryPage";
 
@@ -17,7 +16,7 @@ function summary(overrides: Partial<EvaluationSummary>): EvaluationSummary {
 
 function renderHistory() {
   render(
-    <MemoryRouter future={ROUTER_FUTURE} initialEntries={["/history"]}>
+    <MemoryRouter initialEntries={["/history"]}>
       <Routes>
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/evaluations/:evaluationId/report" element={<p>report page</p>} />

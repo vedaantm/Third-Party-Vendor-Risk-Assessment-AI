@@ -5,7 +5,6 @@ import { MAX_CONSECUTIVE_ERRORS, POLL_INTERVAL_MS } from "../hooks/useJobPolling
 import { json, mockFetch } from "../test/fetchMock";
 import { completedJob, evaluationReport } from "../test/fixtures";
 import JobPage from "./JobPage";
-import { ROUTER_FUTURE } from "../routerFuture";
 
 function job(overrides: Partial<Job>): Job {
   return {
@@ -29,7 +28,7 @@ function serveJobs(...steps: (Job | Error | Response)[]) {
 
 function renderJob() {
   render(
-    <MemoryRouter future={ROUTER_FUTURE} initialEntries={["/jobs/job-1"]}>
+    <MemoryRouter initialEntries={["/jobs/job-1"]}>
       <Routes>
         <Route path="/jobs/:jobId" element={<JobPage />} />
       </Routes>
