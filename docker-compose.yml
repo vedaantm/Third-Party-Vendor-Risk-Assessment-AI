@@ -7,6 +7,8 @@
 #              so `docker compose up` never touches Supabase
 #   redis    — In-memory cache for cert results + rate limit tracking
 #   keycloak — identity provider (OIDC) on 127.0.0.1:8080, realm "vendoriq"
+#   otel-lgtm — traces, metrics and dashboards (Grafana on 127.0.0.1:3000);
+#              only with `make up-observability` (profile "observability")
 #
 # Why Redis?
 #   Cert cache reads currently go to Supabase (80ms network round trip).
@@ -66,6 +68,9 @@ services:
       REDIS_URL: "redis://redis:6379"
       # Browser origin of the frontend service above
       CORS_ALLOW_ORIGINS: "http://localhost:5173"
+      # OpenTelemetry: off unless started with `make up-observability`
+      OTEL_ENABLED: "${OTEL_ENABLED:-false}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-lgtm:4318"
     restart: unless-stopped
 
   # ── Postgres (local) ────────────────────────────────────────────────────────
@@ -143,6 +148,21 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  # ── Observability: Grafana + Tempo + Prometheus + Loki in one image ─────────
+  # Receives OTLP from the backend (app/telemetry.py). Grafana on
+  # http://localhost:3000 (anonymous admin: local only, never expose it).
+  # Explore → Tempo for traces; see docs/adr/0007-tracing.md.
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.41.0@sha256:2e3290657f2f2a256c7a9175f097424a3ac5b54840741ace433e108e109348b6
+    profiles: ["observability"]
+    ports:
+      - "127.0.0.1:3000:3000"   # Grafana
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
+    volumes:
+      - otel_lgtm_data:/data
+    restart: unless-stopped
+
 
 volumes:
   postgres_data:
@@ -158,3 +178,6 @@ volumes:
 
   keycloak_data:
     # Named volume — Keycloak's dev database (realm, users, TOTP secrets)
+
+  otel_lgtm_data:
+    # Named volume — traces, metrics and logs kept by the otel-lgtm container

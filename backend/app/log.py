@@ -23,10 +23,22 @@ import logging
 import sys
 
 import structlog
+from opentelemetry import trace
+
+
+def add_trace_context(logger, method_name, event_dict):
+    """Add trace_id/span_id of the active OpenTelemetry span, if any (app/telemetry.py)."""
+    ctx = trace.get_current_span().get_span_context()
+    if ctx.is_valid:
+        event_dict.setdefault("trace_id", format(ctx.trace_id, "032x"))
+        event_dict.setdefault("span_id", format(ctx.span_id, "016x"))
+    return event_dict
+
 
 # Fields structlog adds to every event, before rendering
 _SHARED_PROCESSORS: list = [
     structlog.contextvars.merge_contextvars,      # request_id, job_id, …
+    add_trace_context,                            # trace_id, span_id (when tracing)
     structlog.stdlib.add_log_level,
     structlog.stdlib.add_logger_name,
     structlog.processors.TimeStamper(fmt="iso", utc=True),
