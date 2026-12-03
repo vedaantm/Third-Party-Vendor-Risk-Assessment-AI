@@ -1,8 +1,9 @@
 """The committed Keycloak realm (infra/keycloak/realm) keeps its security settings.
 
 These read the realm export and docker-compose.yml, so they run offline.
-The live behaviour (sign-in, TOTP enrolment, token claims) still has to be
-checked against a running Keycloak; see docs/adr/0006-identity-provider.md.
+The live behaviour (sign-in, TOTP enrolment, token claims, the read-only
+org_id) was checked against a running Keycloak on 2026-12-03; the results
+are in docs/adr/0006-identity-provider.md.
 """
 
 import json
