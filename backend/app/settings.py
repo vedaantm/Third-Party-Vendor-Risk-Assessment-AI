@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after
     cert_cache_valid_after: str | None = None
     csa_star_api_key: SecretStr | None = None
+    # OpenTelemetry (app/telemetry.py): off unless enabled; the endpoint is
+    # an OTLP/HTTP collector, e.g. the grafana/otel-lgtm container.
+    otel_enabled: bool = False
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318"
+    otel_service_name: str = "vendoriq-backend"
+    otel_environment: str = "local"
 
 
 class SettingsError(RuntimeError):

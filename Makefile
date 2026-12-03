@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks keycloak-dev-users check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-up test-postgres up
+.PHONY: help install hooks keycloak-dev-users check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -76,6 +76,9 @@ test-postgres: db-up ## Migration tests against the local Postgres (needs Docker
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build
+
+up-observability: backend/.env ## Full stack plus tracing: Grafana on http://localhost:3000
+	OTEL_ENABLED=true docker compose --profile observability up --build
 
 KEYCLOAK_ADMIN_PASSWORD ?= vendoriq-local
 

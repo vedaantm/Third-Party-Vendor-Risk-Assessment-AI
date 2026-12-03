@@ -62,6 +62,10 @@ TEST_ENV = {
     "LOG_LEVEL": "WARNING",                       # quiet test output
     "LOG_FORMAT": "json",
     "AGENT_STRUCTURED_OUTPUT": "true",
+    "OTEL_ENABLED": "false",                      # tests never export telemetry
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
+    "OTEL_SERVICE_NAME": "vendoriq-backend",
+    "OTEL_ENVIRONMENT": "test",
 }
 os.environ.update(TEST_ENV)
 
