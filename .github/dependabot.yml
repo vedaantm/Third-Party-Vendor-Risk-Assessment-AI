@@ -32,6 +32,13 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # Python upgrades are done on purpose, together with
+      # backend/.python-version, uv.lock and CI; a base-image bump alone
+      # breaks the build (uv finds no matching interpreter). Patch
+      # updates (3.11.x) stay allowed.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   # Images in docker-compose.yml (redis)
   - package-ecosystem: "docker-compose"
