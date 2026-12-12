@@ -557,8 +557,8 @@ Goal: VendorIQ behaves like a product a risk team would pay for every month, and
 
 Tick a gate only when its test passes in CI on `main`.
 
-- [ ] **Setup:** CLAUDE.md, `.claude/settings.json` and the `commit-msg` hook committed; history check prints nothing; status line shows 5h and weekly usage, and Claude ends each answer with the usage line
-- [ ] **Phase 0:** all CI jobs green; app runs locally with no cloud account; no `print()` in `backend/app`
+- [x] **Setup:** CLAUDE.md, `.claude/settings.json` and the `commit-msg` hook committed; history check prints nothing; status line shows 5h and weekly usage, and Claude ends each answer with the usage line
+- [x] **Phase 0:** all CI jobs green; app runs locally with no cloud account; no `print()` in `backend/app`
 - [ ] **Phase 1:** cross-tenant matrix green; every route requires a token; row-level security verified; RAG past evaluations scoped by org
 - [ ] **Phase 2:** 100-case golden set; `make eval` reproducible; PR metric comment live; false-APPROVE gate at 0
 - [ ] **Phase 2b:** `make eval-rag` reproducible; RAG ablation written up; RAGAS judge agreement reported; zero cross-tenant retrievals

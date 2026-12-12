@@ -86,6 +86,18 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  docker-build:
+    name: docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the backend and frontend images (no push)
+        # docker-compose.yml loads backend/.env, which is never committed;
+        # the example is enough to parse the file. Nothing is pushed.
+        run: |
+          cp backend/.env.example backend/.env
+          docker compose build backend frontend
+
   security:
     name: security (gitleaks, pip-audit, npm audit, Trivy)
     runs-on: ubuntu-latest

@@ -1,7 +1,8 @@
 """The committed branch ruleset must require exactly the jobs CI defines.
 
 A required check that no CI job reports blocks every PR; a CI job missing
-from the ruleset can fail without blocking the merge.
+from the ruleset can fail without blocking the merge, so a job left out of
+the ruleset must be listed in NOT_REQUIRED on purpose.
 """
 
 import json
@@ -11,6 +12,9 @@ import re
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CI = REPO / ".github" / "workflows" / "ci.yml"
 RULESET = REPO / ".github" / "rulesets" / "main.json"
+
+# CI jobs that run on every PR but are not (yet) required checks
+NOT_REQUIRED = {"docker images build"}
 
 
 def _ci_job_names() -> set[str]:
@@ -32,7 +36,9 @@ def test_required_checks_match_ci_jobs():
         c["context"]
         for c in _rule("required_status_checks")["parameters"]["required_status_checks"]
     }
-    assert required == _ci_job_names()
+    jobs = _ci_job_names()
+    assert NOT_REQUIRED <= jobs
+    assert required == jobs - NOT_REQUIRED
     assert len(required) == 5
 
 
