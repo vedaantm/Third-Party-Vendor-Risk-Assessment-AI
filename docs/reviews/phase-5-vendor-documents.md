@@ -8,6 +8,10 @@
 
 **Verdict: CHANGES_REQUIRED.** 2 blocker · 2 major · 7 minor · 5 nit
 
+**Update 2026-12-13:** B1 and B2 are fixed on this branch (see the status
+line under each). The major, minor and nit findings are still open, so the
+verdict stands until M1 and M2 are fixed too.
+
 ---
 
 ## Blockers
@@ -40,6 +44,18 @@ the storage key. Add tests: an oversize upload with an **invalid** token gets
 404 or 413 without spooling (assert the temp dir stays empty), and an
 oversize upload with no `Content-Length` (chunked) gets 413.
 
+**Status: fixed.** `app/api/uploads.py` streams the body with
+`python_multipart.MultipartParser`, after the token check. The handler
+commits first, so a slow upload doesn't hold a DB connection. A declared
+`Content-Length` over the limit is refused unread, and the file and the
+whole body are counted as they arrive. The part's content type and the
+magic bytes are checked on the first bytes. Chunks go to a temp file under
+`DOCUMENT_STORAGE_DIR/.incoming`, hashed on the way, and are moved into
+place with `os.replace`. Tests in `tests/test_engagements.py` count the
+bytes the server pulls: zero for a bad token or a declared oversize
+upload, and at most the limit plus one chunk for a chunked oversize
+upload. Nine of them fail against the old endpoint.
+
 ### B2. Citation check verifies the quote but not the value, so a wrong date can still earn `VERIFIED_DOCUMENT`  *(verified)*
 
 `backend/app/services/documents/citations.py:34-48`, used by
@@ -69,6 +85,20 @@ wording or its absence ("except for", "adverse", "do not express"). Mark the
 citation unverified when they disagree. Also require a minimum quote length
 (for example 12 characters after normalising). Add the three cases in the table
 above as tests, for SOC 2 and ISO.
+
+**Status: fixed.** `citations.verify_field` reads the value back out of
+the quote for `report_type`, `opinion`, `period_start`/`period_end`,
+`issue_date`/`expiry_date` and `bridge_letter.covers_through`:
+
+- An end date must be the latest date in its quote, and a start date the
+  earliest.
+- An `unqualified` opinion also needs a document with no qualified,
+  adverse or disclaimed opinion heading anywhere.
+- Quotes must be at least 12 characters.
+- An unverified citation carries an `unverified_reason`.
+
+The new tests in `tests/test_documents_parser.py` include the three cases
+in the table, and all of them fail against the old code.
 
 ---
 
