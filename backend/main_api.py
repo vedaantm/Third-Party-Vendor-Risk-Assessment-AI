@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.log import configure_logging, get_logger
-from app.settings import settings
+from app.settings import Settings, settings
 
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
@@ -123,9 +123,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
-# Register routes
-app.include_router(router, prefix="/api/v1")
-app.include_router(engagements_router, prefix="/api/v1")
+def register_routes(app: FastAPI, settings: Settings) -> None:
+    """The core API always; the engagement and vendor portal routes only
+    when ENABLE_VENDOR_PORTAL is true (otherwise they answer 404)."""
+    app.include_router(router, prefix="/api/v1")
+    if settings.enable_vendor_portal:
+        app.include_router(engagements_router, prefix="/api/v1")
+
+
+register_routes(app, settings)
 
 # OpenTelemetry traces and metrics; a no-op unless OTEL_ENABLED=true
 setup_telemetry(app, engine, settings)

@@ -68,6 +68,7 @@ TEST_ENV = {
     "MAX_UPLOAD_BYTES": "1048576",                # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",
     "DEFAULT_ORG_ID": "00000000-0000-0000-0000-00000000aaaa",
+    "ENABLE_VENDOR_PORTAL": "true",               # engagement tests need the routes
     "OTEL_ENABLED": "false",                      # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",

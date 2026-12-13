@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     # The org every tenant row belongs to until Phase 1 reads org_id from
     # the verified token. Never taken from a request body.
     default_org_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
+    # The engagement and vendor portal routes (app/api/engagements.py) are
+    # registered only when this is true; off by default.
+    enable_vendor_portal: bool = False
 
 
 class SettingsError(RuntimeError):
