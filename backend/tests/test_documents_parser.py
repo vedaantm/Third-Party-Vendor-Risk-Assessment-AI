@@ -256,6 +256,142 @@ def test_verify_all_covers_lists_and_bridge_letter():
     assert all(e["verified"] for e in fields["control_exceptions"])
     assert [e["page"] for e in fields["control_exceptions"]] == [3, 3]
     assert fields["bridge_letter"]["verified"] is False
+    assert fields["bridge_letter"]["unverified_reason"] == citations.QUOTE_NOT_FOUND
+
+
+# ── Values must agree with their quotes ───────────────────────────────────
+
+
+def test_a_value_the_quote_does_not_state_is_unverified():
+    """A real quote with a different date can't make a stale report fresh."""
+    honest = extraction_of("soc2_stale")
+    forged = {**honest, "period_end": {**honest["period_end"], "value": "2026-09-30"}}
+    fields = citations.verify_all(forged, pages_of("soc2_stale"))
+    assert fields["period_end"]["verified"] is False
+    assert fields["period_end"]["unverified_reason"] == citations.VALUE_NOT_IN_QUOTE
+    verdict = assessment.assess_soc2(fields, TODAY)
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+    assert "unverified_citation" in reason_codes(verdict)
+
+
+@pytest.mark.parametrize("quote", ["2", "Type 2", "2026-09-30"])
+def test_a_quote_too_short_to_mean_anything_is_unverified(quote):
+    fields = verified(
+        "soc2_stale", period_end={"value": "2026-09-30", "page": 1, "quote": quote}
+    )
+    assert fields["period_end"]["verified"] is False
+    assert fields["period_end"]["unverified_reason"] == citations.QUOTE_TOO_SHORT
+    verdict = assessment.assess_soc2(fields, TODAY)
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+
+
+def test_the_start_of_a_quoted_period_is_not_its_end():
+    honest = extraction_of("soc2_type2_clean")
+    swapped = {
+        **honest,
+        "period_start": {**honest["period_start"], "value": "2026-09-30"},
+        "period_end": {**honest["period_end"], "value": "2025-10-01"},
+    }
+    fields = citations.verify_all(swapped, pages_of("soc2_type2_clean"))
+    assert fields["period_start"]["verified"] is False
+    assert fields["period_end"]["verified"] is False
+
+
+def test_a_type_1_report_cannot_be_cited_as_type_2():
+    honest = extraction_of("soc2_type1")
+    forged = {**honest, "report_type": {**honest["report_type"], "value": 2}}
+    fields = citations.verify_all(forged, pages_of("soc2_type1"))
+    assert fields["report_type"]["unverified_reason"] == citations.VALUE_NOT_IN_QUOTE
+    assert (
+        assessment.assess_soc2(fields, TODAY)["tier"] == assessment.UNVERIFIED_DOCUMENT
+    )
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        # The honest quote: it says "except for"
+        "except for the matter described in the Basis for Qualified Opinion paragraph",
+        # Clean-sounding, really on the page; the report's headings give it away
+        "In our opinion",
+        (
+            "in all material respects, the controls stated in the description were "
+            "suitably designed and operated effectively"
+        ),
+    ],
+)
+def test_a_qualified_report_cannot_be_cited_as_unqualified(quote):
+    fields = verified(
+        "soc2_qualified", opinion={"value": "unqualified", "page": 2, "quote": quote}
+    )
+    assert fields["opinion"]["verified"] is False
+    assert fields["opinion"]["unverified_reason"] == citations.VALUE_NOT_IN_QUOTE
+    verdict = assessment.assess_soc2(fields, TODAY)
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+
+
+def test_an_unqualified_opinion_cannot_be_cited_as_qualified():
+    honest = extraction_of("soc2_type2_clean")
+    forged = {**honest, "opinion": {**honest["opinion"], "value": "qualified"}}
+    fields = citations.verify_all(forged, pages_of("soc2_type2_clean"))
+    assert fields["opinion"]["verified"] is False
+
+
+def test_a_bridge_letter_date_the_quote_does_not_state_does_not_help():
+    pages = pages_of("soc2_stale") + [
+        "Bridge letter: no material changes through 2025-03-31."
+    ]
+    fields = {
+        **extraction_of("soc2_stale"),
+        "bridge_letter": {
+            "covers_through": "2026-10-31",
+            "page": 4,
+            "quote": "no material changes through 2025-03-31",
+        },
+    }
+    checked = citations.verify_all(fields, pages)
+    assert checked["bridge_letter"]["unverified_reason"] == citations.VALUE_NOT_IN_QUOTE
+    assert reason_codes(assessment.assess_soc2(checked, TODAY)) == ["stale_period"]
+
+
+def test_an_expired_iso_certificate_cannot_be_cited_as_valid():
+    honest = extraction_of("iso27001_expired")
+    forged = {**honest, "expiry_date": {**honest["expiry_date"], "value": "2028-01-31"}}
+    fields = citations.verify_all(forged, pages_of("iso27001_expired"))
+    assert fields["expiry_date"]["unverified_reason"] == citations.VALUE_NOT_IN_QUOTE
+    verdict = assessment.assess_iso27001(fields, TODAY)
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+
+
+def test_a_model_that_misreads_the_period_cannot_verify_the_report(fake_llm):
+    """End to end: the honest quote, a wrong date, through the whole parse."""
+    misread = copy.deepcopy(extraction_of("soc2_stale"))
+    misread["period_end"]["value"] = "2026-09-30"
+    fake_llm.reply = misread
+    out = asyncio.run(pipeline.analyse(pdf("soc2_stale"), "x.pdf", TODAY))
+    assert out["evidence_tier"] == assessment.UNVERIFIED_DOCUMENT
+    assert "unverified_citation" in reason_codes(out["extracted"]["assessment"])
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("2024-09-30", [date(2024, 9, 30)]),
+        ("September 30, 2024", [date(2024, 9, 30)]),
+        ("Sept. 30 2024", [date(2024, 9, 30)]),
+        ("30 September 2024", [date(2024, 9, 30)]),
+        ("the 30th of Sep, 2024", [date(2024, 9, 30)]),
+        (
+            "October 1, 2023 to\nSeptember 30, 2024",
+            [date(2023, 10, 1), date(2024, 9, 30)],
+        ),
+        ("09/30/2024", []),  # all-numeric: ambiguous, not counted
+        ("February 30, 2024", []),  # not a date
+        ("no dates here", []),
+    ],
+)
+def test_dates_in(text, expected):
+    assert sorted(citations.dates_in(text)) == expected
 
 
 # ── SOC 2 rules ───────────────────────────────────────────────────────────
