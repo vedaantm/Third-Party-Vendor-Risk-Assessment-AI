@@ -1,40 +1,44 @@
 # backend/app/services/rag_service.py
 
+"""
+RAG context for the agents, from three Chroma collections (ADR 0010):
+
+    industry_benchmarks       shared: seeded text, public guidance only
+    compliance_requirements   shared: seeded text, public guidance only
+    vendor_evaluations        tenant-owned: every entry carries org_id, and
+                              every read filters on it
+
+The tenant collection is reached only through store_evaluation,
+retrieve_context and get_collection_stats, and each of them requires an
+org_id. A missing one raises MissingOrgError before any query runs; there
+is no unfiltered fallback.
+"""
+
 import sys
-from pathlib import Path
+import uuid
 
 import chromadb
 from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
 from app.log import get_logger
+from app.services.chroma_paths import REAL_CHROMA_DIR, guard_chroma_path
 from app.settings import settings
+
+__all__ = [
+    "PAST_EVALUATIONS",
+    "REAL_CHROMA_DIR",   # re-exported from chroma_paths
+    "MissingOrgError",
+    "get_collection_stats",
+    "retrieve_context",
+    "store_evaluation",
+]
 
 log = get_logger(__name__)
 
 CHROMA_PATH = settings.chroma_path
 
-# The production vector store, relative to this file (backend/chroma_db).
-REAL_CHROMA_DIR = Path(__file__).resolve().parents[2] / "chroma_db"
-
-
-def _guard_chroma_path(path: str, under_pytest: bool) -> None:
-    """
-    Refuse to open the real backend/chroma_db while running under pytest.
-    Importing this module seeds (writes to) the store, and backend/.env sets
-    CHROMA_PATH to the real directory with override=True via
-    app.db.database — so a test that imports the app could otherwise write
-    to production data. Tests must point CHROMA_PATH at a throwaway directory
-    (tests/conftest.py does).
-    """
-    if not under_pytest:
-        return
-    resolved = Path(path).resolve()
-    real = REAL_CHROMA_DIR.resolve()
-    if resolved == real or real in resolved.parents:
-        raise RuntimeError(
-            f"Refusing to open the real ChromaDB at {resolved} under pytest. "
-            f"Set CHROMA_PATH to a temporary directory for tests."
-        )
+# Old name, kept: tests import _guard_chroma_path (and REAL_CHROMA_DIR) from here
+_guard_chroma_path = guard_chroma_path
 
 
 _guard_chroma_path(CHROMA_PATH, under_pytest="pytest" in sys.modules)
@@ -43,9 +47,12 @@ _embedding_fn = ONNXMiniLM_L6_V2()
 _client = chromadb.PersistentClient(path=CHROMA_PATH)
 
 # ── Three separate collections ────────────────────────────
-# 1. Industry benchmarks — pre-populated, used from day one
-# 2. Compliance requirements — pre-populated per industry
-# 3. Past evaluations — grows over time
+# 1. Industry benchmarks — pre-populated, used from day one (shared)
+# 2. Compliance requirements — pre-populated per industry (shared)
+# 3. Past evaluations — grows over time; one org's entries are only ever
+#    returned to that org
+
+PAST_EVALUATIONS = "vendor_evaluations"
 
 _benchmarks = _client.get_or_create_collection(
     name="industry_benchmarks",
@@ -60,7 +67,7 @@ _compliance_kb = _client.get_or_create_collection(
 )
 
 _evaluations = _client.get_or_create_collection(
-    name="vendor_evaluations",
+    name=PAST_EVALUATIONS,
     embedding_function=_embedding_fn,
     metadata={"hnsw:space": "cosine"}
 )
@@ -204,6 +211,26 @@ Supply chain audit rights clause in contract recommended.""",
 _seed_benchmarks()
 
 
+# ── Tenant scoping ────────────────────────────────────────
+
+class MissingOrgError(ValueError):
+    """A past-evaluations read or write without a valid org_id."""
+
+
+def _require_org(org_id: str | None) -> str:
+    """The org as a canonical uuid string, or MissingOrgError."""
+    if not isinstance(org_id, str) or not org_id:
+        raise MissingOrgError("past evaluations need the caller's org_id")
+    try:
+        return str(uuid.UUID(org_id))
+    except ValueError:
+        raise MissingOrgError("org_id is not a uuid") from None
+
+
+def _org_filter(org_id: str) -> dict:
+    return {"org_id": org_id}
+
+
 # ── Public functions ──────────────────────────────────────
 
 PAST_EVAL_LIMIT = 2
@@ -224,17 +251,21 @@ def retrieve_context(
     vendor_name: str,
     industry: str,
     domain: str,
-    n_results: int = 2
+    n_results: int = 2,
+    *,
+    org_id: str,
 ) -> str:
     """
     Retrieves relevant context for a specific agent domain.
     Combines:
-    - Industry benchmarks (always useful from day one)
-    - Compliance requirements (always useful from day one)
-    - Past similar evaluations (useful after a few runs)
+    - Industry benchmarks (always useful from day one; shared)
+    - Compliance requirements (always useful from day one; shared)
+    - Past similar evaluations of the same org (useful after a few runs)
 
-    Returns a formatted string injected into the agent's prompt.
+    Returns a formatted string injected into the agent's prompt. Raises
+    MissingOrgError without a valid org_id, before anything is queried.
     """
+    org = _require_org(org_id)   # outside the try blocks: never swallowed
     context_parts = []
 
     # 1. Industry benchmarks
@@ -268,17 +299,18 @@ def retrieve_context(
         except Exception as e:
             log.warning("rag.retrieval_failed", collection="compliance_requirements", error=str(e))
 
-    # 3. Past evaluations of OTHER vendors (only if we have some)
+    # 3. Past evaluations of OTHER vendors, from this org only
     #    The query used to include the vendor's own name, so its own previous
     #    evaluation was the top hit and each run anchored on the last score.
     #    Same-vendor results are now dropped; the query is industry/domain only.
-    total_evals = _evaluations.count()
-    if total_evals > 0:
+    org_evals = _count_for_org(org)
+    if org_evals > 0:
         try:
             past_results = _evaluations.query(
                 query_texts=[f"{industry} {domain} risk evaluation"],
                 # Over-fetch so 2 remain after dropping same-vendor rows
-                n_results=min(PAST_EVAL_FETCH, total_evals),
+                n_results=min(PAST_EVAL_FETCH, org_evals),
+                where=_org_filter(org),
             )
             docs = past_results.get("documents", [[]])[0]
             metas = past_results.get("metadatas", [[]])[0]
@@ -307,8 +339,10 @@ def retrieve_context(
     )
 
 
-def store_evaluation(evaluation_id: str, result: dict) -> None:
-    """Saves a completed evaluation into ChromaDB."""
+def store_evaluation(evaluation_id: str, result: dict, *, org_id: str) -> None:
+    """Saves a completed evaluation into ChromaDB, tagged with its org.
+    Raises MissingOrgError without a valid org_id; nothing is written."""
+    org = _require_org(org_id)
     vendor_name    = result.get("vendor_name", "unknown")
     recommendation = result.get("recommendation", "UNKNOWN")
     composite      = result.get("composite_score", 0)
@@ -331,6 +365,7 @@ Summary: {result.get("final_explanation", "")[:400]}
 """.strip()
 
     metadata = {
+        "org_id":          org,
         "vendor_name":     vendor_name,
         "recommendation":  recommendation,
         "composite_score": float(composite),
@@ -350,10 +385,16 @@ Summary: {result.get("final_explanation", "")[:400]}
         log.warning("rag.store_failed", vendor=vendor_name, error=str(e))
 
 
-def get_collection_stats() -> dict:
+def _count_for_org(org: str) -> int:
+    return len(_evaluations.get(where=_org_filter(org), include=[])["ids"])
+
+
+def get_collection_stats(*, org_id: str) -> dict:
+    """Collection sizes; past evaluations are counted for the caller's org only."""
+    org = _require_org(org_id)
     try:
         return {
-            "vendor_evaluations":      _evaluations.count(),
+            "vendor_evaluations":      _count_for_org(org),
             "industry_benchmarks":     _benchmarks.count(),
             "compliance_requirements": _compliance_kb.count(),
             "chroma_path":             CHROMA_PATH,

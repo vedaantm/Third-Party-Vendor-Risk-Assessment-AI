@@ -597,7 +597,7 @@ DISCOVERED = {
 def pipeline(Session, monkeypatch):
     """Fakes every external dependency of the real pipeline."""
     fx = SimpleNamespace(
-        Session=Session, sleeps=[], stored=[], discover_calls=0, agent_states={},
+        Session=Session, sleeps=[], stored=[], rag_calls=[], discover_calls=0, agent_states={},
         financial={"industry": "Software", "ebitda": 2e9, "revenue_growth": 12.0,
                    "years_in_operation": 15, "gross_margin": 75.0},
         compliance={"ofac_status": "clear", "ofac_clear": True, "ofac_matches": [],
@@ -629,8 +629,13 @@ def pipeline(Session, monkeypatch):
     monkeypatch.setattr(routes, "scrape_vendor_compliance",
                         lambda name, industry=None: dict(fx.compliance, industry=industry))
     monkeypatch.setattr(routes, "discover_certifications", discover)
-    monkeypatch.setattr(routes, "retrieve_context", lambda **kw: fx.rag_context)
-    monkeypatch.setattr(routes, "store_evaluation", lambda eid, data: fx.stored.append((eid, data)))
+    def retrieve(**kw):
+        fx.rag_calls.append(kw)
+        return fx.rag_context
+
+    monkeypatch.setattr(routes, "retrieve_context", retrieve)
+    monkeypatch.setattr(routes, "store_evaluation",
+                        lambda eid, data, *, org_id: fx.stored.append((eid, data, org_id)))
     for name in fx.agents:
         monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
 
@@ -661,6 +666,9 @@ def test_pipeline_happy_path(pipeline):
     assert (row.recommendation, row.financial_score) == ("APPROVE", 85.0)
     assert row.org_id == ORG                    # the org that started the job
     assert pipeline.stored[0][0] == "eval-job-p"
+    assert pipeline.stored[0][2] == ORG         # the RAG copy is tagged too
+    assert {c["org_id"] for c in pipeline.rag_calls} == {ORG}   # and RAG reads are scoped
+    assert len(pipeline.rag_calls) == 5         # one per agent
 
 
 def test_pipeline_result_is_visible_through_jobs_endpoint(pipeline):
