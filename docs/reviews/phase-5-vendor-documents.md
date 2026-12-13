@@ -5,13 +5,91 @@
 - **Ran:** `make check` (lint, typecheck, 759 backend + 55 frontend tests: green);
   `make test-postgres` on `pgvector/pgvector:1.0.0-pg16` (22 passed, none skipped);
   short probes against the real code for the findings marked *verified*.
+- **Second pass:** 2026-12-13, at `ec10433`. It checked the B1, B2, M1 and M2
+  fixes and fixed m1–m3. `make check` and `make test-postgres` are green; see
+  "Second pass" below.
 
-**Verdict: CHANGES_REQUIRED.** 2 blocker · 2 major · 7 minor · 5 nit
+**Verdict: APPROVED** (second pass). No blocker, major, m1, m2 or m3 is open.
 
-**Update 2026-12-13:** B1, B2, M1 and M2 are fixed on this branch (see the
-status line under each). No blocker or major finding is open; the 7 minor
-findings and 5 nits are. The fixes were written as part of this review, so
-they should get an independent look before the verdict changes to APPROVED.
+| Severity | Found | Verified-fixed | Fixed | Open |
+| --- | --- | --- | --- | --- |
+| Blocker | 2 | 2 (B1, B2) | 0 | 0 |
+| Major | 2 | 2 (M1, M2) | 0 | 0 |
+| Minor | 7 | 0 | 3 (m1, m2, m3) | 4 (m4–m7) |
+| Nit | 5 | 0 | 0 | 5 |
+
+- **Verified-fixed:** the fix was attacked with probes, including against a
+  live uvicorn server, and its tests fail against the code before it.
+- **Fixed:** fixed in the second pass, with tests that fail without the fix.
+
+The same reviewer wrote the first fixes and did the second pass. The second
+pass tried to break them and found two gaps, both now fixed (see "Where the
+earlier fixes fell short"). It is still not an independent review.
+
+## Second pass
+
+**How the fixes were checked**
+
+- **Against the old code:** each fix commit's tests were run against the
+  code just before it (a worktree at that commit's parent). Every new test of
+  the fixed behaviour failed there. The tests that still passed check normal
+  behaviour, which was already right:
+  - B1: a plain streamed upload, and a duplicate streamed upload.
+  - M2: a short bridge letter that counts, and a long one on a report that's
+    fresh anyway.
+- **B1, on a live uvicorn server** (1 MiB limit):
+  - A chunked 50 MB upload with a bad token: 404, after **0 bytes** of the
+    body were read.
+  - The same with a good token: 413, after 2.5 MB had been sent (data
+    already in flight).
+  - A declared 50 MB `Content-Length`: 413, after 0 bytes.
+  - No temp file was left behind.
+- **B2:** for each tier field (`report_type`, `opinion`, `period_end`, ISO
+  `expiry_date`, `bridge_letter.covers_through`), a wrong value with the
+  honest quote is rejected (`value_not_in_quote`). So are a period end equal
+  to the period start and an expiry equal to the issue date.
+- **M1, on the live server:** the token appeared in **0** lines of the
+  request log or uvicorn's access log. The CORS preflight from the frontend
+  origin allows `Authorization`. In process, no span attribute holds the
+  token, including with request-header capture turned on (after `2fe930b`,
+  below).
+- **M2:** for period ends of 15 September, 30 September, 31 October and
+  20 November 2025, a bridge letter of exactly 3 calendar months counts, and
+  one day more gets `bridge_too_long`. Because month ends are kept, the
+  limit is 91 to 92 days.
+
+**Where the earlier fixes fell short**
+
+- **B2 tied the value to its quote, but not the quote to its field.** A real
+  sentence holding a matching value passed. A stale report's own report date
+  could be cited as its period end, "This is not a Type 2 report" as Type 2,
+  a surveillance-audit date as an ISO expiry, and "In our opinion, in all
+  material respects" quoted from a sentence that goes on "except for…". Each
+  reached `VERIFIED_DOCUMENT` or `CORROBORATED`. **Fixed in `3339862`:**
+  - date quotes need wording about that date (`period`/`as of`,
+    `expir…`/`valid until`, `through`/`bridge`), or they get
+    `quote_off_topic`;
+  - a negated report type doesn't count;
+  - an unqualified opinion is checked against its whole sentence.
+
+  Ten new tests cover this. The five attack cases fail on the previous fix,
+  and the five ordinary phrasings pass on both.
+- **M1 left one path open.** Turning on OpenTelemetry request-header capture
+  (`OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST=.*`, a common
+  debugging step) recorded `Authorization`, so the token went into
+  `http.request.header.authorization` on every portal span. **Fixed in
+  `2fe930b`:** credential headers are always sanitised, merged with any
+  configured sanitize list. Two tests cover it, and both fail without the
+  fix.
+- **Not changed, but noted:**
+  - **Bridge letters:** the 3-month cap (M2) is a judgement call, kept in one
+    constant.
+  - **Parse timeout (m3):** it stops the awaited work, but a pypdf call
+    already running in its thread finishes on its own. Its result is
+    dropped.
+  - **Residual risk in B2:** a document that states something false about
+    itself, in the right words, still passes. The facts are the document's
+    own claims.
 
 ---
 
@@ -45,7 +123,7 @@ the storage key. Add tests: an oversize upload with an **invalid** token gets
 404 or 413 without spooling (assert the temp dir stays empty), and an
 oversize upload with no `Content-Length` (chunked) gets 413.
 
-**Status: fixed.** `app/api/uploads.py` streams the body with
+**Status: verified-fixed** (second pass: live-server probes above). `app/api/uploads.py` streams the body with
 `python_multipart.MultipartParser`, after the token check. The handler
 commits first, so a slow upload doesn't hold a DB connection. A declared
 `Content-Length` over the limit is refused unread, and the file and the
@@ -87,7 +165,7 @@ citation unverified when they disagree. Also require a minimum quote length
 (for example 12 characters after normalising). Add the three cases in the table
 above as tests, for SOC 2 and ISO.
 
-**Status: fixed.** `citations.verify_field` reads the value back out of
+**Status: verified-fixed, after the follow-up in `3339862`** (see "Where the earlier fixes fell short"). `citations.verify_field` reads the value back out of
 the quote for `report_type`, `opinion`, `period_start`/`period_end`,
 `issue_date`/`expiry_date` and `bridge_letter.covers_through`:
 
@@ -129,7 +207,7 @@ with a redacted path. Run uvicorn with `--no-access-log`, or add a redacting
 filter. Either way, add a test that uses an in-memory span exporter and a log
 capture, and asserts the token appears in neither.
 
-**Status: fixed (the first option).** The invite link is now
+**Status: verified-fixed, with header capture hardened in `2fe930b`.** The portal contract that spec task 6 must follow is in ADR 0005, "Vendor portal API contract". Fixed with the first option: the invite link is now
 `<frontend>/portal#<token>`, and the portal routes are `GET /api/v1/portal`
 and `POST /api/v1/portal/documents`, with the token in
 `Authorization: Invite <token>`. A missing or malformed header is a 404. The
@@ -157,7 +235,7 @@ months), and the bridge letter must start at `period_end` and cover up to
 `today − N` days. Change the test to expect `UNVERIFIED_DOCUMENT` with a new
 reason code (for example `bridge_too_long`), and add boundary tests.
 
-**Status: fixed.** A bridge letter counts only up to 3 calendar months after
+**Status: verified-fixed** (boundary probe above). A bridge letter counts only up to 3 calendar months after
 the period ended (`MAX_BRIDGE_MONTHS`, month ends kept: 30 September to
 31 December), must not end before the period does, and must not run into the
 future. A longer one doesn't count, and the report gets `bridge_too_long`
@@ -183,6 +261,17 @@ run only on SQLite, so they don't catch it. **Fix:** type the path parameter as
 return 404. Run the engagement tests against Postgres too (with the same
 `TEST_POSTGRES_URL` switch the migration tests use).
 
+**Status: fixed in `3d30fc0`.**
+- The id is parsed before any query, so a malformed one gets 404 like any id
+  that doesn't exist (not 422, which would reveal that the id was rejected
+  for its form).
+- Other spellings of a real id (upper case, no dashes) now find it on both
+  databases. Before, they worked on Postgres only.
+- Every engagement API test now also runs on Postgres when
+  `TEST_POSTGRES_URL` is set: in CI's backend job, and in
+  `make test-postgres`. The malformed-id tests gave 500 on Postgres before
+  the fix.
+
 ### m2. Duplicate upload: race, and a failed parse can't be retried
 
 `backend/app/api/engagements.py:379-392`
@@ -195,6 +284,19 @@ with 200, so the vendor can never trigger a new parse. **Fix:** add
 can still change). On `IntegrityError`, return the existing row. When the
 existing row is `failed`, reset it to `pending` and queue the parse again.
 
+**Status: fixed in `7813190`.**
+- **The race:** a unique constraint on `(engagement_id, sha256)`, added as a
+  new migration `0003` rather than an edit to 0002, in case any database
+  already has 0002. The second request rolls back, removes its copy and
+  answers 200 with the first request's row.
+- **The retry:** uploading a failed document's file again restores the
+  stored copy and queues one parse. The change from `failed` is conditional,
+  so two retries at once queue one parse. The response reports it as
+  `reparse_queued`.
+- **Tests:** they cover the race (the unique constraint is load-bearing:
+  without it the test stores two rows), the retry, the no-retry cases and the
+  migration's upgrade and downgrade.
+
 ### m3. Parse can hang or stay stuck in `pending`/`parsing`
 
 `backend/app/services/documents/pipeline.py:123-147`
@@ -205,6 +307,18 @@ same gap as the strict xfail in `tests/test_api.py:457`). **Fix:** wrap
 `analyse` in `asyncio.wait_for`, cap the page count (for example 300), and on
 startup mark old `pending`/`parsing` rows as `failed` with a retryable message.
 
+**Status: fixed in `ec10433`, without the page cap.**
+- **Timeout:** a parse stops after `PARSE_TIMEOUT_SECONDS` (default 300) and
+  is recorded as failed, with a message to upload the file again.
+- **Recovery at startup** (with the portal on):
+  - Documents left `parsing` are marked failed. They may be what stopped the
+    process, so they aren't retried in a loop.
+  - Documents still `pending` are parsed again, one at a time.
+  - A recovery error is logged, and the API still starts.
+- **Tests:** 7 new ones, all failing before the fix.
+- **Not done:** the page cap. It would bound CPU inside a pypdf thread that
+  the timeout can't stop.
+
 ### m4. "12 months" is 365 days
 
 `backend/app/services/documents/assessment.py:30,126`
@@ -213,6 +327,8 @@ Across a 29 February, a period that ended exactly 12 months ago (2027-03-31 →
 2028-03-31, 366 days) is marked stale. The boundary test only covers a span
 with no leap day. **Fix:** compare against the same date one year earlier
 (29 Feb → 28 Feb), and add a test that spans 2028-02-29.
+
+**Status: open.**
 
 ### m5. ADR 0005 doesn't record the evidence-tier rules
 
@@ -226,6 +342,10 @@ But there's nothing in the ADR to check the 365-day window, the bridge rule
 (M2), ISO validity on the expiry day, or the injection downgrade against.
 **Fix:** add a "Tier rules" section to ADR 0005.
 
+**Status: open.** ADR 0005 now records the SOC 2 rules and the bridge-letter
+cap (with M2). The ISO rules, the 365-day window (m4) and the injection
+downgrade are still missing.
+
 ### m6. With the flag on, the client side is open to anyone
 
 `backend/app/api/engagements.py:246-320`, `backend/main_api.py:126-131`
@@ -235,6 +355,9 @@ every engagement, the extracted report contents, and invite reissue, which
 hands out a fresh vendor link. **Fix:** a settings validator that refuses
 `ENABLE_VENDOR_PORTAL=true` unless `OTEL_ENVIRONMENT=local` (or an explicit
 `ALLOW_UNAUTHENTICATED_PORTAL`), plus a line in `.env.example`.
+
+**Status: open, until Phase 1 item 2** (authentication in FastAPI) resolves
+it.
 
 ### m7. The injection detector matches only plain ASCII phrasing
 
@@ -248,25 +371,29 @@ zero-width/format characters (Unicode category `Cf`) in `text._tidy`, before
 classifying, fencing and detection. Apply the same normalisation in
 `extraction._defuse`.
 
+**Status: open.**
+
 ---
 
 ## Nits
 
 - **n1.** `engagements.py:123-134`: `invite_url` points to a frontend
   `/portal/...` page that doesn't exist yet (task 6). Don't send links to
-  vendors until it does.
+  vendors until it does. Since M1, the link is `/portal#<token>`.
+  **Status: open.**
 - **n2.** PR description: only task 1 is ticked, though tasks 2 and 3 are
   in this diff. The title mentions questionnaire autofill, which isn't here
-  (only the table is).
+  (only the table is). **Status: open.**
 - **n3.** `pipeline.py:111,127`: the background task loads the document by
   id with no `org_id`. That's safe now, but under Phase 1 row-level security
   the session needs `app.org_id`. Pass `org_id` into `parse_document`.
+  The m3 recovery query has the same gap. **Status: open.**
 - **n4.** `engagements.py:350-353`: `_display_filename` keeps control and
   bidi-override characters (for example `‮`). Strip `Cc`/`Cf` characters
-  so a filename can't display as something else.
+  so a filename can't display as something else. **Status: open.**
 - **n5.** `0002_vendor_onboarding.py`: there's no index on
   `questionnaire_answers.source_document_id`, which the `SET NULL` cascade
-  scans.
+  scans. **Status: open.**
 
 **Pre-existing, not counted:** `.github/workflows/ci.yml:41` runs the migration
 tests on `pgvector/pgvector:0.8.6-pg16`, while `docker-compose.yml` uses
@@ -275,14 +402,18 @@ tests on `pgvector/pgvector:0.8.6-pg16`, while `docker-compose.yml` uses
 
 ---
 
-## Test gaps (to add alongside the fixes)
+## Test gaps
 
-- Token absent from logs and spans (M1).
-- Oversize or chunked upload with an invalid token (B1).
-- Value-vs-quote mismatch and a minimal quote (B2).
-- Engagement API on Postgres: a malformed id (m1).
-- Concurrent duplicate upload, and a duplicate of a failed document (m2).
-- Leap-year boundary (m4).
+- **Added:**
+  - Token absent from logs and spans, including with header capture on (M1).
+  - Oversize, chunked and declared-oversize uploads, with bad and good
+    tokens (B1).
+  - Value-vs-quote mismatch, minimal quotes, and quotes about another fact
+    (B2).
+  - The engagement API on Postgres, including malformed ids (m1).
+  - The duplicate-upload race, and a duplicate of a failed document (m2).
+  - Parse timeout and startup recovery (m3).
+- **Still missing:** the leap-year boundary (m4, open).
 
 ---
 

@@ -33,12 +33,12 @@ has to rewrite.
   token gets 404, the same as an engagement that doesn't exist.
 - **The token never travels in a URL.** The link carries it in the fragment
   (`<frontend>/portal#<token>`), which browsers don't send to any server, and
-  the portal page sends it as `Authorization: Invite <token>` to
-  `GET /api/v1/portal` and `POST /api/v1/portal/documents`. A token in the
-  path would be written to the request log, uvicorn's access log, trace spans
+  the portal page sends it in an `Authorization` header. A token in the path
+  would be written to the request log, uvicorn's access log, trace spans
   (`http.target`, `http.url`), proxy logs, browser history and Referer
-  headers, and it is the vendor's only credential for up to 90 days. A
-  missing or malformed header is a 404, like a wrong token.
+  headers, and it is the vendor's only credential for up to 90 days. The
+  exact contract the portal page (spec task 6) must follow is below, under
+  "Vendor portal API contract".
 - **Every new table is tenant-owned now.** `vendor_engagements`,
   `vendor_documents` and `questionnaire_answers` have `org_id NOT NULL` and an
   index on `(org_id, created_at)`, as Phase 1 requires. Until Phase 1, the
@@ -89,3 +89,81 @@ has to rewrite.
   and `edited` ones alone.
 - `questionnaire_answers` also has a `created_at` column. The answer rows need
   it for the `(org_id, created_at)` index that every tenant table has.
+
+## Vendor portal API contract
+
+The vendor portal page (spec task 6) must follow this. The server side is
+`backend/app/api/engagements.py` and `backend/app/api/uploads.py`; the tests
+that pin it are in `backend/tests/test_engagements.py`.
+
+### The link and the token
+
+- The client gets the link once, as `invite_url` in the response to
+  `POST /api/v1/engagements` or `POST /api/v1/engagements/{id}/invite`:
+  `<frontend origin>/portal#<token>`. The frontend origin is the first entry
+  of `CORS_ALLOW_ORIGINS`. The token is 43 URL-safe characters
+  (`A-Z a-z 0-9 - _`).
+- On load, the page reads the token from `location.hash` (without the `#`),
+  then removes it from the address bar and history straight away with
+  `history.replaceState(null, "", "/portal")`.
+- It keeps the token in memory, or in `sessionStorage` if a reload must
+  survive. **Never** put it in `localStorage`, a cookie, a query string, a
+  path, or anything logged or reported (console, analytics, error tracking).
+  The page also sets `Referrer-Policy: no-referrer`.
+- Every portal request carries the header **`Authorization: Invite <token>`**.
+  The scheme is case-insensitive and followed by a space, then the token. The API
+  allows the frontend origin with this header, preflight included.
+
+### Endpoints
+
+`GET /api/v1/portal` returns 200 with the engagement the token opens:
+
+```json
+{
+  "vendor_name": "...", "company_name": "...", "status": "invited",
+  "invite_expires_at": "<ISO 8601>", "created_at": "<ISO 8601>",
+  "documents": [
+    {"id": "<uuid>", "filename": "...", "kind": "soc2|iso27001|other|unknown",
+     "content_type": "application/pdf", "size_bytes": 123, "sha256": "<hex>",
+     "parse_status": "pending|parsing|parsed|failed", "parse_error": null,
+     "created_at": "<ISO 8601>"}
+  ]
+}
+```
+
+The vendor never sees the engagement id, the evidence tier or the extracted
+facts.
+
+`POST /api/v1/portal/documents` uploads one file:
+
+- The body is `multipart/form-data`, with **exactly one part, named `file`**.
+  Send a `FormData` with one entry, and let the browser set the boundary and
+  `Content-Length`.
+- The part's type must be `application/pdf` (or `application/x-pdf`), and
+  its bytes must start with `%PDF-`.
+- The file is at most `MAX_UPLOAD_BYTES` (25 MiB by default). Check the size
+  in the page before sending, to save a wasted upload. The server enforces it
+  as the bytes arrive either way.
+- The response is a document object as above, plus `duplicate` and
+  `reparse_queued`.
+
+| Status | Meaning | What the page does |
+| --- | --- | --- |
+| 201 | A new file was stored; `duplicate: false`. | Add it to the list as `pending`. |
+| 200 | The same file is already there; `duplicate: true`. If its parse had failed, it is parsed again (`reparse_queued: true`). | Show the existing entry, as `pending` again if it was re-queued. |
+| 404 | Any token problem: missing, malformed, wrong, expired, closed engagement. | One message for all of them ("This link no longer works; ask for a new one"). Never guess which one it was. |
+| 413 | Larger than the limit. | Say the limit. |
+| 415 | Not a PDF (declared type or content). | Say only PDFs are accepted. |
+| 422 | No `file` part, more than one file, or not multipart. | A page bug: send exactly one `file`. |
+| 400 | A malformed or truncated body. | Offer a retry. |
+
+### Parsing, as the vendor sees it
+
+- `parse_status` goes `pending` → `parsing` → `parsed` or `failed`. The page
+  polls `GET /api/v1/portal` (every few seconds while anything is `pending`
+  or `parsing`) and shows `parse_error` for a failed document.
+- A parse stops after `PARSE_TIMEOUT_SECONDS` (default 300). One cut off by a
+  server restart is `failed`. In both cases the retry is the same action:
+  **upload the same file again**, which answers 200 with
+  `reparse_queued: true`.
+
