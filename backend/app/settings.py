@@ -15,6 +15,7 @@ rather than a KeyError deep inside the first request that needs it.
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -57,6 +58,24 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"
     otel_service_name: str = "vendoriq-backend"
     otel_environment: str = "local"
+
+    # ── Vendor document onboarding (ADR 0005) ─────────────
+    # Uploaded files live here until MinIO arrives (Phase 4).
+    document_storage_dir: str = "./document_storage"
+    # Largest accepted upload, in bytes (default 25 MiB).
+    max_upload_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
+    # How long a vendor invite link works when the client doesn't choose,
+    # in hours (default 7 days).
+    invite_ttl_hours: int = Field(default=7 * 24, gt=0)
+    # A document parse (text, LLM extraction, checks) is stopped and
+    # recorded as failed after this many seconds.
+    parse_timeout_seconds: int = Field(default=300, gt=0)
+    # The org every tenant row belongs to until Phase 1 reads org_id from
+    # the verified token. Never taken from a request body.
+    default_org_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
+    # The engagement and vendor portal routes (app/api/engagements.py) are
+    # registered only when this is true; off by default.
+    enable_vendor_portal: bool = False
 
 
 class SettingsError(RuntimeError):

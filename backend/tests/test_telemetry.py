@@ -230,3 +230,58 @@ def test_shutdown_flushes_the_global_providers(monkeypatch):
 
 def test_shutdown_is_safe_when_telemetry_was_never_enabled():
     telemetry.shutdown_telemetry()  # the default no-op providers have no shutdown()
+
+
+def _secret_spans(monkeypatch, capture: str, sanitize: str | None = None):
+    """Spans from one request with secret headers, with header capture on."""
+    monkeypatch.setenv(
+        "OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST", capture
+    )
+    if sanitize is None:
+        monkeypatch.delenv(telemetry.SANITIZE_ENV, raising=False)
+    else:
+        monkeypatch.setenv(telemetry.SANITIZE_ENV, sanitize)
+    engine = create_async_engine("sqlite+aiosqlite://")
+    app = _app(engine)
+    spans = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(spans))
+    telemetry.instrument(app, engine, provider)
+    try:
+
+        async def go():
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+                await c.get(
+                    "/things/1",
+                    headers={
+                        "authorization": "Invite secret-invite-token",
+                        "cookie": "session=secret-cookie",
+                        "x-api-key": "secret-api-key",
+                        "x-request-id": "visible-id",
+                    },
+                )
+
+        asyncio.run(go())
+    finally:
+        telemetry.uninstrument(app)
+        asyncio.run(engine.dispose())
+    return spans.get_finished_spans()
+
+
+def _values(spans) -> str:
+    return " ".join(str(v) for s in spans for v in s.attributes.values())
+
+
+def test_credential_headers_are_redacted_even_when_capture_is_on(monkeypatch):
+    values = _values(_secret_spans(monkeypatch, capture=".*"))
+    assert "visible-id" in values  # capture really is on
+    assert "secret-invite-token" not in values
+    assert "secret-cookie" not in values
+    assert "[REDACTED]" in values
+
+
+def test_configured_sanitize_fields_are_kept_alongside_ours(monkeypatch):
+    values = _values(_secret_spans(monkeypatch, capture=".*", sanitize="x-api-key"))
+    assert "secret-api-key" not in values
+    assert "secret-invite-token" not in values

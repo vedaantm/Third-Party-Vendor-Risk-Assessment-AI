@@ -12,6 +12,8 @@ Log lines carry the current trace_id and span_id (app/log.py), so a log line
 leads to its trace and back.
 """
 
+import os
+
 from fastapi import FastAPI
 from opentelemetry import metrics, trace
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
@@ -36,6 +38,28 @@ log = get_logger(__name__)
 # Health checks run every few seconds; tracing them would bury real traffic
 EXCLUDED_URLS = "health"
 
+# Headers that carry credentials (the vendor portal's invite token travels in
+# Authorization). Request-header capture is off unless
+# OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST is set; if someone
+# turns it on to debug, these are still recorded only as "[REDACTED]".
+ALWAYS_REDACTED_HEADERS = (
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "set-cookie",
+)
+SANITIZE_ENV = "OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SANITIZE_FIELDS"
+
+
+def sanitized_headers() -> list[str]:
+    """
+    ALWAYS_REDACTED_HEADERS plus any names in the sanitize environment
+    variable. Passing a list to the instrumentor replaces the variable rather
+    than adding to it, so both are merged here.
+    """
+    extra = [h.strip() for h in os.environ.get(SANITIZE_ENV, "").split(",")]
+    return [*ALWAYS_REDACTED_HEADERS, *(h for h in extra if h)]
+
 
 def build_resource(settings: Settings, service_version: str) -> Resource:
     return Resource.create(
@@ -59,6 +83,7 @@ def instrument(
         tracer_provider=tracer_provider,
         meter_provider=meter_provider,
         excluded_urls=EXCLUDED_URLS,
+        http_capture_headers_sanitize_fields=sanitized_headers(),
     )
     # The instrumentation declares SQLAlchemy < 2.1 (as of 0.66b3) but only
     # uses the core cursor-execute events, unchanged in 2.1; the version

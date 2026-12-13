@@ -1,5 +1,7 @@
 # backend/main_api.py
 
+import asyncio
+import contextlib
 import math
 import re
 import time
@@ -14,13 +16,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.log import configure_logging, get_logger
-from app.settings import settings
+from app.settings import Settings, settings
 
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
+from app.api.engagements import router as engagements_router
 from app.api.routes import router
 from app.db.database import engine
+from app.services.documents import pipeline as document_pipeline
 from app.telemetry import setup_telemetry, shutdown_telemetry
 
 log = get_logger(__name__)
@@ -32,8 +36,26 @@ async def lifespan(app: FastAPI):
     The schema is managed by Alembic migrations (backend/migrations), not
     created here: run `uv run alembic upgrade head` (the Docker image does
     this before starting the API). See docs/adr/0001-schema-migrations.md.
+
+    With the vendor portal on, documents the last process left pending or
+    parsing are recovered first (app/services/documents/pipeline.py); a
+    failure there is logged and doesn't stop the API from starting.
     """
+    requeue: asyncio.Task | None = None
+    if settings.enable_vendor_portal:
+        try:
+            waiting = await document_pipeline.recover_stuck_documents()
+        except Exception:
+            log.exception("documents.recovery_failed")
+            waiting = []
+        if waiting:
+            requeue = asyncio.create_task(document_pipeline.parse_all(waiting))
     yield
+    if requeue is not None and not requeue.done():
+        # Shutting down mid-requeue: the next start recovers what's left
+        requeue.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await requeue
     # Cleanup on shutdown
     await engine.dispose()
     shutdown_telemetry()   # send the last spans and metrics
@@ -122,8 +144,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
-# Register routes
-app.include_router(router, prefix="/api/v1")
+def register_routes(app: FastAPI, settings: Settings) -> None:
+    """The core API always; the engagement and vendor portal routes only
+    when ENABLE_VENDOR_PORTAL is true (otherwise they answer 404)."""
+    app.include_router(router, prefix="/api/v1")
+    if settings.enable_vendor_portal:
+        app.include_router(engagements_router, prefix="/api/v1")
+
+
+register_routes(app, settings)
 
 # OpenTelemetry traces and metrics; a no-op unless OTEL_ENABLED=true
 setup_telemetry(app, engine, settings)

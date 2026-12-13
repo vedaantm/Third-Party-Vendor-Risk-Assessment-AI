@@ -8,6 +8,7 @@ network blocked (loopback only), a throwaway ChromaDB, in-memory Redis
 Run live tests explicitly:   python -m pytest backend/tests/ -m live
 """
 
+import asyncio
 import os
 import socket
 import tempfile
@@ -21,6 +22,7 @@ import pytest
 # real DATABASE_URL, not the real CHROMA_PATH — ever reaches a test.
 # tests/test_settings.py checks this list covers every field.
 
+
 def _fresh_test_chroma_dir() -> str:
     """
     A throwaway ChromaDB directory under one fixed parent. ChromaDB keeps its
@@ -28,6 +30,7 @@ def _fresh_test_chroma_dir() -> str:
     delete its own directory; instead each run deletes the previous runs'.
     """
     import shutil
+
     parent = Path(tempfile.gettempdir()) / "vendorrisk-test-chroma"
     if parent.exists():
         for old in parent.iterdir():
@@ -37,6 +40,8 @@ def _fresh_test_chroma_dir() -> str:
 
 
 _TEST_CHROMA = _fresh_test_chroma_dir()
+# Uploaded documents: a throwaway directory, never ./document_storage
+_TEST_DOCUMENTS = tempfile.mkdtemp(prefix="vendorrisk-test-documents-")
 
 
 def _real_groq_key() -> str | None:
@@ -44,25 +49,34 @@ def _real_groq_key() -> str | None:
     key = os.environ.get("GROQ_API_KEY")
     if not key:
         from dotenv import dotenv_values
-        key = dotenv_values(Path(__file__).resolve().parents[1] / ".env").get("GROQ_API_KEY")
+
+        key = dotenv_values(Path(__file__).resolve().parents[1] / ".env").get(
+            "GROQ_API_KEY"
+        )
     return key if key and not key.startswith("test-key") else None
 
 
-REAL_GROQ_API_KEY = _real_groq_key()   # captured before TEST_ENV overwrites it
+REAL_GROQ_API_KEY = _real_groq_key()  # captured before TEST_ENV overwrites it
 
 TEST_ENV = {
-    "GROQ_API_KEY": "test-key-not-used",          # live tests swap in the real key
+    "GROQ_API_KEY": "test-key-not-used",  # live tests swap in the real key
     "DATABASE_URL": "postgresql+asyncpg://test:test@127.0.0.1:1/test",
-    "REDIS_URL": "redis://127.0.0.1:1/0",         # nothing listens on port 1
+    "REDIS_URL": "redis://127.0.0.1:1/0",  # nothing listens on port 1
     "CHROMA_PATH": _TEST_CHROMA,
-    "CORS_ALLOW_ORIGINS": "",                     # blank → default; tests assert it
-    "CERT_CACHE_VALID_AFTER": "",                 # blank → no cutoff
+    "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
+    "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
     "CSA_STAR_API_KEY": "",
-    "DATABASE_SSL": "require",                    # the production default
-    "LOG_LEVEL": "WARNING",                       # quiet test output
+    "DATABASE_SSL": "require",  # the production default
+    "LOG_LEVEL": "WARNING",  # quiet test output
     "LOG_FORMAT": "json",
     "AGENT_STRUCTURED_OUTPUT": "true",
-    "OTEL_ENABLED": "false",                      # tests never export telemetry
+    "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
+    "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
+    "INVITE_TTL_HOURS": "24",
+    "PARSE_TIMEOUT_SECONDS": "30",
+    "DEFAULT_ORG_ID": "00000000-0000-0000-0000-00000000aaaa",
+    "ENABLE_VENDOR_PORTAL": "true",  # engagement tests need the routes
+    "OTEL_ENABLED": "false",  # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",
     "OTEL_ENVIRONMENT": "test",
@@ -73,6 +87,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 # ── Live marker: opt-in, skipped by default ───────────────────────────────
+
 
 def pytest_configure(config):
     config.addinivalue_line(
@@ -124,9 +139,11 @@ def _block_network(request, monkeypatch):
 
 # ── Redis: "down" unless a test installs fakeredis ────────────────────────
 
+
 @pytest.fixture(autouse=True)
 def _redis_down_by_default(monkeypatch):
     from app.services import cache
+
     monkeypatch.setattr(cache, "_redis_client", None)
     monkeypatch.setattr(cache, "_redis_available", False)
     # Never reconnect on its own — REDIS_URL from backend/.env may point at a
@@ -142,6 +159,7 @@ def real_groq_key(monkeypatch):
     from pydantic import SecretStr
 
     from app.settings import settings
+
     monkeypatch.setattr(settings, "groq_api_key", SecretStr(REAL_GROQ_API_KEY))
 
 
@@ -161,6 +179,7 @@ def install_fake_redis(monkeypatch, client=None):
 
 
 # ── Database: temporary SQLite in place of Supabase ───────────────────────
+
 
 @pytest.fixture
 def db_url(tmp_path):
@@ -183,3 +202,51 @@ async def make_sessionmaker(db_url: str):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     return engine, sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+
+# ── Real PostgreSQL for API tests (opt-in: `make test-postgres`, and CI) ──
+# A test that asks for `postgres_url` gets its own throwaway database on the
+# server TEST_POSTGRES_URL points at, dropped afterwards. Without the
+# variable it is skipped, so `make test` stays offline.
+
+TEST_POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL")
+
+
+async def _postgres_admin(sql: str) -> None:
+    import asyncpg
+    from sqlalchemy.engine import make_url
+
+    u = make_url(TEST_POSTGRES_URL)
+    conn = await asyncpg.connect(
+        user=u.username,
+        password=u.password,
+        host=u.host,
+        port=u.port,
+        database=u.database,
+    )
+    try:
+        await conn.execute(sql)
+    finally:
+        await conn.close()
+
+
+@pytest.fixture
+def postgres_url():
+    if not TEST_POSTGRES_URL:
+        pytest.skip(
+            "set TEST_POSTGRES_URL (make test-postgres) to run against Postgres"
+        )
+    import uuid
+
+    from sqlalchemy.engine import make_url
+
+    name = f"vendoriq_test_{uuid.uuid4().hex[:10]}"
+    asyncio.run(_postgres_admin(f'CREATE DATABASE "{name}"'))
+    try:
+        yield (
+            make_url(TEST_POSTGRES_URL)
+            .set(database=name)
+            .render_as_string(hide_password=False)
+        )
+    finally:
+        asyncio.run(_postgres_admin(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
