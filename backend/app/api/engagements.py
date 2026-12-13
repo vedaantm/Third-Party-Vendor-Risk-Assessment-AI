@@ -3,13 +3,13 @@
 Vendor engagements and the vendor portal (ADR 0005)
 ====================================================
 
-Client side (no login until Phase 1):
+Client side (a signed-in user; org_id from the access token, app/auth.py):
     POST /engagements               create one; the invite link is returned ONCE
     GET  /engagements               list, with documents and parse status
     GET  /engagements/{id}          one engagement, with documents
     POST /engagements/{id}/invite   issue a new link (the old one stops working)
 
-Vendor side (the invite token is the only credential):
+Vendor side (the invite token is the only credential; no sign-in):
     GET  /portal                    the engagement and the files uploaded so far
     POST /portal/documents          multipart upload of one PDF
 
@@ -22,7 +22,12 @@ So the token can't end up in access logs, request logs, trace spans
 Only the SHA-256 of an invite token is stored. An unknown, expired or
 closed link, or one for another org, returns 404 (never 403), so a caller
 can't tell a wrong token from a missing engagement. Every query filters by
-org_id, which comes from current_org_id() and never from a request body.
+org_id, never taken from a request body: on the client side it is the
+signed-in user's (current_org_id()), and on the portal it is the org of the
+engagement the invite token opens.
+
+The two sides are separate routers: client_router is registered behind
+get_principal, portal_router is not (main_api.register_routes).
 """
 
 import asyncio
@@ -42,13 +47,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import uploads
+from app.auth import OrgId
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
 from app.log import get_logger
 from app.services.documents import pipeline as document_pipeline
 from app.settings import settings
 
-router = APIRouter()
+client_router = APIRouter()
+portal_router = APIRouter()
 log = get_logger(__name__)
 
 NOT_FOUND = "Not found"
@@ -62,16 +69,7 @@ LONG_EXPIRY_MESSAGE = (
 )
 
 
-# ─── Tenancy ──────────────────────────────────────────────────────────────────
-
-
-def current_org_id() -> str:
-    """The caller's org. Phase 1 reads it from the verified token instead."""
-    return str(settings.default_org_id)
-
-
 DB = Annotated[AsyncSession, Depends(get_db)]
-OrgId = Annotated[str, Depends(current_org_id)]
 
 
 # ─── Invite tokens ────────────────────────────────────────────────────────────
@@ -249,13 +247,14 @@ async def _engagement_or_404(
     return eng
 
 
-async def _engagement_for_token(
-    db: AsyncSession, org_id: str, token: str
-) -> VendorEngagement:
-    """The engagement a live invite token opens, or 404."""
+async def _engagement_for_token(db: AsyncSession, token: str) -> VendorEngagement:
+    """
+    The engagement a live invite token opens, or 404. The token hash is
+    unique across orgs, so the token alone names one engagement, and its
+    org_id is the org for everything the portal request touches.
+    """
     result = await db.execute(
         select(VendorEngagement).where(
-            VendorEngagement.org_id == org_id,
             VendorEngagement.invite_token_hash == hash_token(token),
         )
     )
@@ -285,7 +284,7 @@ class EngagementCreate(InviteOptions):
         return value
 
 
-@router.post("/engagements", status_code=201)
+@client_router.post("/engagements", status_code=201)
 async def create_engagement(
     body: EngagementCreate,
     db: DB,
@@ -309,7 +308,7 @@ async def create_engagement(
     }
 
 
-@router.get("/engagements")
+@client_router.get("/engagements")
 async def list_engagements(
     db: DB,
     org_id: OrgId,
@@ -334,7 +333,7 @@ async def list_engagements(
     ]
 
 
-@router.get("/engagements/{engagement_id}")
+@client_router.get("/engagements/{engagement_id}")
 async def get_engagement(
     engagement_id: str,
     db: DB,
@@ -344,7 +343,7 @@ async def get_engagement(
     return _engagement_dict(eng, await _documents(db, org_id, eng.id), client=True)
 
 
-@router.post("/engagements/{engagement_id}/invite")
+@client_router.post("/engagements/{engagement_id}/invite")
 async def reissue_invite(
     engagement_id: str,
     db: DB,
@@ -365,14 +364,13 @@ async def reissue_invite(
 # ─── Vendor portal ────────────────────────────────────────────────────────────
 
 
-@router.get("/portal")
+@portal_router.get("/portal")
 async def portal(
     token: InviteToken,
     db: DB,
-    org_id: OrgId,
 ):
-    eng = await _engagement_for_token(db, org_id, token)
-    return _engagement_dict(eng, await _documents(db, org_id, eng.id), client=False)
+    eng = await _engagement_for_token(db, token)
+    return _engagement_dict(eng, await _documents(db, eng.org_id, eng.id), client=False)
 
 
 def _display_filename(raw: str | None) -> str:
@@ -434,7 +432,7 @@ UPLOAD_REQUEST_BODY = {
 }
 
 
-@router.post(
+@portal_router.post(
     "/portal/documents",
     status_code=201,
     openapi_extra={"requestBody": UPLOAD_REQUEST_BODY},
@@ -444,7 +442,6 @@ async def upload_document(
     request: Request,
     background_tasks: BackgroundTasks,
     db: DB,
-    org_id: OrgId,
 ):
     """
     Upload one PDF in the multipart field `file`. It must be declared as a
@@ -457,7 +454,8 @@ async def upload_document(
     with the size limit enforced as it arrives (app/api/uploads.py): a bad
     token or an oversize file never gets written in full anywhere.
     """
-    eng = await _engagement_for_token(db, org_id, token)
+    eng = await _engagement_for_token(db, token)
+    org_id = eng.org_id  # the engagement's org, not a caller's
     # Don't hold a pooled connection while a slow client uploads
     await db.commit()
 

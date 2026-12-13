@@ -45,6 +45,9 @@ has to rewrite.
   server fills `org_id` from one constant, `DEFAULT_ORG_ID`. It is never read
   from a request body. Phase 1 changes only where the value comes from (the
   token instead of the setting); the schema stays the same.
+  *Update (Phase 1 item 2, ADR 0008):* client routes now take `org_id` from
+  the verified access token. A portal request takes it from the engagement
+  that its invite token opens, since the vendor has no account.
 - **UUID keys.** The new tables use `Uuid` columns, native `uuid` on Postgres,
   so Phase 1's row-level security policy
   (`org_id = current_setting('app.org_id')::uuid`) works without a type change.
@@ -77,7 +80,8 @@ has to rewrite.
 ## Consequences
 
 - Until Phase 1 the client side has no login, as today, and the vendor side is
-  protected only by the invite token. Anyone holding a live link can upload to
+  protected only by the invite token. *(Since Phase 1 item 2, the client side
+  needs a Keycloak sign-in; see ADR 0008. The vendor side is unchanged.)* Anyone holding a live link can upload to
   that one engagement, and nothing else.
 - All data belongs to one org. Phase 1 must backfill `org_id` on these tables
   if it introduces a different org id for the existing data.
@@ -113,6 +117,10 @@ that pin it are in `backend/tests/test_engagements.py`.
 - Every portal request carries the header **`Authorization: Invite <token>`**.
   The scheme is case-insensitive and followed by a space, then the token. The API
   allows the frontend origin with this header, preflight included.
+- The portal page never sends a user's `Bearer` access token, and never asks
+  the vendor to sign in. The web app's API client skips the token on
+  `/portal` paths, and its sign-in gate skips `/portal` pages (ADR 0008). A
+  `Bearer` header on a portal route is a 404, like any other token problem.
 
 ### Endpoints
 

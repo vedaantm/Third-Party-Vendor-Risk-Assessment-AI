@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth/AuthProvider";
 import EvaluatePage from "./pages/EvaluatePage";
 import HistoryPage from "./pages/HistoryPage";
 import JobPage from "./pages/JobPage";
@@ -11,6 +12,7 @@ function navClass({ isActive }: { isActive: boolean }) {
 }
 
 export default function App() {
+  const auth = useAuth();
   return (
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
@@ -23,6 +25,18 @@ export default function App() {
             <NavLink to="/history" className={navClass}>
               History
             </NavLink>
+            {auth && (
+              <div className="ml-4 flex items-center gap-2 border-l border-slate-200 pl-4">
+                <span className="text-sm text-slate-600">{auth.name}</span>
+                <button
+                  type="button"
+                  onClick={auth.signOut}
+                  className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       </header>

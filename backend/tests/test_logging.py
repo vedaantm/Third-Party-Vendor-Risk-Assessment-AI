@@ -112,32 +112,32 @@ def test_console_format_is_human_readable():
 # ── Request-ID middleware ────────────────────────────────────────────────────
 
 def test_request_id_is_generated_and_returned(captured):
-    resp = request("GET", "/")
+    resp = request("GET", "/health")
     rid = resp.headers["X-Request-ID"]
     assert len(rid) == 32 and int(rid, 16) >= 0
 
     [line] = [x for x in captured() if x["event"] == "http.request"]
     assert line["request_id"] == rid
-    assert line["method"] == "GET" and line["path"] == "/" and line["status"] == 200
+    assert line["method"] == "GET" and line["path"] == "/health" and line["status"] == 200
     assert isinstance(line["duration_ms"], float)
 
 
 def test_valid_incoming_request_id_is_kept(captured):
-    resp = request("GET", "/", headers={"X-Request-ID": "trace-abc.123_X"})
+    resp = request("GET", "/health", headers={"X-Request-ID": "trace-abc.123_X"})
     assert resp.headers["X-Request-ID"] == "trace-abc.123_X"
     assert [x["request_id"] for x in captured() if x["event"] == "http.request"] == ["trace-abc.123_X"]
 
 
 @pytest.mark.parametrize("bad", ["has space", "a" * 65, "new\\nline", "<script>", "../etc", "a,b"])
 def test_invalid_incoming_request_id_is_replaced(captured, bad):
-    resp = request("GET", "/", headers={"X-Request-ID": bad})
+    resp = request("GET", "/health", headers={"X-Request-ID": bad})
     rid = resp.headers["X-Request-ID"]
     assert rid != bad and len(rid) == 32
 
 
 def test_each_request_gets_its_own_id(captured):
-    a = request("GET", "/").headers["X-Request-ID"]
-    b = request("GET", "/").headers["X-Request-ID"]
+    a = request("GET", "/health").headers["X-Request-ID"]
+    b = request("GET", "/health").headers["X-Request-ID"]
     assert a != b
 
 
@@ -148,7 +148,7 @@ def test_request_log_records_error_status(captured):
 
 
 def test_request_context_does_not_leak_after_the_request(captured):
-    request("GET", "/", headers={"X-Request-ID": "leak-check"})
+    request("GET", "/health", headers={"X-Request-ID": "leak-check"})
     get_logger("t").info("after")
     assert "request_id" not in [x for x in captured() if x["event"] == "after"][0]
 

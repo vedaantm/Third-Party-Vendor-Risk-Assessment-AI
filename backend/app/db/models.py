@@ -223,9 +223,9 @@ class Job(Base):
 
 # ─── Vendor document onboarding (ADR 0005) ────────────────────────────────────
 #
-# Every row carries org_id NOT NULL. Until Phase 1 it is filled server-side
-# from settings.default_org_id, never from a request body; Phase 1 swaps the
-# source to the verified token. Ids are UUIDs (native uuid on Postgres) so
+# Every row carries org_id NOT NULL, from the caller's verified token
+# (app/auth.py) or, for portal uploads, from the engagement the invite
+# opens; never from a request body. Ids are UUIDs (native uuid on Postgres) so
 # Phase 1's row-level security can compare org_id to a uuid directly.
 
 ENGAGEMENT_STATUSES = ("invited", "submitted", "closed")

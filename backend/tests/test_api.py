@@ -19,6 +19,7 @@ import pytest
 from sqlalchemy import select
 
 import main_api
+from auth_tokens import bearer
 from app.api import routes
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
@@ -72,7 +73,11 @@ def pipeline_calls(monkeypatch):
     return calls
 
 
-def call(method, url, **kwargs):
+def call(method, url, *, signed_in=True, **kwargs):
+    """A request as a signed-in user (a test token), unless signed_in=False."""
+    if signed_in:
+        kwargs["headers"] = {**bearer(), **kwargs.get("headers", {})}
+
     async def go():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:

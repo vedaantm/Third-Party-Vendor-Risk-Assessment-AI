@@ -76,6 +76,11 @@ TEST_ENV = {
     "PARSE_TIMEOUT_SECONDS": "30",
     "DEFAULT_ORG_ID": "00000000-0000-0000-0000-00000000aaaa",
     "ENABLE_VENDOR_PORTAL": "true",  # engagement tests need the routes
+    # Test tokens are signed with a local key; the JWKS fetch is stubbed
+    # (tests/auth_tokens.py), so nothing ever reaches this URL.
+    "OIDC_ISSUER": "https://issuer.test/realms/vendoriq",
+    "OIDC_AUDIENCE": "vendoriq-api",
+    "OIDC_JWKS_URL": "http://127.0.0.1:1/certs",
     "OTEL_ENABLED": "false",  # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",
@@ -149,6 +154,54 @@ def _redis_down_by_default(monkeypatch):
     # Never reconnect on its own — REDIS_URL from backend/.env may point at a
     # real local Redis, which the loopback-only network guard would allow.
     monkeypatch.setattr(cache, "_redis_retry_at", float("inf"))
+
+
+# ── Sign-in: a stubbed JWKS serving the test signing key ──────────────────
+
+
+class StubJwks:
+    """
+    Keycloak's JWKS endpoint as app/auth.py's client sees it: it serves
+    `keys` and counts `fetches`; with `down` set the fetch fails like an
+    unreachable Keycloak.
+    """
+
+    def __init__(self):
+        from auth_tokens import SIGNING_KEY
+
+        self.keys = [SIGNING_KEY]
+        self.fetches = 0
+        self.down = False
+
+    def open(self, request, timeout=None):
+        import io
+        import json
+        from urllib.error import URLError
+
+        from auth_tokens import jwks
+
+        self.fetches += 1
+        if self.down:
+            raise URLError("stub: Keycloak unreachable")
+        return io.BytesIO(json.dumps(jwks(*self.keys)).encode())
+
+
+@pytest.fixture(autouse=True)
+def jwks(monkeypatch):
+    """
+    Every test gets a fresh JWKS client (empty cache, no cooldown carried
+    over). Only the HTTP opener is replaced, so PyJWKClient's own caching,
+    unknown-kid refresh and cooldown run as in production.
+    """
+    import jwt.jwks_client
+
+    from app import auth
+
+    stub = StubJwks()
+    monkeypatch.setattr(jwt.jwks_client.urllib.request, "build_opener", lambda *h: stub)
+    auth.jwks_client.cache_clear()
+    yield stub
+    auth.jwks_client.cache_clear()
 
 
 @pytest.fixture

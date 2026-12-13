@@ -70,12 +70,25 @@ class Settings(BaseSettings):
     # A document parse (text, LLM extraction, checks) is stopped and
     # recorded as failed after this many seconds.
     parse_timeout_seconds: int = Field(default=300, gt=0)
-    # The org every tenant row belongs to until Phase 1 reads org_id from
-    # the verified token. Never taken from a request body.
+    # Only the backfill value: the org of rows written before sign-in
+    # existed, for the tenant migrations that follow. A request's org comes
+    # from its verified token (app/auth.py), never from this setting or a
+    # request body.
     default_org_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     # The engagement and vendor portal routes (app/api/engagements.py) are
     # registered only when this is true; off by default.
     enable_vendor_portal: bool = False
+
+    # ── Sign-in: OpenID Connect access tokens (ADR 0008) ──
+    # Defaults are the local Keycloak realm (ADR 0006). Tokens must carry
+    # exactly this iss and include this aud. The JWKS URL may name another
+    # host than the issuer: the backend container reaches Keycloak at
+    # http://keycloak:8080 while tokens say http://localhost:8080.
+    oidc_issuer: str = "http://localhost:8080/realms/vendoriq"
+    oidc_audience: str = "vendoriq-api"
+    oidc_jwks_url: str = (
+        "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
+    )
 
 
 class SettingsError(RuntimeError):

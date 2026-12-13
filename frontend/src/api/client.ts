@@ -23,12 +23,40 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Sign-in hooks, set by AuthProvider (src/auth): where the access token
+ * comes from, and what to do when the API says it is no longer valid.
+ */
+type TokenSource = () => Promise<string | null>;
+let accessToken: TokenSource = async () => null;
+let onUnauthorized: () => void = () => {};
+
+export function setAuthHooks(hooks: { accessToken: TokenSource; onUnauthorized: () => void }) {
+  accessToken = hooks.accessToken;
+  onUnauthorized = hooks.onUnauthorized;
+}
+
+/** The vendor portal authenticates with its invite (ADR 0005), never with a user's token. */
+export function isPortalPath(path: string): boolean {
+  return path === "/portal" || path.startsWith("/portal/") || path.startsWith("/portal?");
+}
+
+async function authHeader(path: string): Promise<Record<string, string>> {
+  if (isPortalPath(path)) return {};
+  const token = await accessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API}${path}`, {
       ...init,
-      headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Accept: "application/json",
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(await authHeader(path)),
+      },
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
@@ -36,6 +64,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.ok) return (await response.json()) as T;
+  if (response.status === 401 && !isPortalPath(path)) onUnauthorized();
 
   let body: unknown = null;
   try {

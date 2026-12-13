@@ -15,12 +15,13 @@
 | --- | --- | --- | --- | --- |
 | Blocker | 2 | 2 (B1, B2) | 0 | 0 |
 | Major | 2 | 2 (M1, M2) | 0 | 0 |
-| Minor | 7 | 0 | 3 (m1, m2, m3) | 4 (m4–m7) |
+| Minor | 7 | 0 | 4 (m1, m2, m3; m6 by Phase 1 item 2) | 3 (m4, m5, m7) |
 | Nit | 5 | 0 | 0 | 5 |
 
 - **Verified-fixed:** the fix was attacked with probes, including against a
   live uvicorn server, and its tests fail against the code before it.
 - **Fixed:** fixed in the second pass, with tests that fail without the fix.
+  m6 was resolved later by Phase 1 item 2 (sign-in), not in this PR.
 
 The same reviewer wrote the first fixes and did the second pass. The second
 pass tried to break them and found two gaps, both now fixed (see "Where the
@@ -356,8 +357,13 @@ hands out a fresh vendor link. **Fix:** a settings validator that refuses
 `ENABLE_VENDOR_PORTAL=true` unless `OTEL_ENVIRONMENT=local` (or an explicit
 `ALLOW_UNAUTHENTICATED_PORTAL`), plus a line in `.env.example`.
 
-**Status: open, until Phase 1 item 2** (authentication in FastAPI) resolves
-it.
+**Status: resolved by Phase 1 item 2** (`phase-1/jwt-auth`, authentication
+in FastAPI). The client routes now sit behind `get_principal`
+(`backend/app/auth.py`), so every one needs a verified Keycloak access
+token, and their `org_id` comes from that token. Without one they answer 401.
+`tests/test_auth.py` fails if any route outside an explicit allow-list
+lacks `get_principal`. The portal routes stay on the invite token. The
+settings validator suggested above is no longer needed.
 
 ### m7. The injection detector matches only plain ASCII phrasing
 

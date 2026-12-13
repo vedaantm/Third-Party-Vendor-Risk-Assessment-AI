@@ -1,0 +1,160 @@
+import { StrictMode } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { User } from "oidc-client-ts";
+import App from "../App";
+import { listEvaluations } from "../api/client";
+import { json, mockFetch, on } from "../test/fetchMock";
+import { AuthProvider, safeReturnTo } from "./AuthProvider";
+import type { AuthClient, SignInState } from "./oidc";
+
+const ACCESS_TOKEN = "access-token-for-tests";
+
+function signedInUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {}) {
+  return new User({
+    access_token: ACCESS_TOKEN,
+    id_token: "id-token-for-tests",
+    token_type: "Bearer",
+    profile: { sub: "u1", iss: "http://kc", aud: "vendoriq-web", exp: 0, iat: 0, name: "Alan Analyst" },
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+    ...overrides,
+  });
+}
+
+function fakeClient(user: User | null = null) {
+  let sessionLost: () => void = () => {};
+  let stored = user; // like oidc-client-ts's user store
+  const client = {
+    getUser: vi.fn(async () => stored),
+    signinRedirect: vi.fn(async (_state: SignInState) => {}),
+    signinCallback: vi.fn(async () => (stored = signedInUser({ userState: { returnTo: "/history?x=1" } }))),
+    signoutRedirect: vi.fn(async (_user: User | null) => {}),
+    onSessionLost: vi.fn((cb: () => void) => {
+      sessionLost = cb;
+      return () => {};
+    }),
+  } satisfies AuthClient;
+  return { client, loseSession: () => sessionLost() };
+}
+
+function Where() {
+  const location = useLocation();
+  return <p data-testid="where">{`${location.pathname}${location.search}`}</p>;
+}
+
+function renderAt(path: string, client: AuthClient, page = <App />) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider client={client}>
+        <Routes>
+          <Route path="*" element={page} />
+        </Routes>
+        <Where />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("an unauthenticated visit goes to sign-in and remembers the page", async () => {
+  const { client } = fakeClient(null);
+  renderAt("/history?limit=5", client);
+  await waitFor(() => expect(client.signinRedirect).toHaveBeenCalledTimes(1));
+  expect(client.signinRedirect).toHaveBeenCalledWith({ returnTo: "/history?limit=5" });
+  expect(screen.queryByRole("link", { name: "History" })).not.toBeInTheDocument();
+  expect(screen.getByText("Signing in…")).toBeInTheDocument();
+});
+
+test("an expired session also goes to sign-in", async () => {
+  const { client } = fakeClient(signedInUser({ expires_at: Math.floor(Date.now() / 1000) - 10 }));
+  renderAt("/", client);
+  await waitFor(() => expect(client.signinRedirect).toHaveBeenCalledWith({ returnTo: "/" }));
+});
+
+test("the sign-in callback completes and returns to the remembered page", async () => {
+  const { client } = fakeClient(null);
+  renderAt("/auth/callback?code=abc&state=xyz", client);
+  await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/history?x=1"));
+  expect(client.signinCallback).toHaveBeenCalledTimes(1);
+  expect(client.signinRedirect).not.toHaveBeenCalled();
+  expect(await screen.findByRole("button", { name: "Sign out" })).toBeInTheDocument();
+});
+
+test("StrictMode's double effects exchange the code only once", async () => {
+  const { client } = fakeClient(null);
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={["/auth/callback?code=abc&state=xyz"]}>
+        <AuthProvider client={client}>
+          <Where />
+        </AuthProvider>
+      </MemoryRouter>
+    </StrictMode>,
+  );
+  await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/history?x=1"));
+  expect(client.signinCallback).toHaveBeenCalledTimes(1);
+});
+
+test("a failed callback shows an error instead of looping", async () => {
+  const { client } = fakeClient(null);
+  client.signinCallback.mockRejectedValueOnce(new Error("bad state"));
+  renderAt("/auth/callback?code=abc&state=forged", client);
+  expect(await screen.findByText("Sign-in did not complete.")).toBeInTheDocument();
+  expect(client.signinRedirect).not.toHaveBeenCalled();
+});
+
+test("returnTo only goes to paths on this site", () => {
+  expect(safeReturnTo("/history")).toBe("/history");
+  for (const bad of ["https://evil.test", "//evil.test", "/\\evil.test", "", 42, undefined]) {
+    expect(safeReturnTo(bad)).toBe("/");
+  }
+});
+
+test("a signed-in user sees the app, their name and a sign-out button", async () => {
+  const user = signedInUser();
+  const { client } = fakeClient(user);
+  renderAt("/", client);
+  expect(await screen.findByRole("link", { name: "History" })).toBeInTheDocument();
+  expect(screen.getByText("Alan Analyst")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  expect(client.signoutRedirect).toHaveBeenCalledWith(user);
+  expect(client.signinRedirect).not.toHaveBeenCalled();
+});
+
+test("the access token is attached to API calls", async () => {
+  const { client } = fakeClient(signedInUser());
+  const fetch = mockFetch(on("GET", "/api/v1/evaluations", () => json(200, { evaluations: [] })));
+  renderAt("/", client, <p>page</p>);
+  await screen.findByText("page");
+  await listEvaluations();
+  const init = fetch.mock.calls[0]?.[1] as RequestInit;
+  expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${ACCESS_TOKEN}`);
+});
+
+test("a 401 from the API sends the user to sign in again", async () => {
+  const { client } = fakeClient(signedInUser());
+  mockFetch(on("GET", "/api/v1/evaluations", () => json(401, { detail: "Not authenticated" })));
+  renderAt("/history", client, <p>page</p>);
+  await screen.findByText("page");
+  await expect(listEvaluations()).rejects.toMatchObject({ status: 401 });
+  expect(client.signinRedirect).toHaveBeenCalledWith({ returnTo: expect.any(String) });
+});
+
+test("a session that can't be renewed sends the user to sign in", async () => {
+  const { client, loseSession } = fakeClient(signedInUser());
+  renderAt("/", client, <p>page</p>);
+  await screen.findByText("page");
+  loseSession();
+  expect(client.signinRedirect).toHaveBeenCalledTimes(1);
+});
+
+test("the vendor portal page never asks for sign-in", async () => {
+  const { client } = fakeClient(null);
+  renderAt("/portal", client, <p>portal page</p>);
+  expect(screen.getByText("portal page")).toBeInTheDocument();
+  await new Promise((r) => setTimeout(r, 10));
+  expect(client.getUser).not.toHaveBeenCalled();
+  expect(client.signinRedirect).not.toHaveBeenCalled();
+});

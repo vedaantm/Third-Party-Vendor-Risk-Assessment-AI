@@ -69,6 +69,10 @@ services:
       REDIS_URL: "redis://redis:6379"
       # Browser origin of the frontend service above
       CORS_ALLOW_ORIGINS: "http://localhost:5173"
+      # Sign-in (ADR 0008): tokens say iss http://localhost:8080/... (the
+      # browser's view); the container fetches keys from Keycloak directly.
+      OIDC_ISSUER: "http://localhost:8080/realms/vendoriq"
+      OIDC_JWKS_URL: "http://keycloak:8080/realms/vendoriq/protocol/openid-connect/certs"
       # OpenTelemetry: off unless started with `make up-observability`
       OTEL_ENABLED: "${OTEL_ENABLED:-false}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-lgtm:4318"
