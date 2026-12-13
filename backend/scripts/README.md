@@ -17,4 +17,10 @@ uv run python -m scripts.run_registry_connectors # FedRAMP + CSA STAR lookups
 uv run python -m scripts.check_groq_usage        # print Groq rate-limit headers
 ```
 
+One-off maintenance (no network; dry run unless `--apply`):
+
+```bash
+uv run python -m scripts.tag_past_evaluations    # tag pre-tenancy RAG entries with DEFAULT_ORG_ID (ADR 0010)
+```
+
 They're named `run_*` rather than `test_*` so pytest never collects them.

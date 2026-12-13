@@ -514,6 +514,7 @@ async def _run_pipeline_steps(
                         vendor_name=vendor_name,
                         industry=industry,
                         domain=name,
+                        org_id=org_id,
                     )
                     if rag_context:
                         state[f"{name}_data"]["rag_context"] = rag_context
@@ -608,7 +609,7 @@ async def _run_pipeline_steps(
             }
 
             # Store in ChromaDB for RAG cross-vendor context
-            store_evaluation(evaluation_id, response_data)
+            store_evaluation(evaluation_id, response_data, org_id=org_id)
 
             # ── Mark job complete ─────────────────────────────────────────────
             await _update_job(job_id, db,
@@ -904,10 +905,10 @@ async def list_jobs(
 # ─── GET /rag/stats ───────────────────────────────────────────────────────────
 
 @router.get("/rag/stats")
-async def rag_stats():
-    """Shows what's stored in ChromaDB collections."""
+async def rag_stats(org_id: OrgId):
+    """Collection sizes; past evaluations counted for the caller's org only."""
     from app.services.rag_service import get_collection_stats
-    return get_collection_stats()
+    return get_collection_stats(org_id=org_id)
 
 
 # ─── GET /health (enhanced) ───────────────────────────────────────────────────

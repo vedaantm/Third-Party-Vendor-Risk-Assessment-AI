@@ -70,7 +70,7 @@ out.
   evaluations from it without an org filter. One org's results can therefore
   reach another org's agent prompts as RAG context. Item 6 adds `org_id` to
   the metadata and a `where` filter. `GET /rag/stats` returns only collection
-  counts.
+  counts. *Update (items 6 and 7):* done; see ADR 0010.
 - **The database as a backstop (items 3 and 4).** The filters live in the
   route queries. Item 3 moves them into repository classes, and item 4 adds
   row-level security, so a missing filter returns nothing instead of leaking.
