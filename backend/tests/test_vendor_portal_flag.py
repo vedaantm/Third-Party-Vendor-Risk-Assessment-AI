@@ -22,8 +22,8 @@ VENDOR_PORTAL_ROUTES = [
     ("GET", "/api/v1/engagements"),
     ("GET", f"/api/v1/engagements/{ENGAGEMENT_ID}"),
     ("POST", f"/api/v1/engagements/{ENGAGEMENT_ID}/invite"),
-    ("GET", "/api/v1/portal/some-token"),
-    ("POST", "/api/v1/portal/some-token/documents"),
+    ("GET", "/api/v1/portal"),
+    ("POST", "/api/v1/portal/documents"),
 ]
 
 
@@ -83,8 +83,8 @@ def test_vendor_portal_routes_are_registered_when_on():
     paths = _paths(_app(enabled=True))
     assert "/api/v1/engagements" in paths
     assert "/api/v1/engagements/{engagement_id}/invite" in paths
-    assert "/api/v1/portal/{token}" in paths
-    assert "/api/v1/portal/{token}/documents" in paths
+    assert "/api/v1/portal" in paths
+    assert "/api/v1/portal/documents" in paths
 
 
 def test_the_test_app_runs_with_the_vendor_portal_on():

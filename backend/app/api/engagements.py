@@ -10,8 +10,14 @@ Client side (no login until Phase 1):
     POST /engagements/{id}/invite   issue a new link (the old one stops working)
 
 Vendor side (the invite token is the only credential):
-    GET  /portal/{token}            the engagement and the files uploaded so far
-    POST /portal/{token}/documents  multipart upload of one PDF
+    GET  /portal                    the engagement and the files uploaded so far
+    POST /portal/documents          multipart upload of one PDF
+
+The token never travels in a URL. The invite link carries it in the
+fragment (`<frontend>/portal#<token>`), which browsers don't send to any
+server, and the portal page passes it on as `Authorization: Invite <token>`.
+So the token can't end up in access logs, request logs, trace spans
+(`http.target`, `http.url`), proxy logs, browser history or a Referer header.
 
 Only the SHA-256 of an invite token is stored. An unknown, expired or
 closed link, or one for another org, returns 404 (never 403), so a caller
@@ -28,7 +34,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
@@ -72,6 +78,26 @@ OrgId = Annotated[str, Depends(current_org_id)]
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+INVITE_SCHEME = "invite"
+
+
+def invite_token(
+    authorization: Annotated[str | None, Header(include_in_schema=False)] = None,
+) -> str:
+    """
+    The token from `Authorization: Invite <token>`. A missing or malformed
+    header is a 404 like a wrong token, so nothing tells them apart.
+    """
+    scheme, _, token = (authorization or "").partition(" ")
+    token = token.strip()
+    if scheme.lower() != INVITE_SCHEME or not token:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return token
+
+
+InviteToken = Annotated[str, Depends(invite_token)]
 
 
 class InviteOptions(BaseModel):
@@ -123,7 +149,8 @@ def _portal_origin() -> str:
 
 
 def _invite_payload(token: str, expires: datetime, options: InviteOptions) -> dict:
-    path = f"/portal/{token}"
+    # In the fragment, never the path: browsers don't send it to the server
+    path = f"/portal#{token}"
     # Not persisted yet (no column until a later migration); returned so the
     # client has a record of the acknowledgement.
     acknowledged = datetime.now(UTC).isoformat() if options.is_long() else None
@@ -325,9 +352,9 @@ async def reissue_invite(
 # ─── Vendor portal ────────────────────────────────────────────────────────────
 
 
-@router.get("/portal/{token}")
+@router.get("/portal")
 async def portal(
-    token: str,
+    token: InviteToken,
     db: DB,
     org_id: OrgId,
 ):
@@ -363,12 +390,12 @@ UPLOAD_REQUEST_BODY = {
 
 
 @router.post(
-    "/portal/{token}/documents",
+    "/portal/documents",
     status_code=201,
     openapi_extra={"requestBody": UPLOAD_REQUEST_BODY},
 )
 async def upload_document(
-    token: str,
+    token: InviteToken,
     request: Request,
     background_tasks: BackgroundTasks,
     db: DB,

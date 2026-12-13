@@ -88,11 +88,21 @@ def create(body=BODY):
     return response.json()
 
 
+def invite(token):
+    """The header the portal page sends: the token never goes in a URL."""
+    return {"authorization": f"Invite {token}"}
+
+
+def portal(token):
+    return call("GET", "/api/v1/portal", headers=invite(token))
+
+
 def upload(token, data=PDF, *, filename="soc2.pdf", content_type="application/pdf"):
     return call(
         "POST",
-        f"/api/v1/portal/{token}/documents",
+        "/api/v1/portal/documents",
         files={"file": (filename, data, content_type)},
+        headers=invite(token),
     )
 
 
@@ -129,8 +139,8 @@ def test_create_returns_invite_once_and_stores_only_the_hash(Session):
     assert created["vendor_name"] == "Okta"
     assert created["status"] == "invited"
     assert created["documents"] == []
-    assert created["invite_path"] == f"/portal/{token}"
-    assert created["invite_url"] == f"http://localhost:5173/portal/{token}"
+    assert created["invite_path"] == f"/portal#{token}"
+    assert created["invite_url"] == f"http://localhost:5173/portal#{token}"
     assert "invite_token_hash" not in created
 
     [eng] = rows(Session, VendorEngagement)
@@ -197,8 +207,8 @@ def test_reissue_invite_replaces_the_old_link(Session):
     new = response.json()["invite_token"]
     assert new != old
 
-    assert call("GET", f"/api/v1/portal/{old}").status_code == 404
-    assert call("GET", f"/api/v1/portal/{new}").status_code == 200
+    assert portal(old).status_code == 404
+    assert portal(new).status_code == 200
 
 
 def test_reissue_invite_renews_an_expired_link(Session):
@@ -209,7 +219,7 @@ def test_reissue_invite_renews_an_expired_link(Session):
     new = call("POST", f"/api/v1/engagements/{created['id']}/invite").json()[
         "invite_token"
     ]
-    assert call("GET", f"/api/v1/portal/{new}").status_code == 200
+    assert portal(new).status_code == 200
 
 
 # ── Portal ────────────────────────────────────────────────
@@ -220,7 +230,7 @@ def test_portal_shows_only_its_engagement(Session, storage):
     b = create({"vendor_name": "Datadog", "company_name": "Acme Manufacturing Corp"})
     assert upload(b["invite_token"]).status_code == 201
 
-    response = call("GET", f"/api/v1/portal/{a['invite_token']}")
+    response = portal(a["invite_token"])
     assert response.status_code == 200
     body = response.json()
     assert body["vendor_name"] == "Okta"
@@ -232,7 +242,7 @@ def test_portal_shows_only_its_engagement(Session, storage):
 @pytest.mark.parametrize("token", ["not-a-real-token", "x" * 43])
 def test_portal_unknown_token_404(Session, token):
     create()
-    assert call("GET", f"/api/v1/portal/{token}").status_code == 404
+    assert portal(token).status_code == 404
     assert upload(token).status_code == 404
 
 
@@ -244,7 +254,7 @@ def test_portal_expired_token_404(Session, storage):
         invite_expires_at=datetime.now(UTC) - timedelta(seconds=1),
     )
     token = created["invite_token"]
-    assert call("GET", f"/api/v1/portal/{token}").status_code == 404
+    assert portal(token).status_code == 404
     assert upload(token).status_code == 404
     assert rows(Session, VendorDocument) == []
 
@@ -252,7 +262,7 @@ def test_portal_expired_token_404(Session, storage):
 def test_portal_closed_engagement_404(Session, storage):
     created = create()
     update_engagement(Session, created["id"], status="closed")
-    assert call("GET", f"/api/v1/portal/{created['invite_token']}").status_code == 404
+    assert portal(created["invite_token"]).status_code == 404
     assert upload(created["invite_token"]).status_code == 404
 
 
@@ -333,7 +343,9 @@ def test_upload_at_exact_limit_accepted(Session, storage):
 
 def test_upload_requires_a_file(Session):
     created = create()
-    response = call("POST", f"/api/v1/portal/{created['invite_token']}/documents")
+    response = call(
+        "POST", "/api/v1/portal/documents", headers=invite(created["invite_token"])
+    )
     assert response.status_code == 422
 
 
@@ -380,9 +392,9 @@ def pdf_body(file_bytes: int, *, start=PDF, **header) -> CountingBody:
 def stream_upload(token, body: CountingBody, headers=MULTIPART):
     return call(
         "POST",
-        f"/api/v1/portal/{token}/documents",
+        "/api/v1/portal/documents",
         content=body.stream(),
-        headers=headers,
+        headers={**headers, **invite(token)},
     )
 
 
@@ -511,11 +523,11 @@ def test_token_for_a_cannot_read_or_upload_to_b(Session, storage):
     b = create({"vendor_name": "Datadog", "company_name": "Acme Manufacturing Corp"})
     upload(b["invite_token"])
 
-    view = call("GET", f"/api/v1/portal/{a['invite_token']}").json()
+    view = portal(a["invite_token"]).json()
     assert view["vendor_name"] == "Okta" and view["documents"] == []
     # The route has no engagement id: a token only ever reaches its own
     # engagement, and anything else in the token slot is a 404.
-    assert call("GET", f"/api/v1/portal/{b['id']}").status_code == 404
+    assert portal(b["id"]).status_code == 404
     assert upload(b["id"]).status_code == 404
 
     docs = rows(Session, VendorDocument)
@@ -533,7 +545,7 @@ def test_other_org_cannot_see_engagements_or_documents(Session, storage):
     assert (
         call("POST", f"/api/v1/engagements/{created['id']}/invite").status_code == 404
     )
-    assert call("GET", f"/api/v1/portal/{created['invite_token']}").status_code == 404
+    assert portal(created["invite_token"]).status_code == 404
     assert upload(created["invite_token"], PDF + b"other").status_code == 404
     assert len(rows(Session, VendorDocument)) == 1
 
@@ -560,9 +572,9 @@ def test_document_from_another_org_is_not_listed(Session, storage):
     asyncio.run(plant())
 
     detail = call("GET", f"/api/v1/engagements/{created['id']}").json()
-    portal = call("GET", f"/api/v1/portal/{created['invite_token']}").json()
+    view = portal(created["invite_token"]).json()
     listing = call("GET", "/api/v1/engagements").json()
-    for docs in (detail["documents"], portal["documents"], listing[0]["documents"]):
+    for docs in (detail["documents"], view["documents"], listing[0]["documents"]):
         assert docs == []
 
 
@@ -586,7 +598,7 @@ def test_engagement_from_another_org_returns_404(Session):
 
     assert call("GET", f"/api/v1/engagements/{other_id}").status_code == 404
     assert call("GET", "/api/v1/engagements").json() == []
-    assert call("GET", "/api/v1/portal/other-token").status_code == 404
+    assert portal("other-token").status_code == 404
 
 
 # ── Invite expiry chosen by the client ────────────────────
@@ -613,7 +625,7 @@ def test_default_expiry_is_the_setting_7_days(Session, monkeypatch):
 def test_custom_expiry(Session, days, extra):
     created = create({**BODY, "expires_in_days": days, **extra})
     assert abs(expires_in_hours(created) - days * 24) < 0.1
-    assert call("GET", f"/api/v1/portal/{created['invite_token']}").status_code == 200
+    assert portal(created["invite_token"]).status_code == 200
 
 
 @pytest.mark.parametrize("days", [0, 91, -1, 2.5])
@@ -649,11 +661,8 @@ def test_reinvite_with_new_expiry_invalidates_old_link(Session):
     )
     assert response.status_code == 200
     assert abs(expires_in_hours(response.json()) - 5 * 24) < 0.1
-    assert call("GET", f"/api/v1/portal/{old}").status_code == 404
-    assert (
-        call("GET", f"/api/v1/portal/{response.json()['invite_token']}").status_code
-        == 200
-    )
+    assert portal(old).status_code == 404
+    assert portal(response.json()["invite_token"]).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -672,6 +681,122 @@ def test_reinvite_validates_expiry(Session, body, status):
     response = call("POST", url, json=body)
     assert response.status_code == status
     if status == 422:  # the old link still works when the request is refused
-        assert (
-            call("GET", f"/api/v1/portal/{created['invite_token']}").status_code == 200
-        )
+        assert portal(created["invite_token"]).status_code == 200
+
+
+# ── The invite token stays out of URLs, logs and traces ───
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},  # no header
+        {"authorization": "Bearer {token}"},  # another scheme
+        {"authorization": "Invite"},  # no token
+        {"authorization": "Invite   "},
+        {"authorization": "{token}"},  # no scheme
+    ],
+)
+def test_portal_needs_the_invite_header(Session, storage, headers):
+    created = create()
+    headers = {k: v.format(token=created["invite_token"]) for k, v in headers.items()}
+    assert call("GET", "/api/v1/portal", headers=headers).status_code == 404
+    response = call(
+        "POST",
+        "/api/v1/portal/documents",
+        files={"file": ("soc2.pdf", PDF, "application/pdf")},
+        headers=headers,
+    )
+    assert response.status_code == 404
+    assert rows(Session, VendorDocument) == []
+
+
+def test_invite_scheme_is_case_insensitive(Session):
+    created = create()
+    headers = {"authorization": f"INVITE {created['invite_token']}"}
+    assert call("GET", "/api/v1/portal", headers=headers).status_code == 200
+
+
+def test_the_old_token_in_path_routes_are_gone(Session):
+    token = create()["invite_token"]
+    assert call("GET", f"/api/v1/portal/{token}").status_code == 404
+    assert upload_to_path(token).status_code == 404
+
+
+def upload_to_path(token):
+    return call(
+        "POST",
+        f"/api/v1/portal/{token}/documents",
+        files={"file": ("soc2.pdf", PDF, "application/pdf")},
+    )
+
+
+def test_the_token_never_reaches_the_request_log(Session, storage):
+    import io
+
+    from app.log import configure_logging
+
+    token = create()["invite_token"]
+    buf = io.StringIO()
+    configure_logging("INFO", "json", stream=buf)
+    try:
+        assert portal(token).status_code == 200
+        assert upload(token).status_code == 201
+        assert portal(token + "x").status_code == 404
+    finally:
+        configure_logging(settings.log_level, settings.log_format)
+    logs = buf.getvalue()
+    # The requests were logged, with their paths, and without the token
+    assert '"path": "/api/v1/portal"' in logs
+    assert '"path": "/api/v1/portal/documents"' in logs
+    assert token not in logs
+
+
+def test_the_token_never_reaches_trace_spans(Session, storage):
+    from fastapi import FastAPI
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app import telemetry
+
+    token = create()["invite_token"]
+    traced = FastAPI()
+    main_api.register_routes(traced, settings)
+    traced.dependency_overrides = app.dependency_overrides  # the test database
+    engine = create_async_engine("sqlite+aiosqlite://")
+    spans = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(spans))
+    telemetry.instrument(traced, engine, provider)
+
+    async def go():
+        transport = httpx.ASGITransport(app=traced)
+        async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+            view = await c.get("/api/v1/portal", headers=invite(token))
+            sent = await c.post(
+                "/api/v1/portal/documents",
+                files={"file": ("soc2.pdf", PDF, "application/pdf")},
+                headers=invite(token),
+            )
+            return view.status_code, sent.status_code
+
+    try:
+        assert asyncio.run(go()) == (200, 201)
+    finally:
+        telemetry.uninstrument(traced)
+        asyncio.run(engine.dispose())
+
+    finished = spans.get_finished_spans()
+    targets = [
+        s.attributes.get("http.target") or s.attributes.get("url.path")
+        for s in finished
+    ]
+    # Server spans were recorded with their URLs, and none holds the token
+    assert "/api/v1/portal" in targets and "/api/v1/portal/documents" in targets
+    for span in finished:
+        assert token not in span.name
+        assert all(token not in str(value) for value in span.attributes.values())
