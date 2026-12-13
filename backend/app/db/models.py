@@ -282,6 +282,9 @@ class VendorDocument(Base):
         CheckConstraint(_one_of("parse_status", PARSE_STATUSES), name="ck_vendor_documents_parse_status"),
         Index("ix_vendor_documents_org_id_created_at", "org_id", "created_at"),
         Index("ix_vendor_documents_engagement_id", "engagement_id"),
+        # One row per file per engagement, so a duplicate upload race can't
+        # store the same file twice (migration 0003)
+        UniqueConstraint("engagement_id", "sha256", name="uq_vendor_documents_engagement_sha256"),
     )
 
     id:            Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)

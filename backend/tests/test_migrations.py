@@ -24,7 +24,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 BASELINE_TABLES = {"cert_cache", "evaluations", "jobs"}
 ONBOARDING_TABLES = {"vendor_engagements", "vendor_documents", "questionnaire_answers"}
 TABLES = BASELINE_TABLES | ONBOARDING_TABLES
-HEAD = "0002"
+HEAD = "0003"
 
 
 def alembic_config(db_path: Path) -> Config:
@@ -210,6 +210,41 @@ def test_downgrade_0002_drops_only_the_onboarding_tables(db):
     assert current_revision(db) == "0001"
     command.upgrade(cfg, "head")   # and re-applies cleanly
     assert set(schema(db)) == TABLES
+
+
+# ── 0003: one row per file per engagement ─────────────────
+
+def _unique_sets(db: Path, table: str) -> list[tuple]:
+    return schema(db)[table]["unique"]
+
+
+def test_0003_adds_the_file_unique_constraint_and_downgrades(db):
+    cfg = alembic_config(db)
+    command.upgrade(cfg, "0002")
+    before = schema(db)
+    assert ("engagement_id", "sha256") not in _unique_sets(db, "vendor_documents")
+    command.upgrade(cfg, "0003")
+    assert ("engagement_id", "sha256") in _unique_sets(db, "vendor_documents")
+    command.downgrade(cfg, "0002")
+    assert schema(db) == before
+
+
+def test_0003_refuses_a_second_row_for_the_same_file(db):
+    command.upgrade(alembic_config(db), "head")
+    engine = _sqlite_with_foreign_keys(db)
+    eng = str(uuid.uuid4())
+    row = ("INSERT INTO vendor_documents (id, org_id, engagement_id, kind, filename, content_type,"
+           " size_bytes, sha256, storage_key, parse_status, created_at) VALUES"
+           " (:id, :org, :eng, 'unknown', 'a.pdf', 'application/pdf', 1, :sha, 'k', 'pending', CURRENT_TIMESTAMP)")
+    with engine.begin() as conn:
+        conn.execute(sa.text(
+            "INSERT INTO vendor_engagements (id, org_id, vendor_name, company_name, invite_token_hash,"
+            " invite_expires_at, status, created_at) VALUES (:id, :org, 'v', 'c', :h, CURRENT_TIMESTAMP,"
+            " 'invited', CURRENT_TIMESTAMP)"), {"id": eng, "org": str(uuid.uuid4()), "h": "0" * 64})
+        conn.execute(sa.text(row), {"id": str(uuid.uuid4()), "org": str(uuid.uuid4()), "eng": eng, "sha": "a" * 64})
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:
+        conn.execute(sa.text(row), {"id": str(uuid.uuid4()), "org": str(uuid.uuid4()), "eng": eng, "sha": "a" * 64})
+    engine.dispose()
 
 
 @pytest.mark.parametrize("table", sorted(ONBOARDING_TABLES))

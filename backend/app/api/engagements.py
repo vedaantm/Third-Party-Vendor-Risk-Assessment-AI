@@ -37,7 +37,8 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import uploads
@@ -385,6 +386,38 @@ def _move_into_place(source: Path, target: Path) -> None:
     os.replace(source, target)  # same filesystem: both under the storage dir
 
 
+async def _find_duplicate(
+    db: AsyncSession, org_id: str, engagement_id: str, sha256: str
+) -> VendorDocument | None:
+    result = await db.execute(
+        select(VendorDocument).where(
+            VendorDocument.org_id == org_id,
+            VendorDocument.engagement_id == engagement_id,
+            VendorDocument.sha256 == sha256,
+        )
+    )
+    return result.scalars().first()
+
+
+async def _claim_failed_for_reparse(db: AsyncSession, doc: VendorDocument) -> bool:
+    """
+    Move a failed document back to pending, once. The WHERE on the status
+    makes two retries at the same moment queue one parse, not two.
+    """
+    if doc.parse_status != "failed":
+        return False
+    result = await db.execute(
+        update(VendorDocument)
+        .where(VendorDocument.id == doc.id, VendorDocument.parse_status == "failed")
+        .values(parse_status="pending", parse_error=None)
+    )
+    await db.commit()
+    claimed = bool(getattr(result, "rowcount", 0))
+    if claimed:
+        doc.parse_status, doc.parse_error = "pending", None
+    return claimed
+
+
 # The body is read by app/api/uploads.py, not declared as an UploadFile, so
 # the schema is spelled out for the OpenAPI docs.
 UPLOAD_REQUEST_BODY = {
@@ -416,7 +449,8 @@ async def upload_document(
     """
     Upload one PDF in the multipart field `file`. It must be declared as a
     PDF and start with the PDF magic bytes. The same file uploaded again to
-    this engagement returns the existing record (200) instead of a copy. New
+    this engagement returns the existing record (200) instead of a copy; if
+    that record's parse failed, it is parsed again (`reparse_queued`). New
     files are parsed in the background.
 
     The token is checked before the body is read, and the body is streamed
@@ -431,49 +465,70 @@ async def upload_document(
     received = await uploads.receive_pdf(
         request, limit=settings.max_upload_bytes, temp_dir=storage / INCOMING_DIR
     )
+    engagement_id = eng.id  # a rollback below would expire `eng`
     try:
-        existing = await db.execute(
-            select(VendorDocument).where(
-                VendorDocument.org_id == org_id,
-                VendorDocument.engagement_id == eng.id,
-                VendorDocument.sha256 == received.sha256,
+        duplicate = await _find_duplicate(db, org_id, engagement_id, received.sha256)
+        if duplicate is None:
+            doc = VendorDocument(
+                org_id=org_id,
+                engagement_id=engagement_id,
+                filename=_display_filename(received.filename),
+                content_type="application/pdf",
+                size_bytes=received.size,
+                sha256=received.sha256,
             )
-        )
-        duplicate = existing.scalars().first()
-        if duplicate is not None:
-            return JSONResponse(
-                status_code=200,
-                content={**_document_dict(duplicate, client=False), "duplicate": True},
-            )
+            # Server-generated key; the client's filename never reaches the path
+            doc.id = str(uuid.uuid4())
+            doc.storage_key = f"{org_id}/{engagement_id}/{doc.id}.pdf"
+            path = storage / doc.storage_key
+            await asyncio.to_thread(_move_into_place, received.path, path)
 
-        doc = VendorDocument(
-            org_id=org_id,
-            engagement_id=eng.id,
-            filename=_display_filename(received.filename),
-            content_type="application/pdf",
-            size_bytes=received.size,
-            sha256=received.sha256,
-        )
-        # Server-generated key; the client's filename never reaches the path
-        doc.id = str(uuid.uuid4())
-        doc.storage_key = f"{org_id}/{eng.id}/{doc.id}.pdf"
-        path = storage / doc.storage_key
-        await asyncio.to_thread(_move_into_place, received.path, path)
+            db.add(doc)
+            try:
+                await db.commit()  # before the parser runs, so it can load the row
+            except IntegrityError:
+                # The same file, uploaded at the same moment, got there first
+                # (uq_vendor_documents_engagement_sha256): answer with its row
+                await db.rollback()
+                path.unlink(missing_ok=True)
+                duplicate = await _find_duplicate(
+                    db, org_id, engagement_id, received.sha256
+                )
+                if duplicate is None:
+                    raise
+            except Exception:
+                path.unlink(missing_ok=True)
+                raise
+            else:
+                background_tasks.add_task(document_pipeline.parse_document, doc.id)
+                log.info(
+                    "document.uploaded",
+                    engagement_id=engagement_id,
+                    document_id=doc.id,
+                    size_bytes=received.size,
+                )
+                return {
+                    **_document_dict(doc, client=False),
+                    "duplicate": False,
+                    "reparse_queued": False,
+                }
 
-        db.add(doc)
-        try:
-            await db.commit()  # before the parser runs, so it can load the row
-        except Exception:
-            path.unlink(missing_ok=True)
-            raise
+        # The same file again. If its parse failed, this is the vendor's
+        # retry: restore the stored copy (a missing file may be why it
+        # failed) and parse it again.
+        reparse = await _claim_failed_for_reparse(db, duplicate)
+        if reparse:
+            target = storage / duplicate.storage_key
+            await asyncio.to_thread(_move_into_place, received.path, target)
+            background_tasks.add_task(document_pipeline.parse_document, duplicate.id)
+            log.info("document.reparse_queued", document_id=duplicate.id)
+        return JSONResponse(
+            status_code=200,
+            content={
+                **_document_dict(duplicate, client=False),
+                "duplicate": True,
+                "reparse_queued": reparse,
+            },
+        )
     finally:
         received.path.unlink(missing_ok=True)  # gone already once moved
-
-    background_tasks.add_task(document_pipeline.parse_document, doc.id)
-    log.info(
-        "document.uploaded",
-        engagement_id=eng.id,
-        document_id=doc.id,
-        size_bytes=received.size,
-    )
-    return {**_document_dict(doc, client=False), "duplicate": False}

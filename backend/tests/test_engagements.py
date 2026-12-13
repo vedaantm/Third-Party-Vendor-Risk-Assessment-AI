@@ -832,3 +832,102 @@ def test_the_token_never_reaches_trace_spans(Session, storage):
     for span in finished:
         assert token not in span.name
         assert all(token not in str(value) for value in span.attributes.values())
+
+
+# ── Duplicate uploads: the race, and retrying a failed parse (m2) ─────────
+
+
+def set_document(Session, document_id, **values):
+    async def go():
+        async with Session() as session:
+            doc = await session.get(VendorDocument, document_id)
+            for key, value in values.items():
+                setattr(doc, key, value)
+            await session.commit()
+
+    asyncio.run(go())
+
+
+def test_duplicate_upload_race_stores_the_file_once(
+    Session, storage, parse_calls, monkeypatch
+):
+    """
+    Two uploads of one file at the same moment both pass the duplicate check.
+    The second one is simulated by a check that misses once: the database's
+    unique constraint stops the second row, and that request answers with
+    the first one's row.
+    """
+    token = create()["invite_token"]
+    first = upload(token)
+    assert first.status_code == 201
+
+    real = engagements._find_duplicate
+    misses = []
+
+    async def miss_once(*args):
+        if not misses:
+            misses.append(True)
+            return None
+        return await real(*args)
+
+    monkeypatch.setattr(engagements, "_find_duplicate", miss_once)
+    again = upload(token, filename="copy.pdf")
+    assert again.status_code == 200, again.text
+    assert again.json()["duplicate"] is True
+    assert again.json()["id"] == first.json()["id"]
+    assert misses == [True]  # the race path really ran
+    assert len(rows(Session, VendorDocument)) == 1
+    assert stored_files(storage) == [
+        storage / rows(Session, VendorDocument)[0].storage_key
+    ]
+    assert parse_calls == [first.json()["id"]]
+
+
+def test_uploading_a_failed_document_again_retries_its_parse(
+    Session, storage, parse_calls
+):
+    token = create()["invite_token"]
+    doc_id = upload(token).json()["id"]
+    [doc] = rows(Session, VendorDocument)
+    # The parse failed because the stored file went missing
+    (storage / doc.storage_key).unlink()
+    set_document(Session, doc_id, parse_status="failed", parse_error="file missing")
+
+    again = upload(token)
+    assert again.status_code == 200
+    body = again.json()
+    assert body["duplicate"] is True and body["reparse_queued"] is True
+    assert body["parse_status"] == "pending" and body["parse_error"] is None
+    assert parse_calls == [doc_id, doc_id]
+    assert (storage / doc.storage_key).read_bytes() == PDF  # restored
+    assert stored_files(storage) == [storage / doc.storage_key]  # no temp left
+
+
+@pytest.mark.parametrize("status", ["pending", "parsing", "parsed"])
+def test_a_duplicate_that_did_not_fail_is_not_parsed_again(
+    Session, storage, parse_calls, status
+):
+    token = create()["invite_token"]
+    doc_id = upload(token).json()["id"]
+    set_document(Session, doc_id, parse_status=status)
+    again = upload(token)
+    assert again.status_code == 200
+    assert again.json()["reparse_queued"] is False
+    assert parse_calls == [doc_id]
+
+
+def test_a_retry_is_queued_once(Session, storage, parse_calls):
+    """The second retry finds the document pending again, not failed."""
+    token = create()["invite_token"]
+    doc_id = upload(token).json()["id"]
+    set_document(Session, doc_id, parse_status="failed", parse_error="boom")
+    assert upload(token).json()["reparse_queued"] is True
+    assert upload(token).json()["reparse_queued"] is False
+    assert parse_calls == [doc_id, doc_id]
+
+
+def test_a_new_upload_reports_no_reparse(Session, storage):
+    response = upload(create()["invite_token"])
+    assert response.status_code == 201
+    assert response.json()["duplicate"] is False
+    assert response.json()["reparse_queued"] is False
