@@ -9,7 +9,7 @@ import uuid
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,8 +21,9 @@ from app.settings import Settings, settings
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
-from app.api.engagements import router as engagements_router
-from app.api.routes import router
+from app.api import engagements
+from app.api.routes import public_router, router
+from app.auth import get_principal
 from app.db.database import engine
 from app.services.documents import pipeline as document_pipeline
 from app.telemetry import setup_telemetry, shutdown_telemetry
@@ -144,12 +145,24 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
+# Routes that need no sign-in (tests/test_auth.py fails on any other route
+# without get_principal): health checks, the vendor portal, whose invite
+# token is its own credential (ADR 0005), and FastAPI's API docs.
+SIGNED_IN = [Depends(get_principal)]
+
+
 def register_routes(app: FastAPI, settings: Settings) -> None:
     """The core API always; the engagement and vendor portal routes only
-    when ENABLE_VENDOR_PORTAL is true (otherwise they answer 404)."""
-    app.include_router(router, prefix="/api/v1")
+    when ENABLE_VENDOR_PORTAL is true (otherwise they answer 404). Every
+    route needs a verified access token (app/auth.py) except the public
+    health check and the portal."""
+    app.include_router(public_router, prefix="/api/v1")
+    app.include_router(router, prefix="/api/v1", dependencies=SIGNED_IN)
     if settings.enable_vendor_portal:
-        app.include_router(engagements_router, prefix="/api/v1")
+        app.include_router(
+            engagements.client_router, prefix="/api/v1", dependencies=SIGNED_IN
+        )
+        app.include_router(engagements.portal_router, prefix="/api/v1")
 
 
 register_routes(app, settings)
@@ -158,7 +171,7 @@ register_routes(app, settings)
 setup_telemetry(app, engine, settings)
 
 
-@app.get("/")
+@app.get("/", dependencies=SIGNED_IN)
 async def root():
     return {
         "name":    "Vendor Risk Platform",

@@ -1,0 +1,180 @@
+# backend/app/auth.py
+"""
+Who is calling: Keycloak access tokens checked in the API (ADR 0008)
+======================================================================
+
+Every API route depends on get_principal, except /health and the vendor
+portal (ADR 0005), whose invite token is its own credential. The token
+arrives as `Authorization: Bearer <jwt>` and must:
+
+    - be signed with RS256 by a key in Keycloak's JWKS (OIDC_JWKS_URL);
+      keys are cached, and an unknown kid fetches the set again, at most
+      once per JWKS_REFRESH_COOLDOWN seconds, so rotation needs no restart;
+    - carry exactly OIDC_ISSUER as iss and include OIDC_AUDIENCE in aud;
+    - not be expired (exp, with LEEWAY_SECONDS for clock skew) and be an
+      access token (typ "Bearer"), not an ID or refresh token;
+    - carry sub and an org_id that is a UUID.
+
+Anything else is a 401 with `WWW-Authenticate: Bearer` and the same body,
+so a caller learns nothing about why; the reason is logged, never the
+token. If the JWKS can't be fetched the answer is 503, not 401: the token
+may be fine, and the browser shouldn't throw away a good session.
+
+org_id comes only from the token. Keycloak lets only an admin set the
+attribute behind it (ADR 0006).
+"""
+
+import asyncio
+import uuid
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Annotated, Any
+
+import jwt
+import structlog
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from app.log import get_logger
+from app.settings import settings
+
+log = get_logger(__name__)
+
+ALGORITHMS = ["RS256"]  # Keycloak's default; never "none" or HS*
+LEEWAY_SECONDS = 30
+JWKS_CACHE_SECONDS = 300
+JWKS_REFRESH_COOLDOWN = 30  # an unknown kid refetches at most this often
+JWKS_TIMEOUT_SECONDS = 5
+ACCESS_TOKEN_TYPE = "Bearer"  # Keycloak's typ claim on access tokens
+
+# The roles VendorIQ knows (ADR 0006). Keycloak's own default roles
+# (default-roles-vendoriq, offline_access, uma_authorization) are dropped.
+VENDORIQ_ROLES = frozenset(
+    {
+        "org_admin",
+        "risk_manager",
+        "analyst",
+        "approver",
+        "viewer",
+        "auditor",
+        "vendor_contact",
+    }
+)
+
+
+@dataclass(frozen=True)
+class Principal:
+    user_id: str
+    org_id: str
+    roles: frozenset[str]
+
+
+class _Unauthorized(Exception):
+    """Internal: why a token was refused (logged, never sent)."""
+
+
+def _unauthorized() -> HTTPException:
+    return HTTPException(
+        status_code=401,
+        detail="Not authenticated",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+@lru_cache
+def jwks_client() -> jwt.PyJWKClient:
+    """One cached JWKS client per process (keys, kid lookups, cooldown)."""
+    return jwt.PyJWKClient(
+        settings.oidc_jwks_url,
+        cache_jwk_set=True,
+        lifespan=JWKS_CACHE_SECONDS,
+        cooldown_duration=JWKS_REFRESH_COOLDOWN,
+        timeout=JWKS_TIMEOUT_SECONDS,
+    )
+
+
+def _signing_key(token: str) -> Any:
+    try:
+        return jwks_client().get_signing_key_from_jwt(token).key
+    except jwt.PyJWKClientConnectionError:
+        raise  # Keycloak unreachable: 503, handled by the caller
+    except (jwt.PyJWKClientError, jwt.DecodeError) as e:
+        # No kid, an unknown kid even after a refresh, or a header that
+        # isn't a JWT at all
+        raise _Unauthorized(f"signing key: {e}") from None
+
+
+def _org_id(claims: dict[str, Any]) -> str:
+    raw = claims.get("org_id")
+    if not isinstance(raw, str):
+        raise _Unauthorized("org_id missing")
+    try:
+        return str(uuid.UUID(raw))
+    except ValueError:
+        raise _Unauthorized("org_id malformed") from None
+
+
+def verify_token(token: str) -> Principal:
+    """The principal behind an access token, or _Unauthorized (sync: the
+    JWKS fetch blocks, so get_principal runs this in a thread)."""
+    key = _signing_key(token)
+    try:
+        claims = jwt.decode(
+            token,
+            key,
+            algorithms=ALGORITHMS,
+            audience=settings.oidc_audience,
+            issuer=settings.oidc_issuer,
+            leeway=LEEWAY_SECONDS,
+            options={"require": ["exp", "iat", "iss", "aud", "sub"]},
+        )
+    except jwt.InvalidTokenError as e:
+        raise _Unauthorized(f"{type(e).__name__}: {e}") from None
+    if claims.get("typ") != ACCESS_TOKEN_TYPE:
+        raise _Unauthorized("not an access token")
+    sub = claims.get("sub")
+    if not isinstance(sub, str) or not sub:
+        raise _Unauthorized("sub malformed")
+    roles = claims.get("roles")
+    known = (
+        frozenset(r for r in roles if isinstance(r, str)) & VENDORIQ_ROLES
+        if isinstance(roles, list)
+        else frozenset()
+    )
+    return Principal(user_id=sub, org_id=_org_id(claims), roles=known)
+
+
+# auto_error=False: a missing header gets our 401 (FastAPI's is a 403)
+_bearer = HTTPBearer(auto_error=False, description="Keycloak access token")
+
+
+async def get_principal(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> Principal:
+    """The verified caller, or 401. See the module docstring."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        log.info("auth.refused", reason="no bearer token")
+        raise _unauthorized()
+    try:
+        principal = await asyncio.to_thread(verify_token, credentials.credentials)
+    except _Unauthorized as e:
+        log.info("auth.refused", reason=str(e))
+        raise _unauthorized() from None
+    except jwt.PyJWKClientConnectionError as e:
+        log.warning("auth.jwks_unavailable", error=str(e))
+        raise HTTPException(
+            status_code=503, detail="Sign-in is unavailable; try again shortly"
+        ) from None
+    structlog.contextvars.bind_contextvars(org_id=principal.org_id)
+    return principal
+
+
+CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+
+def current_org_id(principal: CurrentPrincipal) -> str:
+    """The caller's org, from the verified token only."""
+    return principal.org_id
+
+
+OrgId = Annotated[str, Depends(current_org_id)]

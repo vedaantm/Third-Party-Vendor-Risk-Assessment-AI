@@ -13,6 +13,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from auth_tokens import ORG, OTHER_ORG, bearer
 from conftest import make_sessionmaker
 from sqlalchemy import select
 
@@ -25,7 +26,6 @@ from app.settings import settings
 
 app = main_api.app
 
-OTHER_ORG = "00000000-0000-0000-0000-00000000bbbb"
 PDF = b"%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n"
 BODY = {"vendor_name": "Okta", "company_name": "Acme Manufacturing Corp"}
 
@@ -79,7 +79,26 @@ def parse_calls(monkeypatch):
     return calls
 
 
+# The org of the signed-in client making the engagement calls
+caller = {"org_id": ORG}
+
+
+@pytest.fixture(autouse=True)
+def _caller_is_our_org():
+    caller["org_id"] = ORG
+    yield
+    caller["org_id"] = ORG
+
+
 def call(method, url, **kwargs):
+    """
+    Client routes go out signed in as `caller`'s org. Portal routes, and any
+    call that passes its own headers, carry only the headers given: the
+    portal must work with nothing but the invite header.
+    """
+    if "headers" not in kwargs and not url.startswith("/api/v1/portal"):
+        kwargs["headers"] = bearer(org_id=caller["org_id"])
+
     async def go():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(
@@ -115,7 +134,8 @@ def upload(token, data=PDF, *, filename="soc2.pdf", content_type="application/pd
 
 
 def as_other_org():
-    app.dependency_overrides[engagements.current_org_id] = lambda: OTHER_ORG
+    """From here on, client calls carry a token for another tenant."""
+    caller["org_id"] = OTHER_ORG
 
 
 def rows(Session, model):
@@ -152,7 +172,7 @@ def test_create_returns_invite_once_and_stores_only_the_hash(Session):
     assert "invite_token_hash" not in created
 
     [eng] = rows(Session, VendorEngagement)
-    assert eng.org_id == str(settings.default_org_id)
+    assert eng.org_id == ORG
     assert eng.invite_token_hash == hashlib.sha256(token.encode()).hexdigest()
     assert token not in eng.invite_token_hash
     expires = eng.invite_expires_at.replace(tzinfo=UTC)
@@ -313,7 +333,7 @@ def test_valid_upload_stores_file_and_queues_parser(Session, storage, parse_call
     assert body["parse_status"] == "pending"
 
     [doc] = rows(Session, VendorDocument)
-    assert doc.org_id == str(settings.default_org_id)
+    assert doc.org_id == ORG
     assert doc.engagement_id == created["id"]
     assert doc.storage_key == f"{doc.org_id}/{created['id']}/{doc.id}.pdf"
     assert "SOC" not in doc.storage_key
@@ -577,9 +597,38 @@ def test_other_org_cannot_see_engagements_or_documents(Session, storage):
     assert (
         call("POST", f"/api/v1/engagements/{created['id']}/invite").status_code == 404
     )
-    assert portal(created["invite_token"]).status_code == 404
-    assert upload(created["invite_token"], PDF + b"other").status_code == 404
     assert len(rows(Session, VendorDocument)) == 1
+    # The invite still works for the vendor: it isn't tied to a signed-in org
+    assert portal(created["invite_token"]).status_code == 200
+
+
+def test_portal_works_with_only_the_invite_header(Session, storage):
+    """No access token: the invite opens the portal, uploads land in the
+    engagement's org, and the token's org would make no difference."""
+    created = create()
+    as_other_org()  # proves nothing below reads the signed-in caller's org
+
+    view = portal(created["invite_token"])
+    assert view.status_code == 200 and view.json()["vendor_name"] == "Okta"
+    assert upload(created["invite_token"]).status_code == 201
+    [doc] = rows(Session, VendorDocument)
+    assert doc.org_id == ORG
+    assert doc.storage_key.startswith(f"{ORG}/{created['id']}/")
+
+
+def test_portal_ignores_an_access_token(Session, storage):
+    """A bearer token is not an invite: the portal refuses it (404), and a
+    signed-in client can't use it to read an engagement."""
+    created = create()
+    assert call("GET", "/api/v1/portal", headers=bearer()).status_code == 404
+    response = call(
+        "POST",
+        "/api/v1/portal/documents",
+        files={"file": ("soc2.pdf", PDF, "application/pdf")},
+        headers=bearer(),
+    )
+    assert response.status_code == 404
+    assert portal(created["invite_token"]).status_code == 200
 
 
 def test_document_from_another_org_is_not_listed(Session, storage):
@@ -611,7 +660,8 @@ def test_document_from_another_org_is_not_listed(Session, storage):
 
 
 def test_engagement_from_another_org_returns_404(Session):
-    """An engagement planted under another org is invisible to this org."""
+    """An engagement planted under another org is invisible to this org's
+    users; its invite opens only that engagement, with that org's data."""
 
     async def plant():
         async with Session() as session:
@@ -630,7 +680,10 @@ def test_engagement_from_another_org_returns_404(Session):
 
     assert call("GET", f"/api/v1/engagements/{other_id}").status_code == 404
     assert call("GET", "/api/v1/engagements").json() == []
-    assert portal("other-token").status_code == 404
+    view = portal("other-token")
+    assert view.status_code == 200
+    assert view.json()["company_name"] == "Other Co"
+    assert view.json()["documents"] == []
 
 
 # ── Invite expiry chosen by the client ────────────────────

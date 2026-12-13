@@ -68,7 +68,8 @@ from app.services.cache import (
     set_cert_cache_redis,
 )
 
-router = APIRouter()
+router = APIRouter()          # registered behind get_principal (main_api)
+public_router = APIRouter()   # no sign-in: health checks only
 log = get_logger(__name__)
 
 
@@ -891,7 +892,7 @@ async def rag_stats():
 
 # ─── GET /health (enhanced) ───────────────────────────────────────────────────
 
-@router.get("/health")
+@public_router.get("/health")
 async def health(db: AsyncSession = Depends(get_db)):
     """
     Enhanced health check including Redis and database status.
