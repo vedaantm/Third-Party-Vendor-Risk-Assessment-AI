@@ -22,6 +22,7 @@ configure_logging(settings.log_level, settings.log_format)
 from app.api.engagements import router as engagements_router
 from app.api.routes import router
 from app.db.database import engine
+from app.telemetry import setup_telemetry, shutdown_telemetry
 
 log = get_logger(__name__)
 
@@ -36,6 +37,7 @@ async def lifespan(app: FastAPI):
     yield
     # Cleanup on shutdown
     await engine.dispose()
+    shutdown_telemetry()   # send the last spans and metrics
 
 
 app = FastAPI(
@@ -124,6 +126,9 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 # Register routes
 app.include_router(router, prefix="/api/v1")
 app.include_router(engagements_router, prefix="/api/v1")
+
+# OpenTelemetry traces and metrics; a no-op unless OTEL_ENABLED=true
+setup_telemetry(app, engine, settings)
 
 
 @app.get("/")

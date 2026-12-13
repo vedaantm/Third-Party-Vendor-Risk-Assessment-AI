@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { EvaluationReport } from "../api/types";
-import { ROUTER_FUTURE } from "../routerFuture";
 import { json, mockFetch, on } from "../test/fetchMock";
 import { evaluationReport } from "../test/fixtures";
 import ReportPage from "./ReportPage";
@@ -12,7 +11,7 @@ function renderReport(report: EvaluationReport | Response) {
       report instanceof Response ? report : json(200, report)),
   );
   render(
-    <MemoryRouter future={ROUTER_FUTURE} initialEntries={["/evaluations/eval-1a2b3c4d/report"]}>
+    <MemoryRouter initialEntries={["/evaluations/eval-1a2b3c4d/report"]}>
       <Routes>
         <Route path="/evaluations/:evaluationId/report" element={<ReportPage />} />
       </Routes>

@@ -68,6 +68,10 @@ TEST_ENV = {
     "MAX_UPLOAD_BYTES": "1048576",                # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",
     "DEFAULT_ORG_ID": "00000000-0000-0000-0000-00000000aaaa",
+    "OTEL_ENABLED": "false",                      # tests never export telemetry
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
+    "OTEL_SERVICE_NAME": "vendoriq-backend",
+    "OTEL_ENVIRONMENT": "test",
 }
 os.environ.update(TEST_ENV)
 

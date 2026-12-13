@@ -34,7 +34,8 @@ def search_web(query: str) -> str:
             snippet_tag = result.find("a", class_="result__snippet")
             if not a:
                 continue
-            href = a.get("href", "")
+            href = a.get("href")
+            href = href if isinstance(href, str) else ""
             if "uddg=" in href:
                 params = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
                 real = params.get("uddg", [""])[0]

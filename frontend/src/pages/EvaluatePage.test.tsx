@@ -3,11 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { json, mockFetch, on } from "../test/fetchMock";
 import EvaluatePage from "./EvaluatePage";
-import { ROUTER_FUTURE } from "../routerFuture";
 
 function renderPage() {
   render(
-    <MemoryRouter future={ROUTER_FUTURE} initialEntries={["/"]}>
+    <MemoryRouter initialEntries={["/"]}>
       <Routes>
         <Route path="/" element={<EvaluatePage />} />
         <Route path="/jobs/:jobId" element={<p>job page</p>} />
