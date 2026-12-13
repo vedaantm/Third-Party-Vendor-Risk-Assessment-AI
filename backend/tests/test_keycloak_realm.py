@@ -16,6 +16,11 @@ import yaml
 REPO = pathlib.Path(__file__).resolve().parents[2]
 REALM_FILE = REPO / "infra" / "keycloak" / "realm" / "vendoriq-realm.json"
 
+# A release (26.8.1) or a rebuild of one (26.8.2-4), always pinned by digest.
+KEYCLOAK_IMAGE = re.compile(
+    r"quay\.io/keycloak/keycloak:\d+\.\d+\.\d+(-\d+)?@sha256:[0-9a-f]{64}"
+)
+
 PLAN_ROLES = {
     "org_admin",
     "risk_manager",
@@ -132,13 +137,34 @@ def test_realm_hardening(realm):
 def test_compose_runs_a_pinned_keycloak_on_localhost_only():
     compose = yaml.safe_load((REPO / "docker-compose.yml").read_text(encoding="utf-8"))
     kc = compose["services"]["keycloak"]
-    assert re.fullmatch(
-        r"quay\.io/keycloak/keycloak:[\d.]+@sha256:[0-9a-f]{64}", kc["image"]
-    )
+    assert KEYCLOAK_IMAGE.fullmatch(kc["image"])
     assert kc["ports"] == ["127.0.0.1:8080:8080"]
     assert "--import-realm" in kc["command"]
     assert "./infra/keycloak/realm:/opt/keycloak/data/import:ro" in kc["volumes"]
     assert kc["environment"]["KC_HOSTNAME"] == "http://localhost:8080"
+
+
+DIGEST = "@sha256:" + "a" * 64
+
+
+@pytest.mark.parametrize("tag", ["26.8.1", "26.8.2-4"])
+def test_image_pattern_accepts_releases_and_rebuilds(tag):
+    assert KEYCLOAK_IMAGE.fullmatch(f"quay.io/keycloak/keycloak:{tag}{DIGEST}")
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        "quay.io/keycloak/keycloak:26.8.1",  # no digest
+        f"quay.io/keycloak/keycloak:latest{DIGEST}",
+        f"quay.io/keycloak/keycloak:nightly{DIGEST}",
+        f"quay.io/keycloak/keycloak:26.8{DIGEST}",
+        f"quay.io/keycloak/keycloak:26.8.2-rc1{DIGEST}",
+        f"docker.io/keycloak/keycloak:26.8.1{DIGEST}",
+    ],
+)
+def test_image_pattern_rejects_unpinned_or_unknown_tags(image):
+    assert not KEYCLOAK_IMAGE.fullmatch(image)
 
 
 def test_seed_script_takes_passwords_from_the_environment():
