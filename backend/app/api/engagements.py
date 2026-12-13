@@ -222,9 +222,21 @@ async def _documents(
     return list(result.scalars())
 
 
+def _uuid_or_404(raw: str) -> str:
+    """
+    The id in canonical form, or 404. Ids are native uuid on Postgres, where
+    a malformed one fails in the driver (a 500) instead of matching nothing.
+    """
+    try:
+        return str(uuid.UUID(raw))
+    except ValueError:
+        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
+
+
 async def _engagement_or_404(
     db: AsyncSession, org_id: str, engagement_id: str
 ) -> VendorEngagement:
+    engagement_id = _uuid_or_404(engagement_id)
     result = await db.execute(
         select(VendorEngagement).where(
             VendorEngagement.org_id == org_id, VendorEngagement.id == engagement_id

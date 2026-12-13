@@ -33,9 +33,17 @@ BODY = {"vendor_name": "Okta", "company_name": "Acme Manufacturing Corp"}
 # ── Fixtures ──────────────────────────────────────────────
 
 
+@pytest.fixture(params=["sqlite", "postgres"])
+def database_url(request, db_url):
+    """Every test runs on SQLite, and on Postgres when TEST_POSTGRES_URL is set."""
+    if request.param == "sqlite":
+        return db_url
+    return request.getfixturevalue("postgres_url")
+
+
 @pytest.fixture
-def Session(db_url):
-    engine, Session = asyncio.run(make_sessionmaker(db_url))
+def Session(database_url):
+    engine, Session = asyncio.run(make_sessionmaker(database_url))
 
     async def override_get_db():
         async with Session() as session:
@@ -188,6 +196,30 @@ def test_list_and_detail_never_expose_tokens(Session, storage):
     assert item["id"] == created["id"]
     assert [d["parse_status"] for d in item["documents"]] == ["pending"]
     assert detail.json()["documents"][0]["filename"] == "soc2.pdf"
+
+
+@pytest.mark.parametrize(
+    "engagement_id",
+    ["abc", "1", "' OR 1=1 --", "00000000-0000-0000-0000-00000000000g", "x" * 300],
+)
+def test_malformed_engagement_id_is_404_not_500(Session, engagement_id):
+    """
+    The ids are native uuid on Postgres, where a malformed one used to raise
+    in the driver and give 500 (review finding m1). It's a 404 like any id
+    that doesn't exist, and nothing reaches the database.
+    """
+    create()
+    assert call("GET", f"/api/v1/engagements/{engagement_id}").status_code == 404
+    url = f"/api/v1/engagements/{engagement_id}/invite"
+    assert call("POST", url).status_code == 404
+
+
+def test_engagement_id_in_another_uuid_spelling_is_found(Session):
+    created = create()
+    for spelling in (created["id"].upper(), created["id"].replace("-", "")):
+        response = call("GET", f"/api/v1/engagements/{spelling}")
+        assert response.status_code == 200
+        assert response.json()["id"] == created["id"]
 
 
 def test_detail_unknown_engagement_404(Session):
