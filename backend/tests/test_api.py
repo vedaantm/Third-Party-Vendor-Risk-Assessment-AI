@@ -19,7 +19,7 @@ import pytest
 from sqlalchemy import select
 
 import main_api
-from auth_tokens import bearer
+from auth_tokens import ORG, OTHER_ORG, bearer
 from app.api import routes
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
@@ -43,6 +43,18 @@ EVALUATE_BODY = {"vendor_name": "Okta", "client_profile": CLIENT_PROFILE}
 
 @pytest.fixture
 def Session(db_url, monkeypatch):
+    yield from _session(db_url, monkeypatch)
+
+
+@pytest.fixture(params=["sqlite", "postgres"])
+def AnySession(request, db_url, monkeypatch):
+    """Session on SQLite, and on Postgres when TEST_POSTGRES_URL is set
+    (make test-postgres): the org filter compares a native uuid column there."""
+    url = db_url if request.param == "sqlite" else request.getfixturevalue("postgres_url")
+    yield from _session(url, monkeypatch)
+
+
+def _session(db_url, monkeypatch):
     engine, Session = asyncio.run(make_sessionmaker(db_url))
 
     async def override_get_db():
@@ -160,16 +172,17 @@ def test_evaluate_returns_202_creates_pending_job_and_queues_pipeline(Session, p
     resp = call("POST", "/api/v1/evaluate", json=EVALUATE_BODY)
     assert resp.status_code == 202
     body = resp.json()
-    assert body["job_id"].startswith("job-") and body["evaluation_id"].startswith("eval-")
     assert body["status"] == "pending"
     assert body["poll_url"] == f"/api/v1/jobs/{body['job_id']}"
 
     [job] = fetch(Session, Job, job_id=body["job_id"])
     assert (job.status, job.progress, job.vendor_name) == ("pending", 0, "Okta")
+    assert job.org_id == ORG                                # from the token
 
     [queued] = pipeline_calls
     assert queued["job_id"] == body["job_id"]
     assert queued["evaluation_id"] == body["evaluation_id"]
+    assert queued["org_id"] == ORG
     assert queued["client_profile"] == CLIENT_PROFILE
     assert queued["weights"]["financial"] == 0.30          # defaults applied
 
@@ -319,7 +332,7 @@ def test_standard_validation_errors_keep_fastapi_shape(Session):
 # ── GET /jobs/{id} and /jobs ──────────────────────────────
 
 def test_job_status_pending_has_no_result(Session):
-    add_rows(Session, Job(job_id="job-1", vendor_name="Okta", status="running",
+    add_rows(Session, Job(org_id=ORG, job_id="job-1", vendor_name="Okta", status="running",
                           current_step="Running financial analysis agent...", progress=40))
     body = call("GET", "/api/v1/jobs/job-1").json()
     assert (body["status"], body["progress"]) == ("running", 40)
@@ -327,13 +340,13 @@ def test_job_status_pending_has_no_result(Session):
 
 
 def test_job_status_complete_includes_result(Session):
-    add_rows(Session, Job(job_id="job-2", vendor_name="Okta", status="complete",
+    add_rows(Session, Job(org_id=ORG, job_id="job-2", vendor_name="Okta", status="complete",
                           progress=100, result={"recommendation": "REVIEW"}))
     assert call("GET", "/api/v1/jobs/job-2").json()["result"] == {"recommendation": "REVIEW"}
 
 
 def test_job_status_failed_includes_error(Session):
-    add_rows(Session, Job(job_id="job-3", vendor_name="Okta", status="failed",
+    add_rows(Session, Job(org_id=ORG, job_id="job-3", vendor_name="Okta", status="failed",
                           error="RuntimeError: boom"))
     body = call("GET", "/api/v1/jobs/job-3").json()
     assert body["error"] == "RuntimeError: boom" and "result" not in body
@@ -344,7 +357,7 @@ def test_job_status_unknown_is_404(Session):
 
 
 def test_list_jobs_newest_first_with_limit(Session):
-    add_rows(Session, *[Job(job_id=f"job-{i}", vendor_name=f"V{i}", created_at=ts(10 - i))
+    add_rows(Session, *[Job(org_id=ORG, job_id=f"job-{i}", vendor_name=f"V{i}", created_at=ts(10 - i))
                         for i in range(5)])
     jobs = call("GET", "/api/v1/jobs", params={"limit": 3}).json()["jobs"]
     assert [j["job_id"] for j in jobs] == ["job-4", "job-3", "job-2"]
@@ -360,9 +373,9 @@ def test_list_endpoints_bound_limit(Session, path, limit, status):
 
 # ── /evaluations ──────────────────────────────────────────
 
-def evaluation(eval_id, minutes_ago, **extra):
+def evaluation(eval_id, minutes_ago, org_id=ORG, **extra):
     return Evaluation(
-        evaluation_id=eval_id, vendor_name="Okta", company_name="Acme",
+        org_id=org_id, evaluation_id=eval_id, vendor_name="Okta", company_name="Acme",
         financial_score=80, compliance_score=70, composite_score=75, risk_score=74,
         fit_score=72, confidence=0.9, recommendation="REVIEW", red_flags=["[X] y"],
         final_explanation="summary", weights={"financial": 0.3},
@@ -402,6 +415,89 @@ def test_report_includes_agent_breakdown_and_not_run(Session):
 
 def test_report_404(Session):
     assert call("GET", "/api/v1/evaluations/eval-missing/report").status_code == 404
+
+
+# ── Tenant isolation (Phase 1 item 5) ─────────────────────
+# Every row belongs to one org, taken from the token. Another org's record is
+# 404 with the same body as one that doesn't exist, so a probe can't tell them
+# apart; lists show only the caller's org.
+
+def as_other_org():
+    return {"headers": bearer(org_id=OTHER_ORG)}
+
+
+@pytest.fixture
+def two_orgs(AnySession):
+    Session = AnySession
+    add_rows(Session,
+             Job(org_id=ORG, job_id="job-ours", vendor_name="Okta", status="complete",
+                 progress=100, result={"recommendation": "REVIEW"}, created_at=ts(5)),
+             Job(org_id=OTHER_ORG, job_id="job-theirs", vendor_name="Globex",
+                 status="running", created_at=ts(1)),
+             evaluation("eval-ours", 5),
+             evaluation("eval-theirs", 1, org_id=OTHER_ORG))
+
+
+@pytest.mark.parametrize("path", [
+    "/api/v1/jobs/job-ours",
+    "/api/v1/evaluations/eval-ours",
+    "/api/v1/evaluations/eval-ours/report",
+])
+def test_another_orgs_record_is_404_like_a_missing_one(two_orgs, path):
+    assert call("GET", path).status_code == 200                  # the owner sees it
+    theirs = call("GET", path, **as_other_org())
+    missing = call("GET", path.replace("-ours", "-missing"), **as_other_org())
+    assert theirs.status_code == missing.status_code == 404
+    assert theirs.json() == missing.json()
+
+
+@pytest.mark.parametrize("path, key, id_key, ours, theirs", [
+    ("/api/v1/jobs", "jobs", "job_id", "job-ours", "job-theirs"),
+    ("/api/v1/evaluations", "evaluations", "evaluation_id", "eval-ours", "eval-theirs"),
+])
+def test_lists_show_only_the_callers_org(two_orgs, path, key, id_key, ours, theirs):
+    # The other org's row is newer, so an unscoped list would put it first
+    assert [r[id_key] for r in call("GET", path).json()[key]] == [ours]
+    assert [r[id_key] for r in call("GET", path, **as_other_org()).json()[key]] == [theirs]
+
+
+def test_an_org_with_no_rows_sees_empty_lists(two_orgs):
+    third = {"headers": bearer(org_id="0c000000-0000-4000-8000-00000000000c")}
+    assert call("GET", "/api/v1/jobs", **third).json() == {"jobs": []}
+    assert call("GET", "/api/v1/evaluations", **third).json() == {"evaluations": []}
+
+
+def test_a_job_started_by_one_org_is_404_to_another(AnySession):
+    job_id = call("POST", "/api/v1/evaluate", json=EVALUATE_BODY).json()["job_id"]
+    assert call("GET", f"/api/v1/jobs/{job_id}").status_code == 200
+    assert call("GET", f"/api/v1/jobs/{job_id}", **as_other_org()).status_code == 404
+
+
+def test_org_id_in_the_body_is_ignored(AnySession, pipeline_calls):
+    body = {**EVALUATE_BODY, "org_id": OTHER_ORG}
+    job_id = call("POST", "/api/v1/evaluate", json=body).json()["job_id"]
+    [job] = fetch(AnySession, Job, job_id=job_id)
+    assert job.org_id == ORG and pipeline_calls[0]["org_id"] == ORG
+
+
+def test_new_ids_are_random_uuids(Session):
+    import uuid
+    first = call("POST", "/api/v1/evaluate", json=EVALUATE_BODY).json()
+    second = call("POST", "/api/v1/evaluate", json=EVALUATE_BODY).json()
+    for body in (first, second):
+        for key in ("job_id", "evaluation_id"):
+            assert str(uuid.UUID(body[key])) == body[key]
+            assert uuid.UUID(body[key]).version == 4
+    assert first["job_id"] != second["job_id"]
+    assert first["evaluation_id"] != second["evaluation_id"]
+
+
+def test_rows_with_legacy_ids_still_resolve(Session):
+    # Rows from before the switch keep "job-…"/"eval-…" ids
+    add_rows(Session, Job(org_id=ORG, job_id="job-0123456789ab", vendor_name="Okta"),
+             evaluation("eval-01234567", 1))
+    assert call("GET", "/api/v1/jobs/job-0123456789ab").status_code == 200
+    assert call("GET", "/api/v1/evaluations/eval-01234567").status_code == 200
 
 
 # ── /companies/search ─────────────────────────────────────
@@ -466,7 +562,7 @@ def test_chroma_guard_allows_other_paths_and_production(tmp_path):
     "marks stale pending/running jobs as failed."
 ))
 def test_stale_running_jobs_are_failed_on_startup(Session, db_url, monkeypatch):
-    add_rows(Session, Job(job_id="job-stuck", vendor_name="Okta", status="running",
+    add_rows(Session, Job(org_id=ORG, job_id="job-stuck", vendor_name="Okta", status="running",
                           progress=54, created_at=ts(120), updated_at=ts(120)))
 
     async def restart():
@@ -539,10 +635,10 @@ def pipeline(Session, monkeypatch):
         monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
 
     def run(job_id="job-p", vendor="Okta", weights=None):
-        add_rows(Session, Job(job_id=job_id, vendor_name=vendor, status="pending"))
+        add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=vendor, status="pending"))
         asyncio.run(REAL_PIPELINE(
             job_id=job_id, vendor_name=vendor, client_profile=dict(CLIENT_PROFILE),
-            weights=weights or {}, evaluation_id=f"eval-{job_id}",
+            weights=weights or {}, evaluation_id=f"eval-{job_id}", org_id=ORG,
         ))
         [job] = fetch(Session, Job, job_id=job_id)
         return job
@@ -563,6 +659,7 @@ def test_pipeline_happy_path(pipeline):
 
     [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-p")
     assert (row.recommendation, row.financial_score) == ("APPROVE", 85.0)
+    assert row.org_id == ORG                    # the org that started the job
     assert pipeline.stored[0][0] == "eval-job-p"
 
 
@@ -622,7 +719,7 @@ def test_pipeline_binds_job_id_and_vendor_to_every_log_line(pipeline, log_lines)
     lines = [x for x in log_lines() if x["logger"].startswith("app.")]
     events = [x["event"] for x in lines]
     assert events[0] == "job.started" and "job.completed" in events
-    assert {(x.get("job_id"), x.get("vendor")) for x in lines} == {("job-log", "Okta")}
+    assert {(x.get("job_id"), x.get("vendor"), x.get("org_id")) for x in lines} == {("job-log", "Okta", ORG)}
 
     [done] = [x for x in lines if x["event"] == "job.completed"]
     assert (done["recommendation"], done["level"]) == ("APPROVE", "info")
@@ -632,7 +729,7 @@ def test_pipeline_job_context_is_unbound_afterwards(pipeline, log_lines):
     pipeline.run(job_id="job-after")
     get_logger("app.test").info("after")
     [after] = [x for x in log_lines() if x["event"] == "after"]
-    assert "job_id" not in after and "vendor" not in after
+    assert not {"job_id", "vendor", "org_id"} & set(after)
 
 
 def test_pipeline_failure_is_logged_with_traceback(pipeline, monkeypatch, log_lines):

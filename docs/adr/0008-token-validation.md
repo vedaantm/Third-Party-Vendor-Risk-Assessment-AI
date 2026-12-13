@@ -167,6 +167,7 @@ that the defaults, the compose file and the realm file agree.
 - Signing in is not yet authorization. Item 5 scopes `/evaluations` and
   `/jobs` by `org_id`; until then any signed-in user of any org can read
   them. Item 8 adds OpenFGA checks on top of roles.
+  *Update (item 5):* done; see ADR 0009.
 - Item 3 (tenant context, `SET LOCAL app.org_id`) can build on the
   `Principal` and the log binding added here.
 - ADR 0006 suggested removing `offline_access` from the realm's default

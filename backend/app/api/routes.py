@@ -48,6 +48,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, update
 
+from app.auth import OrgId
 from app.db.database import get_db, AsyncSessionLocal
 from app.log import get_logger
 from app.settings import settings
@@ -331,12 +332,13 @@ async def _run_evaluation_pipeline(
     client_profile: dict,
     weights:       dict,
     evaluation_id: str,
+    org_id:        str,
 ) -> None:
-    """Runs the pipeline with job_id and vendor bound to every log line."""
-    with structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name):
+    """Runs the pipeline with job_id, vendor and org_id bound to every log line."""
+    with structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name, org_id=org_id):
         log.info("job.started")
         await _run_pipeline_steps(job_id, vendor_name, client_profile,
-                                  weights, evaluation_id)
+                                  weights, evaluation_id, org_id)
 
 
 async def _run_pipeline_steps(
@@ -345,6 +347,7 @@ async def _run_pipeline_steps(
     client_profile: dict,
     weights:       dict,
     evaluation_id: str,
+    org_id:        str,
 ) -> None:
     """
     The full evaluation pipeline — now runs as a background task.
@@ -554,6 +557,7 @@ async def _run_pipeline_steps(
                 return r.get("score") if r else None
 
             eval_row = Evaluation(
+                org_id=            org_id,
                 evaluation_id=     evaluation_id,
                 vendor_name=       vendor_name,
                 company_name=      client_profile["company_name"],
@@ -639,6 +643,7 @@ async def _run_pipeline_steps(
 async def evaluate_vendor(
     request:          EvaluateRequest,
     background_tasks: BackgroundTasks,
+    org_id:           OrgId,
     db:               AsyncSession = Depends(get_db),
 ):
     """
@@ -658,9 +663,10 @@ async def evaluate_vendor(
     client_profile = request.client_profile.model_dump()
     weights        = request.weights
 
-    # Generate IDs
-    job_id        = f"job-{uuid.uuid4().hex[:12]}"
-    evaluation_id = f"eval-{uuid.uuid4().hex[:8]}"
+    # Random UUIDs: public ids must not be guessable (the org filter is the
+    # guard, this is defence in depth)
+    job_id        = str(uuid.uuid4())
+    evaluation_id = str(uuid.uuid4())
 
     # Create the job record immediately
     # This persists in PostgreSQL before the background task starts.
@@ -668,6 +674,7 @@ async def evaluate_vendor(
     # the job record survives and shows status "pending" or "running".
     new_job = Job(
         job_id       = job_id,
+        org_id       = org_id,
         vendor_name  = vendor_name,
         status       = "pending",
         current_step = "Queued — starting shortly",
@@ -685,6 +692,7 @@ async def evaluate_vendor(
         client_profile = client_profile,
         weights       = weights,
         evaluation_id = evaluation_id,
+        org_id        = org_id,
     )
 
     # Return 202 — the job ID is how the client tracks progress
@@ -706,10 +714,13 @@ async def evaluate_vendor(
 @router.get("/jobs/{job_id}")
 async def get_job_status(
     job_id: str,
+    org_id: OrgId,
     db:     AsyncSession = Depends(get_db),
 ):
     """
     Get the current status of an evaluation job.
+
+    Another org's job is 404, exactly like a job that doesn't exist.
 
     Poll this every 3 seconds from the frontend.
     When status == "complete", the full evaluation result is in response.result.
@@ -728,12 +739,12 @@ async def get_job_status(
         }
     """
     result = await db.execute(
-        select(Job).where(Job.job_id == job_id)
+        select(Job).where(Job.job_id == job_id, Job.org_id == org_id)
     )
     job = result.scalar_one_or_none()
 
     if not job:
-        raise HTTPException(status_code=404, detail=f"Job {job_id} not found")
+        raise HTTPException(status_code=404, detail="Job not found")
 
     if job.status == "complete":
         return job.to_complete_dict()
@@ -788,11 +799,14 @@ MAX_LIST_LIMIT = 100   # list endpoints return full rows; keep responses bounded
 
 @router.get("/evaluations")
 async def list_evaluations(
+    org_id: OrgId,
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db:    AsyncSession = Depends(get_db),
 ):
+    """The caller's org's evaluations, newest first."""
     result = await db.execute(
         select(Evaluation)
+        .where(Evaluation.org_id == org_id)
         .order_by(desc(Evaluation.created_at))
         .limit(limit)
     )
@@ -807,11 +821,13 @@ async def list_evaluations(
 @router.get("/evaluations/{evaluation_id}/report")
 async def get_evaluation_report(
     evaluation_id: str,
+    org_id:        OrgId,
     db:            AsyncSession = Depends(get_db),
 ):
     """Full structured report with per-agent reasoning and evidence."""
     result = await db.execute(
-        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id)
+        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id,
+                                 Evaluation.org_id == org_id)
     )
     row = result.scalar_one_or_none()
     if not row:
@@ -855,10 +871,12 @@ async def get_evaluation_report(
 # ─── GET /evaluations/{evaluation_id} ────────────────────────────────────────
 
 @router.get("/evaluations/{evaluation_id}")
-async def get_evaluation(evaluation_id: str, db: AsyncSession = Depends(get_db)):
-    """Returns one evaluation summary by ID."""
+async def get_evaluation(evaluation_id: str, org_id: OrgId,
+                         db: AsyncSession = Depends(get_db)):
+    """Returns one evaluation summary by ID; another org's is 404."""
     result = await db.execute(
-        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id)
+        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id,
+                                 Evaluation.org_id == org_id)
     )
     row = result.scalar_one_or_none()
     if not row:
@@ -870,12 +888,14 @@ async def get_evaluation(evaluation_id: str, db: AsyncSession = Depends(get_db))
 
 @router.get("/jobs")
 async def list_jobs(
+    org_id: OrgId,
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db: AsyncSession = Depends(get_db),
 ):
-    """List recent jobs — useful for debugging and the history dashboard."""
+    """The caller's org's recent jobs, newest first."""
     result = await db.execute(
-        select(Job).order_by(desc(Job.created_at)).limit(limit)
+        select(Job).where(Job.org_id == org_id)
+        .order_by(desc(Job.created_at)).limit(limit)
     )
     jobs = result.scalars().all()
     return {"jobs": [j.to_status_dict() for j in jobs]}
