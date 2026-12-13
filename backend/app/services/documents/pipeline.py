@@ -14,7 +14,12 @@ the LLM extract the facts, check them, and give it an evidence tier.
 Runs as a background task after the upload, with its own database session.
 The outcome is written to the document row (parse_status, kind, extracted,
 evidence_tier, parse_error). Failures are recorded there and logged, never
-raised: the upload request has already returned.
+raised: the upload request has already returned. A parse that runs past
+PARSE_TIMEOUT_SECONDS is stopped and recorded as failed.
+
+Parses are in-process background tasks (ADR 0005: one API process), so a
+restart loses the ones in flight. At startup, recover_stuck_documents()
+deals with what the last process left behind; main_api's lifespan runs it.
 """
 
 import asyncio
@@ -22,7 +27,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.db.database import AsyncSessionLocal
 from app.db.models import VendorDocument
@@ -36,6 +41,8 @@ from app.settings import settings
 log = get_logger(__name__)
 
 MAX_ERROR_CHARS = 500
+RETRY_HINT = "upload the same file again to retry"
+INTERRUPTED = f"parsing was interrupted by a server restart; {RETRY_HINT}"
 
 
 class ParseError(RuntimeError):
@@ -137,7 +144,19 @@ async def parse_document(document_id: str) -> None:
             await db.commit()
 
         data = await asyncio.to_thread(_read_file, storage_key)
-        outcome = await analyse(data, filename, _today())
+        timeout = settings.parse_timeout_seconds
+        try:
+            outcome = await asyncio.wait_for(
+                analyse(data, filename, _today()), timeout=timeout
+            )
+        except TimeoutError:
+            # The awaited steps stop here. A pypdf call already running in
+            # its thread can't be killed and finishes on its own; its result
+            # is dropped.
+            raise ParseError(
+                f"parsing took longer than {timeout} seconds and was stopped; "
+                + RETRY_HINT
+            ) from None
         await _set(
             document_id,
             parse_status="parsed",
@@ -171,3 +190,47 @@ async def parse_document(document_id: str) -> None:
             log.exception(
                 "documents.parse_failure_not_recorded", document_id=document_id
             )
+
+
+async def recover_stuck_documents() -> list[str]:
+    """
+    Run once at startup, before requests are served. Every document still
+    `parsing` was cut off mid-parse by the last process stopping, possibly by
+    whatever stopped it, so it is marked failed (the vendor retries by
+    uploading the same file again) rather than parsed again in a loop. Every
+    document still `pending` never started: those ids are returned so the
+    caller parses them now.
+    """
+    async with AsyncSessionLocal() as db:
+        rows = (
+            await db.execute(
+                select(VendorDocument.id, VendorDocument.parse_status).where(
+                    VendorDocument.parse_status.in_(("pending", "parsing"))
+                )
+            )
+        ).all()
+        interrupted = [doc_id for doc_id, status in rows if status == "parsing"]
+        waiting = [doc_id for doc_id, status in rows if status == "pending"]
+        if interrupted:
+            await db.execute(
+                update(VendorDocument)
+                .where(
+                    VendorDocument.id.in_(interrupted),
+                    VendorDocument.parse_status == "parsing",
+                )
+                .values(
+                    parse_status="failed", parse_error=INTERRUPTED, evidence_tier=None
+                )
+            )
+        await db.commit()
+    if rows:
+        log.warning(
+            "documents.recovered", interrupted=len(interrupted), requeued=len(waiting)
+        )
+    return waiting
+
+
+async def parse_all(document_ids: list[str]) -> None:
+    """Parse documents one after another (the startup requeue)."""
+    for document_id in document_ids:
+        await parse_document(document_id)

@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     # How long a vendor invite link works when the client doesn't choose,
     # in hours (default 7 days).
     invite_ttl_hours: int = Field(default=7 * 24, gt=0)
+    # A document parse (text, LLM extraction, checks) is stopped and
+    # recorded as failed after this many seconds.
+    parse_timeout_seconds: int = Field(default=300, gt=0)
     # The org every tenant row belongs to until Phase 1 reads org_id from
     # the verified token. Never taken from a request body.
     default_org_id: UUID = UUID("00000000-0000-0000-0000-000000000001")

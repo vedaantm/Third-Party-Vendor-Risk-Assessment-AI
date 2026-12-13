@@ -1128,3 +1128,149 @@ def test_parse_document_survives_a_database_outage(monkeypatch, fake_llm):
 
     monkeypatch.setattr(pipeline, "AsyncSessionLocal", Broken())
     asyncio.run(pipeline.parse_document("00000000-0000-0000-0000-000000000000"))
+
+
+# ── A parse that hangs, and documents left behind by a restart (m3) ───────
+
+
+def test_a_parse_that_takes_too_long_is_stopped_and_recorded(
+    Session, storage, monkeypatch
+):
+    async def hang(*args, **kwargs):
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(extraction, "extract", hang)
+    monkeypatch.setattr(settings, "parse_timeout_seconds", 0.05)
+    doc_id = add_document(Session, storage, pdf("soc2_type2_clean"))
+
+    started = datetime.now(UTC)
+    asyncio.run(pipeline.parse_document(doc_id))
+    assert (datetime.now(UTC) - started).total_seconds() < 5
+
+    doc = load(Session, doc_id)
+    assert doc.parse_status == "failed"
+    assert "took longer than" in doc.parse_error
+    assert "upload the same file again" in doc.parse_error
+    assert doc.evidence_tier is None
+
+
+def plant_documents(Session, statuses: list[str]) -> list[str]:
+    """One engagement with a document in each status; their ids in order."""
+
+    async def go():
+        async with Session() as db:
+            eng = VendorEngagement(
+                org_id=ORG,
+                vendor_name="Northwind",
+                company_name="Acme",
+                invite_token_hash="1" * 64,
+                invite_expires_at=datetime.now(UTC) + timedelta(days=1),
+            )
+            db.add(eng)
+            await db.flush()
+            docs = [
+                VendorDocument(
+                    org_id=ORG,
+                    engagement_id=eng.id,
+                    filename=f"{status}.pdf",
+                    content_type="application/pdf",
+                    size_bytes=1,
+                    sha256=f"{n:064x}",
+                    storage_key=f"{ORG}/{eng.id}/{n}.pdf",
+                    parse_status=status,
+                    parse_error="earlier error" if status == "failed" else None,
+                )
+                for n, status in enumerate(statuses)
+            ]
+            db.add_all(docs)
+            await db.commit()
+            return [d.id for d in docs]
+
+    return asyncio.run(go())
+
+
+def test_recovery_fails_interrupted_parses_and_requeues_unstarted_ones(Session):
+    ids = plant_documents(
+        Session, ["pending", "parsing", "parsed", "failed", "pending"]
+    )
+    pending_a, parsing, parsed, failed, pending_b = ids
+
+    requeue = asyncio.run(pipeline.recover_stuck_documents())
+
+    assert sorted(requeue) == sorted([pending_a, pending_b])
+    interrupted = load(Session, parsing)
+    assert interrupted.parse_status == "failed"
+    assert "interrupted" in interrupted.parse_error
+    assert "upload the same file again" in interrupted.parse_error
+    # Waiting documents stay pending for the requeued parse to pick up
+    assert load(Session, pending_a).parse_status == "pending"
+    # Finished documents are left alone
+    assert load(Session, parsed).parse_status == "parsed"
+    assert load(Session, failed).parse_error == "earlier error"
+
+
+def test_recovery_with_nothing_stuck_does_nothing(Session):
+    plant_documents(Session, ["parsed", "failed"])
+    assert asyncio.run(pipeline.recover_stuck_documents()) == []
+
+
+def test_requeued_documents_are_parsed_one_after_another(monkeypatch):
+    order = []
+
+    async def parse(document_id):
+        order.append(("start", document_id))
+        await asyncio.sleep(0)
+        order.append(("end", document_id))
+
+    monkeypatch.setattr(pipeline, "parse_document", parse)
+    asyncio.run(pipeline.parse_all(["a", "b"]))
+    assert order == [("start", "a"), ("end", "a"), ("start", "b"), ("end", "b")]
+
+
+def _run_lifespan(monkeypatch, *, enabled: bool, recover):
+    import main_api
+
+    parsed: list[list[str]] = []
+
+    async def parse_all(ids):
+        parsed.append(list(ids))
+
+    monkeypatch.setattr(main_api.settings, "enable_vendor_portal", enabled)
+    monkeypatch.setattr(pipeline, "recover_stuck_documents", recover)
+    monkeypatch.setattr(pipeline, "parse_all", parse_all)
+    monkeypatch.setattr(main_api, "shutdown_telemetry", lambda: None)
+
+    async def go():
+        async with main_api.lifespan(main_api.app):
+            for _ in range(5):
+                await asyncio.sleep(0)  # let the recovery task run
+
+    asyncio.run(go())
+    return parsed
+
+
+def test_startup_requeues_what_recovery_found(monkeypatch):
+    async def recover():
+        return ["doc-1", "doc-2"]
+
+    assert _run_lifespan(monkeypatch, enabled=True, recover=recover) == [
+        ["doc-1", "doc-2"]
+    ]
+
+
+def test_startup_skips_recovery_when_the_portal_is_off(monkeypatch):
+    called = []
+
+    async def recover():
+        called.append(True)
+        return ["doc-1"]
+
+    assert _run_lifespan(monkeypatch, enabled=False, recover=recover) == []
+    assert called == []
+
+
+def test_a_recovery_error_does_not_stop_startup(monkeypatch):
+    async def recover():
+        raise RuntimeError("no such table: vendor_documents")
+
+    assert _run_lifespan(monkeypatch, enabled=True, recover=recover) == []

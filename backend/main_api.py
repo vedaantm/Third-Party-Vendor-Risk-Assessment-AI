@@ -1,5 +1,7 @@
 # backend/main_api.py
 
+import asyncio
+import contextlib
 import math
 import re
 import time
@@ -22,6 +24,7 @@ configure_logging(settings.log_level, settings.log_format)
 from app.api.engagements import router as engagements_router
 from app.api.routes import router
 from app.db.database import engine
+from app.services.documents import pipeline as document_pipeline
 from app.telemetry import setup_telemetry, shutdown_telemetry
 
 log = get_logger(__name__)
@@ -33,8 +36,26 @@ async def lifespan(app: FastAPI):
     The schema is managed by Alembic migrations (backend/migrations), not
     created here: run `uv run alembic upgrade head` (the Docker image does
     this before starting the API). See docs/adr/0001-schema-migrations.md.
+
+    With the vendor portal on, documents the last process left pending or
+    parsing are recovered first (app/services/documents/pipeline.py); a
+    failure there is logged and doesn't stop the API from starting.
     """
+    requeue: asyncio.Task | None = None
+    if settings.enable_vendor_portal:
+        try:
+            waiting = await document_pipeline.recover_stuck_documents()
+        except Exception:
+            log.exception("documents.recovery_failed")
+            waiting = []
+        if waiting:
+            requeue = asyncio.create_task(document_pipeline.parse_all(waiting))
     yield
+    if requeue is not None and not requeue.done():
+        # Shutting down mid-requeue: the next start recovers what's left
+        requeue.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await requeue
     # Cleanup on shutdown
     await engine.dispose()
     shutdown_telemetry()   # send the last spans and metrics

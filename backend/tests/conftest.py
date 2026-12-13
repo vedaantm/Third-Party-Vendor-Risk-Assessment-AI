@@ -73,6 +73,7 @@ TEST_ENV = {
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
     "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",
+    "PARSE_TIMEOUT_SECONDS": "30",
     "DEFAULT_ORG_ID": "00000000-0000-0000-0000-00000000aaaa",
     "ENABLE_VENDOR_PORTAL": "true",  # engagement tests need the routes
     "OTEL_ENABLED": "false",  # tests never export telemetry
