@@ -5,9 +5,11 @@ Database Models
 ===============
 
 Tables:
-    evaluations  — the final results of each vendor evaluation
-    cert_cache   — cached certification discovery results (7-day TTL)
+    evaluations  — the final results of each vendor evaluation (tenant-owned)
+    cert_cache   — cached certification discovery results (7-day TTL; shared,
+                   public data only)
     jobs         — async job tracking for the 2-minute evaluation pipeline
+                   (tenant-owned)
 
     Vendor document onboarding (ADR 0005), tenant-owned (org_id NOT NULL):
     vendor_engagements     — a client's invite to one vendor
@@ -40,12 +42,18 @@ from app.db.database import Base
 
 class Evaluation(Base):
     __tablename__ = "evaluations"
+    __table_args__ = (
+        Index("ix_evaluations_org_id_created_at", "org_id", "created_at"),
+    )
 
     # Primary key — random UUID so it's globally unique
     id: Mapped[str] = mapped_column(
         String, primary_key=True,
         default=lambda: str(uuid.uuid4())
     )
+
+    # The org that ran it: from the caller's verified token, never a request body
+    org_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
 
     # Who was evaluated and by whom
     vendor_name:   Mapped[str] = mapped_column(String(255), index=True)
@@ -156,11 +164,18 @@ class Job(Base):
     which maps to the loading steps displayed in the React frontend.
     """
     __tablename__ = "jobs"
+    __table_args__ = (
+        Index("ix_jobs_org_id_created_at", "org_id", "created_at"),
+    )
 
-    # Primary key — same format as evaluation_id for consistency
+    # Primary key. New ids are random UUIDs (unguessable); older rows keep
+    # their "job-<12 hex>" ids, so the column stays a string.
     job_id: Mapped[str] = mapped_column(
         String(50), primary_key=True
     )
+
+    # The org that started it: from the caller's verified token
+    org_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
 
     # What is being evaluated
     vendor_name: Mapped[str] = mapped_column(String(255), nullable=False)

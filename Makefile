@@ -88,8 +88,8 @@ db-up: ## Start only the local Postgres container (127.0.0.1:5432)
 LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:5432/vendoriq
 
 test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
-test-postgres: db-up ## Migration and engagement API tests against the local Postgres (needs Docker)
-	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py -q
+test-postgres: db-up ## Migration, engagement and tenant-isolation API tests against the local Postgres (needs Docker)
+	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py -q
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build

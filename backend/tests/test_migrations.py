@@ -24,7 +24,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 BASELINE_TABLES = {"cert_cache", "evaluations", "jobs"}
 ONBOARDING_TABLES = {"vendor_engagements", "vendor_documents", "questionnaire_answers"}
 TABLES = BASELINE_TABLES | ONBOARDING_TABLES
-HEAD = "0003"
+HEAD = "0004"
 
 
 def alembic_config(db_path: Path) -> Config:
@@ -61,9 +61,28 @@ def create_all(db_path: Path, tables: set[str] | None = None) -> None:
     engine.dispose()
 
 
+# Added to the baseline tables after 0001 (table -> columns); their indexes
+# are named ix_<table>_<column>_… and go with them.
+ADDED_AFTER_BASELINE = {"evaluations": {"org_id"}, "jobs": {"org_id"}}
+
+
+def legacy_metadata() -> sa.MetaData:
+    """The baseline tables as create_all made them: today's models minus later columns."""
+    md = sa.MetaData()
+    for name in sorted(BASELINE_TABLES):
+        table = Base.metadata.tables[name].to_metadata(md)
+        for column in ADDED_AFTER_BASELINE.get(name, ()):
+            table._columns.remove(table.c[column])
+            table.indexes = {i for i in table.indexes
+                             if not i.name.startswith(f"ix_{name}_{column}_")}
+    return md
+
+
 def create_legacy(db_path: Path) -> None:
     """What main_api's lifespan did before migrations: the baseline tables only."""
-    create_all(db_path, BASELINE_TABLES)
+    engine = sa.create_engine(f"sqlite:///{db_path.as_posix()}")
+    legacy_metadata().create_all(engine)
+    engine.dispose()
 
 
 def current_revision(db_path: Path) -> str | None:
@@ -183,7 +202,8 @@ def test_upgrade_refuses_a_create_all_database_without_changing_it(db):
 
 
 def test_stamped_create_all_database_upgrades_to_head_and_checks_clean(db):
-    # The existing Supabase path: stamped at 0001, then 0002 adds only the new tables
+    # The existing Supabase path: stamped at 0001, then later revisions add the
+    # new tables and, on the baseline tables, only the org_id columns (0004)
     create_legacy(db)
     cfg = alembic_config(db)
     command.stamp(cfg, "0001")
@@ -193,7 +213,10 @@ def test_stamped_create_all_database_upgrades_to_head_and_checks_clean(db):
     after = schema(db)
     assert current_revision(db) == HEAD
     assert set(after) == TABLES
-    assert {t: after[t] for t in BASELINE_TABLES} == before   # existing tables untouched
+    assert after["cert_cache"] == before["cert_cache"]          # shared table untouched
+    for t, added in ADDED_AFTER_BASELINE.items():
+        assert set(after[t]["columns"]) - set(before[t]["columns"]) == added
+        assert {c: after[t]["columns"][c] for c in before[t]["columns"]} == before[t]["columns"]
     command.check(cfg)
     command.upgrade(cfg, "head")   # already at head: a no-op, not an error
 
@@ -247,8 +270,88 @@ def test_0003_refuses_a_second_row_for_the_same_file(db):
     engine.dispose()
 
 
-@pytest.mark.parametrize("table", sorted(ONBOARDING_TABLES))
-def test_onboarding_tables_are_tenant_owned(db, table):
+# ── 0004: org_id on evaluations and jobs ──────────────────
+
+LEGACY_ROWS = [
+    ("INSERT INTO jobs (job_id, vendor_name, status, progress, created_at, updated_at)"
+     " VALUES ('job-0123456789ab', 'Okta', 'complete', 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"),
+    ("INSERT INTO evaluations (id, vendor_name, company_name, evaluation_id, created_at)"
+     " VALUES ('row-1', 'Okta', 'Acme', 'eval-01234567', CURRENT_TIMESTAMP)"),
+]
+
+
+def _org_ids(read_conn) -> dict:
+    from sqlalchemy.orm import Session
+
+    from app.db.models import Evaluation, Job
+    with Session(read_conn) as s:
+        return {"jobs": s.scalars(sa.select(Job.org_id)).all(),
+                "evaluations": s.scalars(sa.select(Evaluation.org_id)).all()}
+
+
+def test_0004_backfills_existing_rows_with_the_default_org(db):
+    from app.settings import settings
+    cfg = alembic_config(db)
+    command.upgrade(cfg, "0003")
+    engine = sa.create_engine(f"sqlite:///{db.as_posix()}")
+    with engine.begin() as conn:
+        for row in LEGACY_ROWS:
+            conn.execute(sa.text(row))
+    command.upgrade(cfg, "0004")
+    with engine.connect() as conn:
+        assert _org_ids(conn) == {"jobs": [str(settings.default_org_id)],
+                                  "evaluations": [str(settings.default_org_id)]}
+    engine.dispose()
+
+
+def test_0004_downgrades_and_keeps_the_rows(db):
+    cfg = alembic_config(db)
+    command.upgrade(cfg, "0003")
+    before = schema(db)
+    engine = sa.create_engine(f"sqlite:///{db.as_posix()}")
+    with engine.begin() as conn:
+        for row in LEGACY_ROWS:
+            conn.execute(sa.text(row))
+    command.upgrade(cfg, "0004")
+    command.downgrade(cfg, "0003")
+    assert schema(db) == before
+    with engine.connect() as conn:
+        assert conn.execute(sa.text("SELECT job_id FROM jobs")).scalars().all() == ["job-0123456789ab"]
+        assert conn.execute(sa.text("SELECT evaluation_id FROM evaluations")).scalars().all() == ["eval-01234567"]
+    engine.dispose()
+
+
+@pytest.mark.parametrize("table", ["evaluations", "jobs"])
+def test_0004_new_rows_need_an_org(db, table):
+    command.upgrade(alembic_config(db), "head")
+    engine = sa.create_engine(f"sqlite:///{db.as_posix()}")
+    row = next(r for r in LEGACY_ROWS if f"INTO {table} " in r)
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:
+        conn.execute(sa.text(row))
+    engine.dispose()
+
+
+def test_0004_postgres_sql_backfills_then_sets_not_null():
+    import io
+
+    from app.settings import settings
+    buffer = io.StringIO()
+    cfg = Config(str(BACKEND / "alembic.ini"), output_buffer=buffer)
+    cfg.attributes["skip_logging"] = True
+    cfg.cmd_opts = argparse.Namespace(x=["url=postgresql+asyncpg://nobody:x@127.0.0.1:1/none"])
+    command.upgrade(cfg, "0003:0004", sql=True)
+    sql = buffer.getvalue()
+    for table in ("evaluations", "jobs"):
+        add = sql.index(f"ALTER TABLE {table} ADD COLUMN org_id UUID")
+        # the uuid renders as 32 hex digits, which Postgres accepts as uuid input
+        fill = sql.index(f"UPDATE {table} SET org_id='{settings.default_org_id.hex}' WHERE {table}.org_id IS NULL")
+        not_null = sql.index(f"ALTER TABLE {table} ALTER COLUMN org_id SET NOT NULL")
+        assert add < fill < not_null
+        assert f"CREATE INDEX ix_{table}_org_id_created_at ON {table} (org_id, created_at)" in sql
+
+
+@pytest.mark.parametrize("table", sorted(ONBOARDING_TABLES | {"evaluations", "jobs"}))
+def test_tenant_tables_are_tenant_owned(db, table):
     command.upgrade(alembic_config(db), "head")
     t = schema(db)[table]
     assert t["columns"]["org_id"][1] is False                      # org_id NOT NULL
@@ -468,11 +571,26 @@ def test_postgres_migrated_schema_matches_create_all(pg_url):
 
 @requires_postgres
 def test_postgres_create_all_database_is_refused_then_stamped(pg_url):
-    baseline = [Base.metadata.tables[t] for t in sorted(BASELINE_TABLES)]
-    pg_run(pg_url, lambda conn: Base.metadata.create_all(conn, tables=baseline))   # what Supabase looked like
+    pg_run(pg_url, legacy_metadata().create_all)   # what Supabase looked like
     cfg = pg_config(pg_url)
     with pytest.raises(Exception, match="alembic stamp 0001"):
         command.upgrade(cfg, "head")
     command.stamp(cfg, "0001")
     command.upgrade(cfg, "head")
     command.check(cfg)
+
+
+@requires_postgres
+def test_postgres_0004_backfills_existing_rows(pg_url):
+    from app.settings import settings
+    cfg = pg_config(pg_url)
+    command.upgrade(cfg, "0003")
+    pg_run(pg_url, lambda conn: [conn.execute(sa.text(r)) for r in LEGACY_ROWS])
+    command.upgrade(cfg, "head")
+    assert pg_run(pg_url, _org_ids) == {"jobs": [str(settings.default_org_id)],
+                                        "evaluations": [str(settings.default_org_id)]}
+    assert pg_schema(pg_url)["jobs"]["org_id"] == ("UUID", False)
+    assert pg_schema(pg_url)["evaluations"]["org_id"] == ("UUID", False)
+    command.check(cfg)
+    command.downgrade(cfg, "0003")
+    assert "org_id" not in pg_schema(pg_url)["jobs"]
