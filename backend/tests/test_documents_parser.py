@@ -441,37 +441,104 @@ def test_twelve_month_boundary(age_days, tier):
     assert verdict["tier"] == tier
 
 
-def test_bridge_letter_covers_a_stale_period():
-    pages = pages_of("soc2_stale") + [
-        "Bridge letter: no material changes through 2026-06-30."
+def bridged(period: str, period_start: str, period_end: str, covers_through: str):
+    """
+    The clean report, re-dated to `period` (quoted on an added page 4), with
+    a bridge letter through `covers_through` (quoted on page 5). Every quote
+    is really in the pages, so only the dates decide the tier.
+    """
+    period_quote = f"For the period {period}"
+    bridge_quote = f"no material changes through {covers_through}"
+    pages = pages_of("soc2_type2_clean") + [
+        period_quote,
+        f"Bridge letter: {bridge_quote}.",
     ]
     fields = {
-        **extraction_of("soc2_stale"),
+        **extraction_of("soc2_type2_clean"),
+        "period_start": {"value": period_start, "page": 4, "quote": period_quote},
+        "period_end": {"value": period_end, "page": 4, "quote": period_quote},
         "bridge_letter": {
-            "covers_through": "2026-06-30",
-            "page": 4,
-            "quote": "no material changes through 2026-06-30",
+            "covers_through": covers_through,
+            "page": 5,
+            "quote": bridge_quote,
         },
     }
-    verdict = assessment.assess_soc2(citations.verify_all(fields, pages), TODAY)
+    return assessment.assess_soc2(citations.verify_all(fields, pages), TODAY)
+
+
+# Ended 2025-09-30: 419 days before TODAY, so stale without a bridge letter
+STALE_BY_WEEKS = ("October 1, 2024 to September 30, 2025", "2024-10-01", "2025-09-30")
+
+
+def test_bridge_letter_covers_a_short_gap():
+    """Three months of bridge brings a report that's just stale back within 12."""
+    verdict = bridged(*STALE_BY_WEEKS, "2025-12-31")
     assert verdict["tier"] == assessment.VERIFIED_DOCUMENT
+    assert verdict["reasons"] == []
+
+
+def test_bridge_letter_one_day_past_three_months_does_not_count():
+    verdict = bridged(*STALE_BY_WEEKS, "2026-01-01")
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+    assert reason_codes(verdict) == ["stale_period", "bridge_too_long"]
+    assert "too long a gap" in verdict["reasons"][0]["message"]
+    assert "at most 3 months" in verdict["reasons"][1]["message"]
+
+
+def test_a_long_bridge_letter_cannot_stand_in_for_a_missing_report():
+    """21 months of management's own word is not a SOC 2 (review finding M2)."""
+    verdict = bridged(
+        "October 1, 2023 to September 30, 2024",
+        "2023-10-01",
+        "2024-09-30",
+        "2026-06-30",
+    )
+    assert verdict["tier"] == assessment.UNVERIFIED_DOCUMENT
+    assert reason_codes(verdict) == ["stale_period", "bridge_too_long"]
 
 
 def test_bridge_letter_that_is_also_old_does_not_help():
-    pages = pages_of("soc2_stale") + [
-        "Bridge letter: no material changes through 2025-03-31."
-    ]
-    fields = {
-        **extraction_of("soc2_stale"),
-        "bridge_letter": {
-            "covers_through": "2025-03-31",
-            "page": 4,
-            "quote": "no material changes through 2025-03-31",
-        },
-    }
-    verdict = assessment.assess_soc2(citations.verify_all(fields, pages), TODAY)
+    """Within three months of the period, but the whole lot is still too old."""
+    verdict = bridged(
+        "October 1, 2023 to September 30, 2024",
+        "2023-10-01",
+        "2024-09-30",
+        "2024-12-31",
+    )
     assert reason_codes(verdict) == ["stale_period"]
-    assert "only covers to 2025-03-31" in verdict["reasons"][0]["message"]
+    assert "only covers to 2024-12-31" in verdict["reasons"][0]["message"]
+
+
+def test_a_long_bridge_letter_on_a_fresh_report_is_harmless():
+    """The period alone is fresh enough: the bridge letter isn't needed."""
+    verdict = bridged(
+        "October 1, 2025 to September 30, 2026",
+        "2025-10-01",
+        "2026-09-30",
+        "2026-11-20",
+    )
+    assert verdict["tier"] == assessment.VERIFIED_DOCUMENT
+
+
+def test_bridge_letter_ending_before_the_period_does_not_count():
+    verdict = bridged(*STALE_BY_WEEKS, "2025-06-30")
+    assert reason_codes(verdict) == ["stale_period"]
+    assert "no bridge letter covering the gap" in verdict["reasons"][0]["message"]
+
+
+@pytest.mark.parametrize(
+    "day, expected",
+    [
+        (date(2025, 9, 30), date(2025, 12, 31)),  # month end stays a month end
+        (date(2025, 11, 30), date(2026, 2, 28)),
+        (date(2027, 11, 30), date(2028, 2, 29)),  # leap year
+        (date(2025, 6, 15), date(2025, 9, 15)),
+        (date(2025, 10, 31), date(2026, 1, 31)),
+        (date(2025, 11, 29), date(2026, 2, 28)),  # clamped, not a month end
+    ],
+)
+def test_add_months(day, expected):
+    assert assessment.add_months(day, 3) == expected
 
 
 def test_bridge_letter_not_in_the_document_does_not_help():
