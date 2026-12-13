@@ -26,7 +26,7 @@ jobs:
     name: lint (ruff, ruff format, mypy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           version: ${{ env.UV_VERSION }}
@@ -50,7 +50,7 @@ jobs:
     env:
       CI_POSTGRES_URL: postgresql+asyncpg://vendoriq:vendoriq-ci@127.0.0.1:5432/vendoriq
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           version: ${{ env.UV_VERSION }}
@@ -75,7 +75,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -90,7 +90,7 @@ jobs:
     name: docker images build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the backend and frontend images (no push)
         # docker-compose.yml loads backend/.env, which is never committed;
         # the example is enough to parse the file. Nothing is pushed.
@@ -102,7 +102,7 @@ jobs:
     name: security (gitleaks, pip-audit, npm audit, Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # gitleaks scans the whole history
       - name: gitleaks (secrets in git history)
@@ -136,7 +136,7 @@ jobs:
     name: attribution (no AI co-authors)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Commit messages, authors and PR text

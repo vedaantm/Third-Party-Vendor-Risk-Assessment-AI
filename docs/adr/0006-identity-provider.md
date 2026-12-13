@@ -74,3 +74,37 @@ Keycloak (Apache 2.0, a CNCF project) meets all three.
   Organizations feature, or memberships in our database, is the way to allow
   users in several orgs. That is deferred until a client needs it.
 - Keycloak adds about 500 MB of memory to `make up`.
+
+## Verification
+
+A live run on 2026-12-03 (Keycloak 26.8.1, dev users from
+`make keycloak-dev-users`) drove a browser-style sign-in end to end:
+
+- After the password, the first sign-in redirects to the forced
+  `CONFIGURE_TOTP` step; enrolling TOTP completes it.
+- The code-for-token exchange with PKCE returns an access token with:
+  - `iss` `http://localhost:8080/realms/vendoriq`;
+  - `azp` `vendoriq-web`;
+  - `aud` containing `vendoriq-api`;
+  - the user's `org_id`;
+  - `roles` including the assigned role.
+- A second sign-in from a fresh session asks for a TOTP code after the
+  password, and succeeds with it.
+- Requests that Keycloak refuses:
+  - an authorization request without PKCE: `invalid_request`;
+  - the password grant on `vendoriq-web`: `unauthorized_client`;
+  - a signed-in user setting their own `org_id` through the account API:
+    `400 error-user-attribute-read-only`, with the stored value unchanged.
+    The user can't see the attribute at all.
+
+Notes for item 2 (FastAPI validation):
+
+- `aud` also contains `account`, so check for `vendoriq-api`, not equality.
+- `roles` also contains Keycloak's default roles (`default-roles-vendoriq`,
+  `offline_access`, `uma_authorization`). Map only the seven VendorIQ roles
+  and ignore the rest.
+- Removing `offline_access` from the default roles would stop the browser
+  app from asking for non-expiring offline tokens. Worth doing with item 2.
+- Keycloak sets its login cookies `Secure`. Browsers send them on
+  `http://localhost`, but non-browser HTTP clients may not, so a scripted
+  login has to carry them itself.
