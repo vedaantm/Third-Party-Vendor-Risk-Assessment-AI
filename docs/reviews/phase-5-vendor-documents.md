@@ -8,9 +8,10 @@
 
 **Verdict: CHANGES_REQUIRED.** 2 blocker · 2 major · 7 minor · 5 nit
 
-**Update 2026-12-13:** B1 and B2 are fixed on this branch (see the status
-line under each). The major, minor and nit findings are still open, so the
-verdict stands until M1 and M2 are fixed too.
+**Update 2026-12-13:** B1, B2, M1 and M2 are fixed on this branch (see the
+status line under each). No blocker or major finding is open; the 7 minor
+findings and 5 nits are. The fixes were written as part of this review, so
+they should get an independent look before the verdict changes to APPROVED.
 
 ---
 
@@ -128,6 +129,16 @@ with a redacted path. Run uvicorn with `--no-access-log`, or add a redacting
 filter. Either way, add a test that uses an in-memory span exporter and a log
 capture, and asserts the token appears in neither.
 
+**Status: fixed (the first option).** The invite link is now
+`<frontend>/portal#<token>`, and the portal routes are `GET /api/v1/portal`
+and `POST /api/v1/portal/documents`, with the token in
+`Authorization: Invite <token>`. A missing or malformed header is a 404. The
+old token-in-path routes are gone. New tests in `tests/test_engagements.py`
+send portal requests through the real request log and through an
+instrumented app with an in-memory span exporter. They assert the requests
+were logged and traced with their paths, and that the token is in neither.
+The decision is recorded in ADR 0005.
+
 ### M2. A bridge letter of any length turns a stale SOC 2 into `VERIFIED_DOCUMENT`
 
 `backend/app/services/documents/assessment.py:103-137`; blessed by
@@ -145,6 +156,16 @@ must have ended within 12 months **plus** a maximum bridge window (such as 3
 months), and the bridge letter must start at `period_end` and cover up to
 `today − N` days. Change the test to expect `UNVERIFIED_DOCUMENT` with a new
 reason code (for example `bridge_too_long`), and add boundary tests.
+
+**Status: fixed.** A bridge letter counts only up to 3 calendar months after
+the period ended (`MAX_BRIDGE_MONTHS`, month ends kept: 30 September to
+31 December), must not end before the period does, and must not run into the
+future. A longer one doesn't count, and the report gets `bridge_too_long`
+alongside `stale_period`. The rule is recorded in ADR 0005. The 21-month test
+now expects `UNVERIFIED_DOCUMENT`, and new tests cover the boundary
+(31 December counts, 1 January doesn't), a bridge ending before the period,
+a long bridge on a report that's fresh anyway, and `add_months` across leap
+years.
 
 ---
 

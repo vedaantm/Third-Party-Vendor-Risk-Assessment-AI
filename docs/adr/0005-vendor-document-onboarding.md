@@ -31,6 +31,14 @@ has to rewrite.
   needs `acknowledge_long_expiry: true`), or after `INVITE_TTL_HOURS`
   (default 7 days) when none is given. It opens exactly one engagement. A wrong or expired
   token gets 404, the same as an engagement that doesn't exist.
+- **The token never travels in a URL.** The link carries it in the fragment
+  (`<frontend>/portal#<token>`), which browsers don't send to any server, and
+  the portal page sends it as `Authorization: Invite <token>` to
+  `GET /api/v1/portal` and `POST /api/v1/portal/documents`. A token in the
+  path would be written to the request log, uvicorn's access log, trace spans
+  (`http.target`, `http.url`), proxy logs, browser history and Referer
+  headers, and it is the vendor's only credential for up to 90 days. A
+  missing or malformed header is a 404, like a wrong token.
 - **Every new table is tenant-owned now.** `vendor_engagements`,
   `vendor_documents` and `questionnaire_answers` have `org_id NOT NULL` and an
   index on `(org_id, created_at)`, as Phase 1 requires. Until Phase 1, the
@@ -52,6 +60,15 @@ has to rewrite.
 - **Extracted text goes to Groq**, the LLM the agents already use, to read the
   report into structured facts (`vendor_documents.extracted`) and an evidence
   tier.
+- **The tier is decided in code** (`services/documents/assessment.py`), from
+  facts whose values are checked against their quotes
+  (`services/documents/citations.py`). A SOC 2 report is `VERIFIED_DOCUMENT`
+  only as a Type 2 report with an unqualified opinion whose period ended within
+  the last 12 months. A **bridge letter** can extend that, but only up to
+  **3 months** after the period ended (`MAX_BRIDGE_MONTHS`): it is
+  management's own, unaudited statement, enough to bridge to the next report
+  but not to stand in for a missing one. A longer bridge letter doesn't count,
+  and the report gets the `bridge_too_long` reason.
 - **Synthetic reports only.** Tests and evals use generated SOC 2 and ISO 27001
   fixtures. Real reports should not be uploaded until Phase 3 redaction exists.
 - **Migration `0002_vendor_onboarding`** adds the three tables and touches no
