@@ -373,6 +373,102 @@ def test_a_model_that_misreads_the_period_cannot_verify_the_report(fake_llm):
     assert "unverified_citation" in reason_codes(out["extracted"]["assessment"])
 
 
+# ── A quote must be about the fact it's cited for ─────────────────────────
+
+
+def cite_on_added_page(name, field, sentence, **cited):
+    """Cite `sentence`, added to the document as a new last page, for `field`."""
+    pages = pages_of(name) + [sentence]
+    fields = {
+        **extraction_of(name),
+        field: {"page": len(pages), "quote": sentence.rstrip("."), **cited},
+    }
+    return citations.verify_all(fields, pages)
+
+
+@pytest.mark.parametrize(
+    "name, field, sentence, cited, reason",
+    [
+        # A stale report's own report date isn't the end of its period
+        (
+            "soc2_stale",
+            "period_end",
+            "Date of this report: November 1, 2026.",
+            {"value": "2026-11-01"},
+            citations.QUOTE_OFF_TOPIC,
+        ),
+        # Naming a type isn't being that type
+        (
+            "soc2_type1",
+            "report_type",
+            "This is not a Type 2 report.",
+            {"value": 2},
+            citations.VALUE_NOT_IN_QUOTE,
+        ),
+        # Another date on an expired certificate isn't its expiry
+        (
+            "iso27001_expired",
+            "expiry_date",
+            "Next surveillance audit due by 2028-06-30.",
+            {"value": "2028-06-30"},
+            citations.QUOTE_OFF_TOPIC,
+        ),
+        # The quote leaves out the "except for" in the rest of its sentence
+        (
+            "soc2_type2_clean",
+            "opinion",
+            (
+                "In our opinion, in all material respects, except for the missing "
+                "reviews, the controls operated effectively."
+            ),
+            {
+                "value": "unqualified",
+                "quote": "In our opinion, in all material respects",
+            },
+            citations.VALUE_NOT_IN_QUOTE,
+        ),
+        # A bridge letter date has to come from wording about coverage
+        (
+            "soc2_stale",
+            "bridge_letter",
+            "Date of this report: November 1, 2026.",
+            {"covers_through": "2026-11-01"},
+            citations.QUOTE_OFF_TOPIC,
+        ),
+    ],
+)
+def test_a_real_quote_about_something_else_is_unverified(
+    name, field, sentence, cited, reason
+):
+    fields = cite_on_added_page(name, field, sentence, **cited)
+    assert fields[field]["verified"] is False
+    assert fields[field]["unverified_reason"] == reason
+
+
+@pytest.mark.parametrize(
+    "field, sentence, cited",
+    [
+        ("expiry_date", "Valid until 14 March 2028.", {"value": "2028-03-14"}),
+        ("expiry_date", "Certificate expiry: 2028-03-14.", {"value": "2028-03-14"}),
+        (
+            "period_end",
+            "Report on controls throughout the period ending 30 September 2026.",
+            {"value": "2026-09-30"},
+        ),
+        ("period_end", "As of Sept. 30, 2026", {"value": "2026-09-30"}),
+        (
+            "bridge_letter",
+            "This bridge letter covers October 1, 2026 to November 15, 2026.",
+            {"covers_through": "2026-11-15"},
+        ),
+    ],
+)
+def test_ordinary_wording_for_each_fact_still_verifies(field, sentence, cited):
+    name = "iso27001_valid" if field == "expiry_date" else "soc2_type2_clean"
+    fields = cite_on_added_page(name, field, sentence, **cited)
+    assert fields[field]["verified"] is True, fields[field]
+
+
 @pytest.mark.parametrize(
     "text, expected",
     [

@@ -42,6 +42,7 @@ QUOTE_MISSING = "quote_missing"
 QUOTE_TOO_SHORT = "quote_too_short"
 QUOTE_NOT_FOUND = "quote_not_found"
 VALUE_NOT_IN_QUOTE = "value_not_in_quote"
+QUOTE_OFF_TOPIC = "quote_off_topic"
 
 
 def _norm(text: str) -> str:
@@ -139,7 +140,7 @@ def _as_date(value: Any) -> date | None:
 
 
 def _date_check(pick: Callable[[list[date]], date]) -> Callable[..., bool]:
-    def check(value: Any, quote: str, pages: list[str]) -> bool:
+    def check(value: Any, quote: str, pages: list[str], sentence: str) -> bool:
         wanted, written = _as_date(value), dates_in(quote)
         return wanted is not None and bool(written) and pick(written) == wanted
 
@@ -150,8 +151,14 @@ _TYPE_1 = re.compile(r"\btype\s*(?:1|i)\b")
 _TYPE_2 = re.compile(r"\btype\s*(?:2|ii)\b")
 
 
-def _report_type_check(value: Any, quote: str, pages: list[str]) -> bool:
+# "This is not a Type 2 report" names a type without being that type
+_NEGATION = re.compile(r"\b(?:not|no|never|neither|nor|without)\b|n't\b")
+
+
+def _report_type_check(value: Any, quote: str, pages: list[str], sentence: str) -> bool:
     text = _norm(quote)
+    if _NEGATION.search(text):
+        return False
     one, two = bool(_TYPE_1.search(text)), bool(_TYPE_2.search(text))
     if value == 1:
         return one and not two
@@ -175,16 +182,21 @@ _MODIFIED_ANYWHERE = re.compile(
 )
 
 
-def _opinion_check(value: Any, quote: str, pages: list[str]) -> bool:
+def _opinion_check(value: Any, quote: str, pages: list[str], sentence: str) -> bool:
     text = _norm(quote)
     qualified = bool(_QUALIFIED.search(text))
     adverse = bool(_ADVERSE.search(text))
     disclaimer = bool(_DISCLAIMER.search(text))
     if value == "unqualified":
         document = _norm("\n".join(pages))
+        # The whole sentence, not just the quoted part: "In our opinion, ...,
+        # except for ..." can be quoted without its "except for"
+        modified_sentence = any(
+            p.search(sentence) for p in (_QUALIFIED, _ADVERSE, _DISCLAIMER)
+        )
         return (
             bool(_UNQUALIFIED.search(text))
-            and not (qualified or adverse or disclaimer)
+            and not (qualified or adverse or disclaimer or modified_sentence)
             and not _MODIFIED_ANYWHERE.search(document)
         )
     if value == "qualified":
@@ -211,6 +223,30 @@ VALUE_CHECKS: dict[str, tuple[str, Callable[..., bool]]] = {
 }
 
 
+# A date quote must be about that date: "Date of this report: November 1,
+# 2026" holds a real date, but not the end of the audit period. issue_date
+# has no topic check because it can only add reasons, never earn a tier.
+TOPIC_WORDS: dict[str, re.Pattern[str]] = {
+    "period_start": re.compile(r"\bperiod\b|\bas of\b|\bthroughout\b|\bfrom\b"),
+    "period_end": re.compile(r"\bperiod\b|\bas of\b|\bthrough(?:out)?\b|\bending\b"),
+    "expiry_date": re.compile(r"\bexpir|\bvalid (?:until|to|through)\b|\bvalidity\b"),
+    "bridge_letter": re.compile(
+        r"\bbridge\b|\bthrough\b|\buntil\b|\bup to\b|\bcover|\bno material change"
+    ),
+}
+
+
+def _sentence_around(quote: str, page_text: str) -> str:
+    """The sentence(s) of the page that contain the quote, normalised."""
+    text, needle = _norm(page_text), _norm(quote)
+    at = text.find(needle)
+    if at < 0:
+        return needle
+    start = text.rfind(". ", 0, at)
+    end = text.find(". ", at + len(needle))
+    return text[0 if start < 0 else start + 2 : len(text) if end < 0 else end + 1]
+
+
 def verify_field(name: str, cited: dict[str, Any], pages: list[str]) -> dict[str, Any]:
     """verify_citation, plus the value check when `name` has one."""
     out = verify_citation(cited, pages)
@@ -218,8 +254,14 @@ def verify_field(name: str, cited: dict[str, Any], pages: list[str]) -> dict[str
     if out["verified"] and check is not None:
         value_key, agrees = check
         value = out.get(value_key)
-        if value is not None and not agrees(value, out["quote"], pages):
+        if value is None:
+            return out
+        sentence = _sentence_around(out["quote"], pages[out["page"] - 1])
+        if not agrees(value, out["quote"], pages, sentence):
             return _unverified(out, VALUE_NOT_IN_QUOTE)
+        topic = TOPIC_WORDS.get(name)
+        if topic is not None and not topic.search(_norm(out["quote"])):
+            return _unverified(out, QUOTE_OFF_TOPIC)
     return out
 
 
