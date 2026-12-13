@@ -337,6 +337,172 @@ def test_upload_requires_a_file(Session):
     assert response.status_code == 422
 
 
+# ── Streaming upload limits (app/api/uploads.py) ──────────
+
+BOUNDARY = "vendoriq-test-boundary"
+MULTIPART = {"content-type": f"multipart/form-data; boundary={BOUNDARY}"}
+CHUNK = 64 * 1024
+
+
+def part_header(name="file", filename="soc2.pdf", content_type="application/pdf"):
+    return (
+        f"--{BOUNDARY}\r\n"
+        f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'
+        f"Content-Type: {content_type}\r\n\r\n"
+    ).encode()
+
+
+CLOSING = f"\r\n--{BOUNDARY}--\r\n".encode()
+
+
+class CountingBody:
+    """A streamed request body that records how much the server pulled."""
+
+    def __init__(self, *chunks: bytes):
+        self.chunks = chunks
+        self.sent = 0
+
+    async def stream(self):
+        for chunk in self.chunks:
+            self.sent += len(chunk)
+            yield chunk
+
+
+def pdf_body(file_bytes: int, *, start=PDF, **header) -> CountingBody:
+    """One multipart file part of `file_bytes` bytes, sent in 64 KiB chunks."""
+    filler = file_bytes - len(start)
+    chunks = [part_header(**header), start]
+    chunks += [b"0" * CHUNK] * (filler // CHUNK)
+    chunks += [b"0" * (filler % CHUNK), CLOSING]
+    return CountingBody(*chunks)
+
+
+def stream_upload(token, body: CountingBody, headers=MULTIPART):
+    return call(
+        "POST",
+        f"/api/v1/portal/{token}/documents",
+        content=body.stream(),
+        headers=headers,
+    )
+
+
+def stored_files(storage: Path) -> list[Path]:
+    """Every file under storage, temp files in .incoming included."""
+    return [p for p in storage.rglob("*") if p.is_file()] if storage.exists() else []
+
+
+def test_streamed_upload_is_stored_and_leaves_no_temp_file(Session, storage):
+    created = create()
+    body = pdf_body(200_000)
+    response = stream_upload(created["invite_token"], body)
+    assert response.status_code == 201, response.text
+    assert response.json()["size_bytes"] == 200_000
+    [doc] = rows(Session, VendorDocument)
+    assert stored_files(storage) == [storage / doc.storage_key]
+    data = (storage / doc.storage_key).read_bytes()
+    assert data.startswith(PDF) and len(data) == 200_000
+    assert doc.sha256 == hashlib.sha256(data).hexdigest()
+
+
+def test_bad_token_upload_is_refused_before_the_body_is_read(Session, storage):
+    create()
+    body = pdf_body(settings.max_upload_bytes * 4)
+    assert stream_upload("not-a-real-token", body).status_code == 404
+    assert body.sent == 0
+    assert stored_files(storage) == []
+
+
+def test_declared_oversize_is_refused_before_the_body_is_read(Session, storage):
+    created = create()
+    body = pdf_body(settings.max_upload_bytes * 4)
+    headers = {**MULTIPART, "content-length": str(settings.max_upload_bytes * 4)}
+    assert stream_upload(created["invite_token"], body, headers).status_code == 413
+    assert body.sent == 0
+    assert stored_files(storage) == []
+
+
+def test_chunked_oversize_is_cut_off_at_the_limit(Session, storage, parse_calls):
+    """No Content-Length: the limit is enforced while the body streams."""
+    created = create()
+    body = pdf_body(settings.max_upload_bytes * 4)
+    response = stream_upload(created["invite_token"], body)
+    assert response.status_code == 413
+    # Read up to the limit plus at most one chunk, never the whole 4x body
+    assert body.sent <= settings.max_upload_bytes + 2 * CHUNK
+    assert rows(Session, VendorDocument) == []
+    assert parse_calls == []
+    assert stored_files(storage) == []
+
+
+def test_body_padded_with_other_fields_is_cut_off(Session, storage):
+    """Bytes outside the file part count toward the body limit too."""
+    created = create()
+    junk = [b"x" * CHUNK] * (settings.max_upload_bytes * 2 // CHUNK)
+    body = CountingBody(
+        part_header(name="padding", filename="pad.txt", content_type="text/plain"),
+        *junk,
+        CLOSING,
+    )
+    assert stream_upload(created["invite_token"], body).status_code == 413
+    assert body.sent <= settings.max_upload_bytes + 2 * CHUNK
+    assert stored_files(storage) == []
+
+
+def test_non_pdf_is_refused_at_the_first_bytes(Session, storage):
+    created = create()
+    body = pdf_body(settings.max_upload_bytes, start=b"PK\x03\x04 a zip file")
+    assert stream_upload(created["invite_token"], body).status_code == 415
+    assert body.sent <= 2 * CHUNK
+    assert stored_files(storage) == []
+
+
+def test_declared_non_pdf_part_is_refused_unread(Session, storage):
+    created = create()
+    body = pdf_body(settings.max_upload_bytes, content_type="text/plain")
+    assert stream_upload(created["invite_token"], body).status_code == 415
+    assert body.sent <= 2 * CHUNK
+
+
+def test_two_files_in_one_upload_are_refused(Session, storage):
+    created = create()
+    body = CountingBody(
+        part_header(), PDF, b"\r\n", part_header(filename="two.pdf"), PDF, CLOSING
+    )
+    assert stream_upload(created["invite_token"], body).status_code == 422
+    assert rows(Session, VendorDocument) == []
+    assert stored_files(storage) == []
+
+
+def test_truncated_body_is_refused(Session, storage):
+    created = create()
+    body = CountingBody(part_header(), PDF)  # no closing boundary
+    assert stream_upload(created["invite_token"], body).status_code == 400
+    assert rows(Session, VendorDocument) == []
+    assert stored_files(storage) == []
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"content-type": "application/pdf"},
+        {"content-type": "multipart/form-data"},  # no boundary
+    ],
+)
+def test_upload_that_is_not_multipart_is_422(Session, storage, headers):
+    created = create()
+    body = CountingBody(PDF)
+    assert stream_upload(created["invite_token"], body, headers).status_code == 422
+    assert stored_files(storage) == []
+
+
+def test_duplicate_streamed_upload_leaves_no_temp_file(Session, storage):
+    created = create()
+    assert stream_upload(created["invite_token"], pdf_body(100_000)).status_code == 201
+    again = stream_upload(created["invite_token"], pdf_body(100_000))
+    assert again.status_code == 200 and again.json()["duplicate"] is True
+    assert len(stored_files(storage)) == 1
+
+
 # ── Cross-engagement and cross-tenant ─────────────────────
 
 

@@ -19,19 +19,22 @@ can't tell a wrong token from a missing engagement. Every query filters by
 org_id, which comes from current_org_id() and never from a request body.
 """
 
+import asyncio
 import hashlib
+import os
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api import uploads
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
 from app.log import get_logger
@@ -42,9 +45,8 @@ router = APIRouter()
 log = get_logger(__name__)
 
 NOT_FOUND = "Not found"
-PDF_CONTENT_TYPES = {"application/pdf", "application/x-pdf"}
-PDF_MAGIC = b"%PDF-"
-READ_CHUNK = 64 * 1024
+# Uploads stream here first, then move under their storage key
+INCOMING_DIR = ".incoming"
 DEFAULT_PORTAL_ORIGIN = "http://localhost:5173"  # same default as main_api CORS
 MIN_INVITE_DAYS, MAX_INVITE_DAYS = 1, 90
 LONG_EXPIRY_DAYS = 30  # longer invites need acknowledge_long_expiry
@@ -333,91 +335,106 @@ async def portal(
     return _engagement_dict(eng, await _documents(db, org_id, eng.id), client=False)
 
 
-async def _read_limited(upload: UploadFile, limit: int) -> bytes:
-    """The whole upload, or 413 as soon as it passes `limit` bytes."""
-    chunks: list[bytes] = []
-    total = 0
-    while chunk := await upload.read(READ_CHUNK):
-        total += len(chunk)
-        if total > limit:
-            raise HTTPException(
-                status_code=413, detail=f"File is larger than {limit} bytes"
-            )
-        chunks.append(chunk)
-    return b"".join(chunks)
-
-
 def _display_filename(raw: str | None) -> str:
     """The client's name for display only; never used as a path."""
     name = (raw or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
     return (name or "document.pdf")[:255]
 
 
-@router.post("/portal/{token}/documents", status_code=201)
+def _move_into_place(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(source, target)  # same filesystem: both under the storage dir
+
+
+# The body is read by app/api/uploads.py, not declared as an UploadFile, so
+# the schema is spelled out for the OpenAPI docs.
+UPLOAD_REQUEST_BODY = {
+    "required": True,
+    "content": {
+        "multipart/form-data": {
+            "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {"file": {"type": "string", "format": "binary"}},
+            }
+        }
+    },
+}
+
+
+@router.post(
+    "/portal/{token}/documents",
+    status_code=201,
+    openapi_extra={"requestBody": UPLOAD_REQUEST_BODY},
+)
 async def upload_document(
     token: str,
+    request: Request,
     background_tasks: BackgroundTasks,
-    file: Annotated[UploadFile, File()],
     db: DB,
     org_id: OrgId,
 ):
     """
-    Upload one PDF. It must be declared as a PDF and start with the PDF
-    magic bytes. The same file uploaded again to this engagement returns the
-    existing record (200) instead of a copy. New files are parsed in the
-    background.
+    Upload one PDF in the multipart field `file`. It must be declared as a
+    PDF and start with the PDF magic bytes. The same file uploaded again to
+    this engagement returns the existing record (200) instead of a copy. New
+    files are parsed in the background.
+
+    The token is checked before the body is read, and the body is streamed
+    with the size limit enforced as it arrives (app/api/uploads.py): a bad
+    token or an oversize file never gets written in full anywhere.
     """
     eng = await _engagement_for_token(db, org_id, token)
+    # Don't hold a pooled connection while a slow client uploads
+    await db.commit()
 
-    content_type = (file.content_type or "").split(";")[0].strip().lower()
-    if content_type not in PDF_CONTENT_TYPES:
-        raise HTTPException(status_code=415, detail="Only PDF files are accepted")
-    data = await _read_limited(file, settings.max_upload_bytes)
-    if not data.startswith(PDF_MAGIC):
-        raise HTTPException(status_code=415, detail="Only PDF files are accepted")
-
-    sha256 = hashlib.sha256(data).hexdigest()
-    existing = await db.execute(
-        select(VendorDocument).where(
-            VendorDocument.org_id == org_id,
-            VendorDocument.engagement_id == eng.id,
-            VendorDocument.sha256 == sha256,
-        )
+    storage = Path(settings.document_storage_dir)
+    received = await uploads.receive_pdf(
+        request, limit=settings.max_upload_bytes, temp_dir=storage / INCOMING_DIR
     )
-    duplicate = existing.scalars().first()
-    if duplicate is not None:
-        return JSONResponse(
-            status_code=200,
-            content={**_document_dict(duplicate, client=False), "duplicate": True},
-        )
-
-    doc = VendorDocument(
-        org_id=org_id,
-        engagement_id=eng.id,
-        filename=_display_filename(file.filename),
-        content_type="application/pdf",
-        size_bytes=len(data),
-        sha256=sha256,
-    )
-    # Server-generated key; the client's filename never reaches the path
-    doc.id = str(uuid.uuid4())
-    doc.storage_key = f"{org_id}/{eng.id}/{doc.id}.pdf"
-    path = Path(settings.document_storage_dir) / doc.storage_key
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
-
-    db.add(doc)
     try:
-        await db.commit()  # before the parser runs, so it can load the row
-    except Exception:
-        path.unlink(missing_ok=True)
-        raise
+        existing = await db.execute(
+            select(VendorDocument).where(
+                VendorDocument.org_id == org_id,
+                VendorDocument.engagement_id == eng.id,
+                VendorDocument.sha256 == received.sha256,
+            )
+        )
+        duplicate = existing.scalars().first()
+        if duplicate is not None:
+            return JSONResponse(
+                status_code=200,
+                content={**_document_dict(duplicate, client=False), "duplicate": True},
+            )
+
+        doc = VendorDocument(
+            org_id=org_id,
+            engagement_id=eng.id,
+            filename=_display_filename(received.filename),
+            content_type="application/pdf",
+            size_bytes=received.size,
+            sha256=received.sha256,
+        )
+        # Server-generated key; the client's filename never reaches the path
+        doc.id = str(uuid.uuid4())
+        doc.storage_key = f"{org_id}/{eng.id}/{doc.id}.pdf"
+        path = storage / doc.storage_key
+        await asyncio.to_thread(_move_into_place, received.path, path)
+
+        db.add(doc)
+        try:
+            await db.commit()  # before the parser runs, so it can load the row
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+    finally:
+        received.path.unlink(missing_ok=True)  # gone already once moved
 
     background_tasks.add_task(document_pipeline.parse_document, doc.id)
     log.info(
         "document.uploaded",
         engagement_id=eng.id,
         document_id=doc.id,
-        size_bytes=len(data),
+        size_bytes=received.size,
     )
     return {**_document_dict(doc, client=False), "duplicate": False}
