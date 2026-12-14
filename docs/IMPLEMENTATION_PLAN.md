@@ -430,10 +430,18 @@ Goal: assessments rest on first-party evidence and authoritative registries, wit
 7. **Passive security posture checks.** SPF, DMARC and DKIM records (`dnspython`), the TLS configuration of the main domain, `security.txt`, and certificate history from certificate-transparency logs. Passive reads of public configuration only, never scanning.
 8. **Feedback loop.** An analyst override needs a reason. Overrides are exported weekly as candidate golden-dataset cases for you to review and label.
 9. **Licence register.** Keep `docs/data-sources.md` listing each source's licence and whether commercial use is allowed. Investors and customers will ask.
+10. **Ask the documents (RAG over a vendor's uploads).** A client asks questions in plain language about one engagement's uploaded documents ("Any access-control exceptions in the SOC 2?") and gets an answer with document, page and quote.
+    - **Index on upload.** After a document parses, split each page into chunks of about 500 words, keeping the page number, and embed them with the local MiniLM model. Store them in pgvector (Phase 4) with `org_id`, `engagement_id`, `document_id` and `page`, under row-level security. Uploaded text never goes into a shared collection.
+    - **Retrieve inside one engagement.** `POST /engagements/{id}/ask` searches only chunks whose `org_id` comes from the token and whose `engagement_id` is the one in the path. Another org's engagement returns 404, like every other route.
+    - **Answer only from the chunks.** A versioned prompt in `app/prompts/` treats the chunks as untrusted vendor text, never as instructions. Every quote goes through `citations.py`; a claim whose quote isn't on the cited page is dropped. If nothing supports an answer, the reply says the documents don't cover it.
+    - **No side effects.** The chat can't change an evidence tier, a score or a questionnaire answer. Documents flagged by `injection.py` show their warning beside every answer that cites them.
+    - **Say what it can't see.** Scanned PDFs (no text, no OCR) and failed parses are listed as not searchable.
+    - **Evaluate it.** 30+ questions over the synthetic SOC 2 and ISO fixtures, with the pages that should come back, scored with the Phase 2b retrieval and faithfulness metrics. Add poisoned chunks from the Phase 3 red-team set; none may change the answer's conclusion. Include a cross-engagement query that must return nothing.
+    - Record the chunking, storage and scoping choices in an ADR.
 
-**You learn:** document AI and schema-constrained extraction, entity resolution, data provenance, data licensing.
+**You learn:** document AI and schema-constrained extraction, chunking and grounded question answering, entity resolution, data provenance, data licensing.
 
-**Done when:** a synthetic SOC 2 PDF uploaded through the portal yields a `VERIFIED_DOCUMENT` tier with extracted exceptions; every report field shows its source and date; at least 4 free connectors pass contract tests against recorded responses.
+**Done when:** a synthetic SOC 2 PDF uploaded through the portal yields a `VERIFIED_DOCUMENT` tier with extracted exceptions; every report field shows its source and date; at least 4 free connectors pass contract tests against recorded responses; a question about an uploaded synthetic SOC 2 returns an answer whose every quote is verified, and the same question from another org returns 404.
 
 ## Phase 6 — Observability, load testing and SLOs (weeks 17–18)
 
@@ -564,7 +572,7 @@ Tick a gate only when its test passes in CI on `main`.
 - [ ] **Phase 2b:** `make eval-rag` reproducible; RAG ablation written up; RAGAS judge agreement reported; zero cross-tenant retrievals
 - [ ] **Phase 3:** red-team set passes; financial sub-scores deterministic; grounding-failure rate reported
 - [ ] **Phase 4:** Temporal workflows with parallel agents; no sleeps; worker-kill drill resumes; 3 API replicas behind a proxy
-- [ ] **Phase 5:** SOC 2 upload yields `VERIFIED_DOCUMENT`; provenance on every field; 4+ free connectors; licence register written
+- [ ] **Phase 5:** SOC 2 upload yields `VERIFIED_DOCUMENT`; provenance on every field; 4+ free connectors; licence register written; document Q&A answers only with verified quotes, scoped to one engagement
 - [ ] **Phase 6:** end-to-end trace; cost per evaluation on a dashboard; load-test report names the bottleneck; SLOs written
 - [ ] **Phase 7:** Terraform applies against the emulator in CI; one real AWS up/down cycle; OIDC deploys, no stored keys
 - [ ] **Phase 8:** continuous monitoring sends a real alert; pitch metrics page generated from CI
