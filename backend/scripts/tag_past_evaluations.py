@@ -21,17 +21,20 @@ Dry run by default; --apply writes. Run from backend/, with the API stopped:
 
 Does not import app.services.rag_service, which opens and seeds the store at
 import time. Under pytest it refuses the real backend/chroma_db before
-opening anything.
+opening anything. A path with no store is reported and left untouched;
+nothing is created.
 """
 
 import argparse
 import sys
+from pathlib import Path
 from typing import Any
 
 from app.services.chroma_paths import guard_chroma_path
 from app.settings import settings
 
 PAST_EVALUATIONS = "vendor_evaluations"  # rag_service.PAST_EVALUATIONS
+STORE_FILE = "chroma.sqlite3"  # what makes a directory a Chroma store
 PAGE = 500
 
 
@@ -79,13 +82,20 @@ def main(argv: list[str] | None = None) -> dict[str, int]:
 
     guard_chroma_path(args.path, under_pytest="pytest" in sys.modules)
 
-    import chromadb  # after the guard: opening the client creates the directory
+    # Opening a client creates the directory and an empty store, so check
+    # first: a path with no store is reported, never left with a new one.
+    nothing = {"total": 0, "untagged": 0, "tagged": 0}
+    if not (Path(args.path) / STORE_FILE).is_file():
+        print(f"no Chroma store at {args.path}; nothing to do")
+        return nothing
+
+    import chromadb
 
     client = chromadb.PersistentClient(path=args.path)
     names = {c.name for c in client.list_collections()}
     if PAST_EVALUATIONS not in names:
         print(f"no {PAST_EVALUATIONS} collection at {args.path}; nothing to do")
-        return {"total": 0, "untagged": 0, "tagged": 0}
+        return nothing
 
     org_id = str(settings.default_org_id)
     counts = tag_untagged(

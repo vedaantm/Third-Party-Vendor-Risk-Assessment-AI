@@ -238,14 +238,43 @@ def test_backfill_tags_only_untagged_entries_with_the_default_org(legacy_store):
     }
 
 
-def test_backfill_with_no_collection_is_a_no_op(tmp_path):
+NOTHING = {"total": 0, "untagged": 0, "tagged": 0}
+
+
+@pytest.mark.parametrize("apply", [[], ["--apply"]])
+def test_backfill_on_a_missing_path_creates_nothing(tmp_path, monkeypatch, apply):
+    # A wrong path (e.g. CHROMA_PATH=./chroma_db run from the wrong folder)
+    # must not leave an empty store behind, or open a client at all
     from scripts.tag_past_evaluations import main
 
-    assert main(["--path", str(tmp_path / "empty")]) == {
-        "total": 0,
-        "untagged": 0,
-        "tagged": 0,
+    def no_client(*a, **kw):
+        raise AssertionError("opened a Chroma client")
+
+    monkeypatch.setattr(chromadb, "PersistentClient", no_client)
+    missing = tmp_path / "chroma_db"
+    assert main(["--path", str(missing), *apply]) == NOTHING
+    assert not missing.exists()
+
+
+def test_backfill_on_an_empty_directory_leaves_it_empty(tmp_path):
+    from scripts.tag_past_evaluations import main
+
+    empty = tmp_path / "chroma_db"
+    empty.mkdir()
+    assert main(["--path", str(empty), "--apply"]) == NOTHING
+    assert list(empty.iterdir()) == []
+
+
+def test_backfill_on_a_store_without_the_collection_is_a_no_op(tmp_path):
+    from scripts.tag_past_evaluations import main
+
+    path = tmp_path / "chroma_db"
+    _collection(chromadb.PersistentClient(path=str(path)), "industry_benchmarks")
+    assert main(["--path", str(path), "--apply"]) == NOTHING
+    names = {
+        c.name for c in chromadb.PersistentClient(path=str(path)).list_collections()
     }
+    assert names == {"industry_benchmarks"}
 
 
 def test_backfill_refuses_the_real_store_before_opening_it(monkeypatch):
