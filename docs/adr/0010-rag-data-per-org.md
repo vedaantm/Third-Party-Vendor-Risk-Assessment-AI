@@ -124,6 +124,8 @@ All in `backend/tests/test_rag.py`, on a temporary Chroma directory per test.
   - `--apply` tags only untagged entries and keeps their other metadata.
   - A second run is a no-op.
   - A store with no collection is a no-op.
+  - A path with no store (a missing or empty folder) is reported and left
+    as it was; no Chroma client is opened and nothing is created.
   - The real directory is refused before a Chroma client is created.
 - **Item 7:**
   - The real evaluation pipeline runs with marker strings in the client
