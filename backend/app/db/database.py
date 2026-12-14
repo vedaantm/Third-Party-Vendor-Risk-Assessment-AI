@@ -4,6 +4,8 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from sqlalchemy.pool import NullPool
 
 from app.settings import settings
+# Registers the after_begin hook that tells Postgres the org (ADR 0011)
+import app.db.tenant  # noqa: F401
 
 
 def build_engine(url: str, *, pooled: bool = True, ssl: str | None = None) -> AsyncEngine:

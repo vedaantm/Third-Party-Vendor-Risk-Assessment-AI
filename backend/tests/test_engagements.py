@@ -21,6 +21,7 @@ import main_api
 from app.api import engagements
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
+from app.db.repositories import DocumentRepository
 from app.services.documents import pipeline
 from app.settings import settings
 
@@ -71,12 +72,18 @@ def storage(tmp_path, monkeypatch):
 def parse_calls(monkeypatch):
     """The parser never runs here; record what would have been queued."""
     calls = []
+    QUEUED_ORGS.clear()
 
-    async def record(document_id: str) -> None:
+    async def record(document_id: str, org_id: str) -> None:
         calls.append(document_id)
+        QUEUED_ORGS.append(org_id)
 
     monkeypatch.setattr(pipeline, "parse_document", record)
     return calls
+
+
+# The org each queued parse was handed (parse_calls has the document ids)
+QUEUED_ORGS: list[str] = []
 
 
 # The org of the signed-in client making the engagement calls
@@ -341,6 +348,7 @@ def test_valid_upload_stores_file_and_queues_parser(Session, storage, parse_call
     assert stored.read_bytes() == PDF
     assert Path(stored).resolve().is_relative_to(storage.resolve())
     assert parse_calls == [doc.id]
+    assert QUEUED_ORGS == [ORG]  # the engagement's org, for the parse's context
 
 
 def test_duplicate_upload_is_deduplicated_per_engagement(Session, storage, parse_calls):
@@ -914,16 +922,16 @@ def test_duplicate_upload_race_stores_the_file_once(
     first = upload(token)
     assert first.status_code == 201
 
-    real = engagements._find_duplicate
+    real = DocumentRepository.find_duplicate
     misses = []
 
-    async def miss_once(*args):
+    async def miss_once(self, *args):
         if not misses:
             misses.append(True)
             return None
-        return await real(*args)
+        return await real(self, *args)
 
-    monkeypatch.setattr(engagements, "_find_duplicate", miss_once)
+    monkeypatch.setattr(DocumentRepository, "find_duplicate", miss_once)
     again = upload(token, filename="copy.pdf")
     assert again.status_code == 200, again.text
     assert again.json()["duplicate"] is True

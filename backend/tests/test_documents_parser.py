@@ -30,6 +30,7 @@ from app.settings import settings
 DOCS = FIXTURES / "documents"
 TODAY = date(2026, 11, 23)  # every fixture's dates are relative to this
 ORG = str(settings.default_org_id)
+OTHER = "0b000000-0000-4000-8000-00000000000b"
 
 
 def pdf(name: str) -> bytes:
@@ -1026,7 +1027,7 @@ def test_parse_document_stores_the_outcome(Session, storage, fake_llm):
     fake_llm.reply = extraction_of("soc2_type2_clean")
     doc_id = add_document(Session, storage, pdf("soc2_type2_clean"))
 
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
 
     doc = load(Session, doc_id)
     assert doc.parse_status == "parsed" and doc.parse_error is None
@@ -1040,7 +1041,7 @@ def test_parse_document_stores_the_outcome(Session, storage, fake_llm):
 def test_parse_document_iso_expired(Session, storage, fake_llm):
     fake_llm.reply = extraction_of("iso27001_expired")
     doc_id = add_document(Session, storage, pdf("iso27001_expired"))
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert (doc.kind, doc.evidence_tier, doc.parse_status) == (
         "iso27001",
@@ -1051,14 +1052,14 @@ def test_parse_document_iso_expired(Session, storage, fake_llm):
 
 def test_parse_document_other_kind(Session, storage, fake_llm):
     doc_id = add_document(Session, storage, pdf("not_a_report"))
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert (doc.kind, doc.evidence_tier, doc.parse_status) == ("other", None, "parsed")
 
 
 def test_parse_document_records_a_missing_file(Session, storage, fake_llm):
     doc_id = add_document(Session, storage, None)
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert doc.parse_status == "failed"
     assert doc.parse_error == "the uploaded file is missing from storage"
@@ -1069,7 +1070,7 @@ def test_parse_document_refuses_keys_outside_storage(Session, storage, fake_llm)
     outside = storage.parent / "outside.pdf"
     outside.write_bytes(pdf("soc2_type2_clean"))
     doc_id = add_document(Session, storage, None, storage_key="../outside.pdf")
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert doc.parse_status == "failed"
     assert "outside the storage directory" in doc.parse_error
@@ -1078,7 +1079,7 @@ def test_parse_document_refuses_keys_outside_storage(Session, storage, fake_llm)
 
 def test_parse_document_records_unreadable_pdf(Session, storage, fake_llm):
     doc_id = add_document(Session, storage, b"%PDF-1.4\ngarbage")
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert doc.parse_status == "failed"
     assert "could not be read" in doc.parse_error
@@ -1087,7 +1088,7 @@ def test_parse_document_records_unreadable_pdf(Session, storage, fake_llm):
 def test_parse_document_records_schema_mismatch(Session, storage, fake_llm):
     fake_llm.reply = "not json"
     doc_id = add_document(Session, storage, pdf("soc2_type1"))
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert doc.parse_status == "failed"
     assert doc.parse_error == "the model's reply didn't match the extraction schema"
@@ -1096,7 +1097,7 @@ def test_parse_document_records_schema_mismatch(Session, storage, fake_llm):
 def test_parse_document_hides_internal_error_details(Session, storage, fake_llm):
     fake_llm.error = RuntimeError("groq said: secret internal detail")
     doc_id = add_document(Session, storage, pdf("soc2_type1"))
-    asyncio.run(pipeline.parse_document(doc_id))  # never raises
+    asyncio.run(pipeline.parse_document(doc_id, ORG))  # never raises
     doc = load(Session, doc_id)
     assert doc.parse_status == "failed"
     assert doc.parse_error == "the document couldn't be parsed (RuntimeError)"
@@ -1105,9 +1106,9 @@ def test_parse_document_hides_internal_error_details(Session, storage, fake_llm)
 def test_parse_document_clears_an_earlier_error(Session, storage, fake_llm):
     fake_llm.error = RuntimeError("rate limited")
     doc_id = add_document(Session, storage, pdf("soc2_type2_clean"))
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     fake_llm.error, fake_llm.reply = None, extraction_of("soc2_type2_clean")
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     doc = load(Session, doc_id)
     assert (doc.parse_status, doc.parse_error, doc.evidence_tier) == (
         "parsed",
@@ -1117,7 +1118,7 @@ def test_parse_document_clears_an_earlier_error(Session, storage, fake_llm):
 
 
 def test_parse_document_unknown_id_does_nothing(Session, storage, fake_llm):
-    asyncio.run(pipeline.parse_document("00000000-0000-0000-0000-000000000000"))
+    asyncio.run(pipeline.parse_document("00000000-0000-0000-0000-000000000000", ORG))
     assert fake_llm.calls == []
 
 
@@ -1127,7 +1128,7 @@ def test_parse_document_survives_a_database_outage(monkeypatch, fake_llm):
             raise ConnectionError("database down")
 
     monkeypatch.setattr(pipeline, "AsyncSessionLocal", Broken())
-    asyncio.run(pipeline.parse_document("00000000-0000-0000-0000-000000000000"))
+    asyncio.run(pipeline.parse_document("00000000-0000-0000-0000-000000000000", ORG))
 
 
 # ── A parse that hangs, and documents left behind by a restart (m3) ───────
@@ -1144,7 +1145,7 @@ def test_a_parse_that_takes_too_long_is_stopped_and_recorded(
     doc_id = add_document(Session, storage, pdf("soc2_type2_clean"))
 
     started = datetime.now(UTC)
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
     assert (datetime.now(UTC) - started).total_seconds() < 5
 
     doc = load(Session, doc_id)
@@ -1197,7 +1198,8 @@ def test_recovery_fails_interrupted_parses_and_requeues_unstarted_ones(Session):
 
     requeue = asyncio.run(pipeline.recover_stuck_documents())
 
-    assert sorted(requeue) == sorted([pending_a, pending_b])
+    # Each with its org, so the requeued parse runs in that org's context
+    assert sorted(requeue) == sorted([(pending_a, ORG), (pending_b, ORG)])
     interrupted = load(Session, parsing)
     assert interrupted.parse_status == "failed"
     assert "interrupted" in interrupted.parse_error
@@ -1217,13 +1219,14 @@ def test_recovery_with_nothing_stuck_does_nothing(Session):
 def test_requeued_documents_are_parsed_one_after_another(monkeypatch):
     order = []
 
-    async def parse(document_id):
+    async def parse(document_id, org_id):
+        assert org_id == ORG
         order.append(("start", document_id))
         await asyncio.sleep(0)
         order.append(("end", document_id))
 
     monkeypatch.setattr(pipeline, "parse_document", parse)
-    asyncio.run(pipeline.parse_all(["a", "b"]))
+    asyncio.run(pipeline.parse_all([("a", ORG), ("b", ORG)]))
     assert order == [("start", "a"), ("end", "a"), ("start", "b"), ("end", "b")]
 
 
@@ -1251,10 +1254,10 @@ def _run_lifespan(monkeypatch, *, enabled: bool, recover):
 
 def test_startup_requeues_what_recovery_found(monkeypatch):
     async def recover():
-        return ["doc-1", "doc-2"]
+        return [("doc-1", ORG), ("doc-2", OTHER)]
 
     assert _run_lifespan(monkeypatch, enabled=True, recover=recover) == [
-        ["doc-1", "doc-2"]
+        [("doc-1", ORG), ("doc-2", OTHER)]
     ]
 
 
@@ -1263,7 +1266,7 @@ def test_startup_skips_recovery_when_the_portal_is_off(monkeypatch):
 
     async def recover():
         called.append(True)
-        return ["doc-1"]
+        return [("doc-1", ORG)]
 
     assert _run_lifespan(monkeypatch, enabled=False, recover=recover) == []
     assert called == []
