@@ -36,7 +36,6 @@
     "scripts/run_compliance_stress.py",
     "scripts/run_financial_agent.py",
     "scripts/run_registry_connectors.py",
-    "tests/conftest.py",
     "tests/eval/ragas_eval.py",
     "tests/eval/run_eval.py",
     "tests/test_agents.py",
@@ -68,8 +67,6 @@
       "call-overload": 1
     },
     "app/services/cert_discovery_agent.py": {
-      "call-arg": 2,
-      "union-attr": 6,
       "var-annotated": 1
     },
     "app/services/cert_extraction_agent.py": {
@@ -85,10 +82,9 @@
     "app/services/scraper.py": {
       "arg-type": 2,
       "assignment": 2,
-      "attr-defined": 1,
       "operator": 1,
       "return-value": 5,
-      "union-attr": 27
+      "union-attr": 8
     },
     "app/settings.py": {
       "call-arg": 2
@@ -156,7 +152,6 @@
     },
     "app/services/scraper.py": {
       "BLE001": 16,
-      "DTZ005": 1,
       "RUF013": 1,
       "S110": 2,
       "S112": 1,

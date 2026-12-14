@@ -11,7 +11,9 @@ the LLM extract the facts, check them, and give it an evidence tier.
     flags = injection.find_instructions(...)  text addressed to an AI model (code)
     tier  = assessment.assess_*(facts)        the rules in code, never the model
 
-Runs as a background task after the upload, with its own database session.
+Runs as a background task after the upload, with its own database session,
+inside tenant_scope(org_id): the request that queued it is gone, so the
+upload hands over the engagement's org (ADR 0011).
 The outcome is written to the document row (parse_status, kind, extracted,
 evidence_tier, parse_error). Failures are recorded there and logged, never
 raised: the upload request has already returned. A parse that runs past
@@ -27,10 +29,9 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select, update
-
 from app.db.database import AsyncSessionLocal
-from app.db.models import VendorDocument
+from app.db.repositories import DocumentRepository, MaintenanceRepository
+from app.db.tenant import tenant_scope
 from app.log import get_logger
 from app.services.documents import assessment, citations, extraction
 from app.services.documents.classify import classify
@@ -115,11 +116,7 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
 
 async def _set(document_id: str, **values: Any) -> None:
     async with AsyncSessionLocal() as db:
-        doc = (
-            await db.execute(
-                select(VendorDocument).where(VendorDocument.id == document_id)
-            )
-        ).scalar_one_or_none()
+        doc = await DocumentRepository(db).get(document_id)
         if doc is None:
             return
         for key, value in values.items():
@@ -127,15 +124,19 @@ async def _set(document_id: str, **values: Any) -> None:
         await db.commit()
 
 
-async def parse_document(document_id: str) -> None:
-    """Parse one uploaded vendor document and store the outcome on its row."""
+async def parse_document(document_id: str, org_id: str) -> None:
+    """
+    Parse one of org_id's documents and store the outcome on its row. A
+    document id from another org is treated as missing.
+    """
+    with tenant_scope(org_id):
+        await _parse(document_id)
+
+
+async def _parse(document_id: str) -> None:
     try:
         async with AsyncSessionLocal() as db:
-            doc = (
-                await db.execute(
-                    select(VendorDocument).where(VendorDocument.id == document_id)
-                )
-            ).scalar_one_or_none()
+            doc = await DocumentRepository(db).get(document_id)
             if doc is None:
                 log.warning("documents.parse_missing", document_id=document_id)
                 return
@@ -192,36 +193,24 @@ async def parse_document(document_id: str) -> None:
             )
 
 
-async def recover_stuck_documents() -> list[str]:
+async def recover_stuck_documents() -> list[tuple[str, str]]:
     """
     Run once at startup, before requests are served. Every document still
     `parsing` was cut off mid-parse by the last process stopping, possibly by
     whatever stopped it, so it is marked failed (the vendor retries by
     uploading the same file again) rather than parsed again in a loop. Every
-    document still `pending` never started: those ids are returned so the
-    caller parses them now.
+    document still `pending` never started: those (id, org_id) pairs are
+    returned so the caller parses them now, each in its own org.
+
+    This spans every org, so it uses MaintenanceRepository, not a tenant one.
     """
     async with AsyncSessionLocal() as db:
-        rows = (
-            await db.execute(
-                select(VendorDocument.id, VendorDocument.parse_status).where(
-                    VendorDocument.parse_status.in_(("pending", "parsing"))
-                )
-            )
-        ).all()
-        interrupted = [doc_id for doc_id, status in rows if status == "parsing"]
-        waiting = [doc_id for doc_id, status in rows if status == "pending"]
+        maintenance = MaintenanceRepository(db)
+        rows = await maintenance.unfinished_documents()
+        interrupted = [doc_id for doc_id, _, status in rows if status == "parsing"]
+        waiting = [(doc_id, org) for doc_id, org, status in rows if status == "pending"]
         if interrupted:
-            await db.execute(
-                update(VendorDocument)
-                .where(
-                    VendorDocument.id.in_(interrupted),
-                    VendorDocument.parse_status == "parsing",
-                )
-                .values(
-                    parse_status="failed", parse_error=INTERRUPTED, evidence_tier=None
-                )
-            )
+            await maintenance.fail_interrupted(interrupted, INTERRUPTED)
         await db.commit()
     if rows:
         log.warning(
@@ -230,7 +219,7 @@ async def recover_stuck_documents() -> list[str]:
     return waiting
 
 
-async def parse_all(document_ids: list[str]) -> None:
-    """Parse documents one after another (the startup requeue)."""
-    for document_id in document_ids:
-        await parse_document(document_id)
+async def parse_all(documents: list[tuple[str, str]]) -> None:
+    """Parse (id, org_id) pairs one after another (the startup requeue)."""
+    for document_id, org_id in documents:
+        await parse_document(document_id, org_id)

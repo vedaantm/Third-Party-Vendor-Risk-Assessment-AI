@@ -551,7 +551,7 @@ def test_documents_and_answers_write_nothing_to_shared_stores(
             return doc.id
 
     doc_id = asyncio.run(setup())
-    asyncio.run(pipeline.parse_document(doc_id))
+    asyncio.run(pipeline.parse_document(doc_id, ORG))
 
     async def parsed():
         async with Session() as s:
