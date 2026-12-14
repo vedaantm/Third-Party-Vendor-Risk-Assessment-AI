@@ -23,9 +23,10 @@ Postgres also learns the org: every transaction a session begins runs
 `set_config('app.org_id', <org>, true)`, the parameterised form of
 `SET LOCAL app.org_id = ...`. "Local" means it ends with the transaction,
 so a pooled connection handed to the next request (Supabase's pooler, or
-SQLAlchemy's own pool) never carries it over. Nothing reads the setting
-yet; row-level security (Phase 1 item 4) will, as a second guard behind the
-repository filter. SQLite has no such setting, so there it is skipped.
+SQLAlchemy's own pool) never carries it over. Row-level security reads it
+(migration 0005, ADR 0012), as a second guard behind the repository filter:
+with no org set, every tenant table looks empty. SQLite has no such
+setting, so there it is skipped.
 """
 
 import uuid

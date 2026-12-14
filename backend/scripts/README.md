@@ -23,4 +23,10 @@ One-off maintenance (no network; dry run unless `--apply`):
 uv run python -m scripts.tag_past_evaluations    # tag pre-tenancy RAG entries with DEFAULT_ORG_ID (ADR 0010)
 ```
 
+Database role setup (runs as `MIGRATION_DATABASE_URL`; the Docker image runs it on start):
+
+```bash
+uv run python -m scripts.app_db_login            # let vendoriq_app sign in with DATABASE_URL's password (ADR 0012)
+```
+
 They're named `run_*` rather than `test_*` so pytest never collects them.

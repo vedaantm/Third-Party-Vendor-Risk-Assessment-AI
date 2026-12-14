@@ -15,6 +15,7 @@ Tenant context and repositories (Phase 1 item 3, ADR 0011).
 import ast
 import asyncio
 import uuid
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -187,8 +188,10 @@ def test_a_tenant_repository_refuses_to_run_with_no_org(repository):
 
 @pytest.fixture(params=["sqlite", "postgres"])
 def Session(request, db_url):
+    # On Postgres: a migrated database, as the app's role, so row-level
+    # security (ADR 0012) applies under the repository filter too
     url = (
-        db_url if request.param == "sqlite" else request.getfixturevalue("postgres_url")
+        db_url if request.param == "sqlite" else request.getfixturevalue("rls_urls")[1]
     )
     engine, Session = asyncio.run(make_sessionmaker(url))
     yield Session
@@ -199,13 +202,22 @@ def run(coro):
     return asyncio.run(coro)
 
 
+@asynccontextmanager
+async def _session_in(Session, org):
+    with tenant_scope(org):
+        async with Session() as db:
+            yield db
+
+
 def _seed(Session) -> dict[str, dict[str, str]]:
     """Each org gets a job, an evaluation, an engagement and a failed document."""
 
     async def go():
         ids: dict[str, dict[str, str]] = {}
-        async with Session() as db:
-            for n, org in enumerate((ORG, OTHER_ORG)):
+        # Each org's rows in its own scope: row-level security refuses
+        # rows for any other org
+        for n, org in enumerate((ORG, OTHER_ORG)):
+            async with _session_in(Session, org) as db:
                 eng = VendorEngagement(
                     org_id=org,
                     vendor_name="Northwind",
@@ -249,7 +261,7 @@ def _seed(Session) -> dict[str, dict[str, str]]:
                     "engagement": eng.id,
                     "document": doc.id,
                 }
-            await db.commit()
+                await db.commit()
         return ids
 
     return run(go())
@@ -346,11 +358,15 @@ def test_maintenance_sees_every_org_and_says_whose_each_document_is(Session):
     ids = _seed(Session)
 
     async def go():
+        # Each org updates its own: under row-level security, a statement
+        # with no org set changes nothing
+        for org in (ORG, OTHER_ORG):
+            async with _session_in(Session, org) as db:
+                await db.execute(
+                    text("UPDATE vendor_documents SET parse_status = 'pending'")
+                )
+                await db.commit()
         async with Session() as db:
-            await db.execute(
-                text("UPDATE vendor_documents SET parse_status = 'pending'")
-            )
-            await db.commit()
             return await MaintenanceRepository(db).unfinished_documents()
 
     found = run(go())

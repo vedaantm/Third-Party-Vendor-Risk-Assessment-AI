@@ -26,6 +26,7 @@ from app.api.routes import public_router, router
 from app.auth import get_principal
 from app.db import tenant
 from app.db.database import engine
+from app.db.rls import check_app_role
 from app.services.documents import pipeline as document_pipeline
 from app.telemetry import setup_telemetry, shutdown_telemetry
 
@@ -42,7 +43,11 @@ async def lifespan(app: FastAPI):
     With the vendor portal on, documents the last process left pending or
     parsing are recovered first (app/services/documents/pipeline.py); a
     failure there is logged and doesn't stop the API from starting.
+
+    Before anything else, on Postgres: the app's database role must be held
+    to row-level security, or the API refuses to start (app/db/rls.py).
     """
+    await check_app_role(engine)
     requeue: asyncio.Task | None = None
     if settings.enable_vendor_portal:
         try:

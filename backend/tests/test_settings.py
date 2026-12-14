@@ -192,3 +192,16 @@ def test_build_engine_leaves_non_postgres_urls_alone(engine_calls):
     database, calls = engine_calls
     database.build_engine("sqlite+aiosqlite:///x.db")
     assert "connect_args" not in calls[0][1]
+
+
+# ── MIGRATION_DATABASE_URL (ADR 0012) ─────────────────────
+
+@pytest.mark.parametrize("value, expected", [
+    ("", None),   # .env.example ships it blank
+    ("  ", None),
+    ("postgresql+asyncpg://o:p@h/d", "postgresql+asyncpg://o:p@h/d"),
+])
+def test_migration_database_url_blank_means_unset(clean_env, tmp_path, value, expected):
+    env_file = make_env_file(tmp_path, GROQ_API_KEY="g", DATABASE_URL="d", MIGRATION_DATABASE_URL=value)
+    url = Settings(_env_file=env_file).migration_database_url
+    assert (url.get_secret_value() if url else None) == expected

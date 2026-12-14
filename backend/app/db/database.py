@@ -8,15 +8,18 @@ from app.settings import settings
 import app.db.tenant  # noqa: F401
 
 
-def build_engine(url: str, *, pooled: bool = True, ssl: str | None = None) -> AsyncEngine:
+def build_engine(
+    url: str, *, pooled: bool = True, ssl: str | None = None, hide_parameters: bool = False
+) -> AsyncEngine:
     """
     The app's engine settings for a given URL. Postgres (asyncpg) URLs get
     the Supabase options; anything else (e.g. SQLite in tests) is left alone.
     pooled=False is for one-off processes such as migrations. ssl is
     "require" or "disable" and defaults to the DATABASE_SSL setting.
+    hide_parameters keeps bound values (e.g. a password) out of error messages.
     """
     if not url.startswith("postgresql+asyncpg"):
-        return create_async_engine(url, poolclass=NullPool)
+        return create_async_engine(url, poolclass=NullPool, hide_parameters=hide_parameters)
 
     # asyncpg through SQLAlchemy requires ssl passed as connect_args,
     # not as a query parameter — strip it from the URL if present.
@@ -27,7 +30,9 @@ def build_engine(url: str, *, pooled: bool = True, ssl: str | None = None) -> As
     if (ssl or settings.database_ssl) == "require":
         connect_args["ssl"] = "require"
     if not pooled:
-        return create_async_engine(url, poolclass=NullPool, connect_args=connect_args)
+        return create_async_engine(
+            url, poolclass=NullPool, connect_args=connect_args, hide_parameters=hide_parameters
+        )
     return create_async_engine(
         url,
         echo=False,

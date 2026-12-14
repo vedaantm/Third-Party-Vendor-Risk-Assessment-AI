@@ -49,16 +49,24 @@ def Session(db_url, monkeypatch):
 @pytest.fixture(params=["sqlite", "postgres"])
 def AnySession(request, db_url, monkeypatch):
     """Session on SQLite, and on Postgres when TEST_POSTGRES_URL is set
-    (make test-postgres): the org filter compares a native uuid column there."""
-    url = db_url if request.param == "sqlite" else request.getfixturevalue("postgres_url")
-    yield from _session(url, monkeypatch)
+    (make test-postgres): the org filter compares a native uuid column there,
+    and the app runs as its own role under row-level security (ADR 0012),
+    while the test's own setup and reads run as the owner."""
+    if request.param == "sqlite":
+        yield from _session(db_url, monkeypatch)
+        return
+    owner_url, app_url = request.getfixturevalue("rls_urls")
+    yield from _session(app_url, monkeypatch, inspect_url=owner_url)
 
 
-def _session(db_url, monkeypatch):
-    engine, Session = asyncio.run(make_sessionmaker(db_url))
+def _session(db_url, monkeypatch, *, inspect_url=None):
+    engine, AppSession = asyncio.run(make_sessionmaker(db_url))
+    inspect_engine, Session = (
+        asyncio.run(make_sessionmaker(inspect_url)) if inspect_url else (engine, AppSession)
+    )
 
     async def override_get_db():
-        async with Session() as session:
+        async with AppSession() as session:
             try:
                 yield session
                 await session.commit()
@@ -67,10 +75,12 @@ def _session(db_url, monkeypatch):
                 raise
 
     app.dependency_overrides[get_db] = override_get_db
-    monkeypatch.setattr(routes, "AsyncSessionLocal", Session)
+    monkeypatch.setattr(routes, "AsyncSessionLocal", AppSession)
     yield Session
     app.dependency_overrides.clear()
     asyncio.run(engine.dispose())
+    if inspect_engine is not engine:
+        asyncio.run(inspect_engine.dispose())
 
 
 @pytest.fixture(autouse=True)
