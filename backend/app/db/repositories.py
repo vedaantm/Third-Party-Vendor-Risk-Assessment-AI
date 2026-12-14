@@ -1,0 +1,272 @@
+# backend/app/db/repositories.py
+"""
+Every database query the app makes (ADR 0011)
+=============================================
+
+Routes and services never build SQL; they call these classes. A static test
+(tests/test_tenant.py) fails if a module outside app/db imports a query
+builder (select, update, delete, insert, text) or calls execute().
+
+Tenant repositories take only a session. The org comes from the tenant
+context (app/db/tenant.py), set from the verified token, never from a
+caller, and every query and every new row gets it here:
+
+    jobs = JobRepository(db)
+    job = await jobs.get(job_id)     # another org's job is None, like a missing one
+
+A tenant repository built with no org set raises NoTenantError.
+
+Three things are deliberately not scoped to one org, and are named so:
+
+    CertCacheRepository           shared public data (ADR 0010), no org_id
+    find_engagement_by_invite()   the portal's lookup: the invite token,
+                                  unique across orgs, is what names the org
+    MaintenanceRepository         startup recovery, which spans every org
+"""
+
+import uuid
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import Select, desc, select, text, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import tenant
+from app.db.models import CertCache, Evaluation, Job, VendorDocument, VendorEngagement
+
+
+class _TenantRepository:
+    """Holds the session and the org; subclasses add the queries."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+        self.org_id = tenant.require_org()
+
+    def _own(self, row: Any) -> Any:
+        """A new row, stamped with this org whatever it was given."""
+        row.org_id = self.org_id
+        self.session.add(row)
+        return row
+
+
+def _canonical_uuid(raw: str) -> str | None:
+    """
+    A UUID-typed id in canonical form, or None. Native uuid on Postgres
+    fails in the driver on a malformed id (a 500) instead of matching nothing.
+    """
+    try:
+        return str(uuid.UUID(raw))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+# ─── Evaluations and jobs ─────────────────────────────────────────────────────
+
+
+class JobRepository(_TenantRepository):
+    def add(self, job: Job) -> Job:
+        return self._own(job)
+
+    async def get(self, job_id: str) -> Job | None:
+        result = await self.session.execute(
+            select(Job).where(Job.org_id == self.org_id, Job.job_id == job_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def recent(self, limit: int) -> Sequence[Job]:
+        result = await self.session.execute(
+            select(Job)
+            .where(Job.org_id == self.org_id)
+            .order_by(desc(Job.created_at))
+            .limit(limit)
+        )
+        return result.scalars().all()
+
+    async def update(self, job_id: str, **values: Any) -> None:
+        await self.session.execute(
+            update(Job)
+            .where(Job.org_id == self.org_id, Job.job_id == job_id)
+            .values(**values)
+        )
+
+
+class EvaluationRepository(_TenantRepository):
+    def add(self, evaluation: Evaluation) -> Evaluation:
+        return self._own(evaluation)
+
+    async def get(self, evaluation_id: str) -> Evaluation | None:
+        result = await self.session.execute(
+            select(Evaluation).where(
+                Evaluation.org_id == self.org_id,
+                Evaluation.evaluation_id == evaluation_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def recent(self, limit: int) -> Sequence[Evaluation]:
+        result = await self.session.execute(
+            select(Evaluation)
+            .where(Evaluation.org_id == self.org_id)
+            .order_by(desc(Evaluation.created_at))
+            .limit(limit)
+        )
+        return result.scalars().all()
+
+
+# ─── Engagements and documents ────────────────────────────────────────────────
+
+
+class EngagementRepository(_TenantRepository):
+    def add(self, engagement: VendorEngagement) -> VendorEngagement:
+        return self._own(engagement)
+
+    async def get(self, engagement_id: str) -> VendorEngagement | None:
+        engagement_id_ = _canonical_uuid(engagement_id)
+        if engagement_id_ is None:
+            return None
+        result = await self.session.execute(
+            select(VendorEngagement).where(
+                VendorEngagement.org_id == self.org_id,
+                VendorEngagement.id == engagement_id_,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def newest_first(self) -> Sequence[VendorEngagement]:
+        result = await self.session.execute(
+            select(VendorEngagement)
+            .where(VendorEngagement.org_id == self.org_id)
+            .order_by(VendorEngagement.created_at.desc())
+        )
+        return result.scalars().all()
+
+
+class DocumentRepository(_TenantRepository):
+    def _select(self) -> Select[VendorDocument]:
+        return select(VendorDocument).where(VendorDocument.org_id == self.org_id)
+
+    def add(self, document: VendorDocument) -> VendorDocument:
+        return self._own(document)
+
+    async def get(self, document_id: str) -> VendorDocument | None:
+        document_id_ = _canonical_uuid(document_id)
+        if document_id_ is None:
+            return None
+        result = await self.session.execute(
+            self._select().where(VendorDocument.id == document_id_)
+        )
+        return result.scalar_one_or_none()
+
+    async def for_engagement(self, engagement_id: str) -> list[VendorDocument]:
+        result = await self.session.execute(
+            self._select()
+            .where(VendorDocument.engagement_id == engagement_id)
+            .order_by(VendorDocument.created_at)
+        )
+        return list(result.scalars())
+
+    async def all_oldest_first(self) -> list[VendorDocument]:
+        result = await self.session.execute(
+            self._select().order_by(VendorDocument.created_at)
+        )
+        return list(result.scalars())
+
+    async def find_duplicate(
+        self, engagement_id: str, sha256: str
+    ) -> VendorDocument | None:
+        result = await self.session.execute(
+            self._select().where(
+                VendorDocument.engagement_id == engagement_id,
+                VendorDocument.sha256 == sha256,
+            )
+        )
+        return result.scalars().first()
+
+    async def claim_failed_for_reparse(self, document_id: str) -> bool:
+        """
+        Move a failed document back to pending. The WHERE on the status makes
+        two retries at the same moment claim it once, not twice.
+        """
+        result = await self.session.execute(
+            update(VendorDocument)
+            .where(
+                VendorDocument.org_id == self.org_id,
+                VendorDocument.id == document_id,
+                VendorDocument.parse_status == "failed",
+            )
+            .values(parse_status="pending", parse_error=None)
+        )
+        return bool(getattr(result, "rowcount", 0))
+
+
+async def find_engagement_by_invite(
+    session: AsyncSession, token_hash: str
+) -> VendorEngagement | None:
+    """
+    The engagement an invite token opens, in any org. The only cross-org
+    read a request makes: the portal has no sign-in, and the token's hash is
+    unique, so it names one engagement, whose org the caller then enters
+    (tenant.enter_org). Under row-level security (item 4) this becomes a
+    narrow SECURITY DEFINER function.
+    """
+    result = await session.execute(
+        select(VendorEngagement).where(VendorEngagement.invite_token_hash == token_hash)
+    )
+    return result.scalar_one_or_none()
+
+
+# ─── Shared public data ───────────────────────────────────────────────────────
+
+
+class CertCacheRepository:
+    """Public certification lookups, shared by every org (ADR 0010)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def get(self, vendor_key: str) -> CertCache | None:
+        result = await self.session.execute(
+            select(CertCache).where(CertCache.vendor_name == vendor_key)
+        )
+        return result.scalar_one_or_none()
+
+    def add(self, row: CertCache) -> CertCache:
+        self.session.add(row)
+        return row
+
+
+# ─── Maintenance (every org) ──────────────────────────────────────────────────
+
+
+class MaintenanceRepository:
+    """
+    Work the server does for itself, across every org: today, recovering
+    parses the last process left behind. Never used from a request.
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def unfinished_documents(self) -> list[tuple[str, str, str]]:
+        """(id, org_id, parse_status) of every pending or parsing document."""
+        result = await self.session.execute(
+            select(
+                VendorDocument.id, VendorDocument.org_id, VendorDocument.parse_status
+            ).where(VendorDocument.parse_status.in_(("pending", "parsing")))
+        )
+        return [(str(i), str(o), s) for i, o, s in result.all()]
+
+    async def fail_interrupted(self, document_ids: list[str], error: str) -> None:
+        await self.session.execute(
+            update(VendorDocument)
+            .where(
+                VendorDocument.id.in_(document_ids),
+                VendorDocument.parse_status == "parsing",
+            )
+            .values(parse_status="failed", parse_error=error, evidence_tier=None)
+        )
+
+
+async def ping(session: AsyncSession) -> None:
+    """A round trip to the database (the health check)."""
+    await session.execute(text("SELECT 1"))

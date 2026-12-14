@@ -21,7 +21,8 @@ token. If the JWKS can't be fetched the answer is 503, not 401: the token
 may be fine, and the browser shouldn't throw away a good session.
 
 org_id comes only from the token. Keycloak lets only an admin set the
-attribute behind it (ADR 0006).
+attribute behind it (ADR 0006). get_principal also makes it the request's
+tenant context (app/db/tenant.py, ADR 0011), which every repository reads.
 """
 
 import asyncio
@@ -35,6 +36,7 @@ import structlog
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.db import tenant
 from app.log import get_logger
 from app.settings import settings
 
@@ -166,6 +168,8 @@ async def get_principal(
             status_code=503, detail="Sign-in is unavailable; try again shortly"
         ) from None
     structlog.contextvars.bind_contextvars(org_id=principal.org_id)
+    # The org every repository in this request uses (ADR 0011)
+    tenant.bind_org(principal.org_id)
     return principal
 
 

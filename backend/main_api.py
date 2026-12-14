@@ -24,6 +24,7 @@ configure_logging(settings.log_level, settings.log_format)
 from app.api import engagements
 from app.api.routes import public_router, router
 from app.auth import get_principal
+from app.db import tenant
 from app.db.database import engine
 from app.services.documents import pipeline as document_pipeline
 from app.telemetry import setup_telemetry, shutdown_telemetry
@@ -98,10 +99,14 @@ _REQUEST_ID_OK = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 @app.middleware("http")
 async def request_context(request: Request, call_next):
-    """Bind request_id to every log line for this request, echo it back, log the request."""
+    """
+    Bind request_id to every log line for this request, echo it back, log the
+    request. Logging context and tenant context start and end empty.
+    """
     incoming = request.headers.get("x-request-id", "")
     request_id = incoming if _REQUEST_ID_OK.match(incoming) else uuid.uuid4().hex
     structlog.contextvars.clear_contextvars()
+    tenant.clear()  # the org is set later, from this request's token (ADR 0011)
     structlog.contextvars.bind_contextvars(request_id=request_id)
     started = time.perf_counter()
     status = 500
@@ -119,6 +124,7 @@ async def request_context(request: Request, call_next):
             duration_ms=round((time.perf_counter() - started) * 1000, 1),
         )
         structlog.contextvars.clear_contextvars()
+        tenant.clear()
 
 
 def _json_safe(value):

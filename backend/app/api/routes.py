@@ -46,10 +46,16 @@ from fastapi.responses import JSONResponse
 import structlog
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, update
 
 from app.auth import OrgId
+from app.db import tenant
 from app.db.database import get_db, AsyncSessionLocal
+from app.db.repositories import (
+    CertCacheRepository,
+    EvaluationRepository,
+    JobRepository,
+    ping,
+)
 from app.log import get_logger
 from app.settings import settings
 from app.db.models import Evaluation, CertCache, Job
@@ -183,10 +189,7 @@ async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
 
     # Tier 2: Try Supabase (persistent fallback)
     key = vendor_name.lower().strip()
-    result = await db.execute(
-        select(CertCache).where(CertCache.vendor_name == key)
-    )
-    row = result.scalar_one_or_none()
+    row = await CertCacheRepository(db).get(key)
 
     if not row:
         return None   # Cache miss — must run pipeline
@@ -226,10 +229,8 @@ async def _write_cert_cache(vendor_name: str, cert_result: dict, db: AsyncSessio
 
     # Write to Supabase (persistent backup)
     key = vendor_name.lower().strip()
-    existing = await db.execute(
-        select(CertCache).where(CertCache.vendor_name == key)
-    )
-    row = existing.scalar_one_or_none()
+    cache = CertCacheRepository(db)
+    row = await cache.get(key)
 
     if row:
         row.certifications_found            = cert_result.get("certifications_found", [])
@@ -240,7 +241,7 @@ async def _write_cert_cache(vendor_name: str, cert_result: dict, db: AsyncSessio
         row.edgar_cik                       = cert_result.get("edgar_cik")
         row.cached_at                       = datetime.now(timezone.utc)
     else:
-        db.add(CertCache(
+        cache.add(CertCache(
             vendor_name                     = key,
             certifications_found            = cert_result.get("certifications_found", []),
             certification_evidence_tiers    = cert_result.get("certification_evidence_tiers", {}),
@@ -282,9 +283,7 @@ async def _update_job(
     if result       is not None: updates["result"]       = result
     if error        is not None: updates["error"]        = error
 
-    await db.execute(
-        update(Job).where(Job.job_id == job_id).values(**updates)
-    )
+    await JobRepository(db).update(job_id, **updates)
     await db.commit()
 
 
@@ -334,8 +333,15 @@ async def _run_evaluation_pipeline(
     evaluation_id: str,
     org_id:        str,
 ) -> None:
-    """Runs the pipeline with job_id, vendor and org_id bound to every log line."""
-    with structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name, org_id=org_id):
+    """
+    Runs the pipeline for org_id: bound to every log line, and the tenant
+    context every repository reads (ADR 0011). A background task outlives
+    its request, so the org is passed in, not inherited.
+    """
+    with (
+        structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name, org_id=org_id),
+        tenant.tenant_scope(org_id),
+    ):
         log.info("job.started")
         await _run_pipeline_steps(job_id, vendor_name, client_profile,
                                   weights, evaluation_id, org_id)
@@ -558,7 +564,6 @@ async def _run_pipeline_steps(
                 return r.get("score") if r else None
 
             eval_row = Evaluation(
-                org_id=            org_id,
                 evaluation_id=     evaluation_id,
                 vendor_name=       vendor_name,
                 company_name=      client_profile["company_name"],
@@ -577,7 +582,7 @@ async def _run_pipeline_steps(
                 weights=           weights,
                 agent_outputs=     agent_results,
             )
-            db.add(eval_row)
+            EvaluationRepository(db).add(eval_row)  # stamps the org
 
             # Build the response payload
             response_data = {
@@ -675,13 +680,12 @@ async def evaluate_vendor(
     # the job record survives and shows status "pending" or "running".
     new_job = Job(
         job_id       = job_id,
-        org_id       = org_id,
         vendor_name  = vendor_name,
         status       = "pending",
         current_step = "Queued — starting shortly",
         progress     = 0,
     )
-    db.add(new_job)
+    JobRepository(db).add(new_job)   # stamps the caller's org
     await db.commit()
 
     # Queue the pipeline as a background task
@@ -715,7 +719,6 @@ async def evaluate_vendor(
 @router.get("/jobs/{job_id}")
 async def get_job_status(
     job_id: str,
-    org_id: OrgId,
     db:     AsyncSession = Depends(get_db),
 ):
     """
@@ -739,10 +742,7 @@ async def get_job_status(
             }
         }
     """
-    result = await db.execute(
-        select(Job).where(Job.job_id == job_id, Job.org_id == org_id)
-    )
-    job = result.scalar_one_or_none()
+    job = await JobRepository(db).get(job_id)
 
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -800,18 +800,11 @@ MAX_LIST_LIMIT = 100   # list endpoints return full rows; keep responses bounded
 
 @router.get("/evaluations")
 async def list_evaluations(
-    org_id: OrgId,
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db:    AsyncSession = Depends(get_db),
 ):
     """The caller's org's evaluations, newest first."""
-    result = await db.execute(
-        select(Evaluation)
-        .where(Evaluation.org_id == org_id)
-        .order_by(desc(Evaluation.created_at))
-        .limit(limit)
-    )
-    rows = result.scalars().all()
+    rows = await EvaluationRepository(db).recent(limit)
     return {"evaluations": [row.to_dict() for row in rows]}
 
 
@@ -822,15 +815,10 @@ async def list_evaluations(
 @router.get("/evaluations/{evaluation_id}/report")
 async def get_evaluation_report(
     evaluation_id: str,
-    org_id:        OrgId,
     db:            AsyncSession = Depends(get_db),
 ):
     """Full structured report with per-agent reasoning and evidence."""
-    result = await db.execute(
-        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id,
-                                 Evaluation.org_id == org_id)
-    )
-    row = result.scalar_one_or_none()
+    row = await EvaluationRepository(db).get(evaluation_id)
     if not row:
         raise HTTPException(status_code=404, detail="Evaluation not found")
 
@@ -872,14 +860,10 @@ async def get_evaluation_report(
 # ─── GET /evaluations/{evaluation_id} ────────────────────────────────────────
 
 @router.get("/evaluations/{evaluation_id}")
-async def get_evaluation(evaluation_id: str, org_id: OrgId,
+async def get_evaluation(evaluation_id: str,
                          db: AsyncSession = Depends(get_db)):
     """Returns one evaluation summary by ID; another org's is 404."""
-    result = await db.execute(
-        select(Evaluation).where(Evaluation.evaluation_id == evaluation_id,
-                                 Evaluation.org_id == org_id)
-    )
-    row = result.scalar_one_or_none()
+    row = await EvaluationRepository(db).get(evaluation_id)
     if not row:
         raise HTTPException(status_code=404, detail="Evaluation not found")
     return row.to_dict()
@@ -889,16 +873,11 @@ async def get_evaluation(evaluation_id: str, org_id: OrgId,
 
 @router.get("/jobs")
 async def list_jobs(
-    org_id: OrgId,
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db: AsyncSession = Depends(get_db),
 ):
     """The caller's org's recent jobs, newest first."""
-    result = await db.execute(
-        select(Job).where(Job.org_id == org_id)
-        .order_by(desc(Job.created_at)).limit(limit)
-    )
-    jobs = result.scalars().all()
+    jobs = await JobRepository(db).recent(limit)
     return {"jobs": [j.to_status_dict() for j in jobs]}
 
 
@@ -925,7 +904,7 @@ async def health(db: AsyncSession = Depends(get_db)):
 
     # Quick DB check
     try:
-        await db.execute(select(Job).limit(1))
+        await ping(db)
         db_status = "healthy"
     except Exception as e:
         db_status = f"error: {e}"

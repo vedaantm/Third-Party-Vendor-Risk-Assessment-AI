@@ -21,10 +21,12 @@ So the token can't end up in access logs, request logs, trace spans
 
 Only the SHA-256 of an invite token is stored. An unknown, expired or
 closed link, or one for another org, returns 404 (never 403), so a caller
-can't tell a wrong token from a missing engagement. Every query filters by
-org_id, never taken from a request body: on the client side it is the
-signed-in user's (current_org_id()), and on the portal it is the org of the
-engagement the invite token opens.
+can't tell a wrong token from a missing engagement. Every query goes
+through a repository (app/db/repositories.py), which filters by the tenant
+context's org, never one taken from a request (ADR 0011): on the client side
+it is the signed-in user's, set by get_principal; on the portal it is the
+org of the engagement the invite token opens, entered by
+_engagement_for_token.
 
 The two sides are separate routers: client_router is registered behind
 get_principal, portal_router is not (main_api.register_routes).
@@ -42,14 +44,18 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import uploads
-from app.auth import OrgId
+from app.db import tenant
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
+from app.db.repositories import (
+    DocumentRepository,
+    EngagementRepository,
+    find_engagement_by_invite,
+)
 from app.log import get_logger
 from app.services.documents import pipeline as document_pipeline
 from app.settings import settings
@@ -204,44 +210,12 @@ def _engagement_dict(
     return data
 
 
-# ─── Queries ──────────────────────────────────────────────────────────────────
+# ─── Lookups ──────────────────────────────────────────────────────────────────
 
 
-async def _documents(
-    db: AsyncSession, org_id: str, engagement_id: str
-) -> list[VendorDocument]:
-    result = await db.execute(
-        select(VendorDocument)
-        .where(
-            VendorDocument.org_id == org_id,
-            VendorDocument.engagement_id == engagement_id,
-        )
-        .order_by(VendorDocument.created_at)
-    )
-    return list(result.scalars())
-
-
-def _uuid_or_404(raw: str) -> str:
-    """
-    The id in canonical form, or 404. Ids are native uuid on Postgres, where
-    a malformed one fails in the driver (a 500) instead of matching nothing.
-    """
-    try:
-        return str(uuid.UUID(raw))
-    except ValueError:
-        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
-
-
-async def _engagement_or_404(
-    db: AsyncSession, org_id: str, engagement_id: str
-) -> VendorEngagement:
-    engagement_id = _uuid_or_404(engagement_id)
-    result = await db.execute(
-        select(VendorEngagement).where(
-            VendorEngagement.org_id == org_id, VendorEngagement.id == engagement_id
-        )
-    )
-    eng = result.scalar_one_or_none()
+async def _engagement_or_404(db: AsyncSession, engagement_id: str) -> VendorEngagement:
+    """The caller's engagement, or 404 (another org's looks missing)."""
+    eng = await EngagementRepository(db).get(engagement_id)
     if eng is None:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
     return eng
@@ -249,22 +223,17 @@ async def _engagement_or_404(
 
 async def _engagement_for_token(db: AsyncSession, token: str) -> VendorEngagement:
     """
-    The engagement a live invite token opens, or 404. The token hash is
-    unique across orgs, so the token alone names one engagement, and its
-    org_id is the org for everything the portal request touches.
+    The engagement a live invite token opens, or 404. Its org becomes the
+    request's tenant context, so everything after this is scoped to it.
     """
-    result = await db.execute(
-        select(VendorEngagement).where(
-            VendorEngagement.invite_token_hash == hash_token(token),
-        )
-    )
-    eng = result.scalar_one_or_none()
+    eng = await find_engagement_by_invite(db, hash_token(token))
     if (
         eng is None
         or eng.status == "closed"
         or _aware(eng.invite_expires_at) <= datetime.now(UTC)
     ):
         raise HTTPException(status_code=404, detail=NOT_FOUND)
+    await tenant.enter_org(db, eng.org_id)
     return eng
 
 
@@ -288,18 +257,16 @@ class EngagementCreate(InviteOptions):
 async def create_engagement(
     body: EngagementCreate,
     db: DB,
-    org_id: OrgId,
 ):
     """Create an engagement. The response is the only place the invite link appears."""
     token, token_hash, expires = _new_invite(body)
     eng = VendorEngagement(
-        org_id=org_id,
         vendor_name=body.vendor_name,
         company_name=body.company_name,
         invite_token_hash=token_hash,
         invite_expires_at=expires,
     )
-    db.add(eng)
+    EngagementRepository(db).add(eng)  # stamps the caller's org
     await db.commit()
     log.info("engagement.created", engagement_id=eng.id)
     return {
@@ -311,21 +278,10 @@ async def create_engagement(
 @client_router.get("/engagements")
 async def list_engagements(
     db: DB,
-    org_id: OrgId,
 ):
-    result = await db.execute(
-        select(VendorEngagement)
-        .where(VendorEngagement.org_id == org_id)
-        .order_by(VendorEngagement.created_at.desc())
-    )
-    engagements = list(result.scalars())
-    docs_result = await db.execute(
-        select(VendorDocument)
-        .where(VendorDocument.org_id == org_id)
-        .order_by(VendorDocument.created_at)
-    )
+    engagements = await EngagementRepository(db).newest_first()
     by_engagement: dict[str, list[VendorDocument]] = {}
-    for doc in docs_result.scalars():
+    for doc in await DocumentRepository(db).all_oldest_first():
         by_engagement.setdefault(doc.engagement_id, []).append(doc)
     return [
         _engagement_dict(e, by_engagement.get(e.id, []), client=True)
@@ -337,22 +293,21 @@ async def list_engagements(
 async def get_engagement(
     engagement_id: str,
     db: DB,
-    org_id: OrgId,
 ):
-    eng = await _engagement_or_404(db, org_id, engagement_id)
-    return _engagement_dict(eng, await _documents(db, org_id, eng.id), client=True)
+    eng = await _engagement_or_404(db, engagement_id)
+    docs = await DocumentRepository(db).for_engagement(eng.id)
+    return _engagement_dict(eng, docs, client=True)
 
 
 @client_router.post("/engagements/{engagement_id}/invite")
 async def reissue_invite(
     engagement_id: str,
     db: DB,
-    org_id: OrgId,
     body: InviteOptions | None = None,
 ):
     """A new invite link with a fresh expiry; the previous link stops working."""
     options = body or InviteOptions()
-    eng = await _engagement_or_404(db, org_id, engagement_id)
+    eng = await _engagement_or_404(db, engagement_id)
     token, token_hash, expires = _new_invite(options)
     eng.invite_token_hash = token_hash
     eng.invite_expires_at = expires
@@ -370,7 +325,8 @@ async def portal(
     db: DB,
 ):
     eng = await _engagement_for_token(db, token)
-    return _engagement_dict(eng, await _documents(db, eng.org_id, eng.id), client=False)
+    docs = await DocumentRepository(db).for_engagement(eng.id)
+    return _engagement_dict(eng, docs, client=False)
 
 
 def _display_filename(raw: str | None) -> str:
@@ -384,33 +340,12 @@ def _move_into_place(source: Path, target: Path) -> None:
     os.replace(source, target)  # same filesystem: both under the storage dir
 
 
-async def _find_duplicate(
-    db: AsyncSession, org_id: str, engagement_id: str, sha256: str
-) -> VendorDocument | None:
-    result = await db.execute(
-        select(VendorDocument).where(
-            VendorDocument.org_id == org_id,
-            VendorDocument.engagement_id == engagement_id,
-            VendorDocument.sha256 == sha256,
-        )
-    )
-    return result.scalars().first()
-
-
 async def _claim_failed_for_reparse(db: AsyncSession, doc: VendorDocument) -> bool:
-    """
-    Move a failed document back to pending, once. The WHERE on the status
-    makes two retries at the same moment queue one parse, not two.
-    """
+    """Move a failed document back to pending, once (see the repository)."""
     if doc.parse_status != "failed":
         return False
-    result = await db.execute(
-        update(VendorDocument)
-        .where(VendorDocument.id == doc.id, VendorDocument.parse_status == "failed")
-        .values(parse_status="pending", parse_error=None)
-    )
+    claimed = await DocumentRepository(db).claim_failed_for_reparse(doc.id)
     await db.commit()
-    claimed = bool(getattr(result, "rowcount", 0))
     if claimed:
         doc.parse_status, doc.parse_error = "pending", None
     return claimed
@@ -454,8 +389,8 @@ async def upload_document(
     with the size limit enforced as it arrives (app/api/uploads.py): a bad
     token or an oversize file never gets written in full anywhere.
     """
-    eng = await _engagement_for_token(db, token)
-    org_id = eng.org_id  # the engagement's org, not a caller's
+    eng = await _engagement_for_token(db, token)  # enters the engagement's org
+    org_id = eng.org_id
     # Don't hold a pooled connection while a slow client uploads
     await db.commit()
 
@@ -464,11 +399,11 @@ async def upload_document(
         request, limit=settings.max_upload_bytes, temp_dir=storage / INCOMING_DIR
     )
     engagement_id = eng.id  # a rollback below would expire `eng`
+    documents = DocumentRepository(db)
     try:
-        duplicate = await _find_duplicate(db, org_id, engagement_id, received.sha256)
+        duplicate = await documents.find_duplicate(engagement_id, received.sha256)
         if duplicate is None:
             doc = VendorDocument(
-                org_id=org_id,
                 engagement_id=engagement_id,
                 filename=_display_filename(received.filename),
                 content_type="application/pdf",
@@ -481,7 +416,7 @@ async def upload_document(
             path = storage / doc.storage_key
             await asyncio.to_thread(_move_into_place, received.path, path)
 
-            db.add(doc)
+            documents.add(doc)  # stamps the engagement's org
             try:
                 await db.commit()  # before the parser runs, so it can load the row
             except IntegrityError:
@@ -489,8 +424,8 @@ async def upload_document(
                 # (uq_vendor_documents_engagement_sha256): answer with its row
                 await db.rollback()
                 path.unlink(missing_ok=True)
-                duplicate = await _find_duplicate(
-                    db, org_id, engagement_id, received.sha256
+                duplicate = await documents.find_duplicate(
+                    engagement_id, received.sha256
                 )
                 if duplicate is None:
                     raise
@@ -498,7 +433,9 @@ async def upload_document(
                 path.unlink(missing_ok=True)
                 raise
             else:
-                background_tasks.add_task(document_pipeline.parse_document, doc.id)
+                background_tasks.add_task(
+                    document_pipeline.parse_document, doc.id, org_id
+                )
                 log.info(
                     "document.uploaded",
                     engagement_id=engagement_id,
@@ -518,7 +455,9 @@ async def upload_document(
         if reparse:
             target = storage / duplicate.storage_key
             await asyncio.to_thread(_move_into_place, received.path, target)
-            background_tasks.add_task(document_pipeline.parse_document, duplicate.id)
+            background_tasks.add_task(
+                document_pipeline.parse_document, duplicate.id, org_id
+            )
             log.info("document.reparse_queued", document_id=duplicate.id)
         return JSONResponse(
             status_code=200,
