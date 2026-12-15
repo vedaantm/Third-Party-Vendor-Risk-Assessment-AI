@@ -1,10 +1,20 @@
-# Threat notes: tenant isolation
+# Threat notes
 
-What one client company (a tenant) could learn about another, what stops
-it, and what is left. Add a row whenever a design choice leaves a known,
-accepted risk. Remove it when the risk is closed.
+Known risks, and what already stops the obvious attacks. **Accepted**
+means left open on purpose, with the reason recorded; **Open** means
+still to be fixed. Add an entry for every known risk; remove it when it
+is closed.
 
-## What stops direct access
+| ID | Area | Risk | Severity | Status |
+|---|---|---|---|---|
+| T-1 | Tenant isolation | Shared certification cache reveals recent interest in a vendor | Low | Accepted, 2026-12-15 |
+| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium | Open, 2026-12-15 |
+
+## Tenant isolation
+
+What one client company (a tenant) could learn about another.
+
+### What stops direct access
 
 A tenant can't read, change or confirm the existence of another tenant's
 records:
@@ -16,16 +26,12 @@ records:
 | Database | Postgres row-level security on every tenant table; the app's role can't bypass it | ADR 0012 |
 | RAG | Past evaluations are stored and queried per org | ADR 0010 |
 
-## Accepted risks (shared data)
+### Shared data
 
 Some data is shared on purpose: public facts that every tenant would fetch
 anyway, kept once to save time and cost. None of it holds a tenant's
 private data (ADR 0010). What it can still give away is that *someone*
 looked.
-
-| ID | Risk | Who learns what | Severity | Status | Ways to close it |
-|---|---|---|---|---|---|
-| T-1 | Shared certification cache reveals recent interest in a vendor | See below | Low | Accepted, 2026-12-15 | See below |
 
 ### T-1: the certification cache shows that someone looked
 
@@ -69,3 +75,53 @@ competitor of the client.
 **Review before** Phase 4 item 6 (the shared intelligence cache). It
 deliberately makes more data shared this way, so this trade-off should be
 decided there, not later.
+
+## Sessions
+
+### What already limits a session
+
+Keycloak realm settings (`infra/keycloak/realm/vendoriq-realm.json`) and
+the frontend's sign-in client (`frontend/src/auth/oidc.ts`, ADR 0006):
+
+| Control | Setting |
+|---|---|
+| Access tokens last 5 minutes | `accessTokenLifespan: 300` |
+| Refresh tokens rotate and work once | `revokeRefreshToken: true`, `refreshTokenMaxReuse: 0` |
+| A session with no refresh for 30 minutes ends | `ssoSessionIdleTimeout: 1800` |
+| Every session ends after 10 hours | `ssoSessionMaxLifespan: 36000` |
+| Tokens are kept per tab, gone when it closes | `sessionStorage` |
+| No long-lived offline tokens | scope `openid profile`, no `offline_access` |
+| Password plus TOTP at every full sign-in | ADR 0006 |
+
+### T-2: an open, unattended tab stays signed in for 10 hours
+
+**What happens.** While a VendorIQ tab is open, the frontend renews the
+access token about a minute before each expiry (`automaticSilentRenew`),
+whether or not anyone is using the page. Each renewal counts as activity
+to Keycloak, so the 30-minute idle timeout never fires for an open tab.
+It only catches a closed tab or a sleeping machine. Nothing in the app
+signs out an idle user.
+
+**Who could exploit it.** Anyone at an unlocked computer where a user
+walked away: a shared office, a meeting room, a lost laptop. They get the
+user's full roles, e.g. start evaluations, invite vendors and, from
+item 9, approve or reject vendors, until the 10-hour maximum.
+
+**Severity: medium.** It needs physical access to an unlocked machine, but
+it gives a full session with no further check, in a tool whose decisions
+carry weight. Approvals (item 9) make it worse.
+
+**Ways to close it,** cheapest first:
+
+1. **Inactivity timeout in the frontend.** No clicks, keys or scrolling
+   for 30 minutes: warn ("Still there? Signing out in 60 s"), then sign
+   out, ending the Keycloak session too (`signoutRedirect`), not just
+   clearing the tab. Pause silent renewal while idle, so an idle tab
+   lets the Keycloak session lapse on its own as well.
+2. **Re-authentication for sensitive actions.** Ask for the TOTP code
+   again before an approval or a REJECT override (item 9), using
+   Keycloak's `max_age` / step-up, whatever the session's age.
+3. **Shorter maximum session,** e.g. 8 hours, matching a working day.
+
+**Fix before** item 9 (approvals) ships. Option 1 closes most of it;
+option 2 is worth having with approvals in any case.
