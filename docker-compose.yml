@@ -7,6 +7,7 @@
 #              so `docker compose up` never touches Supabase
 #   redis    — In-memory cache for cert results + rate limit tracking
 #   keycloak — identity provider (OIDC) on 127.0.0.1:8080, realm "vendoriq"
+#   openfga  — permission checks (ADR 0013), HTTP API on 127.0.0.1:8082
 #   otel-lgtm — traces, metrics and dashboards (Grafana on 127.0.0.1:3000);
 #              only with `make up-observability` (profile "observability")
 #
@@ -61,6 +62,8 @@ services:
         condition: service_healthy   # Don't start until Redis is ready
       postgres:
         condition: service_healthy   # Migrations run as soon as it accepts connections
+      openfga:
+        condition: service_healthy   # Permission checks (ADR 0013)
     environment:
       # Local database by default; these override backend/.env. The API runs
       # as vendoriq_app, held to row-level security; migrations run as the
@@ -77,6 +80,9 @@ services:
       # browser's view); the container fetches keys from Keycloak directly.
       OIDC_ISSUER: "http://localhost:8080/realms/vendoriq"
       OIDC_JWKS_URL: "http://keycloak:8080/realms/vendoriq/protocol/openid-connect/certs"
+      # Permissions (ADR 0013): the openfga service below
+      OPENFGA_API_URL: "http://openfga:8080"
+      OPENFGA_API_TOKEN: "${LOCAL_OPENFGA_KEY:-vendoriq-fga-local}"
       # OpenTelemetry: off unless started with `make up-observability`
       OTEL_ENABLED: "${OTEL_ENABLED:-false}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-lgtm:4318"
@@ -155,6 +161,29 @@ services:
       timeout: 5s
       retries: 30
       start_period: 20s
+    restart: unless-stopped
+
+  # ── OpenFGA (permissions, ADR 0013) ─────────────────────────────────────────
+  # In-memory store: it holds only the model, which the backend writes at
+  # startup (and again if OpenFGA restarts). Moves to Postgres when stored
+  # relationships arrive (business units, vendor contacts).
+  openfga:
+    image: openfga/openfga:v1.23.1
+    command: run
+    environment:
+      OPENFGA_DATASTORE_ENGINE: memory
+      # Only callers with this key may check or write; local-only throwaway
+      OPENFGA_AUTHN_METHOD: preshared
+      OPENFGA_AUTHN_PRESHARED_KEYS: "${LOCAL_OPENFGA_KEY:-vendoriq-fga-local}"
+      OPENFGA_PLAYGROUND_ENABLED: "false"
+      OPENFGA_LOG_FORMAT: json
+    ports:
+      - "127.0.0.1:8082:8080"   # HTTP API, this machine only (8080 is Keycloak's)
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=127.0.0.1:8081"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   # ── Observability: Grafana + Tempo + Prometheus + Loki in one image ─────────

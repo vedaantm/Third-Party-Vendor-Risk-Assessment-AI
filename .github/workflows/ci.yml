@@ -54,9 +54,25 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           version: ${{ env.UV_VERSION }}
-      - name: Tests, including the Postgres migration tests
+      # A service container can't be given a command, and OpenFGA needs `run`
+      - name: Start OpenFGA (permission tests)
+        run: |
+          docker run -d --name openfga -p 127.0.0.1:8082:8080 \
+            -e OPENFGA_DATASTORE_ENGINE=memory \
+            -e OPENFGA_AUTHN_METHOD=preshared -e OPENFGA_AUTHN_PRESHARED_KEYS=vendoriq-fga-ci \
+            -e OPENFGA_PLAYGROUND_ENABLED=false \
+            openfga/openfga:v1.23.1 run   # same as docker-compose.yml
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8082/healthz && exit 0; sleep 1; done
+          docker logs openfga; exit 1
+      - name: Authorization model is current and its tests pass
+        run: |
+          make fga-model-check
+          make fga-test
+      - name: Tests, including the Postgres migration and OpenFGA tests
         env:
           TEST_POSTGRES_URL: ${{ env.CI_POSTGRES_URL }}
+          TEST_OPENFGA_URL: http://127.0.0.1:8082
+          TEST_OPENFGA_TOKEN: vendoriq-fga-ci
         run: make test-backend
       - name: Migrations apply and match the models (alembic check)
         working-directory: backend

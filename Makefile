@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks keycloak-dev-users check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login db-up test-postgres up up-observability
+.PHONY: help install hooks keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -87,6 +87,31 @@ db-app-login: ## Let vendoriq_app sign in with DATABASE_URL's password (run afte
 
 db-up: ## Start only the local Postgres container (127.0.0.1:5432)
 	docker compose up -d --wait postgres
+
+# ── Permissions: OpenFGA (ADR 0013) ──
+# The model is backend/app/authz/model.fga; the API loads model.json, which
+# fga-model generates. The CLI runs in Docker, pinned like the server.
+FGA_CLI := docker run --rm -v "$(CURDIR)/backend/app/authz":/w -w /w openfga/cli:v0.9.0
+FGA_PRETTY := python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), indent=2, sort_keys=True))"
+
+fga-model: ## Regenerate backend/app/authz/model.json from model.fga (needs Docker)
+	$(FGA_CLI) model transform --file model.fga --output-format json | $(FGA_PRETTY) > backend/app/authz/model.json
+
+fga-model-check: ## Fail if model.json is not what model.fga generates (needs Docker)
+	$(FGA_CLI) model transform --file model.fga --output-format json | $(FGA_PRETTY) | diff -u backend/app/authz/model.json - \
+		|| (echo "model.json is out of date: run make fga-model" >&2; exit 1)
+
+fga-test: ## The authorization model's own tests, model.fga.yaml (needs Docker)
+	$(FGA_CLI) model test --tests model.fga.yaml
+
+LOCAL_OPENFGA_URL ?= http://127.0.0.1:8082
+LOCAL_OPENFGA_KEY ?= vendoriq-fga-local
+
+test-openfga: export TEST_OPENFGA_URL := $(LOCAL_OPENFGA_URL)
+test-openfga: export TEST_OPENFGA_TOKEN := $(LOCAL_OPENFGA_KEY)
+test-openfga: ## Permission tests against the local OpenFGA (needs Docker)
+	docker compose up -d --wait openfga
+	cd backend && uv run --locked pytest tests/test_authz.py -q
 
 LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:5432/vendoriq
 
