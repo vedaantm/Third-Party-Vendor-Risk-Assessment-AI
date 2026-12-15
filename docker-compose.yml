@@ -25,7 +25,8 @@
 #   Database only:      docker compose up -d --wait postgres   (make db-up)
 #
 # To point the stack at Supabase instead of the local database (rarely
-# wanted), set COMPOSE_DATABASE_URL to the Supabase URL and
+# wanted), set COMPOSE_DATABASE_URL (as vendoriq_app),
+# COMPOSE_MIGRATION_DATABASE_URL (as the owner, postgres) and
 # COMPOSE_DATABASE_SSL=require in your shell before `docker compose up`.
 
 services:
@@ -61,8 +62,11 @@ services:
       postgres:
         condition: service_healthy   # Migrations run as soon as it accepts connections
     environment:
-      # Local database by default; these override DATABASE_URL in backend/.env
-      DATABASE_URL: "${COMPOSE_DATABASE_URL:-postgresql+asyncpg://vendoriq:${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}@postgres:5432/vendoriq}"
+      # Local database by default; these override backend/.env. The API runs
+      # as vendoriq_app, held to row-level security; migrations run as the
+      # tables' owner (ADR 0012).
+      DATABASE_URL: "${COMPOSE_DATABASE_URL:-postgresql+asyncpg://vendoriq_app:${LOCAL_APP_DB_PASSWORD:-vendoriq-app-local}@postgres:5432/vendoriq}"
+      MIGRATION_DATABASE_URL: "${COMPOSE_MIGRATION_DATABASE_URL:-postgresql+asyncpg://vendoriq:${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}@postgres:5432/vendoriq}"
       DATABASE_SSL: "${COMPOSE_DATABASE_SSL:-disable}"
       # Redis URL — uses the service name "redis" as the hostname
       # This works because Docker Compose puts services on the same network

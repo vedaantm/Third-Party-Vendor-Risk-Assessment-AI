@@ -24,7 +24,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 BASELINE_TABLES = {"cert_cache", "evaluations", "jobs"}
 ONBOARDING_TABLES = {"vendor_engagements", "vendor_documents", "questionnaire_answers"}
 TABLES = BASELINE_TABLES | ONBOARDING_TABLES
-HEAD = "0004"
+HEAD = "0005"
 
 
 def alembic_config(db_path: Path) -> Config:

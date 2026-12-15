@@ -66,6 +66,7 @@ TEST_ENV = {
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
     "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
     "CSA_STAR_API_KEY": "",
+    "MIGRATION_DATABASE_URL": "",  # blank → unset: Alembic uses DATABASE_URL
     "DATABASE_SSL": "require",  # the production default
     "LOG_LEVEL": "WARNING",  # quiet test output
     "LOG_FORMAT": "json",
@@ -303,3 +304,36 @@ def postgres_url():
         )
     finally:
         asyncio.run(_postgres_admin(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+
+
+# ── Row-level security (ADR 0012) ──
+# A throwaway database migrated to head by its owner (the TEST_POSTGRES_URL
+# user), and a URL that signs in as vendoriq_app, the role the app runs as.
+# The role belongs to the whole server, so its test password is set again
+# each time.
+
+RLS_APP_PASSWORD = "vendoriq-app-test"
+
+
+@pytest.fixture
+def rls_urls(postgres_url):
+    import argparse
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy.engine import make_url
+
+    from app.db.rls import APP_ROLE, grant_app_login
+
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.attributes["skip_logging"] = True
+    cfg.cmd_opts = argparse.Namespace(x=[f"url={postgres_url}", "ssl=disable"])
+    command.upgrade(cfg, "head")
+    app_url = (
+        make_url(postgres_url)
+        .set(username=APP_ROLE, password=RLS_APP_PASSWORD)
+        .render_as_string(hide_password=False)
+    )
+    asyncio.run(grant_app_login(postgres_url, app_url, ssl="disable"))
+    return postgres_url, app_url

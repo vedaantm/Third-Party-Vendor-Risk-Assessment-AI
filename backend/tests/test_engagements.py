@@ -36,18 +36,26 @@ BODY = {"vendor_name": "Okta", "company_name": "Acme Manufacturing Corp"}
 
 @pytest.fixture(params=["sqlite", "postgres"])
 def database_url(request, db_url):
-    """Every test runs on SQLite, and on Postgres when TEST_POSTGRES_URL is set."""
+    """
+    (app URL, inspection URL). Every test runs on SQLite, and on Postgres
+    when TEST_POSTGRES_URL is set: there on a migrated database, the app as
+    its own role under row-level security (ADR 0012), and the test's own
+    reads and setup as the owner, who sees every org.
+    """
     if request.param == "sqlite":
-        return db_url
-    return request.getfixturevalue("postgres_url")
+        return db_url, db_url
+    owner_url, app_url = request.getfixturevalue("rls_urls")
+    return app_url, owner_url
 
 
 @pytest.fixture
 def Session(database_url):
-    engine, Session = asyncio.run(make_sessionmaker(database_url))
+    app_url, inspect_url = database_url
+    engine, AppSession = asyncio.run(make_sessionmaker(app_url))
+    inspect_engine, Session = asyncio.run(make_sessionmaker(inspect_url))
 
     async def override_get_db():
-        async with Session() as session:
+        async with AppSession() as session:
             try:
                 yield session
                 await session.commit()
@@ -59,6 +67,7 @@ def Session(database_url):
     yield Session
     app.dependency_overrides.clear()
     asyncio.run(engine.dispose())
+    asyncio.run(inspect_engine.dispose())
 
 
 @pytest.fixture

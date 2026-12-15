@@ -5,7 +5,9 @@ Alembic environment for VendorIQ (async, same engine options as the app).
 
 Database URL, in order:
   1. `alembic -x url=<url> ...`      — tests and one-off checks
-  2. DATABASE_URL via app.settings   — environment, then backend/.env
+  2. MIGRATION_DATABASE_URL          — the tables' owner (ADR 0012)
+  3. DATABASE_URL                    — if no migration URL is set
+     (2 and 3 via app.settings: environment, then backend/.env)
 
 Run from backend/:  uv run alembic upgrade head
 """
@@ -32,7 +34,8 @@ def _url() -> str:
     if url:
         return url
     from app.settings import settings
-    return settings.database_url.get_secret_value()
+    url = settings.migration_database_url or settings.database_url
+    return url.get_secret_value()
 
 
 def _configure(**kwargs) -> None:

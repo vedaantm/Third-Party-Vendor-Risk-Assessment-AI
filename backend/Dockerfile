@@ -29,6 +29,8 @@ COPY . .
 
 EXPOSE 8000
 
-# Apply migrations, then start the API. A database created by the old
-# create_all startup step is refused until stamped (see migrations/versions/0001_baseline.py).
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main_api:app --host 0.0.0.0 --port 8000 --loop asyncio"]
+# Apply migrations (as MIGRATION_DATABASE_URL, the tables' owner), let the
+# app's role sign in, then start the API as that role (ADR 0012). A database
+# created by the old create_all startup step is refused until stamped (see
+# migrations/versions/0001_baseline.py).
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.app_db_login && exec uvicorn main_api:app --host 0.0.0.0 --port 8000 --loop asyncio"]

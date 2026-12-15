@@ -1243,6 +1243,12 @@ def _run_lifespan(monkeypatch, *, enabled: bool, recover):
     monkeypatch.setattr(pipeline, "parse_all", parse_all)
     monkeypatch.setattr(main_api, "shutdown_telemetry", lambda: None)
 
+    async def role_is_fine(engine):
+        return None
+
+    # No database here; tests/test_rls.py covers the role check itself
+    monkeypatch.setattr(main_api, "check_app_role", role_is_fine)
+
     async def go():
         async with main_api.lifespan(main_api.app):
             for _ in range(5):

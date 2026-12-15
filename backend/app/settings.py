@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -32,9 +32,15 @@ class Settings(BaseSettings):
 
     # ── Required ──────────────────────────────────────────
     groq_api_key: SecretStr
+    # The app connects as vendoriq_app, which row-level security holds to
+    # one org per transaction (ADR 0012); the API refuses to start as a
+    # role that would skip it.
     database_url: SecretStr = Field(description="SQLAlchemy URL, e.g. postgresql+asyncpg://…")
 
     # ── Optional ──────────────────────────────────────────
+    # Migrations run as the tables' owner, a different role from the app's
+    # (ADR 0012). Unset or blank: Alembic uses DATABASE_URL.
+    migration_database_url: SecretStr | None = None
     # TLS to Postgres: Supabase requires it; the local docker-compose
     # Postgres has no certificate, so the stack sets DATABASE_SSL=disable.
     database_ssl: Literal["require", "disable"] = "require"
@@ -89,6 +95,12 @@ class Settings(BaseSettings):
     oidc_jwks_url: str = (
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
+
+    @field_validator("migration_database_url", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        # .env.example ships MIGRATION_DATABASE_URL= blank
+        return None if isinstance(value, str) and not value.strip() else value
 
 
 class SettingsError(RuntimeError):

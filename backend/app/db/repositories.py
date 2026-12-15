@@ -22,6 +22,10 @@ Three things are deliberately not scoped to one org, and are named so:
     find_engagement_by_invite()   the portal's lookup: the invite token,
                                   unique across orgs, is what names the org
     MaintenanceRepository         startup recovery, which spans every org
+
+On Postgres, row-level security (migration 0005, ADR 0012) enforces the
+same org filter a second time, in the database. The two cross-org paths go
+through narrow SECURITY DEFINER functions there.
 """
 
 import uuid
@@ -47,6 +51,11 @@ class _TenantRepository:
         row.org_id = self.org_id
         self.session.add(row)
         return row
+
+
+def _is_postgres(session: AsyncSession) -> bool:
+    """Row-level security and its functions exist only on Postgres."""
+    return session.get_bind().dialect.name == "postgresql"
 
 
 def _canonical_uuid(raw: str) -> str | None:
@@ -206,12 +215,19 @@ async def find_engagement_by_invite(
     The engagement an invite token opens, in any org. The only cross-org
     read a request makes: the portal has no sign-in, and the token's hash is
     unique, so it names one engagement, whose org the caller then enters
-    (tenant.enter_org). Under row-level security (item 4) this becomes a
-    narrow SECURITY DEFINER function.
+    (tenant.enter_org). On Postgres row-level security hides every org's
+    rows until then, so the lookup goes through a narrow SECURITY DEFINER
+    function (migration 0005, ADR 0012) that matches on the hash alone.
     """
-    result = await session.execute(
-        select(VendorEngagement).where(VendorEngagement.invite_token_hash == token_hash)
-    )
+    if _is_postgres(session):
+        statement: Any = select(VendorEngagement).from_statement(
+            text("SELECT * FROM vendoriq_engagement_for_invite(:token_hash)")
+        )
+    else:
+        statement = select(VendorEngagement).where(
+            VendorEngagement.invite_token_hash == token_hash
+        )
+    result = await session.execute(statement, {"token_hash": token_hash})
     return result.scalar_one_or_none()
 
 
@@ -249,14 +265,30 @@ class MaintenanceRepository:
 
     async def unfinished_documents(self) -> list[tuple[str, str, str]]:
         """(id, org_id, parse_status) of every pending or parsing document."""
-        result = await self.session.execute(
-            select(
-                VendorDocument.id, VendorDocument.org_id, VendorDocument.parse_status
-            ).where(VendorDocument.parse_status.in_(("pending", "parsing")))
-        )
+        if _is_postgres(self.session):
+            # Row-level security: through the SECURITY DEFINER function (ADR 0012)
+            result = await self.session.execute(
+                text(
+                    "SELECT id, org_id, parse_status FROM vendoriq_unfinished_documents()"
+                )
+            )
+        else:
+            result = await self.session.execute(
+                select(
+                    VendorDocument.id,
+                    VendorDocument.org_id,
+                    VendorDocument.parse_status,
+                ).where(VendorDocument.parse_status.in_(("pending", "parsing")))
+            )
         return [(str(i), str(o), s) for i, o, s in result.all()]
 
     async def fail_interrupted(self, document_ids: list[str], error: str) -> None:
+        if _is_postgres(self.session):
+            await self.session.execute(
+                text("SELECT vendoriq_fail_interrupted(CAST(:ids AS uuid[]), :error)"),
+                {"ids": document_ids, "error": error},
+            )
+            return
         await self.session.execute(
             update(VendorDocument)
             .where(
