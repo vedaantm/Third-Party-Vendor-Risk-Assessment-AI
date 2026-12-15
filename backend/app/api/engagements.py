@@ -48,6 +48,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import uploads
+from app.authz import require
 from app.db import tenant
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
@@ -253,7 +254,7 @@ class EngagementCreate(InviteOptions):
         return value
 
 
-@client_router.post("/engagements", status_code=201)
+@client_router.post("/engagements", status_code=201, dependencies=[require("can_run")])
 async def create_engagement(
     body: EngagementCreate,
     db: DB,
@@ -275,7 +276,7 @@ async def create_engagement(
     }
 
 
-@client_router.get("/engagements")
+@client_router.get("/engagements", dependencies=[require("can_view")])
 async def list_engagements(
     db: DB,
 ):
@@ -289,7 +290,7 @@ async def list_engagements(
     ]
 
 
-@client_router.get("/engagements/{engagement_id}")
+@client_router.get("/engagements/{engagement_id}", dependencies=[require("can_view")])
 async def get_engagement(
     engagement_id: str,
     db: DB,
@@ -299,7 +300,9 @@ async def get_engagement(
     return _engagement_dict(eng, docs, client=True)
 
 
-@client_router.post("/engagements/{engagement_id}/invite")
+@client_router.post(
+    "/engagements/{engagement_id}/invite", dependencies=[require("can_run")]
+)
 async def reissue_invite(
     engagement_id: str,
     db: DB,

@@ -47,6 +47,7 @@ import structlog
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.authz import require
 from app.auth import OrgId
 from app.db import tenant
 from app.db.database import get_db, AsyncSessionLocal
@@ -645,7 +646,7 @@ async def _run_pipeline_steps(
 
 # ─── POST /evaluate — Returns 202 Immediately ────────────────────────────────
 
-@router.post("/evaluate")
+@router.post("/evaluate", dependencies=[require("can_run")])
 async def evaluate_vendor(
     request:          EvaluateRequest,
     background_tasks: BackgroundTasks,
@@ -716,7 +717,7 @@ async def evaluate_vendor(
 
 # ─── GET /jobs/{job_id} — Poll for Status ────────────────────────────────────
 
-@router.get("/jobs/{job_id}")
+@router.get("/jobs/{job_id}", dependencies=[require("can_view")])
 async def get_job_status(
     job_id: str,
     db:     AsyncSession = Depends(get_db),
@@ -762,7 +763,7 @@ async def get_job_status(
 
 # ─── GET /companies/search ────────────────────────────────────────────────────
 
-@router.get("/companies/search")
+@router.get("/companies/search", dependencies=[require("can_view")])
 async def search_companies(q: str = ""):
     """
     Search SEC-registered companies by name or ticker.
@@ -798,7 +799,7 @@ async def search_companies(q: str = ""):
 MAX_LIST_LIMIT = 100   # list endpoints return full rows; keep responses bounded
 
 
-@router.get("/evaluations")
+@router.get("/evaluations", dependencies=[require("can_view")])
 async def list_evaluations(
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db:    AsyncSession = Depends(get_db),
@@ -812,7 +813,7 @@ async def list_evaluations(
 # IMPORTANT: this route must come BEFORE /{evaluation_id}
 # Otherwise FastAPI matches "report" as an evaluation_id parameter
 
-@router.get("/evaluations/{evaluation_id}/report")
+@router.get("/evaluations/{evaluation_id}/report", dependencies=[require("can_view")])
 async def get_evaluation_report(
     evaluation_id: str,
     db:            AsyncSession = Depends(get_db),
@@ -859,7 +860,7 @@ async def get_evaluation_report(
 
 # ─── GET /evaluations/{evaluation_id} ────────────────────────────────────────
 
-@router.get("/evaluations/{evaluation_id}")
+@router.get("/evaluations/{evaluation_id}", dependencies=[require("can_view")])
 async def get_evaluation(evaluation_id: str,
                          db: AsyncSession = Depends(get_db)):
     """Returns one evaluation summary by ID; another org's is 404."""
@@ -871,7 +872,7 @@ async def get_evaluation(evaluation_id: str,
 
 # ─── GET /jobs ────────────────────────────────────────────────────────────────
 
-@router.get("/jobs")
+@router.get("/jobs", dependencies=[require("can_view")])
 async def list_jobs(
     limit: int = Query(20, ge=1, le=MAX_LIST_LIMIT),
     db: AsyncSession = Depends(get_db),
@@ -883,7 +884,7 @@ async def list_jobs(
 
 # ─── GET /rag/stats ───────────────────────────────────────────────────────────
 
-@router.get("/rag/stats")
+@router.get("/rag/stats", dependencies=[require("can_view")])
 async def rag_stats(org_id: OrgId):
     """Collection sizes; past evaluations counted for the caller's org only."""
     from app.services.rag_service import get_collection_stats

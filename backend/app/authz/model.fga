@@ -1,0 +1,69 @@
+# VendorIQ authorization model (Phase 1 item 8, ADR 0013)
+#
+# The hierarchy from the plan:
+#   organization -> business_unit -> vendor_relationship -> assessment
+# A permission granted higher up holds for everything below it.
+#
+# Org-level roles are not stored here. Keycloak assigns them, and the API
+# sends the caller's token roles with each check as contextual tuples
+# (user:<sub> <role> organization:<org_id>). Stored tuples carry only
+# relationships: what belongs to what, business-unit roles, vendor contacts.
+#
+# Edit this file, then run `make fga-model` to regenerate model.json, which
+# is what the API loads. CI fails if the two disagree.
+
+model
+  schema 1.1
+
+type user
+
+type organization
+  relations
+    define org_admin: [user]
+    define risk_manager: [user]
+    define analyst: [user]
+    define approver: [user]
+    define viewer: [user]
+    define auditor: [user]
+
+    define can_view: viewer or auditor or approver or analyst or risk_manager or org_admin
+    define can_run: analyst or org_admin
+    define can_approve: approver or org_admin
+    define can_manage_policy: risk_manager or org_admin
+    define can_manage_members: org_admin
+    define can_export_audit: auditor or org_admin
+
+type business_unit
+  relations
+    define organization: [organization]
+    define parent: [business_unit]
+    define risk_manager: [user]
+    define analyst: [user]
+    define approver: [user]
+    define viewer: [user]
+
+    define can_view: viewer or approver or analyst or risk_manager or can_view from parent or can_view from organization
+    define can_run: analyst or can_run from parent or can_run from organization
+    define can_approve: approver or can_approve from parent or can_approve from organization
+    define can_manage_policy: risk_manager or can_manage_policy from parent or can_manage_policy from organization
+
+type vendor_relationship
+  relations
+    define organization: [organization]
+    define business_unit: [business_unit]
+    # An outside user who answers this vendor's questionnaire, and nothing else
+    define vendor_contact: [user]
+
+    define can_view: can_view from business_unit or can_view from organization
+    define can_run: can_run from business_unit or can_run from organization
+    define can_approve: can_approve from business_unit or can_approve from organization
+    define can_answer_questionnaire: vendor_contact
+
+type assessment
+  relations
+    define organization: [organization]
+    define relationship: [vendor_relationship]
+
+    define can_view: can_view from relationship or can_view from organization
+    define can_run: can_run from relationship or can_run from organization
+    define can_approve: can_approve from relationship or can_approve from organization

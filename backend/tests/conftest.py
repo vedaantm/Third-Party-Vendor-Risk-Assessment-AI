@@ -82,6 +82,11 @@ TEST_ENV = {
     "OIDC_ISSUER": "https://issuer.test/realms/vendoriq",
     "OIDC_AUDIENCE": "vendoriq-api",
     "OIDC_JWKS_URL": "http://127.0.0.1:1/certs",
+    # Permission checks use tests/authz_fake.py, or TEST_OPENFGA_URL
+    "OPENFGA_API_URL": "http://127.0.0.1:1",
+    "OPENFGA_STORE_NAME": "vendoriq-test",
+    "OPENFGA_API_TOKEN": "",
+    "OPENFGA_TIMEOUT_SECONDS": "2",
     "OTEL_ENABLED": "false",  # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",
@@ -185,6 +190,22 @@ class StubJwks:
         if self.down:
             raise URLError("stub: Keycloak unreachable")
         return io.BytesIO(json.dumps(jwks(*self.keys)).encode())
+
+
+@pytest.fixture(autouse=True)
+def authorizer(monkeypatch):
+    """
+    Permission checks answered from model.json, offline (tests/authz_fake.py).
+    tests/test_authz.py also runs against a real OpenFGA when
+    TEST_OPENFGA_URL is set.
+    """
+    from authz_fake import LocalAuthorizer
+
+    import app.authz
+
+    fake = LocalAuthorizer()
+    monkeypatch.setattr(app.authz, "_instance", fake)
+    return fake
 
 
 @pytest.fixture(autouse=True)

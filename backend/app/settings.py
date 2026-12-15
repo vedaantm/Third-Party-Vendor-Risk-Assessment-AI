@@ -85,6 +85,17 @@ class Settings(BaseSettings):
     # registered only when this is true; off by default.
     enable_vendor_portal: bool = False
 
+    # ── Permissions: OpenFGA (ADR 0013) ───────────────────
+    # The OpenFGA HTTP API. docker-compose.yml points the backend container
+    # at http://openfga:8080; from this machine it is 127.0.0.1:8082.
+    openfga_api_url: str = "http://localhost:8082"
+    # Found, or created, by name at startup; it holds the model.
+    openfga_store_name: str = "vendoriq"
+    # OpenFGA's preshared key (OPENFGA_AUTHN_PRESHARED_KEYS); unset: no auth
+    openfga_api_token: SecretStr | None = None
+    # A check that takes longer fails closed (503).
+    openfga_timeout_seconds: float = Field(default=2.0, gt=0)
+
     # ── Sign-in: OpenID Connect access tokens (ADR 0008) ──
     # Defaults are the local Keycloak realm (ADR 0006). Tokens must carry
     # exactly this iss and include this aud. The JWKS URL may name another
@@ -96,10 +107,10 @@ class Settings(BaseSettings):
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
 
-    @field_validator("migration_database_url", mode="before")
+    @field_validator("migration_database_url", "openfga_api_token", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
-        # .env.example ships MIGRATION_DATABASE_URL= blank
+        # .env.example ships these blank
         return None if isinstance(value, str) and not value.strip() else value
 
 

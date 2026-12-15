@@ -24,6 +24,7 @@ configure_logging(settings.log_level, settings.log_format)
 from app.api import engagements
 from app.api.routes import public_router, router
 from app.auth import get_principal
+from app.authz import AuthorizationUnavailable, get_authorizer, require
 from app.db import tenant
 from app.db.database import engine
 from app.db.rls import check_app_role
@@ -48,6 +49,12 @@ async def lifespan(app: FastAPI):
     to row-level security, or the API refuses to start (app/db/rls.py).
     """
     await check_app_role(engine)
+    # OpenFGA store and model (ADR 0013). If it can't be reached yet, start
+    # anyway: every permission check fails closed (503) and tries again.
+    try:
+        await get_authorizer().ensure_ready()
+    except AuthorizationUnavailable as e:
+        log.warning("authz.unavailable_at_startup", error=str(e))
     requeue: asyncio.Task | None = None
     if settings.enable_vendor_portal:
         try:
@@ -65,6 +72,7 @@ async def lifespan(app: FastAPI):
             await requeue
     # Cleanup on shutdown
     await engine.dispose()
+    await get_authorizer().aclose()
     shutdown_telemetry()   # send the last spans and metrics
 
 
@@ -182,7 +190,7 @@ register_routes(app, settings)
 setup_telemetry(app, engine, settings)
 
 
-@app.get("/", dependencies=SIGNED_IN)
+@app.get("/", dependencies=[*SIGNED_IN, require("can_view")])
 async def root():
     return {
         "name":    "Vendor Risk Platform",

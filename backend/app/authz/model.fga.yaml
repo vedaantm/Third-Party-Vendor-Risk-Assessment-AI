@@ -1,0 +1,111 @@
+# Model tests for model.fga: `make fga-test` (docker, the openfga/cli image).
+# Two orgs, acme and globex. Each user's org role is written as a tuple
+# here; the API sends the same tuples per check, from the token.
+name: VendorIQ authorization
+model_file: ./model.fga
+
+tuples:
+  - {user: user:admin,    relation: org_admin,    object: organization:acme}
+  - {user: user:riskmgr,  relation: risk_manager, object: organization:acme}
+  - {user: user:analyst,  relation: analyst,      object: organization:acme}
+  - {user: user:approver, relation: approver,     object: organization:acme}
+  - {user: user:viewer,   relation: viewer,       object: organization:acme}
+  - {user: user:auditor,  relation: auditor,      object: organization:acme}
+  - {user: user:g_analyst, relation: analyst,     object: organization:globex}
+
+  # acme's hierarchy: emea -> emea_payments; a relationship and an assessment
+  - {user: organization:acme,   relation: organization, object: business_unit:emea}
+  - {user: business_unit:emea,  relation: parent,       object: business_unit:emea_payments}
+  - {user: user:bu_analyst,     relation: analyst,      object: business_unit:emea}
+  - {user: user:bu_approver,    relation: approver,     object: business_unit:emea_payments}
+  - {user: business_unit:emea_payments, relation: business_unit, object: vendor_relationship:okta}
+  - {user: organization:acme,   relation: organization, object: vendor_relationship:okta}
+  - {user: vendor_relationship:okta, relation: relationship, object: assessment:okta_2026}
+  - {user: user:okta_contact,   relation: vendor_contact, object: vendor_relationship:okta}
+  # An assessment that hangs straight off the org (today's evaluations)
+  - {user: organization:acme,   relation: organization, object: assessment:direct}
+
+tests:
+  - name: org roles give the route matrix
+    check:
+      - user: user:admin
+        object: organization:acme
+        assertions: {can_view: true, can_run: true, can_approve: true, can_manage_policy: true, can_manage_members: true, can_export_audit: true}
+      - user: user:analyst
+        object: organization:acme
+        assertions: {can_view: true, can_run: true, can_approve: false, can_manage_policy: false, can_manage_members: false, can_export_audit: false}
+      - user: user:approver
+        object: organization:acme
+        assertions: {can_view: true, can_run: false, can_approve: true, can_manage_policy: false, can_manage_members: false, can_export_audit: false}
+      - user: user:riskmgr
+        object: organization:acme
+        assertions: {can_view: true, can_run: false, can_approve: false, can_manage_policy: true, can_manage_members: false, can_export_audit: false}
+      - user: user:viewer
+        object: organization:acme
+        assertions: {can_view: true, can_run: false, can_approve: false, can_manage_policy: false, can_manage_members: false, can_export_audit: false}
+      - user: user:auditor
+        object: organization:acme
+        assertions: {can_view: true, can_run: false, can_approve: false, can_manage_policy: false, can_manage_members: false, can_export_audit: true}
+
+  - name: no role in an org means nothing there
+    check:
+      - user: user:g_analyst
+        object: organization:acme
+        assertions: {can_view: false, can_run: false, can_approve: false}
+      - user: user:analyst
+        object: organization:globex
+        assertions: {can_view: false, can_run: false}
+      - user: user:g_analyst
+        object: assessment:okta_2026
+        assertions: {can_view: false, can_run: false, can_approve: false}
+      - user: user:nobody
+        object: organization:acme
+        assertions: {can_view: false}
+
+  - name: org permissions reach down the whole hierarchy
+    check:
+      - user: user:analyst
+        object: assessment:okta_2026
+        assertions: {can_view: true, can_run: true, can_approve: false}
+      - user: user:approver
+        object: assessment:okta_2026
+        assertions: {can_view: true, can_approve: true}
+      - user: user:viewer
+        object: assessment:direct
+        assertions: {can_view: true, can_run: false}
+
+  - name: business-unit roles hold in that unit and below, not above
+    check:
+      - user: user:bu_analyst
+        object: business_unit:emea_payments
+        assertions: {can_view: true, can_run: true, can_approve: false}
+      - user: user:bu_analyst
+        object: assessment:okta_2026
+        assertions: {can_view: true, can_run: true}
+      - user: user:bu_analyst
+        object: organization:acme
+        assertions: {can_view: false, can_run: false}
+      - user: user:bu_analyst
+        object: assessment:direct
+        assertions: {can_view: false}
+      - user: user:bu_approver
+        object: assessment:okta_2026
+        assertions: {can_view: true, can_approve: true, can_run: false}
+      - user: user:bu_approver
+        object: business_unit:emea
+        assertions: {can_view: false, can_approve: false}
+
+  - name: a vendor contact sees only its own questionnaire
+    check:
+      - user: user:okta_contact
+        object: vendor_relationship:okta
+        assertions: {can_answer_questionnaire: true, can_view: false, can_run: false, can_approve: false}
+      - user: user:okta_contact
+        object: assessment:okta_2026
+        assertions: {can_view: false}
+      - user: user:okta_contact
+        object: organization:acme
+        assertions: {can_view: false}
+      - user: user:analyst
+        object: vendor_relationship:okta
+        assertions: {can_answer_questionnaire: false}
