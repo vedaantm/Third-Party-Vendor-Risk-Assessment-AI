@@ -8,7 +8,7 @@ is closed.
 | ID | Area | Risk | Severity | Status |
 |---|---|---|---|---|
 | T-1 | Tenant isolation | Shared certification cache reveals recent interest in a vendor | Low | Accepted, 2026-12-15 |
-| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium | Open, 2026-12-15 |
+| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium → Low | Mitigated, 2026-12-15 (inactivity sign-out); step-up for approvals open, item 9 |
 
 ## Tenant isolation
 
@@ -93,7 +93,7 @@ the frontend's sign-in client (`frontend/src/auth/oidc.ts`, ADR 0006):
 | No long-lived offline tokens | scope `openid profile`, no `offline_access` |
 | Password plus TOTP at every full sign-in | ADR 0006 |
 
-### T-2: an open, unattended tab stays signed in for 10 hours
+### T-2: an open, unattended tab stayed signed in for 10 hours
 
 **What happens.** While a VendorIQ tab is open, the frontend renews the
 access token about a minute before each expiry (`automaticSilentRenew`),
@@ -125,3 +125,27 @@ carry weight. Approvals (item 9) make it worse.
 
 **Fix before** item 9 (approvals) ships. Option 1 closes most of it;
 option 2 is worth having with approvals in any case.
+
+**Mitigated (2026-12-15): option 1.** `frontend/src/auth/idle.ts`:
+
+- 30 minutes with no pointer, key, wheel, scroll or touch in *any*
+  VendorIQ tab, and the app signs out: it hides the page first, then ends
+  the Keycloak session (`signoutRedirect`), not just the tab's tokens.
+- A "Still there?" dialog counts down the last 60 seconds, with "Stay
+  signed in".
+- Tabs share one last-activity time (`localStorage`, a timestamp only),
+  so working in one tab keeps the others. The deadline is checked against
+  the clock every second and when a tab becomes visible, so a machine that
+  slept past it signs out as soon as it wakes.
+- The vendor portal has no sign-in and isn't affected.
+
+Silent renewal is not paused while idle; the sign-out makes that
+unnecessary.
+
+**What is left:**
+
+- **The 30-minute window itself.** Someone at the machine within 30
+  minutes still gets the session. Lowering the timeout is a one-line
+  change (`IDLE_TIMEOUT_MS`).
+- **Option 2,** step-up for approvals, belongs with item 9.
+- **Option 3,** a shorter maximum session, is not done.

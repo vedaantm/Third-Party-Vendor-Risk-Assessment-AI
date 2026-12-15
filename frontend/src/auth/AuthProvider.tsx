@@ -2,7 +2,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useLocation, useNavigate } from "react-router-dom";
 import type { User } from "oidc-client-ts";
 import { setAuthHooks } from "../api/client";
+import { IDLE_TIMEOUT_MS, startIdleTracker, type IdleState, type IdleTracker } from "./idle";
 import { CALLBACK_PATH, isPublicPath, type AuthClient, type SignInState } from "./oidc";
+
+export const IDLE_SIGNED_OUT = `You were signed out after ${IDLE_TIMEOUT_MS / 60000} minutes without activity.`;
 
 export interface Auth {
   /** Display name of the signed-in user. */
@@ -94,6 +97,29 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
     // Only on entering the app or the callback, not on every navigation
   }, [client, publicPage, location.pathname === CALLBACK_PATH]);
 
+  // Sign out after inactivity (threat note T-2): only while signed in
+  const [idle, setIdle] = useState<IdleState>({ kind: "active" });
+  const tracker = useRef<IdleTracker | null>(null);
+  const signedInUser = status.kind === "signed-in" ? status.user : null;
+  useEffect(() => {
+    if (publicPage || !signedInUser) return;
+    tracker.current = startIdleTracker({
+      onChange: (state) => {
+        setIdle(state);
+        if (state.kind !== "timed-out") return;
+        // Hide the app first, so nothing stays on screen if the redirect fails
+        setStatus({ kind: "error", message: IDLE_SIGNED_OUT });
+        // Ends the Keycloak session too, not just this tab's tokens
+        client.signoutRedirect(signedInUser).catch(() => {});
+      },
+    });
+    return () => {
+      tracker.current?.stop();
+      tracker.current = null;
+      setIdle({ kind: "active" });
+    };
+  }, [client, publicPage, signedInUser]);
+
   if (publicPage) return <>{children}</>;
   if (status.kind === "error") {
     return (
@@ -121,5 +147,42 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
     name: user.profile.name ?? user.profile.preferred_username ?? "Signed in",
     signOut: () => void client.signoutRedirect(user),
   };
-  return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={auth}>
+      {children}
+      {idle.kind === "warning" && (
+        <IdleWarning secondsLeft={idle.secondsLeft} onStay={() => tracker.current?.touch()} />
+      )}
+    </AuthContext.Provider>
+  );
+}
+
+function IdleWarning({ secondsLeft, onStay }: { secondsLeft: number; onStay: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="idle-title"
+        aria-describedby="idle-body"
+        className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg"
+      >
+        <h2 id="idle-title" className="text-lg font-semibold text-slate-900">
+          Still there?
+        </h2>
+        <p id="idle-body" className="mt-2 text-sm text-slate-700">
+          You'll be signed out in {secondsLeft} {secondsLeft === 1 ? "second" : "seconds"} because there
+          has been no activity.
+        </p>
+        <button
+          type="button"
+          autoFocus
+          className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          onClick={onStay}
+        >
+          Stay signed in
+        </button>
+      </div>
+    </div>
+  );
 }
