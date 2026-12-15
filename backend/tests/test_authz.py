@@ -61,6 +61,8 @@ ROUTE_PERMISSIONS = {
     ("GET", "/api/v1/evaluations/{evaluation_id}"): VIEW,
     ("GET", "/api/v1/evaluations/{evaluation_id}/report"): VIEW,
     ("GET", "/api/v1/rag/stats"): VIEW,
+    ("GET", "/api/v1/evaluations/{evaluation_id}/decisions"): VIEW,
+    ("POST", "/api/v1/evaluations/{evaluation_id}/decisions"): "can_approve",
     ("POST", "/api/v1/engagements"): RUN,
     ("GET", "/api/v1/engagements"): VIEW,
     ("GET", "/api/v1/engagements/{engagement_id}"): VIEW,

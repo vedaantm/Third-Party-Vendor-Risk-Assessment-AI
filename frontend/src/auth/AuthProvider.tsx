@@ -10,6 +10,10 @@ export const IDLE_SIGNED_OUT = `You were signed out after ${IDLE_TIMEOUT_MS / 60
 export interface Auth {
   /** Display name of the signed-in user. */
   name: string;
+  /** When the user last entered their password (seconds since 1970), if known. */
+  authTime: number | null;
+  /** Sign in again, then come back to returnTo (step-up, ADR 0014). */
+  stepUp(returnTo: string): void;
   signOut(): void;
 }
 
@@ -51,6 +55,18 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
       redirecting.current = true;
       const state: SignInState = { returnTo };
       client.signinRedirect(state).catch(() => {
+        redirecting.current = false;
+        setStatus({ kind: "error", message: "Could not reach the sign-in service." });
+      });
+    },
+    [client],
+  );
+
+  const stepUp = useMemo(
+    () => (returnTo: string) => {
+      if (redirecting.current) return;
+      redirecting.current = true;
+      client.stepUp({ returnTo }).catch(() => {
         redirecting.current = false;
         setStatus({ kind: "error", message: "Could not reach the sign-in service." });
       });
@@ -145,6 +161,8 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
   const user = status.user;
   const auth: Auth = {
     name: user.profile.name ?? user.profile.preferred_username ?? "Signed in",
+    authTime: typeof user.profile.auth_time === "number" ? user.profile.auth_time : null,
+    stepUp,
     signOut: () => void client.signoutRedirect(user),
   };
   return (

@@ -69,6 +69,11 @@ class Principal:
     user_id: str
     org_id: str
     roles: frozenset[str]
+    # When the user last entered their password (and TOTP): the token's
+    # auth_time, Unix seconds; None if absent. Step-up checks it (ADR 0014).
+    auth_time: int | None = None
+    # For showing who did something; never used to decide anything
+    display_name: str | None = None
 
 
 class _Unauthorized(Exception):
@@ -143,7 +148,18 @@ def verify_token(token: str) -> Principal:
         if isinstance(roles, list)
         else frozenset()
     )
-    return Principal(user_id=sub, org_id=_org_id(claims), roles=known)
+    auth_time = claims.get("auth_time")
+    name = claims.get("name") or claims.get("preferred_username")
+    return Principal(
+        user_id=sub,
+        org_id=_org_id(claims),
+        roles=known,
+        # bool is an int in Python; refuse it like any other non-number
+        auth_time=auth_time
+        if isinstance(auth_time, int) and not isinstance(auth_time, bool)
+        else None,
+        display_name=name[:255] if isinstance(name, str) and name else None,
+    )
 
 
 # auto_error=False: a missing header gets our 401 (FastAPI's is a 403)

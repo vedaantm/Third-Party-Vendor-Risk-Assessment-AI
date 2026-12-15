@@ -1,5 +1,5 @@
 import { json, mockFetch } from "../test/fetchMock";
-import { isPortalPath, listEvaluations, setAuthHooks } from "./client";
+import { getDecisions, isPortalPath, listEvaluations, setAuthHooks } from "./client";
 
 function sentHeaders(fetch: ReturnType<typeof mockFetch>, call = 0) {
   return (fetch.mock.calls[call]?.[1] as RequestInit).headers as Record<string, string>;
@@ -42,5 +42,28 @@ test("a 401 calls the unauthorized hook", async () => {
   setAuthHooks({ accessToken: async () => "expired", onUnauthorized });
   mockFetch(() => json(401, { detail: "Not authenticated" }));
   await expect(listEvaluations()).rejects.toMatchObject({ status: 401 });
+  expect(onUnauthorized).toHaveBeenCalledTimes(1);
+});
+
+test("a step-up 401 is the caller's to handle: no sign-out, flagged on the error", async () => {
+  const onUnauthorized = vi.fn();
+  setAuthHooks({ accessToken: async () => "fine", onUnauthorized });
+  mockFetch(() =>
+    new Response(JSON.stringify({ detail: "Sign in again to record a decision." }), {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Bearer error="insufficient_user_authentication", max_age="300"' },
+    }),
+  );
+  await expect(getDecisions("eval-1")).rejects.toMatchObject({ status: 401, stepUp: true });
+  expect(onUnauthorized).not.toHaveBeenCalled();
+});
+
+test("a 401 with another WWW-Authenticate error is a bad token", async () => {
+  const onUnauthorized = vi.fn();
+  setAuthHooks({ accessToken: async () => "expired", onUnauthorized });
+  mockFetch(() =>
+    new Response("{}", { status: 401, headers: { "WWW-Authenticate": 'Bearer error="invalid_token"' } }),
+  );
+  await expect(listEvaluations()).rejects.toMatchObject({ status: 401, stepUp: false });
   expect(onUnauthorized).toHaveBeenCalledTimes(1);
 });

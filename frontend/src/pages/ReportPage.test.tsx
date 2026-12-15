@@ -9,6 +9,9 @@ function renderReport(report: EvaluationReport | Response) {
   mockFetch(
     on("GET", "/api/v1/evaluations/eval-1a2b3c4d/report", () =>
       report instanceof Response ? report : json(200, report)),
+    on("GET", "/api/v1/evaluations/eval-1a2b3c4d/decisions", () =>
+      json(200, { evaluation_id: "eval-1a2b3c4d", ai_recommendation: "REVIEW", required_approvals: 1,
+        outcome: "pending", decisions: [], you: { can_decide: false, why_not: "x", reason_required: false } })),
   );
   render(
     <MemoryRouter initialEntries={["/evaluations/eval-1a2b3c4d/report"]}>

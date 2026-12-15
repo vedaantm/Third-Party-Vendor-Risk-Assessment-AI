@@ -34,6 +34,7 @@ from sqlalchemy.pool import NullPool
 
 from app.db import rls, tenant
 from app.db.models import (
+    Decision,
     Evaluation,
     Job,
     QuestionnaireAnswer,
@@ -122,6 +123,15 @@ def seeded(owner) -> dict[str, dict[str, str]]:
                         ),
                     ]
                 )
+                await db.flush()
+                db.add(
+                    Decision(
+                        org_id=org,
+                        evaluation_id=f"eval-{n}",
+                        decided_by=f"approver-{n}",
+                        decision="approve",
+                    )
+                )
                 ids[org] = {"engagement": eng.id, "document": doc.id}
             await db.commit()
         return ids
@@ -141,11 +151,14 @@ async def _counts(db) -> dict[str, list[str]]:
 # ── Reads ─────────────────────────────────────────────────
 
 
-def test_the_migration_covers_every_tenant_table():
+def test_the_migrations_cover_every_tenant_table():
+    """Each migration that adds tenant tables lists them; together, all of them."""
     from importlib import import_module
 
-    migration = import_module("migrations.versions.0005_row_level_security")
-    assert sorted(migration.TENANT_TABLES) == TENANT_TABLES
+    covered = set()
+    for name in ("0005_row_level_security", "0006_decisions"):
+        covered |= set(import_module(f"migrations.versions.{name}").TENANT_TABLES)
+    assert sorted(covered) == TENANT_TABLES
 
 
 def test_with_no_org_every_tenant_table_looks_empty(app_db, seeded):
@@ -245,8 +258,9 @@ def test_a_row_cannot_be_moved_to_another_org(app_db, seeded):
 
 
 def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
-    # Signed in as the other org, aimed squarely at ORG's rows
-    for table in TENANT_TABLES:
+    # Signed in as the other org, aimed squarely at ORG's rows. decisions is
+    # append-only, tested below.
+    for table in [t for t in TENANT_TABLES if t not in APPEND_ONLY]:
         for sql in (
             f"UPDATE {table} SET org_id = org_id WHERE org_id = :org",
             f"DELETE FROM {table} WHERE org_id = :org",
@@ -258,6 +272,18 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
             return await _counts(db)
 
     assert run(left()) == {t: sorted([ORG, OTHER_ORG]) for t in TENANT_TABLES}
+
+
+APPEND_ONLY = ("decisions",)
+
+
+@pytest.mark.parametrize(
+    "sql", ["UPDATE decisions SET reason = 'edited'", "DELETE FROM decisions"]
+)
+def test_decisions_are_append_only_even_in_the_callers_own_org(app_db, seeded, sql):
+    """Migration 0006 grants the app SELECT and INSERT on decisions, nothing else."""
+    with pytest.raises(DBAPIError, match="permission denied"):
+        run(_write(app_db, ORG, sql))
 
 
 def test_shared_public_data_needs_no_org(app_db):

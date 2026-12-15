@@ -87,6 +87,7 @@ TEST_ENV = {
     "OPENFGA_STORE_NAME": "vendoriq-test",
     "OPENFGA_API_TOKEN": "",
     "OPENFGA_TIMEOUT_SECONDS": "2",
+    "STEP_UP_MAX_AGE_SECONDS": "300",
     "OTEL_ENABLED": "false",  # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",

@@ -1,5 +1,7 @@
 import type {
   CompanyMatch,
+  DecisionChoice,
+  DecisionState,
   EvaluateAccepted,
   EvaluateRequest,
   EvaluationReport,
@@ -11,12 +13,16 @@ import type {
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const API = `${API_BASE_URL}/api/v1`;
 
-/** A non-2xx response. `validation` is set for 422s. */
+/**
+ * A non-2xx response. `validation` is set for 422s. `stepUp` is set when the
+ * API wants a fresh sign-in for this action (RFC 9470), not a new token.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
     readonly validation: ValidationErrorItem[] = [],
+    readonly stepUp = false,
   ) {
     super(message);
     this.name = "ApiError";
@@ -34,6 +40,14 @@ let onUnauthorized: () => void = () => {};
 export function setAuthHooks(hooks: { accessToken: TokenSource; onUnauthorized: () => void }) {
   accessToken = hooks.accessToken;
   onUnauthorized = hooks.onUnauthorized;
+}
+
+/** A 401 that asks the user to sign in again, rather than saying the token is bad. */
+export function isStepUpChallenge(response: Response): boolean {
+  return (
+    response.status === 401 &&
+    (response.headers.get("WWW-Authenticate") ?? "").includes('error="insufficient_user_authentication"')
+  );
 }
 
 /** The vendor portal authenticates with its invite (ADR 0005), never with a user's token. */
@@ -64,7 +78,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.ok) return (await response.json()) as T;
-  if (response.status === 401 && !isPortalPath(path)) onUnauthorized();
+  // A step-up is the caller's to handle: the token is fine, the sign-in is old
+  const stepUp = isStepUpChallenge(response);
+  if (response.status === 401 && !stepUp && !isPortalPath(path)) onUnauthorized();
 
   let body: unknown = null;
   try {
@@ -77,7 +93,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(422, "Some fields are invalid.", detail as ValidationErrorItem[]);
   }
   const message = typeof detail === "string" ? detail : `Request failed (${response.status}).`;
-  throw new ApiError(response.status, message);
+  throw new ApiError(response.status, message, [], stepUp);
 }
 
 export function searchCompanies(q: string, signal?: AbortSignal) {
@@ -99,4 +115,15 @@ export function listEvaluations(limit = 50, signal?: AbortSignal) {
 
 export function getReport(evaluationId: string, signal?: AbortSignal) {
   return request<EvaluationReport>(`/evaluations/${encodeURIComponent(evaluationId)}/report`, { signal });
+}
+
+export function getDecisions(evaluationId: string, signal?: AbortSignal) {
+  return request<DecisionState>(`/evaluations/${encodeURIComponent(evaluationId)}/decisions`, { signal });
+}
+
+export function postDecision(evaluationId: string, body: { decision: DecisionChoice; reason: string | null }) {
+  return request<DecisionState>(`/evaluations/${encodeURIComponent(evaluationId)}/decisions`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }

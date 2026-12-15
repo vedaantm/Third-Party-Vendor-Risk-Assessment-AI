@@ -96,6 +96,12 @@ class Settings(BaseSettings):
     # A check that takes longer fails closed (503).
     openfga_timeout_seconds: float = Field(default=2.0, gt=0)
 
+    # ── Decisions: separation of duties (ADR 0014) ────────
+    # Approving or rejecting needs a sign-in (password and TOTP) at most this
+    # many seconds ago: the token's auth_time. Older: 401, and the frontend
+    # asks the user to sign in again.
+    step_up_max_age_seconds: int = Field(default=300, gt=0)
+
     # ── Sign-in: OpenID Connect access tokens (ADR 0008) ──
     # Defaults are the local Keycloak realm (ADR 0006). Tokens must carry
     # exactly this iss and include this aud. The JWKS URL may name another

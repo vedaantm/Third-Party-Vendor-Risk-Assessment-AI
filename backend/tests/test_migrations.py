@@ -23,8 +23,9 @@ from app.db.database import Base
 BACKEND = Path(__file__).resolve().parents[1]
 BASELINE_TABLES = {"cert_cache", "evaluations", "jobs"}
 ONBOARDING_TABLES = {"vendor_engagements", "vendor_documents", "questionnaire_answers"}
-TABLES = BASELINE_TABLES | ONBOARDING_TABLES
-HEAD = "0005"
+DECISION_TABLES = {"decisions"}  # 0006
+TABLES = BASELINE_TABLES | ONBOARDING_TABLES | DECISION_TABLES
+HEAD = "0006"
 
 
 def alembic_config(db_path: Path) -> Config:
@@ -63,7 +64,7 @@ def create_all(db_path: Path, tables: set[str] | None = None) -> None:
 
 # Added to the baseline tables after 0001 (table -> columns); their indexes
 # are named ix_<table>_<column>_… and go with them.
-ADDED_AFTER_BASELINE = {"evaluations": {"org_id"}, "jobs": {"org_id"}}
+ADDED_AFTER_BASELINE = {"evaluations": {"org_id", "run_by"}, "jobs": {"org_id", "run_by"}}
 
 
 def legacy_metadata() -> sa.MetaData:

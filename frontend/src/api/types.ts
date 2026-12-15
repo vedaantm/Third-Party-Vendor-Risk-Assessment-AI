@@ -157,3 +157,34 @@ export interface EvaluationReport {
   full_explanation: string | null;
   weights_used: Partial<Weights> | null;
 }
+
+// ── /api/v1/evaluations/{id}/decisions (ADR 0014) ─────────
+
+export type DecisionChoice = "approve" | "reject";
+
+/** app/services/decisions.py outcome(): final once approved or rejected. */
+export type DecisionOutcome = "pending" | "awaiting_second_approval" | "approved" | "rejected";
+
+export interface DecisionRecord {
+  decision: DecisionChoice;
+  decided_by: string;
+  decided_by_name: string | null;
+  reason: string | null;
+  created_at: string;
+}
+
+/** decisions._state, plus `you` on GET (a hint for the UI; POST checks again). */
+export interface DecisionState {
+  evaluation_id: string;
+  ai_recommendation: Recommendation | null;
+  /** 2 to approve over an AI REJECT, 1 otherwise. */
+  required_approvals: number;
+  outcome: DecisionOutcome;
+  decisions: DecisionRecord[];
+  you?: {
+    can_decide: boolean;
+    why_not: string | null;
+    /** Approving needs a reason (an override of an AI REJECT). */
+    reason_required: boolean;
+  };
+}

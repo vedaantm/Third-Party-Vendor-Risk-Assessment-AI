@@ -8,7 +8,7 @@ is closed.
 | ID | Area | Risk | Severity | Status |
 |---|---|---|---|---|
 | T-1 | Tenant isolation | Shared certification cache reveals recent interest in a vendor | Low | Accepted, 2026-12-15 |
-| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium → Low | Mitigated, 2026-12-15 (inactivity sign-out); step-up for approvals open, item 9 |
+| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium → Low | Mitigated, 2026-12-15 (inactivity sign-out; step-up for decisions, item 9) |
 
 ## Tenant isolation
 
@@ -147,5 +147,12 @@ unnecessary.
 - **The 30-minute window itself.** Someone at the machine within 30
   minutes still gets the session. Lowering the timeout is a one-line
   change (`IDLE_TIMEOUT_MS`).
-- **Option 2,** step-up for approvals, belongs with item 9.
+- **Option 2,** step-up for approvals: done in item 9, below.
 - **Option 3,** a shorter maximum session, is not done.
+
+**Step-up for decisions (2026-12-15): option 2, item 9, ADR 0014.**
+Recording an approval or rejection needs a sign-in from the last 5
+minutes (`STEP_UP_MAX_AGE_SECONDS`), checked by the API on the token's
+`auth_time`. An older one gets a 401 (RFC 9470), and the frontend signs in
+again with `prompt=login`: password and TOTP, even with a live session.
+Someone at an unattended tab can still read, but can't decide.

@@ -30,6 +30,8 @@ export interface SignInState {
 export interface AuthClient {
   getUser(): Promise<User | null>;
   signinRedirect(state: SignInState): Promise<void>;
+  /** Sign in again even with a live session (step-up, ADR 0014). */
+  stepUp(state: SignInState): Promise<void>;
   signinCallback(): Promise<User>;
   signoutRedirect(user: User | null): Promise<void>;
   /** Called when the session can't be kept (renewal failed, token expired). */
@@ -50,6 +52,9 @@ export function createAuthClient(origin: string = window.location.origin): AuthC
   return {
     getUser: () => manager.getUser(),
     signinRedirect: (state) => manager.signinRedirect({ state }),
+    // prompt=login: Keycloak asks for the password even with a live SSO
+    // session, and the new tokens carry a fresh auth_time
+    stepUp: (state) => manager.signinRedirect({ state, prompt: "login" }),
     signinCallback: () => manager.signinRedirectCallback(),
     signoutRedirect: (user) =>
       manager.signoutRedirect(user?.id_token ? { id_token_hint: user.id_token } : undefined),
