@@ -1,0 +1,127 @@
+# Threat notes
+
+Known risks, and what already stops the obvious attacks. **Accepted**
+means left open on purpose, with the reason recorded; **Open** means
+still to be fixed. Add an entry for every known risk; remove it when it
+is closed.
+
+| ID | Area | Risk | Severity | Status |
+|---|---|---|---|---|
+| T-1 | Tenant isolation | Shared certification cache reveals recent interest in a vendor | Low | Accepted, 2026-12-15 |
+| T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium | Open, 2026-12-15 |
+
+## Tenant isolation
+
+What one client company (a tenant) could learn about another.
+
+### What stops direct access
+
+A tenant can't read, change or confirm the existence of another tenant's
+records:
+
+| Layer | Control | Record |
+|---|---|---|
+| Sign-in | Keycloak access tokens; `org_id` comes only from the token, and only an admin can set it | ADR 0006, ADR 0008 |
+| App | Every query goes through a repository that adds the org filter; another org's record is a 404 | ADR 0009, ADR 0011 |
+| Database | Postgres row-level security on every tenant table; the app's role can't bypass it | ADR 0012 |
+| RAG | Past evaluations are stored and queried per org | ADR 0010 |
+
+### Shared data
+
+Some data is shared on purpose: public facts that every tenant would fetch
+anyway, kept once to save time and cost. None of it holds a tenant's
+private data (ADR 0010). What it can still give away is that *someone*
+looked.
+
+### T-1: the certification cache shows that someone looked
+
+**What is shared.** Certification discovery results (EDGAR, FedRAMP, CSA
+STAR) are cached per vendor name in Redis and in the `cert_cache` table
+for 7 days, and every tenant reads the same entry
+(`app/api/routes.py`, `_read_cert_cache`).
+
+**What leaks.** No tenant sees who looked a vendor up, when, or what they
+concluded. But a tenant evaluating a vendor can tell whether the cache
+had it:
+
+- **Job steps.** On a miss, the job reports the step "Discovering
+  certifications: EDGAR → FedRAMP → CSA STAR" (`GET /api/v1/jobs/{id}`,
+  shown as the progress text in the frontend). On a hit that step never
+  appears.
+- **Timing.** A hit skips the web lookups, so the evaluation finishes
+  sooner.
+
+So a hit means: another tenant (or this one) evaluated the vendor in the
+last 7 days and got meaningful results. Results with nothing meaningful
+(e.g. only `CSA_STAR`) aren't cached, so a miss proves nothing.
+
+**Severity: low.** It reveals interest, never identity or results. For
+widely used vendors (Okta, Microsoft) it says nothing anyone wouldn't
+assume. It matters for a small or unusual vendor, where "someone else on
+this platform is assessing them" could be a meaningful signal, e.g. to a
+competitor of the client.
+
+**Ways to close it,** cheapest first:
+
+1. Report the same steps on a hit and a miss, so job progress reveals
+   nothing. Timing still does.
+2. Pad cached runs to the time an uncached run takes. This removes the
+   speed benefit for the user, though not the cost saving.
+3. Pre-fill the cache with common vendors and refresh it on a schedule,
+   so a hit no longer implies another tenant's request.
+4. Let a tenant opt out of the shared cache. It then always fetches
+   fresh: slower and dearer, but nothing is shared.
+
+**Review before** Phase 4 item 6 (the shared intelligence cache). It
+deliberately makes more data shared this way, so this trade-off should be
+decided there, not later.
+
+## Sessions
+
+### What already limits a session
+
+Keycloak realm settings (`infra/keycloak/realm/vendoriq-realm.json`) and
+the frontend's sign-in client (`frontend/src/auth/oidc.ts`, ADR 0006):
+
+| Control | Setting |
+|---|---|
+| Access tokens last 5 minutes | `accessTokenLifespan: 300` |
+| Refresh tokens rotate and work once | `revokeRefreshToken: true`, `refreshTokenMaxReuse: 0` |
+| A session with no refresh for 30 minutes ends | `ssoSessionIdleTimeout: 1800` |
+| Every session ends after 10 hours | `ssoSessionMaxLifespan: 36000` |
+| Tokens are kept per tab, gone when it closes | `sessionStorage` |
+| No long-lived offline tokens | scope `openid profile`, no `offline_access` |
+| Password plus TOTP at every full sign-in | ADR 0006 |
+
+### T-2: an open, unattended tab stays signed in for 10 hours
+
+**What happens.** While a VendorIQ tab is open, the frontend renews the
+access token about a minute before each expiry (`automaticSilentRenew`),
+whether or not anyone is using the page. Each renewal counts as activity
+to Keycloak, so the 30-minute idle timeout never fires for an open tab.
+It only catches a closed tab or a sleeping machine. Nothing in the app
+signs out an idle user.
+
+**Who could exploit it.** Anyone at an unlocked computer where a user
+walked away: a shared office, a meeting room, a lost laptop. They get the
+user's full roles, e.g. start evaluations, invite vendors and, from
+item 9, approve or reject vendors, until the 10-hour maximum.
+
+**Severity: medium.** It needs physical access to an unlocked machine, but
+it gives a full session with no further check, in a tool whose decisions
+carry weight. Approvals (item 9) make it worse.
+
+**Ways to close it,** cheapest first:
+
+1. **Inactivity timeout in the frontend.** No clicks, keys or scrolling
+   for 30 minutes: warn ("Still there? Signing out in 60 s"), then sign
+   out, ending the Keycloak session too (`signoutRedirect`), not just
+   clearing the tab. Pause silent renewal while idle, so an idle tab
+   lets the Keycloak session lapse on its own as well.
+2. **Re-authentication for sensitive actions.** Ask for the TOTP code
+   again before an approval or a REJECT override (item 9), using
+   Keycloak's `max_age` / step-up, whatever the session's age.
+3. **Shorter maximum session,** e.g. 8 hours, matching a working day.
+
+**Fix before** item 9 (approvals) ships. Option 1 closes most of it;
+option 2 is worth having with approvals in any case.
