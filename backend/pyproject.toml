@@ -43,7 +43,7 @@ dev = [
     "pytest==9.2.0",
     "httpx==0.29.0",       # FastAPI ASGI test client
     "aiosqlite==0.22.1",   # SQLite stand-in for Supabase in tests
-    "fakeredis==2.41.0",   # in-memory Redis for cache tests
+    "fakeredis[lua]==2.41.0",   # in-memory Redis for cache and rate-limit tests (lua: EVAL)
     "ruff==0.17.6",        # lint + format (make lint)
     "mypy==2.4.1",         # type check (make lint)
     "types-requests==2.33.0.20261030",

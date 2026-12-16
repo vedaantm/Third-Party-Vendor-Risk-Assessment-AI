@@ -63,6 +63,11 @@ ROUTE_PERMISSIONS = {
     ("GET", "/api/v1/rag/stats"): VIEW,
     ("GET", "/api/v1/evaluations/{evaluation_id}/decisions"): VIEW,
     ("POST", "/api/v1/evaluations/{evaluation_id}/decisions"): "can_approve",
+    ("GET", "/api/v1/api-keys"): "can_manage_api_keys",
+    ("POST", "/api/v1/api-keys"): "can_manage_api_keys",
+    ("DELETE", "/api/v1/api-keys/{key_id}"): "can_manage_api_keys",
+    ("GET", "/api/v1/audit-events"): "can_export_audit",
+    ("GET", "/api/v1/audit-events/verify"): "can_export_audit",
     ("POST", "/api/v1/engagements"): RUN,
     ("GET", "/api/v1/engagements"): VIEW,
     ("GET", "/api/v1/engagements/{engagement_id}"): VIEW,
@@ -172,6 +177,7 @@ MATRIX = {
     "can_approve": {"org_admin", "approver"},
     "can_manage_policy": {"org_admin", "risk_manager"},
     "can_manage_members": {"org_admin"},
+    "can_manage_api_keys": {"org_admin"},
     "can_export_audit": {"org_admin", "auditor"},
 }
 
@@ -229,6 +235,64 @@ def test_the_role_matrix(with_checker):
         return got
 
     assert with_checker(use) == MATRIX
+
+
+def key(*grants: str, org: str = ORG, roles: tuple[str, ...] = ()) -> Principal:
+    key_id = str(uuid.uuid4())
+    return Principal(
+        user_id=f"api_key:{key_id}",
+        org_id=org,
+        roles=frozenset(roles),
+        api_key_id=key_id,
+        key_grants=frozenset(grants),
+    )
+
+
+@pytest.mark.parametrize(
+    "grants, allowed",
+    [
+        (("can_view",), {"can_view"}),
+        (("can_run",), {"can_run"}),
+        (("can_view", "can_run"), {"can_view", "can_run"}),
+        ((), set()),
+        # Not something a key can be given: ignored, never passed through
+        (("can_approve", "can_manage_api_keys", "org_admin"), set()),
+    ],
+)
+def test_an_api_key_gets_exactly_its_grants(with_checker, grants, allowed):
+    """On the real server too: view_key and run_key accept api_key subjects only."""
+
+    async def use(checker):
+        return {
+            permission
+            for permission in MATRIX
+            if await checker.check(key(*grants), permission, org_object(ORG))
+        }
+
+    assert with_checker(use) == allowed
+
+
+def test_an_api_key_holds_only_in_its_org_and_ignores_roles(with_checker):
+    async def use(checker):
+        return (
+            await checker.check(
+                key("can_view", org=OTHER_ORG), "can_view", org_object(ORG)
+            ),
+            # A key never carries a person's roles, even if one were set
+            await checker.check(
+                key(roles=("org_admin",)), "can_approve", org_object(ORG)
+            ),
+        )
+
+    assert with_checker(use) == (False, False)
+
+
+def test_a_keys_tuples_name_the_key_not_a_user():
+    k = key("can_view", "can_run", "can_approve")
+    assert contextual_tuples(k) == [
+        {"user": f"api_key:{k.api_key_id}", "relation": r, "object": org_object(ORG)}
+        for r in ("run_key", "view_key")
+    ]
 
 
 def test_no_role_or_only_keycloak_defaults_means_no_permission(with_checker):

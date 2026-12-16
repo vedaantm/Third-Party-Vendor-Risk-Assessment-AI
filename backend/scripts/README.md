@@ -27,6 +27,7 @@ Database role setup (runs as `MIGRATION_DATABASE_URL`; the Docker image runs it 
 
 ```bash
 uv run python -m scripts.app_db_login            # let vendoriq_app sign in with DATABASE_URL's password (ADR 0012)
+uv run python -m scripts.verify_audit_chain       # check every org's audit hash chain; exit 1 if broken (ADR 0016)
 ```
 
 They're named `run_*` rather than `test_*` so pytest never collects them.

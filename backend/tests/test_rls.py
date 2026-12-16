@@ -34,6 +34,8 @@ from sqlalchemy.pool import NullPool
 
 from app.db import rls, tenant
 from app.db.models import (
+    ApiKey,
+    AuditEvent,
     Decision,
     Evaluation,
     Job,
@@ -132,6 +134,27 @@ def seeded(owner) -> dict[str, dict[str, str]]:
                         decision="approve",
                     )
                 )
+                db.add(
+                    ApiKey(
+                        org_id=org,
+                        name="ci",
+                        prefix="viq_0000000" + str(n),
+                        key_hash=str(n) * 64,
+                        permissions=["can_view"],
+                        created_by=f"admin-{n}",
+                    )
+                )
+                db.add(
+                    AuditEvent(
+                        org_id=org,
+                        seq=1,
+                        actor=f"admin-{n}",
+                        action="api_key.created",
+                        details={},
+                        prev_hash="0" * 64,
+                        hash=str(n) * 64,
+                    )
+                )
                 ids[org] = {"engagement": eng.id, "document": doc.id}
             await db.commit()
         return ids
@@ -156,7 +179,12 @@ def test_the_migrations_cover_every_tenant_table():
     from importlib import import_module
 
     covered = set()
-    for name in ("0005_row_level_security", "0006_decisions"):
+    for name in (
+        "0005_row_level_security",
+        "0006_decisions",
+        "0007_api_keys",
+        "0008_audit_events",
+    ):
         covered |= set(import_module(f"migrations.versions.{name}").TENANT_TABLES)
     assert sorted(covered) == TENANT_TABLES
 
@@ -263,7 +291,11 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
     for table in [t for t in TENANT_TABLES if t not in APPEND_ONLY]:
         for sql in (
             f"UPDATE {table} SET org_id = org_id WHERE org_id = :org",
-            f"DELETE FROM {table} WHERE org_id = :org",
+            *(
+                []
+                if table in NO_DELETE
+                else [f"DELETE FROM {table} WHERE org_id = :org"]
+            ),
         ):
             assert run(_write(app_db, OTHER_ORG, sql, org=ORG)) == 0, sql
 
@@ -274,14 +306,25 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
     assert run(left()) == {t: sorted([ORG, OTHER_ORG]) for t in TENANT_TABLES}
 
 
-APPEND_ONLY = ("decisions",)
+APPEND_ONLY = ("decisions", "audit_events")
+NO_DELETE = ("api_keys",)  # updated (revoked, last used), never deleted
 
 
 @pytest.mark.parametrize(
-    "sql", ["UPDATE decisions SET reason = 'edited'", "DELETE FROM decisions"]
+    "sql",
+    [
+        "UPDATE decisions SET reason = 'edited'",
+        "DELETE FROM decisions",
+        # Migration 0008: the audit log is append-only too
+        "UPDATE audit_events SET action = 'edited'",
+        "UPDATE audit_events SET hash = prev_hash",
+        "DELETE FROM audit_events",
+        # Migration 0007: a revoked key stays on record
+        "DELETE FROM api_keys",
+    ],
 )
 def test_decisions_are_append_only_even_in_the_callers_own_org(app_db, seeded, sql):
-    """Migration 0006 grants the app SELECT and INSERT on decisions, nothing else."""
+    """Migrations 0006 to 0008: what the app may never change, even in its own org."""
     with pytest.raises(DBAPIError, match="permission denied"):
         run(_write(app_db, ORG, sql))
 
@@ -521,4 +564,7 @@ def test_downgrade_turns_it_off_and_upgrade_runs_again(rls_urls, owner):
     command.downgrade(cfg, "0004")
     assert run(state()) == (False, 0)
     command.upgrade(cfg, "head")  # the roles already exist
-    assert run(state()) == (True, 3)
+    assert run(state()) == (
+        True,
+        5,
+    )  # 0005's three, 0007's key lookup, 0008's audit orgs

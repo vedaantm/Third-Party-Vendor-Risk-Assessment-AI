@@ -52,6 +52,7 @@ from app.auth import CurrentPrincipal, OrgId
 from app.db import tenant
 from app.db.database import get_db, AsyncSessionLocal
 from app.db.repositories import (
+    AuditRepository,
     CertCacheRepository,
     EvaluationRepository,
     JobRepository,
@@ -69,6 +70,7 @@ from app.agents.meta_agent        import run_meta_agent
 from app.services.scraper         import scrape_vendor_financials, scrape_vendor_compliance
 from app.services.rag_service     import store_evaluation, retrieve_context
 from app.services.compliance_discovery import discover_certifications
+from app.services import limits
 
 # Redis cache layer — gracefully falls back to Supabase if Redis is down
 from app.services.cache import (
@@ -345,8 +347,9 @@ async def _run_evaluation_pipeline(
         tenant.tenant_scope(org_id),
     ):
         log.info("job.started")
-        await _run_pipeline_steps(job_id, vendor_name, client_profile,
-                                  weights, evaluation_id, org_id, run_by)
+        async with limits.metering(org_id):  # model tokens count against the org (ADR 0017)
+            await _run_pipeline_steps(job_id, vendor_name, client_profile,
+                                      weights, evaluation_id, org_id, run_by)
 
 
 async def _run_pipeline_steps(
@@ -674,6 +677,16 @@ async def evaluate_vendor(
     client_profile = request.client_profile.model_dump()
     weights        = request.weights
 
+    # Per-org limits (ADR 0017): today's model-token budget, then one
+    # token from the evaluations-per-hour bucket
+    verdict = await limits.check_evaluation(principal.org_id)
+    if not verdict.allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=verdict.detail,
+            headers={"Retry-After": str(verdict.retry_after)},
+        )
+
     # Random UUIDs: public ids must not be guessable (the org filter is the
     # guard, this is defence in depth)
     job_id        = str(uuid.uuid4())
@@ -692,6 +705,13 @@ async def evaluate_vendor(
         progress     = 0,
     )
     JobRepository(db).add(new_job)   # stamps the caller's org
+    await AuditRepository(db).record(
+        actor=principal.user_id,
+        action="evaluation.requested",
+        target_type="job",
+        target_id=job_id,
+        details={"vendor_name": vendor_name, "evaluated_for": request.client_profile.company_name},
+    )
     await db.commit()
 
     # Queue the pipeline as a background task

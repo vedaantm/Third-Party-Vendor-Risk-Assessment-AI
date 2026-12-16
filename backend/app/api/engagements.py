@@ -48,11 +48,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import uploads
+from app.auth import CurrentPrincipal
 from app.authz import require
 from app.db import tenant
 from app.db.database import get_db
 from app.db.models import VendorDocument, VendorEngagement
 from app.db.repositories import (
+    AuditRepository,
     DocumentRepository,
     EngagementRepository,
     find_engagement_by_invite,
@@ -257,6 +259,7 @@ class EngagementCreate(InviteOptions):
 @client_router.post("/engagements", status_code=201, dependencies=[require("can_run")])
 async def create_engagement(
     body: EngagementCreate,
+    principal: CurrentPrincipal,
     db: DB,
 ):
     """Create an engagement. The response is the only place the invite link appears."""
@@ -268,6 +271,17 @@ async def create_engagement(
         invite_expires_at=expires,
     )
     EngagementRepository(db).add(eng)  # stamps the caller's org
+    await db.flush()
+    await AuditRepository(db).record(
+        actor=principal.user_id,
+        action="engagement.created",
+        target_type="engagement",
+        target_id=eng.id,
+        details={
+            "vendor_name": eng.vendor_name,
+            "invite_expires_at": expires.isoformat(),
+        },
+    )
     await db.commit()
     log.info("engagement.created", engagement_id=eng.id)
     return {
@@ -305,6 +319,7 @@ async def get_engagement(
 )
 async def reissue_invite(
     engagement_id: str,
+    principal: CurrentPrincipal,
     db: DB,
     body: InviteOptions | None = None,
 ):
@@ -314,6 +329,13 @@ async def reissue_invite(
     token, token_hash, expires = _new_invite(options)
     eng.invite_token_hash = token_hash
     eng.invite_expires_at = expires
+    await AuditRepository(db).record(
+        actor=principal.user_id,
+        action="engagement.invite_reissued",
+        target_type="engagement",
+        target_id=eng.id,
+        details={"invite_expires_at": expires.isoformat()},
+    )
     await db.commit()
     log.info("engagement.invite_reissued", engagement_id=eng.id)
     return {"id": eng.id, **_invite_payload(token, expires, options)}
@@ -421,6 +443,18 @@ async def upload_document(
 
             documents.add(doc)  # stamps the engagement's org
             try:
+                # Inside the try: its flush is where a duplicate shows up
+                await AuditRepository(db).record(
+                    actor=f"vendor:{engagement_id}",
+                    action="document.uploaded",
+                    target_type="vendor_document",
+                    target_id=doc.id,
+                    details={
+                        "filename": doc.filename,
+                        "sha256": doc.sha256,
+                        "size_bytes": doc.size_bytes,
+                    },
+                )
                 await db.commit()  # before the parser runs, so it can load the row
             except IntegrityError:
                 # The same file, uploaded at the same moment, got there first

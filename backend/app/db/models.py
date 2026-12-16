@@ -400,3 +400,69 @@ class Decision(Base):
     # The AI's recommendation at the time, kept with the decision
     ai_recommendation: Mapped[str | None] = mapped_column(String(50), nullable=True)
     created_at:      Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+
+
+# ─── API keys (Phase 1 item 10, ADR 0015) ─────────────────────────────────────
+
+# What a key may be given: reading and running, never deciding or managing.
+# A decision needs a person who signed in recently (ADR 0014).
+API_KEY_PERMISSIONS = ("can_view", "can_run")
+
+
+class ApiKey(Base):
+    """
+    A key for an integration, scoped to one org and a set of permissions.
+
+    Only a SHA-256 of the key is stored; the key itself is shown once, when
+    created. `prefix` (the key's first characters) is kept to tell keys
+    apart in a list. A revoked key stays, so its history is kept.
+    """
+    __tablename__ = "api_keys"
+    __table_args__ = (
+        UniqueConstraint("key_hash", name="uq_api_keys_key_hash"),
+        Index("ix_api_keys_org_id_created_at", "org_id", "created_at"),
+    )
+
+    id:           Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)
+    org_id:       Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    name:         Mapped[str] = mapped_column(String(100), nullable=False)
+    prefix:       Mapped[str] = mapped_column(String(16), nullable=False)
+    key_hash:     Mapped[str] = mapped_column(String(64), nullable=False)  # sha256 hex
+    permissions:  Mapped[list] = mapped_column(JSON, nullable=False)
+    created_by:   Mapped[str] = mapped_column(String(255), nullable=False)  # token sub
+    created_at:   Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at:   Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by:   Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+
+# ─── Audit log (Phase 1 item 11, ADR 0016) ────────────────────────────────────
+
+
+class AuditEvent(Base):
+    """
+    One entry in an org's tamper-evident audit log.
+
+    Each org's events form a hash chain: `seq` counts 1, 2, 3… and
+    `hash = sha256(prev_hash + payload)`, where payload is every other field
+    in a fixed JSON form (app/services/audit.py). Editing, removing or
+    reordering a row breaks every hash after it. The app's database role may
+    insert and read, never update or delete (migration 0008).
+    """
+    __tablename__ = "audit_events"
+    __table_args__ = (
+        # One chain per org, with no gaps or forks
+        UniqueConstraint("org_id", "seq", name="uq_audit_events_org_id_seq"),
+    )
+
+    id:          Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)
+    org_id:      Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    seq:         Mapped[int] = mapped_column(Integer, nullable=False)
+    actor:       Mapped[str] = mapped_column(String(255), nullable=False)  # token sub or api_key:<id>
+    action:      Mapped[str] = mapped_column(String(64), nullable=False)   # e.g. decision.recorded
+    target_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    target_id:   Mapped[str | None] = mapped_column(String(255), nullable=True)
+    details:     Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    prev_hash:   Mapped[str] = mapped_column(String(64), nullable=False)   # 64 zeros for seq 1
+    hash:        Mapped[str] = mapped_column(String(64), nullable=False)
