@@ -1,12 +1,12 @@
 import { StrictMode } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { User } from "oidc-client-ts";
 import App from "../App";
 import { listEvaluations } from "../api/client";
 import { json, mockFetch, on } from "../test/fetchMock";
-import { AuthProvider, safeReturnTo } from "./AuthProvider";
+import { AuthProvider, IDLE_SIGNED_OUT, safeReturnTo } from "./AuthProvider";
 import type { AuthClient, SignInState } from "./oidc";
 
 const ACCESS_TOKEN = "access-token-for-tests";
@@ -157,4 +157,68 @@ test("the vendor portal page never asks for sign-in", async () => {
   await new Promise((r) => setTimeout(r, 10));
   expect(client.getUser).not.toHaveBeenCalled();
   expect(client.signinRedirect).not.toHaveBeenCalled();
+});
+
+// ── Sign out after inactivity (threat note T-2) ─────────────
+
+describe("inactivity sign-out", () => {
+  const MINUTE = 60 * 1000;
+  const page = <p>Acme's evaluations</p>;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.clear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  test("warns after 29 minutes, and Stay signed in keeps the session", async () => {
+    const { client } = fakeClient(signedInUser());
+    renderAt("/", client, page);
+    await screen.findByText("Acme's evaluations");
+
+    await wait(29 * MINUTE);
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveTextContent("signed out in 60 seconds");
+
+    await userEvent.click(screen.getByRole("button", { name: "Stay signed in" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await wait(20 * MINUTE);
+    expect(screen.getByText("Acme's evaluations")).toBeInTheDocument();
+    expect(client.signoutRedirect).not.toHaveBeenCalled();
+  });
+
+  test("after 30 minutes it hides the page and ends the Keycloak session", async () => {
+    const user = signedInUser();
+    const { client } = fakeClient(user);
+    renderAt("/", client, page);
+    await screen.findByText("Acme's evaluations");
+
+    await wait(30 * MINUTE);
+    expect(screen.queryByText("Acme's evaluations")).toBeNull();
+    expect(screen.getByText(IDLE_SIGNED_OUT)).toBeInTheDocument();
+    expect(client.signoutRedirect).toHaveBeenCalledTimes(1);
+    expect(client.signoutRedirect).toHaveBeenCalledWith(user);
+  });
+
+  test("the page stays hidden even if the sign-out redirect fails", async () => {
+    const { client } = fakeClient(signedInUser());
+    client.signoutRedirect.mockRejectedValue(new Error("Keycloak down"));
+    renderAt("/", client, page);
+    await screen.findByText("Acme's evaluations");
+
+    await wait(30 * MINUTE);
+    expect(screen.queryByText("Acme's evaluations")).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign in again" })).toBeInTheDocument();
+  });
+
+  test("the vendor portal has no sign-in, so nothing times out", async () => {
+    const { client } = fakeClient(null);
+    renderAt("/portal", client, <p>Upload your documents</p>);
+    await wait(45 * MINUTE);
+    expect(screen.getByText("Upload your documents")).toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(client.signoutRedirect).not.toHaveBeenCalled();
+  });
 });
