@@ -102,6 +102,11 @@ class Settings(BaseSettings):
     # asks the user to sign in again.
     step_up_max_age_seconds: int = Field(default=300, gt=0)
 
+    # Per-org limits (ADR 0017): evaluations started per hour (a token
+    # bucket), and model tokens used per UTC day
+    evaluations_per_hour: int = Field(default=20, gt=0)
+    llm_tokens_per_day: int = Field(default=2_000_000, gt=0)
+
     # ── Sign-in: OpenID Connect access tokens (ADR 0008) ──
     # Defaults are the local Keycloak realm (ADR 0006). Tokens must carry
     # exactly this iss and include this aud. The JWKS URL may name another

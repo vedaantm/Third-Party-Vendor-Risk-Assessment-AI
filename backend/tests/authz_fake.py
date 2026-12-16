@@ -14,7 +14,7 @@ step.
 from typing import Any
 
 from app.auth import Principal
-from app.authz import ORG_ROLES, AuthorizationUnavailable, load_model
+from app.authz import KEY_GRANTS, ORG_ROLES, AuthorizationUnavailable, load_model
 
 
 def _org_permissions(model: dict[str, Any]) -> dict[str, frozenset[str]]:
@@ -56,4 +56,8 @@ class LocalAuthorizer:
             )
         if object_id != principal.org_id:
             return False  # token roles hold only in the token's org
-        return bool(self.permissions[permission] & principal.roles & ORG_ROLES)
+        if principal.api_key_id is not None:
+            granted = {KEY_GRANTS[p] for p in principal.key_grants if p in KEY_GRANTS}
+        else:
+            granted = set(principal.roles & ORG_ROLES)
+        return bool(self.permissions[permission] & granted)

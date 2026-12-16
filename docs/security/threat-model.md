@@ -9,6 +9,8 @@ is closed.
 |---|---|---|---|---|
 | T-1 | Tenant isolation | Shared certification cache reveals recent interest in a vendor | Low | Accepted, 2026-12-15 |
 | T-2 | Sessions | An open, unattended tab stays signed in for up to 10 hours | Medium → Low | Mitigated, 2026-12-15 (inactivity sign-out; step-up for decisions, item 9) |
+| T-3 | Audit log | Deleting the newest audit events leaves a valid, shorter chain | Low | Accepted, 2026-12-16 |
+| T-4 | Limits | Rate limits and the AI budget let requests through while Redis is down | Low | Accepted, 2026-12-16 |
 
 ## Tenant isolation
 
@@ -156,3 +158,41 @@ minutes (`STEP_UP_MAX_AGE_SECONDS`), checked by the API on the token's
 `auth_time`. An older one gets a 401 (RFC 9470), and the frontend signs in
 again with `prompt=login`: password and TOTP, even with a live session.
 Someone at an unattended tab can still read, but can't decide.
+
+## Audit log
+
+### T-3: a deleted tail leaves a valid chain
+
+**What happens.** Each org's audit events are hash-chained (ADR 0016), so
+an edited, removed or reordered event breaks every hash after it. But
+deleting the *newest* events leaves a shorter chain that is still valid:
+nothing after them is left to break.
+
+**Who could exploit it.** Only someone with the database owner's password.
+The app's role can't delete audit events (migration 0008; tested in
+`test_rls.py`).
+
+**Severity: low.** It needs database-owner access, and it hides only the
+most recent events, not edits.
+
+**Accepted (2026-12-16).** The fix is an anchor outside the database:
+publish each org's latest hash daily, to object storage with object lock,
+or to the customer. It belongs with the cloud work (Phase 7).
+
+## Limits
+
+### T-4: limits fail open while Redis is down
+
+**What happens.** The evaluations-per-hour bucket and the daily AI-token
+budget live in Redis (ADR 0017). While Redis is unreachable, both allow
+every request and log `limits.unavailable`, and tokens used meanwhile
+aren't counted.
+
+**Who could exploit it.** Anyone who can start evaluations, during a Redis
+outage they can't cause from outside (Redis isn't exposed).
+
+**Severity: low.** It costs money and fairness, not data. Permissions
+still fail closed.
+
+**Accepted (2026-12-16),** because refusing every evaluation while Redis
+restarts is the worse failure. Alert on `limits.unavailable`.

@@ -5,6 +5,9 @@
       "type": "user"
     },
     {
+      "type": "api_key"
+    },
+    {
       "metadata": {
         "relations": {
           "analyst": {
@@ -30,6 +33,7 @@
           },
           "can_approve": {},
           "can_export_audit": {},
+          "can_manage_api_keys": {},
           "can_manage_members": {},
           "can_manage_policy": {},
           "can_run": {},
@@ -45,6 +49,20 @@
             "directly_related_user_types": [
               {
                 "type": "user"
+              }
+            ]
+          },
+          "run_key": {
+            "directly_related_user_types": [
+              {
+                "type": "api_key"
+              }
+            ]
+          },
+          "view_key": {
+            "directly_related_user_types": [
+              {
+                "type": "api_key"
               }
             ]
           },
@@ -99,6 +117,11 @@
             ]
           }
         },
+        "can_manage_api_keys": {
+          "computedUserset": {
+            "relation": "org_admin"
+          }
+        },
         "can_manage_members": {
           "computedUserset": {
             "relation": "org_admin"
@@ -131,6 +154,11 @@
               {
                 "computedUserset": {
                   "relation": "org_admin"
+                }
+              },
+              {
+                "computedUserset": {
+                  "relation": "run_key"
                 }
               }
             ]
@@ -168,6 +196,11 @@
                 "computedUserset": {
                   "relation": "org_admin"
                 }
+              },
+              {
+                "computedUserset": {
+                  "relation": "view_key"
+                }
               }
             ]
           }
@@ -176,6 +209,12 @@
           "this": {}
         },
         "risk_manager": {
+          "this": {}
+        },
+        "run_key": {
+          "this": {}
+        },
+        "view_key": {
           "this": {}
         },
         "viewer": {

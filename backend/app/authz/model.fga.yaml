@@ -13,6 +13,12 @@ tuples:
   - {user: user:auditor,  relation: auditor,      object: organization:acme}
   - {user: user:g_analyst, relation: analyst,     object: organization:globex}
 
+  # API keys: a read-only one, a read-and-run one (in acme), one in globex
+  - {user: api_key:reader, relation: view_key, object: organization:acme}
+  - {user: api_key:runner, relation: view_key, object: organization:acme}
+  - {user: api_key:runner, relation: run_key,  object: organization:acme}
+  - {user: api_key:g_key,  relation: run_key,  object: organization:globex}
+
   # acme's hierarchy: emea -> emea_payments; a relationship and an assessment
   - {user: organization:acme,   relation: organization, object: business_unit:emea}
   - {user: business_unit:emea,  relation: parent,       object: business_unit:emea_payments}
@@ -30,7 +36,7 @@ tests:
     check:
       - user: user:admin
         object: organization:acme
-        assertions: {can_view: true, can_run: true, can_approve: true, can_manage_policy: true, can_manage_members: true, can_export_audit: true}
+        assertions: {can_view: true, can_run: true, can_approve: true, can_manage_policy: true, can_manage_members: true, can_export_audit: true, can_manage_api_keys: true}
       - user: user:analyst
         object: organization:acme
         assertions: {can_view: true, can_run: true, can_approve: false, can_manage_policy: false, can_manage_members: false, can_export_audit: false}
@@ -109,3 +115,33 @@ tests:
       - user: user:analyst
         object: vendor_relationship:okta
         assertions: {can_answer_questionnaire: false}
+
+  - name: an API key gets only what it was given, in its own org, never approval
+    check:
+      - user: api_key:reader
+        object: organization:acme
+        assertions: {can_view: true, can_run: false, can_approve: false, can_manage_policy: false, can_manage_members: false, can_export_audit: false, can_manage_api_keys: false}
+      - user: api_key:runner
+        object: organization:acme
+        assertions: {can_view: true, can_run: true, can_approve: false, can_manage_api_keys: false}
+      - user: api_key:runner
+        object: assessment:okta_2026
+        assertions: {can_view: true, can_run: true, can_approve: false}
+      - user: api_key:g_key
+        object: organization:acme
+        assertions: {can_view: false, can_run: false}
+      - user: api_key:runner
+        object: organization:globex
+        assertions: {can_view: false, can_run: false}
+
+  - name: only org admins manage API keys
+    check:
+      - user: user:analyst
+        object: organization:acme
+        assertions: {can_manage_api_keys: false}
+      - user: user:auditor
+        object: organization:acme
+        assertions: {can_manage_api_keys: false}
+      - user: user:approver
+        object: organization:acme
+        assertions: {can_manage_api_keys: false}

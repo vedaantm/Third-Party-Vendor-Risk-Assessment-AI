@@ -21,7 +21,7 @@ from app.settings import Settings, settings
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
-from app.api import decisions, engagements
+from app.api import api_keys, audit, decisions, engagements
 from app.api.routes import public_router, router
 from app.auth import get_principal
 from app.authz import AuthorizationUnavailable, get_authorizer, require
@@ -180,6 +180,8 @@ def register_routes(app: FastAPI, settings: Settings) -> None:
     app.include_router(public_router, prefix="/api/v1")
     app.include_router(router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(decisions.router, prefix="/api/v1", dependencies=SIGNED_IN)
+    app.include_router(api_keys.router, prefix="/api/v1", dependencies=SIGNED_IN)
+    app.include_router(audit.router, prefix="/api/v1", dependencies=SIGNED_IN)
     if settings.enable_vendor_portal:
         app.include_router(
             engagements.client_router, prefix="/api/v1", dependencies=SIGNED_IN

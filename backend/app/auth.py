@@ -35,9 +35,14 @@ import jwt
 import structlog
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import tenant
+from app.db.database import get_db
+from app.db.models import API_KEY_PERMISSIONS
+from app.db.repositories import use_api_key
 from app.log import get_logger
+from app.services import api_keys
 from app.settings import settings
 
 log = get_logger(__name__)
@@ -74,6 +79,11 @@ class Principal:
     auth_time: int | None = None
     # For showing who did something; never used to decide anything
     display_name: str | None = None
+    # Set when the caller is an integration's API key, not a person
+    # (ADR 0015). user_id is then "api_key:<id>", roles is empty, and
+    # key_grants holds what the key was given (app.authz.KEY_GRANTS).
+    api_key_id: str | None = None
+    key_grants: frozenset[str] = frozenset()
 
 
 class _Unauthorized(Exception):
@@ -163,16 +173,48 @@ def verify_token(token: str) -> Principal:
 
 
 # auto_error=False: a missing header gets our 401 (FastAPI's is a 403)
-_bearer = HTTPBearer(auto_error=False, description="Keycloak access token")
+_bearer = HTTPBearer(
+    auto_error=False, description="Keycloak access token, or an API key (viq_…)"
+)
+
+
+async def _api_key_principal(key: str, db: AsyncSession) -> Principal:
+    """
+    An integration's key (ADR 0015): known, not revoked, and only what it
+    was given. Its org comes from the key's row, never from the request.
+    """
+    if not api_keys.well_formed(key):
+        log.info("auth.refused", reason="malformed api key")
+        raise _unauthorized()
+    usable = await use_api_key(db, api_keys.key_hash(key))
+    if usable is None:
+        log.info("auth.refused", reason="unknown or revoked api key")
+        raise _unauthorized()
+    principal = Principal(
+        user_id=f"api_key:{usable.id}",
+        org_id=usable.org_id,
+        roles=frozenset(),
+        api_key_id=usable.id,
+        key_grants=frozenset(usable.permissions) & frozenset(API_KEY_PERMISSIONS),
+    )
+    structlog.contextvars.bind_contextvars(
+        org_id=principal.org_id, api_key_id=usable.id
+    )
+    # The lookup's transaction began without an org: tell it now (ADR 0011)
+    await tenant.enter_org(db, principal.org_id)
+    return principal
 
 
 async def get_principal(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Principal:
     """The verified caller, or 401. See the module docstring."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         log.info("auth.refused", reason="no bearer token")
         raise _unauthorized()
+    if api_keys.looks_like_api_key(credentials.credentials):
+        return await _api_key_principal(credentials.credentials, db)
     try:
         principal = await asyncio.to_thread(verify_token, credentials.credentials)
     except _Unauthorized as e:

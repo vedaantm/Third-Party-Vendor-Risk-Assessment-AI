@@ -88,6 +88,8 @@ TEST_ENV = {
     "OPENFGA_API_TOKEN": "",
     "OPENFGA_TIMEOUT_SECONDS": "2",
     "STEP_UP_MAX_AGE_SECONDS": "300",
+    "EVALUATIONS_PER_HOUR": "20",
+    "LLM_TOKENS_PER_DAY": "2000000",
     "OTEL_ENABLED": "false",  # tests never export telemetry
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:1",
     "OTEL_SERVICE_NAME": "vendoriq-backend",
@@ -359,3 +361,7 @@ def rls_urls(postgres_url):
     )
     asyncio.run(grant_app_login(postgres_url, app_url, ssl="disable"))
     return postgres_url, app_url
+
+
+# Shared API fixtures (db, client): tests/api_fixtures.py
+pytest_plugins = ("api_fixtures",)

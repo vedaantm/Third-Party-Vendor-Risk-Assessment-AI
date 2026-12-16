@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -85,6 +85,9 @@ migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from 
 db-app-login: ## Let vendoriq_app sign in with DATABASE_URL's password (run after migrate)
 	cd backend && uv run --locked python -m scripts.app_db_login
 
+audit-verify: ## Check every org's audit hash chain (exit 1 if any is broken)
+	cd backend && uv run --locked python -m scripts.verify_audit_chain
+
 db-up: ## Start only the local Postgres container (127.0.0.1:5432)
 	docker compose up -d --wait postgres
 
@@ -95,7 +98,10 @@ FGA_CLI := docker run --rm -v "$(CURDIR)/backend/app/authz":/w -w /w openfga/cli
 FGA_PRETTY := python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin), indent=2, sort_keys=True))"
 
 fga-model: ## Regenerate backend/app/authz/model.json from model.fga (needs Docker)
-	$(FGA_CLI) model transform --file model.fga --output-format json | $(FGA_PRETTY) > backend/app/authz/model.json
+	@# Through a temporary file: a failed run (e.g. Docker not running) leaves model.json as it was
+	$(FGA_CLI) model transform --file model.fga --output-format json | $(FGA_PRETTY) > backend/app/authz/model.json.tmp \
+		&& mv backend/app/authz/model.json.tmp backend/app/authz/model.json \
+		|| { rm -f backend/app/authz/model.json.tmp; exit 1; }
 
 fga-model-check: ## Fail if model.json is not what model.fga generates (needs Docker)
 	$(FGA_CLI) model transform --file model.fga --output-format json | $(FGA_PRETTY) | diff -u backend/app/authz/model.json - \
@@ -117,7 +123,7 @@ LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:543
 
 test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
 test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context, row-level security and decision tests against the local Postgres (needs Docker)
-	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py -q
+	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py -q
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build

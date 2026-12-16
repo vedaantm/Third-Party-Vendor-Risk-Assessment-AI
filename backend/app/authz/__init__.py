@@ -49,6 +49,10 @@ ORG_ROLES = frozenset(
     {"org_admin", "risk_manager", "analyst", "approver", "viewer", "auditor"}
 )
 
+# What an API key may be given (models.API_KEY_PERMISSIONS), and the
+# organization relation in the model that grants it (ADR 0015)
+KEY_GRANTS = {"can_view": "view_key", "can_run": "run_key"}
+
 FORBIDDEN = "You don't have permission to do this."
 UNAVAILABLE = "Permissions can't be checked right now; try again shortly"
 
@@ -61,15 +65,31 @@ def org_object(org_id: str) -> str:
     return f"organization:{org_id}"
 
 
+def subject(principal: Principal) -> str:
+    """Who is asking, as an OpenFGA user: a person or an API key."""
+    if principal.api_key_id is not None:
+        return f"api_key:{principal.api_key_id}"
+    return f"user:{principal.user_id}"
+
+
 def contextual_tuples(principal: Principal) -> list[dict[str, str]]:
-    """The caller's token roles in their org, as OpenFGA tuples."""
+    """
+    The caller's grants in their org, as OpenFGA tuples: a person's token
+    roles, or an API key's grants. Never both: a key carries no roles.
+    """
+    if principal.api_key_id is not None:
+        relations = sorted(
+            KEY_GRANTS[p] for p in principal.key_grants if p in KEY_GRANTS
+        )
+    else:
+        relations = sorted(principal.roles & ORG_ROLES)
     return [
         {
-            "user": f"user:{principal.user_id}",
-            "relation": role,
+            "user": subject(principal),
+            "relation": relation,
             "object": org_object(principal.org_id),
         }
-        for role in sorted(principal.roles & ORG_ROLES)
+        for relation in relations
     ]
 
 
@@ -226,7 +246,7 @@ class OpenFGAAuthorizer:
             json={
                 "authorization_model_id": self._ready.model_id,
                 "tuple_key": {
-                    "user": f"user:{principal.user_id}",
+                    "user": subject(principal),
                     "relation": permission,
                     "object": obj,
                 },

@@ -30,6 +30,8 @@ through narrow SECURITY DEFINER functions there.
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, desc, select, text, update
@@ -37,6 +39,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import tenant
 from app.db.models import (
+    ApiKey,
+    AuditEvent,
     CertCache,
     Decision,
     Evaluation,
@@ -161,6 +165,185 @@ class DecisionRepository(_TenantRepository):
             .order_by(Decision.created_at)
         )
         return list(result.scalars())
+
+
+# ─── API keys (ADR 0015) ──────────────────────────────────────────────────────
+
+
+class ApiKeyRepository(_TenantRepository):
+    """Add, list, revoke. There is no delete: a revoked key stays on record."""
+
+    def add(self, key: ApiKey) -> ApiKey:
+        return self._own(key)
+
+    async def list(self) -> list[ApiKey]:
+        result = await self.session.execute(
+            select(ApiKey)
+            .where(ApiKey.org_id == self.org_id)
+            .order_by(desc(ApiKey.created_at))
+        )
+        return list(result.scalars())
+
+    async def get(self, key_id: str) -> ApiKey | None:
+        key_id_ = _canonical_uuid(key_id)
+        if key_id_ is None:
+            return None
+        result = await self.session.execute(
+            select(ApiKey).where(ApiKey.org_id == self.org_id, ApiKey.id == key_id_)
+        )
+        return result.scalar_one_or_none()
+
+
+@dataclass(frozen=True)
+class UsableKey:
+    id: str
+    org_id: str
+    permissions: list[str]
+
+
+# last_used_at is written at most this often per key (also in migration 0007)
+KEY_USE_RECORD_INTERVAL = timedelta(minutes=1)
+
+
+async def use_api_key(session: AsyncSession, key_hash: str) -> UsableKey | None:
+    """
+    The key with this hash, if it exists and isn't revoked, in any org; and
+    record that it was used. Like the invite lookup, it runs before the org
+    is known, so on Postgres it goes through a SECURITY DEFINER function
+    (migration 0007) that returns only the id, org and permissions.
+    """
+    if _is_postgres(session):
+        result = await session.execute(
+            text("SELECT id, org_id, permissions FROM vendoriq_use_api_key(:h)"),
+            {"h": key_hash},
+        )
+        row = result.one_or_none()
+        if row is None:
+            return None
+        return UsableKey(str(row.id), str(row.org_id), list(row.permissions))
+
+    now = datetime.now(UTC)
+    key = (
+        await session.execute(
+            select(ApiKey).where(
+                ApiKey.key_hash == key_hash, ApiKey.revoked_at.is_(None)
+            )
+        )
+    ).scalar_one_or_none()
+    if key is None:
+        return None
+    last = key.last_used_at
+    if last is not None and last.tzinfo is None:
+        last = last.replace(tzinfo=UTC)  # SQLite drops the zone
+    if last is None or now - last >= KEY_USE_RECORD_INTERVAL:
+        key.last_used_at = now
+    return UsableKey(key.id, key.org_id, list(key.permissions))
+
+
+# ─── Audit log (ADR 0016) ─────────────────────────────────────────────────────
+
+
+class AuditRepository(_TenantRepository):
+    """
+    Append and read this org's audit chain. There is no update or delete.
+
+    record() is called in the same transaction as the action it records.
+    On Postgres it first takes a transaction-scoped advisory lock for the
+    org, so two requests appending at once take turns: each reads the last
+    event, then adds the next, and the chain never forks. The unique
+    (org_id, seq) constraint backs that up.
+    """
+
+    async def record(
+        self,
+        *,
+        actor: str,
+        action: str,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> AuditEvent:
+        from app.services import audit  # plain functions; no import cycle
+
+        if action not in audit.ACTIONS:
+            raise ValueError(f"unknown audit action: {action}")
+        if _is_postgres(self.session):
+            await self.session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+                {"k": f"vendoriq.audit:{self.org_id}"},
+            )
+        last = (
+            await self.session.execute(
+                select(AuditEvent.seq, AuditEvent.hash)
+                .where(AuditEvent.org_id == self.org_id)
+                .order_by(desc(AuditEvent.seq))
+                .limit(1)
+            )
+        ).one_or_none()
+        seq, prev_hash = (last.seq + 1, last.hash) if last else (1, audit.GENESIS)
+        # Microseconds kept as Postgres stores them, so the hash re-checks
+        created_at = datetime.now(UTC)
+        details = details or {}
+        event = AuditEvent(
+            seq=seq,
+            actor=actor,
+            action=action,
+            target_type=target_type,
+            target_id=target_id,
+            details=details,
+            created_at=created_at,
+            prev_hash=prev_hash,
+        )
+        event.org_id = self.org_id
+        event.hash = audit.chain_hash(
+            prev_hash,
+            audit.payload(
+                org_id=self.org_id,
+                seq=seq,
+                actor=actor,
+                action=action,
+                target_type=target_type,
+                target_id=target_id,
+                details=details,
+                created_at=created_at,
+            ),
+        )
+        self.session.add(event)
+        await self.session.flush()
+        return event
+
+    async def newest_first(
+        self, limit: int = 100, before_seq: int | None = None
+    ) -> list[AuditEvent]:
+        query = select(AuditEvent).where(AuditEvent.org_id == self.org_id)
+        if before_seq is not None:
+            query = query.where(AuditEvent.seq < before_seq)
+        result = await self.session.execute(
+            query.order_by(desc(AuditEvent.seq)).limit(limit)
+        )
+        return list(result.scalars())
+
+    async def chain(self) -> list[AuditEvent]:
+        """Every event of this org, in order, for verification."""
+        result = await self.session.execute(
+            select(AuditEvent)
+            .where(AuditEvent.org_id == self.org_id)
+            .order_by(AuditEvent.seq)
+        )
+        return list(result.scalars())
+
+
+async def orgs_with_audit_events(session: AsyncSession) -> list[str]:
+    """
+    Every org that has an audit chain, for the nightly check. On Postgres
+    through a SECURITY DEFINER function (migration 0008) that returns org
+    ids only; the check then reads each chain inside that org.
+    """
+    if _is_postgres(session):
+        result = await session.execute(text("SELECT org_id FROM vendoriq_audit_orgs()"))
+    else:
+        result = await session.execute(select(AuditEvent.org_id).distinct())
+    return sorted(str(org) for org in result.scalars())
 
 
 # ─── Engagements and documents ────────────────────────────────────────────────

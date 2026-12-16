@@ -2,6 +2,7 @@
 
 from langchain_groq import ChatGroq
 
+from app.services.limits import usage_meter
 from app.settings import settings
 
 # PRIMARY_MODEL = "llama-3.3-70b-versatile"   # same model, same capability
@@ -18,4 +19,6 @@ def get_llm(
         api_key=settings.groq_api_key,
         temperature=temperature,
         max_tokens=max_tokens,
+        # Counts tokens against the org's daily budget (ADR 0017)
+        callbacks=[usage_meter],
     )

@@ -17,6 +17,10 @@ model
 
 type user
 
+# An integration's key (ADR 0015). Its grants are sent with each check,
+# like token roles, as contextual tuples: api_key:<id> view_key organization:<org>
+type api_key
+
 type organization
   relations
     define org_admin: [user]
@@ -25,13 +29,17 @@ type organization
     define approver: [user]
     define viewer: [user]
     define auditor: [user]
+    # What an API key was given: reading, running. Never approving or managing.
+    define view_key: [api_key]
+    define run_key: [api_key]
 
-    define can_view: viewer or auditor or approver or analyst or risk_manager or org_admin
-    define can_run: analyst or org_admin
+    define can_view: viewer or auditor or approver or analyst or risk_manager or org_admin or view_key
+    define can_run: analyst or org_admin or run_key
     define can_approve: approver or org_admin
     define can_manage_policy: risk_manager or org_admin
     define can_manage_members: org_admin
     define can_export_audit: auditor or org_admin
+    define can_manage_api_keys: org_admin
 
 type business_unit
   relations

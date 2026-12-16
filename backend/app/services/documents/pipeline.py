@@ -33,6 +33,7 @@ from app.db.database import AsyncSessionLocal
 from app.db.repositories import DocumentRepository, MaintenanceRepository
 from app.db.tenant import tenant_scope
 from app.log import get_logger
+from app.services import limits
 from app.services.documents import assessment, citations, extraction
 from app.services.documents.classify import classify
 from app.services.documents.injection import find_instructions
@@ -130,7 +131,8 @@ async def parse_document(document_id: str, org_id: str) -> None:
     document id from another org is treated as missing.
     """
     with tenant_scope(org_id):
-        await _parse(document_id)
+        async with limits.metering(org_id):  # extraction's model tokens (ADR 0017)
+            await _parse(document_id)
 
 
 async def _parse(document_id: str) -> None:

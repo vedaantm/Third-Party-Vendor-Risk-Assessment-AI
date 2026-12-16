@@ -33,7 +33,11 @@ from app.auth import CurrentPrincipal, Principal
 from app.authz import AuthorizationUnavailable, get_authorizer, org_object, require
 from app.db.database import get_db
 from app.db.models import Decision, Evaluation
-from app.db.repositories import DecisionRepository, EvaluationRepository
+from app.db.repositories import (
+    AuditRepository,
+    DecisionRepository,
+    EvaluationRepository,
+)
 from app.log import get_logger
 from app.services import decisions as rules
 from app.settings import settings
@@ -193,6 +197,19 @@ async def record_decision(
         raise HTTPException(status_code=409, detail=rules.ALREADY_DECIDED) from None
     decisions.append(decision)
     state = _state(evaluation, decisions)
+    # Same transaction: the decision and its audit entry commit together
+    await AuditRepository(db).record(
+        actor=principal.user_id,
+        action="decision.recorded",
+        target_type="evaluation",
+        target_id=evaluation_id,
+        details={
+            "decision": body.decision,
+            "reason": reason,
+            "ai_recommendation": evaluation.recommendation,
+            "outcome": state["outcome"],
+        },
+    )
     log.info(
         "decisions.recorded",
         evaluation_id=evaluation_id,
