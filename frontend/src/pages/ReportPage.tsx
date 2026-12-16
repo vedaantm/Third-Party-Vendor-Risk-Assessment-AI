@@ -4,6 +4,7 @@ import { ApiError, getReport } from "../api/client";
 import { AGENT_KEYS, type AgentKey, type EvaluationReport } from "../api/types";
 import AgentEvidence from "../components/AgentEvidence";
 import AgentWarnings from "../components/AgentWarnings";
+import DecisionPanel from "../components/DecisionPanel";
 import OfacBanner from "../components/OfacBanner";
 import RecommendationBadge from "../components/RecommendationBadge";
 import RedFlagList from "../components/RedFlagList";
@@ -70,6 +71,8 @@ export default function ReportPage() {
 
       <OfacBanner status={null} missingNote={OFAC_NOT_STORED} />
       <AgentWarnings unavailable={notRunAgents(report.agent_breakdown)} truncated={truncatedAgentsFromRedFlags(report.red_flags)} />
+
+      <DecisionPanel evaluationId={report.evaluation_id} />
 
       <ScoreSummary
         composite={report.scores.composite}

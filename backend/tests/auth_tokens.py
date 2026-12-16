@@ -60,6 +60,7 @@ def claims(**overrides: Any) -> dict[str, Any]:
         "azp": "vendoriq-web",
         "iat": now,
         "exp": now + 300,
+        "auth_time": now,  # Keycloak's "basic" scope adds it; step-up reads it
         "org_id": ORG,
         "roles": ["analyst", "default-roles-vendoriq", "offline_access"],
     }

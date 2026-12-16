@@ -649,11 +649,12 @@ def pipeline(Session, monkeypatch):
     for name in fx.agents:
         monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
 
-    def run(job_id="job-p", vendor="Okta", weights=None):
+    def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub"):
         add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=vendor, status="pending"))
         asyncio.run(REAL_PIPELINE(
             job_id=job_id, vendor_name=vendor, client_profile=dict(CLIENT_PROFILE),
             weights=weights or {}, evaluation_id=f"eval-{job_id}", org_id=ORG,
+            run_by=run_by,
         ))
         [job] = fetch(Session, Job, job_id=job_id)
         return job
@@ -675,6 +676,7 @@ def test_pipeline_happy_path(pipeline):
     [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-p")
     assert (row.recommendation, row.financial_score) == ("APPROVE", 85.0)
     assert row.org_id == ORG                    # the org that started the job
+    assert row.run_by == "runner-sub"           # who started it (ADR 0014)
     assert pipeline.stored[0][0] == "eval-job-p"
     assert pipeline.stored[0][2] == ORG         # the RAG copy is tagged too
     assert {c["org_id"] for c in pipeline.rag_calls} == {ORG}   # and RAG reads are scoped
@@ -877,6 +879,13 @@ def test_cors_allows_default_frontend_origin():
     resp = preflight("http://localhost:5173")
     assert resp.status_code == 200
     assert resp.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_lets_the_frontend_read_www_authenticate():
+    # The frontend tells a step-up 401 from an expired token by this header
+    resp = call("GET", "/health", signed_in=False, headers={"Origin": "http://localhost:5173"})
+    exposed = resp.headers["access-control-expose-headers"].lower()
+    assert "www-authenticate" in exposed
 
 
 def test_cors_rejects_other_origins():

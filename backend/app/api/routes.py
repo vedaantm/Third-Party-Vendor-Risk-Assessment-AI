@@ -48,7 +48,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authz import require
-from app.auth import OrgId
+from app.auth import CurrentPrincipal, OrgId
 from app.db import tenant
 from app.db.database import get_db, AsyncSessionLocal
 from app.db.repositories import (
@@ -333,6 +333,7 @@ async def _run_evaluation_pipeline(
     weights:       dict,
     evaluation_id: str,
     org_id:        str,
+    run_by:        str | None = None,
 ) -> None:
     """
     Runs the pipeline for org_id: bound to every log line, and the tenant
@@ -345,7 +346,7 @@ async def _run_evaluation_pipeline(
     ):
         log.info("job.started")
         await _run_pipeline_steps(job_id, vendor_name, client_profile,
-                                  weights, evaluation_id, org_id)
+                                  weights, evaluation_id, org_id, run_by)
 
 
 async def _run_pipeline_steps(
@@ -355,6 +356,7 @@ async def _run_pipeline_steps(
     weights:       dict,
     evaluation_id: str,
     org_id:        str,
+    run_by:        str | None = None,
 ) -> None:
     """
     The full evaluation pipeline — now runs as a background task.
@@ -566,6 +568,7 @@ async def _run_pipeline_steps(
 
             eval_row = Evaluation(
                 evaluation_id=     evaluation_id,
+                run_by=            run_by,
                 vendor_name=       vendor_name,
                 company_name=      client_profile["company_name"],
                 financial_score=   safe_score("financial"),
@@ -651,6 +654,7 @@ async def evaluate_vendor(
     request:          EvaluateRequest,
     background_tasks: BackgroundTasks,
     org_id:           OrgId,
+    principal:        CurrentPrincipal,
     db:               AsyncSession = Depends(get_db),
 ):
     """
@@ -681,6 +685,7 @@ async def evaluate_vendor(
     # the job record survives and shows status "pending" or "running".
     new_job = Job(
         job_id       = job_id,
+        run_by       = principal.user_id,   # can never decide on it (ADR 0014)
         vendor_name  = vendor_name,
         status       = "pending",
         current_step = "Queued — starting shortly",
@@ -699,6 +704,7 @@ async def evaluate_vendor(
         weights       = weights,
         evaluation_id = evaluation_id,
         org_id        = org_id,
+        run_by        = principal.user_id,
     )
 
     # Return 202 — the job ID is how the client tracks progress

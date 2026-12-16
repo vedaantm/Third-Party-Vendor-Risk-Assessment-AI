@@ -36,7 +36,14 @@ from sqlalchemy import Select, desc, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import tenant
-from app.db.models import CertCache, Evaluation, Job, VendorDocument, VendorEngagement
+from app.db.models import (
+    CertCache,
+    Decision,
+    Evaluation,
+    Job,
+    VendorDocument,
+    VendorEngagement,
+)
 
 
 class _TenantRepository:
@@ -120,6 +127,40 @@ class EvaluationRepository(_TenantRepository):
             .limit(limit)
         )
         return result.scalars().all()
+
+    async def get_for_decision(self, evaluation_id: str) -> Evaluation | None:
+        """
+        The evaluation, locked until the transaction ends (SELECT ... FOR
+        UPDATE; SQLite has no row locks and ignores it). Two approvers
+        deciding at the same moment take turns, so the rules always see
+        every earlier decision (ADR 0014).
+        """
+        result = await self.session.execute(
+            select(Evaluation)
+            .where(
+                Evaluation.org_id == self.org_id,
+                Evaluation.evaluation_id == evaluation_id,
+            )
+            .with_for_update()
+        )
+        return result.scalar_one_or_none()
+
+
+class DecisionRepository(_TenantRepository):
+    """Append-only: add and read. There is no update or delete (ADR 0014)."""
+
+    def add(self, decision: Decision) -> Decision:
+        return self._own(decision)
+
+    async def for_evaluation(self, evaluation_id: str) -> list[Decision]:
+        result = await self.session.execute(
+            select(Decision)
+            .where(
+                Decision.org_id == self.org_id, Decision.evaluation_id == evaluation_id
+            )
+            .order_by(Decision.created_at)
+        )
+        return list(result.scalars())
 
 
 # ─── Engagements and documents ────────────────────────────────────────────────

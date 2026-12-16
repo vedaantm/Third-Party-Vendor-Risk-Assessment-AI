@@ -33,6 +33,7 @@ from app.auth import CurrentPrincipal
 from app.db import tenant
 from app.db.models import Evaluation, Job, VendorDocument, VendorEngagement
 from app.db.repositories import (
+    DecisionRepository,
     DocumentRepository,
     EngagementRepository,
     EvaluationRepository,
@@ -43,6 +44,7 @@ from app.db.tenant import NoTenantError, current_org, require_org, tenant_scope
 
 BACKEND = Path(__file__).resolve().parents[1]
 TENANT_REPOSITORIES = [
+    DecisionRepository,
     JobRepository,
     EvaluationRepository,
     EngagementRepository,

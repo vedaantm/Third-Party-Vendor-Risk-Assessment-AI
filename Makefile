@@ -116,8 +116,8 @@ test-openfga: ## Permission tests against the local OpenFGA (needs Docker)
 LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:5432/vendoriq
 
 test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
-test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context and row-level security tests against the local Postgres (needs Docker)
-	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py -q
+test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context, row-level security and decision tests against the local Postgres (needs Docker)
+	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py -q
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build

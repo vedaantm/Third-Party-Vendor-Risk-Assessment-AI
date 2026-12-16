@@ -11,6 +11,9 @@ Tables:
     jobs         — async job tracking for the 2-minute evaluation pipeline
                    (tenant-owned)
 
+    decisions    — approve / reject on an evaluation, append-only (ADR 0014,
+                   tenant-owned)
+
     Vendor document onboarding (ADR 0005), tenant-owned (org_id NOT NULL):
     vendor_engagements     — a client's invite to one vendor
     vendor_documents       — files the vendor uploaded for an engagement
@@ -54,6 +57,11 @@ class Evaluation(Base):
 
     # The org that ran it: from the caller's verified token, never a request body
     org_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+
+    # The user who started it (their token's sub). Separation of duties
+    # (ADR 0014): they can never decide on it. NULL on rows from before it
+    # was recorded; those can't be decided on.
+    run_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     # Who was evaluated and by whom
     vendor_name:   Mapped[str] = mapped_column(String(255), index=True)
@@ -176,6 +184,9 @@ class Job(Base):
 
     # The org that started it: from the caller's verified token
     org_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+
+    # The user who started it (their token's sub), handed to the evaluation
+    run_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     # What is being evaluated
     vendor_name: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -351,3 +362,41 @@ class QuestionnaireAnswer(Base):
     updated_at:         Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now, onupdate=_now
     )
+
+
+# ─── Decisions (ADR 0014) ─────────────────────────────────────────────────────
+
+DECISIONS = ("approve", "reject")
+
+
+class Decision(Base):
+    """
+    One approver's decision on one evaluation. Append-only: the app's
+    database role may insert and read, never update or delete (migration
+    0006), so a decision once recorded stays as it was.
+
+    The rules (app/services/decisions.py): the user who ran the evaluation
+    can't decide on it; approving over an AI REJECT needs two different
+    approvers; once the outcome is reached, no more decisions.
+    """
+    __tablename__ = "decisions"
+    __table_args__ = (
+        CheckConstraint(_one_of("decision", DECISIONS), name="ck_decisions_decision"),
+        # One decision per approver per evaluation: nobody counts twice
+        UniqueConstraint("evaluation_id", "decided_by", name="uq_decisions_evaluation_decided_by"),
+        Index("ix_decisions_org_id_created_at", "org_id", "created_at"),
+    )
+
+    id:              Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)
+    org_id:          Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    evaluation_id:   Mapped[str] = mapped_column(
+        String(255), ForeignKey("evaluations.evaluation_id", ondelete="RESTRICT"), nullable=False
+    )
+    decided_by:      Mapped[str] = mapped_column(String(255), nullable=False)   # token sub
+    decided_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)  # display only
+    decision:        Mapped[str] = mapped_column(String(10), nullable=False)
+    # Required when approving over an AI REJECT
+    reason:          Mapped[str | None] = mapped_column(Text, nullable=True)
+    # The AI's recommendation at the time, kept with the decision
+    ai_recommendation: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    created_at:      Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)

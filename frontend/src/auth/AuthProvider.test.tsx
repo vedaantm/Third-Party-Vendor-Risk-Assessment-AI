@@ -6,7 +6,7 @@ import { User } from "oidc-client-ts";
 import App from "../App";
 import { listEvaluations } from "../api/client";
 import { json, mockFetch, on } from "../test/fetchMock";
-import { AuthProvider, IDLE_SIGNED_OUT, safeReturnTo } from "./AuthProvider";
+import { AuthProvider, IDLE_SIGNED_OUT, safeReturnTo, useAuth } from "./AuthProvider";
 import type { AuthClient, SignInState } from "./oidc";
 
 const ACCESS_TOKEN = "access-token-for-tests";
@@ -28,6 +28,7 @@ function fakeClient(user: User | null = null) {
   const client = {
     getUser: vi.fn(async () => stored),
     signinRedirect: vi.fn(async (_state: SignInState) => {}),
+    stepUp: vi.fn(async (_state: SignInState) => {}),
     signinCallback: vi.fn(async () => (stored = signedInUser({ userState: { returnTo: "/history?x=1" } }))),
     signoutRedirect: vi.fn(async (_user: User | null) => {}),
     onSessionLost: vi.fn((cb: () => void) => {
@@ -140,6 +141,36 @@ test("a 401 from the API sends the user to sign in again", async () => {
   await screen.findByText("page");
   await expect(listEvaluations()).rejects.toMatchObject({ status: 401 });
   expect(client.signinRedirect).toHaveBeenCalledWith({ returnTo: expect.any(String) });
+});
+
+function StepUpButton() {
+  const auth = useAuth();
+  return (
+    <>
+      <p data-testid="auth-time">{String(auth?.authTime)}</p>
+      <button type="button" onClick={() => auth?.stepUp("/evaluations/e1/report")}>step up</button>
+    </>
+  );
+}
+
+test("step-up signs in again with the token's auth_time known, and returns to the page", async () => {
+  const user = signedInUser({
+    profile: { sub: "u1", iss: "http://kc", aud: "vendoriq-web", exp: 0, iat: 0, auth_time: 1_700_000_000 },
+  });
+  const { client } = fakeClient(user);
+  renderAt("/evaluations/e1/report", client, <StepUpButton />);
+  expect(await screen.findByTestId("auth-time")).toHaveTextContent("1700000000");
+  await userEvent.click(screen.getByRole("button", { name: "step up" }));
+  await userEvent.click(screen.getByRole("button", { name: "step up" })); // one redirect only
+  expect(client.stepUp).toHaveBeenCalledTimes(1);
+  expect(client.stepUp).toHaveBeenCalledWith({ returnTo: "/evaluations/e1/report" });
+  expect(client.signinRedirect).not.toHaveBeenCalled();
+});
+
+test("without auth_time in the profile, authTime is null", async () => {
+  const { client } = fakeClient(signedInUser());
+  renderAt("/", client, <StepUpButton />);
+  expect(await screen.findByTestId("auth-time")).toHaveTextContent("null");
 });
 
 test("a session that can't be renewed sends the user to sign in", async () => {
