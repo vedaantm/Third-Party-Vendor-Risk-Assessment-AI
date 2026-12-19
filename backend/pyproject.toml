@@ -6,20 +6,20 @@ requires-python = ">=3.11.5"
 # Direct dependencies, pinned to the versions the test suite passes with.
 # uv.lock pins everything else; Dependabot proposes upgrades.
 dependencies = [
-    "fastapi==0.166.0",
-    "uvicorn[standard]==0.56.0",
+    "fastapi==0.168.1",
+    "uvicorn[standard]==0.58.0",
     "langchain-groq==1.2.1",
-    "langchain-core==1.9.2",
+    "langchain-core==1.9.5",
     "sqlalchemy[asyncio]==2.1.10",
     "asyncpg==0.32.0",
     "python-dotenv==1.2.4",
-    "redis[hiredis]==8.2.0",
+    "redis[hiredis]==8.2.1",
     "requests==2.34.2",
     "yfinance==1.8.0",
     "beautifulsoup4==4.15.0",
     "lxml==6.2.1",
     "chromadb==1.5.9",
-    "pypdf==7.3.1",
+    "pypdf==7.4.0",
     "ddgs==9.16.1",
     "pydantic-settings==2.16.4",
     "alembic==1.20.1",
@@ -44,8 +44,8 @@ dev = [
     "httpx==0.29.0",       # FastAPI ASGI test client
     "aiosqlite==0.22.1",   # SQLite stand-in for Supabase in tests
     "fakeredis[lua]==2.41.0",   # in-memory Redis for cache and rate-limit tests (lua: EVAL)
-    "ruff==0.17.6",        # lint + format (make lint)
-    "mypy==2.4.1",         # type check (make lint)
+    "ruff==0.17.7",        # lint + format (make lint)
+    "mypy==2.5.0",         # type check (make lint)
     "types-requests==2.33.0.20261030",
 ]
 
