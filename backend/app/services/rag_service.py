@@ -249,7 +249,7 @@ def _exclude_vendor(docs: list, metas: list, vendor_name: str, limit: int) -> tu
 
 def retrieve_context(
     vendor_name: str,
-    industry: str,
+    industry: str | None,
     domain: str,
     n_results: int = 2,
     *,

@@ -1,0 +1,286 @@
+# backend/app/orchestrator/pipeline.py
+
+"""
+One evaluation, from vendor name to recommendation (ADR 0022).
+
+Two halves, so an eval runs exactly the code production runs:
+
+  collect()  everything read from the outside world, through a
+             DataSource: live in production, a snapshot in evals.
+  assess()   the agents and the meta-agent over what was collected.
+
+The API's background task (api/routes.py) adds the job's progress, the
+saved Evaluation row and the RAG copy around them. The eval harness
+(tests/eval/harness.py) replays a snapshot through the same two calls.
+"""
+
+import asyncio
+import copy
+import uuid
+from dataclasses import dataclass
+from typing import Any
+
+from app.agents.compliance_agent import run_compliance_agent
+from app.agents.financial_agent import run_financial_agent
+from app.agents.meta_agent import run_meta_agent
+from app.agents.operational_agent import run_operational_agent
+from app.agents.reputation_agent import run_reputation_agent
+from app.agents.retry import run_agent_with_retry
+from app.agents.strategic_agent import run_strategic_agent
+from app.llm.errors import describe_failure
+from app.log import get_logger
+from app.orchestrator.sources import DataSource, Step, no_step
+
+log = get_logger(__name__)
+
+# The specialist agents, in the order they run
+AGENTS = ("financial", "compliance", "operational", "reputation", "strategic")
+AGENT_PROGRESS = {
+    "financial": 40,
+    "compliance": 54,
+    "operational": 66,
+    "reputation": 78,
+    "strategic": 88,
+}
+# Pacing between model calls (Phase 4 replaces it with real rate limiting)
+COOLDOWN_SECONDS = 15
+AGENT_SPACING_SECONDS = 12
+
+
+def _runners() -> dict[str, Any]:
+    # Looked up at call time, so tests can replace one agent
+    return {
+        "financial": run_financial_agent,
+        "compliance": run_compliance_agent,
+        "operational": run_operational_agent,
+        "reputation": run_reputation_agent,
+        "strategic": run_strategic_agent,
+    }
+
+
+@dataclass
+class Collected:
+    """Everything an evaluation read from the outside world."""
+
+    financial_data: dict
+    industry: str | None
+    compliance_data: dict  # sanctions and news, before certifications are merged in
+    certifications: dict  # discover_certifications' result
+    rag: dict[str, str]  # RAG context per agent ("" for none)
+
+
+@dataclass
+class Outcome:
+    collected: Collected
+    agent_results: dict[str, Any]  # an output dict, or None if the agent failed
+    agent_errors: dict[str, str]
+    meta: dict
+    response: dict  # what the job's result and the API return
+
+
+async def collect(
+    source: DataSource,
+    vendor_name: str,
+    client_profile: dict,
+    org_id: str,
+    step: Step = no_step,
+) -> Collected:
+    await step("Scraping financial data (yfinance, Wikipedia, news)", 5)
+    financial_data = await source.financials(vendor_name)
+    industry = financial_data.get("industry", client_profile["industry"])
+
+    await step("Checking OFAC sanctions and compliance signals", 10)
+    compliance_data = await source.compliance(vendor_name, industry)
+
+    await step("Checking certification registry cache", 15)
+    certifications = await source.certifications(vendor_name, step)
+
+    # Retrieval reads the shared knowledge base and this org's own past
+    # evaluations only (ADR 0010); it does not depend on the agents' answers
+    rag = {
+        name: await source.rag_context(vendor_name, industry, name, org_id)
+        for name in AGENTS
+    }
+    return Collected(financial_data, industry, compliance_data, certifications, rag)
+
+
+def _state(
+    collected: Collected,
+    vendor_name: str,
+    client_profile: dict,
+    weights: dict,
+    evaluation_id: str,
+) -> tuple[dict, dict]:
+    financial_data = collected.financial_data
+    industry = collected.industry
+    cert_discovery = collected.certifications
+    compliance_data = collected.compliance_data
+    compliance_data["certifications_found"] = cert_discovery.get(
+        "certifications_found", []
+    )
+    compliance_data["certification_evidence_tiers"] = cert_discovery.get(
+        "certification_evidence_tiers", {}
+    )
+    compliance_data["regulatory_frameworks_disclosed"] = cert_discovery.get(
+        "regulatory_frameworks_disclosed", []
+    )
+    compliance_data["cert_evidence"] = cert_discovery.get("evidence", [])
+    compliance_data["cert_sources_checked"] = cert_discovery.get("sources_checked", [])
+    compliance_data["edgar_cik"] = cert_discovery.get("edgar_cik")
+
+    state = {
+        "vendor_id": f"v-{uuid.uuid4().hex[:6]}",
+        "vendor_name": vendor_name,
+        "company_id": client_profile["company_name"].lower().replace(" ", "-"),
+        "evaluation_id": evaluation_id,
+        "weight_financial": weights.get("financial", 0.30),
+        "weight_compliance": weights.get("compliance", 0.25),
+        "weight_operational": weights.get("operational", 0.20),
+        "weight_reputation": weights.get("reputation", 0.10),
+        "weight_strategic": weights.get("strategic", 0.15),
+        "financial_data": financial_data,
+        "compliance_data": compliance_data,
+        "operational_data": {
+            "vendor_name": vendor_name,
+            "industry": industry,
+            "years_in_operation": financial_data.get("years_in_operation"),
+            "company_size": (
+                "large"
+                if (financial_data.get("ebitda") or 0) > 1_000_000_000
+                else "mid"
+                if (financial_data.get("ebitda") or 0) > 100_000_000
+                else "small"
+            ),
+            "ebitda": financial_data.get("ebitda"),
+            "revenue_growth": financial_data.get("revenue_growth"),
+        },
+        "reputation_data": {
+            "vendor_name": vendor_name,
+            "industry": industry,
+            "years_in_operation": financial_data.get("years_in_operation"),
+            "certifications": compliance_data.get("certifications_found", []),
+            "news_red_flags": compliance_data.get("news_red_flags", []),
+            "ofac_status": compliance_data.get("ofac_status"),
+            "ofac_clear": compliance_data.get("ofac_clear"),
+            "revenue_growth": financial_data.get("revenue_growth"),
+        },
+        "strategic_data": {
+            "vendor_name": vendor_name,
+            "industry": industry,
+            "years_in_operation": financial_data.get("years_in_operation"),
+            "revenue_growth": financial_data.get("revenue_growth"),
+            "gross_margin": financial_data.get("gross_margin"),
+            "ebitda": financial_data.get("ebitda"),
+            "certifications": compliance_data.get("certifications_found", []),
+            "client_profile": client_profile,
+        },
+        "pipeline_status": "running",
+        "conflict_detected": False,
+        "data_complete": True,
+        "missing_fields": [],
+    }
+    return state, compliance_data
+
+
+async def assess(
+    collected: Collected,
+    vendor_name: str,
+    client_profile: dict,
+    weights: dict,
+    evaluation_id: str,
+    step: Step = no_step,
+) -> Outcome:
+    """The agents and the meta-agent. collected is not changed."""
+    await step("Preparing agent context", 28)
+    state, compliance_data = _state(
+        copy.deepcopy(collected), vendor_name, client_profile, weights, evaluation_id
+    )
+    industry = collected.industry
+
+    # Brief cooldown before agents to let cert extraction window clear
+    log.info("pipeline.cooldown", seconds=COOLDOWN_SECONDS)
+    await asyncio.sleep(COOLDOWN_SECONDS)
+
+    runners = _runners()
+    agent_results: dict[str, Any] = {}  # an output dict, or None if it failed
+    agent_errors: dict[
+        str, str
+    ] = {}  # why an agent has no score, in words a user can act on
+    for name in AGENTS:
+        try:
+            await asyncio.sleep(AGENT_SPACING_SECONDS)  # spacing between agent calls
+            await step(f"Running {name} analysis agent...", AGENT_PROGRESS[name])
+
+            rag_context = collected.rag.get(name, "")
+            if rag_context:
+                state[f"{name}_data"]["rag_context"] = rag_context
+                log.info("rag.context_injected", agent=name)
+
+            result = await run_agent_with_retry(runners[name], state, name)
+            state[f"{name}_output"] = result
+            agent_results[name] = result
+
+        except Exception as e:
+            log.warning("agent.failed", agent=name, error=str(e), exc_info=True)
+            state[f"{name}_output"] = None
+            agent_results[name] = None
+            agent_errors[name] = describe_failure(e)
+
+    # Ensure compliance output has cert tiers for meta-agent.
+    # Sanctions status is NOT taken from here by the meta-agent — it
+    # reads compliance_data directly, so it survives a failed
+    # compliance agent. This overwrite just keeps the stored agent
+    # output consistent with the deterministic screen.
+    if state.get("compliance_output"):
+        state["compliance_output"]["certification_evidence_tiers"] = (
+            compliance_data.get("certification_evidence_tiers", {})
+        )
+        state["compliance_output"]["sanctions_clear"] = compliance_data.get(
+            "ofac_clear"
+        )
+        if agent_results.get("compliance"):
+            agent_results["compliance"]["certification_evidence_tiers"] = (
+                compliance_data.get("certification_evidence_tiers", {})
+            )
+
+    await step("Synthesising recommendation (meta-agent)", 92)
+    meta = await run_meta_agent(state)  # type: ignore[arg-type]
+
+    response = {
+        "evaluation_id": evaluation_id,
+        "vendor_name": vendor_name,
+        "recommendation": meta.get("final_recommendation"),
+        "composite_score": meta.get("composite_score"),
+        "risk_score": meta.get("risk_score"),
+        "fit_score": meta.get("fit_score"),
+        "confidence": meta.get("aggregate_confidence"),
+        "dealbreaker_status": meta.get("dealbreaker_status"),
+        "ofac_status": meta.get("ofac_status"),
+        "ofac_matches": compliance_data.get("ofac_matches", []),
+        "unavailable_agents": meta.get("unavailable_agents", []),
+        "truncated_agents": meta.get("truncated_agents", []),
+        "fallback_agents": meta.get("fallback_agents", []),
+        "agent_errors": agent_errors,
+        "agent_models": {
+            name: agent_results[name].get("model")
+            for name in AGENTS
+            if agent_results[name]
+        },
+        "agent_scores": {
+            name: (agent_results[name].get("score") if agent_results[name] else None)
+            for name in AGENTS
+        },
+        "red_flags": meta.get("all_red_flags", []),
+        "final_explanation": meta.get("final_explanation"),
+        "certifications_found": compliance_data.get("certifications_found", []),
+        "certification_evidence_tiers": compliance_data.get(
+            "certification_evidence_tiers", {}
+        ),
+        "regulatory_frameworks_disclosed": compliance_data.get(
+            "regulatory_frameworks_disclosed", []
+        ),
+        "cert_evidence": compliance_data.get("cert_evidence", []),
+        "edgar_cik": compliance_data.get("edgar_cik"),
+        "industry": industry,
+    }
+    return Outcome(collected, agent_results, agent_errors, meta, response)

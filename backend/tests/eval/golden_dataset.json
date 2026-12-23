@@ -1,9 +1,19 @@
 {
   "_metadata": {
-    "version": "1.0",
+    "version": "1.1",
     "created": "2026-07-30",
     "description": "Ground truth dataset for VendorRisk evaluation accuracy testing. Each case represents a vendor evaluation with manually assigned correct recommendation. Used for: (1) accuracy metric computation, (2) RAGAS faithfulness evaluation, (3) CI/CD regression gate.",
-    "how_to_use": "Run tests/eval/run_eval.py to evaluate the live system against these labels. The script queries Supabase for existing evaluation results and computes agreement percentage.",
+    "how_to_use": "make eval-record records a case's input once (tests/eval/snapshots/); make eval-replay runs the production pipeline on it (tests/eval/harness.py, ADR 0022).",
+    "default_client_profile": {
+      "company_name": "VendorIQ Eval Buyer",
+      "industry": "Financial Services",
+      "contract_value": 2000000,
+      "contract_years": 3,
+      "risk_appetite": "medium",
+      "priorities": ["data security", "regulatory compliance", "service reliability"],
+      "dealbreakers": ["active OFAC sanctions"],
+      "nice_to_have": ["SOC2_Type2", "ISO27001"]
+    },
     "label_criteria": {
       "APPROVE": "Strong financials, all mandatory certs present with VERIFIED_REGISTRY evidence, no red flags, confidence > 95%",
       "REVIEW":  "Good fundamentals but certs are CORROBORATED not VERIFIED, or confidence < 95%, or minor concerns requiring sign-off",

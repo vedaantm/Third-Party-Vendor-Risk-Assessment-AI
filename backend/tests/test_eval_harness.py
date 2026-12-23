@@ -1,0 +1,415 @@
+"""
+Replay mode (ADR 0022): sources (app/orchestrator/sources.py), the
+collect/assess split (app/orchestrator/pipeline.py) and the eval harness
+(tests/eval/harness.py). The collectors and agents are faked; nothing here
+reaches the network or a model.
+"""
+
+import asyncio
+import datetime as dt
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from app.orchestrator import pipeline, sources
+from app.orchestrator.sources import (
+    RecordingSource,
+    ReplaySource,
+    Snapshot,
+    SnapshotError,
+    SnapshotMismatch,
+    plain,
+)
+
+HARNESS_PATH = Path(__file__).parent / "eval" / "harness.py"
+_spec = importlib.util.spec_from_file_location("eval_harness", HARNESS_PATH)
+harness = importlib.util.module_from_spec(_spec)
+sys.modules["eval_harness"] = harness
+_spec.loader.exec_module(harness)
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+PROFILE = {
+    "company_name": "Buyer",
+    "industry": "Financial Services",
+    "contract_value": 1.0,
+    "contract_years": 1,
+    "risk_appetite": "medium",
+    "priorities": [],
+    "dealbreakers": ["active OFAC sanctions"],
+    "nice_to_have": [],
+}
+CASE = {
+    "id": "case-x",
+    "vendor_name": "Okta",
+    "client_profile": PROFILE,
+    "expected_recommendation": "REVIEW",
+    "expected_composite_score_range": [80, 95],
+    "expected_certs": ["SOC2_Type2"],
+    "expected_sanctions_clear": True,
+}
+
+
+class FakeNumpyFloat:
+    """Stands in for numpy.float64, which yfinance returns."""
+
+    def __init__(self, v):
+        self.v = v
+
+    def item(self):
+        return self.v
+
+
+class FakeLive:
+    """The collectors, with the awkward types the real ones return."""
+
+    def __init__(self):
+        self.calls = []
+
+    async def financials(self, vendor_name):
+        self.calls.append("financials")
+        return {
+            "industry": "Software",
+            "ebitda": FakeNumpyFloat(2e9),
+            "revenue_growth": 12.5,
+            "as_of": dt.date(2026, 12, 1),
+            "segments": ("cloud", "identity"),
+        }
+
+    async def compliance(self, vendor_name, industry):
+        self.calls.append("compliance")
+        return {
+            "ofac_status": "clear",
+            "ofac_clear": True,
+            "ofac_matches": [],
+            "news_red_flags": [],
+            "recent_news": [],
+            "industry": industry,
+        }
+
+    async def certifications(self, vendor_name, step):
+        self.calls.append("certifications")
+        return {
+            "certifications_found": ["SOC2_Type2"],
+            "certification_evidence_tiers": {"SOC2_Type2": "VERIFIED_REGISTRY"},
+            "regulatory_frameworks_disclosed": [],
+            "evidence": ["10-K"],
+            "sources_checked": ["EDGAR"],
+            "edgar_cik": "1",
+        }
+
+    async def rag_context(self, vendor_name, industry, domain, org_id):
+        self.calls.append(f"rag:{domain}")
+        return f"benchmarks for {domain}" if domain != "strategic" else ""
+
+
+def recorded(case=CASE, live=None):
+    snap = Snapshot(
+        case_id=case["id"],
+        vendor_name=case["vendor_name"],
+        client_profile=case["client_profile"],
+        org_id=harness.EVAL_ORG,
+    )
+    source = RecordingSource(live or FakeLive(), snap)
+    collected = run(
+        pipeline.collect(
+            source, case["vendor_name"], case["client_profile"], harness.EVAL_ORG
+        )
+    )
+    return snap, collected
+
+
+# ── What a snapshot keeps ─────────────────────────────────────────────────────
+
+
+def test_plain_gives_what_json_gives_back():
+    assert plain(
+        {
+            "a": FakeNumpyFloat(1.5),
+            "d": dt.datetime(2026, 1, 2, 3, 4),
+            "t": (1, 2),
+            "s": {"b", "a"},
+        }
+    ) == {"a": 1.5, "d": "2026-01-02T03:04:00", "t": [1, 2], "s": ["a", "b"]}
+
+
+def test_an_unknown_type_is_refused_not_stringified():
+    with pytest.raises(TypeError, match="object"):
+        plain({"x": object()})
+
+
+def test_recording_run_and_replays_see_exactly_the_same_input():
+    snap, while_recording = recorded()
+    snap = Snapshot.from_json(snap.to_json())
+    first = run(pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG))
+    second = run(
+        pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG)
+    )
+    assert first == second == while_recording
+    assert first.financial_data["ebitda"] == 2e9  # the numpy value, as JSON gives it
+    assert first.financial_data["segments"] == ["cloud", "identity"]
+
+
+def test_every_collector_call_is_recorded_once():
+    live = FakeLive()
+    snap, _ = recorded(live=live)
+    assert [c["method"] for c in snap.calls] == [
+        "financials",
+        "compliance",
+        "certifications",
+        *["rag_context"] * 5,
+    ]
+    assert snap.calls[1]["args"] == {"vendor_name": "Okta", "industry": "Software"}
+    assert {
+        c["args"]["org_id"] for c in snap.calls if c["method"] == "rag_context"
+    } == {harness.EVAL_ORG}
+
+
+def test_a_replay_never_reaches_the_live_collectors(monkeypatch):
+    snap, _ = recorded()
+
+    def boom(*a, **k):
+        raise AssertionError("live collector called during replay")
+
+    for name in (
+        "scrape_vendor_financials",
+        "scrape_vendor_compliance",
+        "discover_certifications",
+    ):
+        monkeypatch.setattr(sources, name, boom)
+    from app.services import rag_service
+
+    monkeypatch.setattr(rag_service, "retrieve_context", boom)
+    run(pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG))
+
+
+def test_a_question_the_snapshot_cannot_answer_is_an_error_not_a_guess():
+    snap, _ = recorded()
+    other = {**PROFILE}
+    replay = ReplaySource(snap)
+    with pytest.raises(SnapshotMismatch, match=r"compliance.*Healthcare"):
+        run(replay.compliance("Okta", "Healthcare"))
+    with pytest.raises(SnapshotMismatch, match="rag_context"):
+        run(pipeline.collect(replay, "Okta", other, "another-org"))
+
+
+def test_changing_a_replayed_answer_does_not_change_the_next_replay():
+    snap, _ = recorded()
+    replay = ReplaySource(snap)
+    first = run(replay.financials("Okta"))
+    first["ebitda"] = -1
+    assert run(replay.financials("Okta"))["ebitda"] == 2e9
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("not json", "not valid JSON"),
+        ('{"schema": 99}', "schema 99, expected 1"),
+        ("[]", "schema None"),
+        ('{"schema": 1, "case_id": "x"}', "missing"),
+        (
+            (
+                '{"schema": 1, "case_id": "x", "vendor_name": "v", "client_profile": {}, '
+                '"org_id": "o", "calls": [{"method": "financials"}]}'
+            ),
+            "missing",
+        ),
+    ],
+)
+def test_a_bad_snapshot_is_refused_with_a_reason(text, message):
+    with pytest.raises(SnapshotError, match=message):
+        Snapshot.from_json(text)
+
+
+def test_snapshot_files_are_stable_and_written_whole(tmp_path, monkeypatch):
+    snap, _ = recorded()
+    path = tmp_path / "s" / "case-x.json"
+    snap.save(path)
+    text = path.read_text()
+    assert text == snap.to_json() and text.endswith("\n")
+    assert Snapshot.load(path).calls == snap.calls
+
+    def fail(*a):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(sources.os, "replace", fail)
+    with pytest.raises(OSError):
+        snap.save(tmp_path / "s" / "case-y.json")
+    assert sorted(p.name for p in (tmp_path / "s").iterdir()) == ["case-x.json"]
+
+
+# ── The pipeline's two halves ─────────────────────────────────────────────────
+
+
+def fake_agents(monkeypatch, seen):
+    async def sleep(_):
+        return None
+
+    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
+
+    def agent(name):
+        async def run_agent(state):
+            seen.setdefault(name, []).append(
+                json.dumps(state[f"{name}_data"], sort_keys=True)
+            )
+            return {
+                "score": 80.0,
+                "confidence": 0.9,
+                "explanation": "ok",
+                "evidence": [],
+                "red_flags": [],
+                "reasoning": "r",
+            }
+
+        return run_agent
+
+    for name in pipeline.AGENTS:
+        monkeypatch.setattr(pipeline, f"run_{name}_agent", agent(name))
+
+
+def test_assess_gives_the_agents_identical_input_on_every_replay(monkeypatch):
+    seen: dict[str, list[str]] = {}
+    fake_agents(monkeypatch, seen)
+    snap, _ = recorded()
+    for _ in range(2):
+        collected = run(
+            pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG)
+        )
+        run(pipeline.assess(collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e"))
+    assert set(seen) == set(pipeline.AGENTS)
+    assert all(len(set(inputs)) == 1 for inputs in seen.values())
+    assert "benchmarks for financial" in seen["financial"][0]
+    assert "rag_context" not in seen["strategic"][0]  # none retrieved
+
+
+def test_assess_does_not_change_what_was_collected(monkeypatch):
+    fake_agents(monkeypatch, {})
+    _, collected = recorded()
+    before = json.dumps(collected.__dict__, sort_keys=True)
+    outcome = run(
+        pipeline.assess(collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e")
+    )
+    assert json.dumps(collected.__dict__, sort_keys=True) == before
+    assert outcome.response["certifications_found"] == ["SOC2_Type2"]
+    assert outcome.response["agent_scores"] == {n: 80.0 for n in pipeline.AGENTS}
+
+
+# ── The harness ───────────────────────────────────────────────────────────────
+
+
+def test_record_then_check(tmp_path):
+    path = run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    assert path == tmp_path / "case-x.json"
+    assert run(harness.check([CASE], root=tmp_path)) == []
+
+
+def test_record_keeps_an_existing_snapshot_unless_forced(tmp_path):
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    with pytest.raises(harness.HarnessError, match="--force"):
+        run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    run(harness.record(CASE, root=tmp_path, live=FakeLive(), force=True))
+
+
+@pytest.mark.parametrize(
+    "change, problem",
+    [
+        ({"vendor_name": "Okta, Inc."}, "vendor 'Okta'"),
+        (
+            {"client_profile": {**PROFILE, "dealbreakers": []}},
+            "a different client profile",
+        ),
+    ],
+)
+def test_a_snapshot_for_something_else_is_refused(tmp_path, change, problem):
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    [line] = run(harness.check([{**CASE, **change}], root=tmp_path))
+    assert problem in line and "record it again" in line
+
+
+def test_check_names_a_missing_snapshot(tmp_path):
+    [line] = run(harness.check([CASE], root=tmp_path))
+    assert "no snapshot; record it first" in line
+
+
+def test_replay_runs_the_production_pipeline_and_records_the_result(
+    tmp_path, monkeypatch
+):
+    seen: dict[str, list[str]] = {}
+    fake_agents(monkeypatch, seen)
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    result = run(harness.replay(CASE, root=tmp_path))
+    assert result["case_id"] == "case-x"
+    assert result["expected"]["expected_recommendation"] == "REVIEW"
+    assert result["result"]["agent_scores"]["financial"] == 80.0
+    assert result["collected"]["financial_data"]["ebitda"] == 2e9
+    path = harness.write_run(result, tmp_path / "runs")
+    assert json.loads(path.read_text())["case_id"] == "case-x"
+
+
+def test_replay_stops_when_the_account_cannot_cover_it(tmp_path, monkeypatch):
+    import time
+
+    from app.llm import capacity
+    from app.llm.config import PRIMARY_MODEL
+
+    fake_agents(monkeypatch, {})
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    for model in (PRIMARY_MODEL, "openai/gpt-oss-20b"):
+        capacity._local[model] = capacity.Observation(100, 1, time.time())
+    with pytest.raises(harness.NotEnoughCapacity) as stopped:
+        run(harness.replay(CASE, root=tmp_path))
+    assert stopped.value.retry_after > 0
+
+
+def test_the_golden_cases_load_with_a_client_profile_each():
+    cases = harness.load_cases()
+    assert len(cases) >= 12
+    assert all(set(c["client_profile"]) == set(PROFILE) for c in cases.values())
+
+
+def test_pick():
+    cases = {"a": {"id": "a"}, "b": {"id": "b"}}
+    assert harness.pick(cases, ["b", "a", "b"], False) == [{"id": "b"}, {"id": "a"}]
+    assert harness.pick(cases, [], True) == list(cases.values())
+    with pytest.raises(harness.HarnessError, match="no such case: c"):
+        harness.pick(cases, ["c"], False)
+    with pytest.raises(harness.HarnessError, match="--all"):
+        harness.pick(cases, [], False)
+
+
+def test_every_committed_snapshot_replays_cleanly():
+    """A snapshot that no longer answers the pipeline's questions fails here, not in an eval."""
+    cases = harness.load_cases()
+    committed = [cases[p.stem] for p in sorted(harness.SNAPSHOTS.glob("*.json"))]
+    assert run(harness.check(committed)) == []
+
+
+def test_check_and_replay_never_open_the_rag_store():
+    """Opening it seeds the real Chroma folder; the harness reads snapshots only."""
+    import os
+    import subprocess
+
+    from conftest import TEST_ENV
+
+    code = (
+        "import runpy, sys; runpy.run_path('tests/eval/harness.py', run_name='x'); "
+        "print('app.services.rag_service' in sys.modules)"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).parent.parent,
+        env={**os.environ, **TEST_ENV},
+        check=False,
+        timeout=120,
+    )
+    assert out.stdout.strip().splitlines()[-1] == "False", out.stderr[-2000:]

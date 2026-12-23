@@ -187,7 +187,7 @@ def scrape_vendor_financials(company_name: str) -> dict:
     return data
 
 
-def scrape_vendor_compliance(company_name: str, industry: str = None) -> dict:
+def scrape_vendor_compliance(company_name: str, industry: str | None = None) -> dict:
     log.info("scraper.compliance_started", vendor=company_name)
     data = {}
 

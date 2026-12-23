@@ -23,6 +23,9 @@ import main_api
 from auth_tokens import ORG, OTHER_ORG, bearer
 from app.agents.base_agent import AgentOutputError
 from app.api import routes
+from app.orchestrator import pipeline as pipeline_module
+from app.orchestrator import sources
+from app.services import rag_service
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
 from app.log import configure_logging, get_logger
@@ -611,20 +614,20 @@ def pipeline(Session, monkeypatch):
             return dict(result)
         return agent
 
-    monkeypatch.setattr(routes, "asyncio", SimpleNamespace(sleep=sleep))
-    monkeypatch.setattr(routes, "scrape_vendor_financials", lambda name: dict(fx.financial))
-    monkeypatch.setattr(routes, "scrape_vendor_compliance",
+    monkeypatch.setattr(pipeline_module, "asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(sources, "scrape_vendor_financials", lambda name: dict(fx.financial))
+    monkeypatch.setattr(sources, "scrape_vendor_compliance",
                         lambda name, industry=None: dict(fx.compliance, industry=industry))
-    monkeypatch.setattr(routes, "discover_certifications", discover)
+    monkeypatch.setattr(sources, "discover_certifications", discover)
     def retrieve(**kw):
         fx.rag_calls.append(kw)
         return fx.rag_context
 
-    monkeypatch.setattr(routes, "retrieve_context", retrieve)
+    monkeypatch.setattr(rag_service, "retrieve_context", retrieve)
     monkeypatch.setattr(routes, "store_evaluation",
                         lambda eid, data, *, org_id: fx.stored.append((eid, data, org_id)))
     for name in fx.agents:
-        monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
+        monkeypatch.setattr(pipeline_module, f"run_{name}_agent", make_agent(name))
 
     def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub", hold=None):
         add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=vendor, status="pending"))
@@ -702,7 +705,7 @@ def test_pipeline_unknown_ofac_status_reaches_agents_as_none(pipeline):
 def test_pipeline_exception_marks_job_failed(pipeline, monkeypatch):
     def boom(name):
         raise RuntimeError("yfinance exploded")
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     job = pipeline.run()
     assert job.status == "failed"
     # The job says what kind of failure it was; the details stay in the log
@@ -718,7 +721,7 @@ def test_pipeline_gives_back_what_it_held(pipeline, monkeypatch, fails):
     if fails:
         def boom(name):
             raise RuntimeError("yfinance exploded")
-        monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+        monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     hold = capacity.Hold("eval-job-p", {"openai/gpt-oss-120b": 10})
     asyncio.run(capacity.reserve(hold))
     job = pipeline.run(hold=hold)
@@ -730,7 +733,7 @@ def test_pipeline_model_provider_outage_is_explained(pipeline, monkeypatch):
     request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
     def boom(name):
         raise groq.APIConnectionError(request=request)
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     job = pipeline.run()
     assert job.error == "Could not reach the AI model provider. Try again in a few minutes."
 
@@ -768,7 +771,7 @@ def test_pipeline_falls_back_when_the_daily_limit_is_used_up(pipeline, monkeypat
             raise RuntimeError("Error code: 429 - Rate limit reached for model "
                                "`openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000")
         return {**agent_output(), "model": current_model()}
-    monkeypatch.setattr(routes, "run_compliance_agent", compliance)
+    monkeypatch.setattr(pipeline_module, "run_compliance_agent", compliance)
 
     result = pipeline.run().result
     assert result["fallback_agents"] == ["compliance"]
@@ -807,7 +810,7 @@ def test_pipeline_job_context_is_unbound_afterwards(pipeline, log_lines):
 def test_pipeline_failure_is_logged_with_traceback(pipeline, monkeypatch, log_lines):
     def boom(name):
         raise RuntimeError("yfinance exploded")
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     pipeline.run(job_id="job-err")
     [failed] = [x for x in log_lines() if x["event"] == "job.failed"]
     assert failed["level"] == "error" and failed["job_id"] == "job-err"

@@ -34,23 +34,22 @@ REDIS INTEGRATION:
     If Redis is down, falls back to Supabase automatically.
 """
 
-import asyncio
 import math
 import uuid
-from typing import Annotated, Any
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
-from datetime import datetime, timezone, timedelta
-
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
-from fastapi.responses import JSONResponse
 import structlog
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.authz import require
 from app.auth import CurrentPrincipal, OrgId, Principal
+from app.authz import require
 from app.db import tenant
-from app.db.database import get_db, AsyncSessionLocal
+from app.db.database import AsyncSessionLocal, get_db
+from app.db.models import CertCache, Evaluation, Job
 from app.db.repositories import (
     AuditRepository,
     CertCacheRepository,
@@ -58,28 +57,20 @@ from app.db.repositories import (
     JobRepository,
     ping,
 )
-from app.log import get_logger
-from app.settings import settings
-from app.db.models import Evaluation, CertCache, Job
-from app.agents.financial_agent   import run_financial_agent
-from app.agents.compliance_agent  import run_compliance_agent
-from app.agents.operational_agent import run_operational_agent
-from app.agents.reputation_agent  import run_reputation_agent
-from app.agents.strategic_agent   import run_strategic_agent
-from app.agents.meta_agent        import run_meta_agent
-from app.agents.retry             import run_agent_with_retry
-from app.llm.errors               import describe_failure
-from app.services.scraper         import scrape_vendor_financials, scrape_vendor_compliance
-from app.services.rag_service     import store_evaluation, retrieve_context
-from app.services.compliance_discovery import discover_certifications
-from app.services import companies, evaluation_capacity, limits
 from app.llm import capacity
+from app.llm.errors import describe_failure
+from app.log import get_logger
+from app.orchestrator import pipeline
+from app.orchestrator.sources import LiveSource
+from app.services import companies, evaluation_capacity, limits
 
 # Redis cache layer — gracefully falls back to Supabase if Redis is down
 from app.services.cache import (
     get_cert_cache_redis,
     set_cert_cache_redis,
 )
+from app.services.rag_service import store_evaluation
+from app.settings import settings
 
 router = APIRouter()          # registered behind get_principal (main_api)
 public_router = APIRouter()   # no sign-in: health checks only
@@ -161,7 +152,7 @@ def _parse_cert_cache_valid_after(raw: str | None) -> datetime | None:
             f"CERT_CACHE_VALID_AFTER={raw!r} is not an ISO date/datetime "
             f"(expected e.g. 2026-10-20 or 2026-10-20T09:00:00+00:00)"
         ) from e
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 # DEPLOY NOTE — purge the cert cache when deploying a change to cert
@@ -200,12 +191,12 @@ async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
     if not row:
         return None   # Cache miss — must run pipeline
 
-    cached_at = row.cached_at.replace(tzinfo=timezone.utc)
+    cached_at = row.cached_at.replace(tzinfo=UTC)
     if CERT_CACHE_VALID_AFTER and cached_at < CERT_CACHE_VALID_AFTER:
         log.info("cert_cache.stale", vendor=vendor_name, reason="before_valid_after")
         return None
 
-    age = datetime.now(timezone.utc) - cached_at
+    age = datetime.now(UTC) - cached_at
     if age > timedelta(days=CERT_CACHE_TTL_DAYS):
         log.info("cert_cache.expired", vendor=vendor_name, age_days=age.days)
         return None
@@ -245,7 +236,7 @@ async def _write_cert_cache(vendor_name: str, cert_result: dict, db: AsyncSessio
         row.evidence                        = cert_result.get("evidence", [])
         row.sources_checked                 = cert_result.get("sources_checked", [])
         row.edgar_cik                       = cert_result.get("edgar_cik")
-        row.cached_at                       = datetime.now(timezone.utc)
+        row.cached_at                       = datetime.now(UTC)
     else:
         cache.add(CertCache(
             vendor_name                     = key,
@@ -282,7 +273,7 @@ async def _update_job(
         await _update_job(job_id, db, current_step="Running compliance agent", progress=52)
         await _update_job(job_id, db, status="complete", progress=100, result=response_data)
     """
-    updates = {"updated_at": datetime.now(timezone.utc)}
+    updates = {"updated_at": datetime.now(UTC)}
     if status       is not None: updates["status"]       = status
     if current_step is not None: updates["current_step"] = current_step
     if progress     is not None: updates["progress"]     = progress
@@ -352,194 +343,30 @@ async def _run_pipeline_steps(
     # The request's session has already been closed by the time this runs.
     async with AsyncSessionLocal() as db:
         try:
-            # ── Mark job as running ───────────────────────────────────────────
             await _update_job(job_id, db, status="running",
                               current_step="Starting evaluation", progress=2)
 
-            # ── Step 1: Financial data scraping ──────────────────────────────
-            await _update_job(job_id, db,
-                              current_step="Scraping financial data (yfinance, Wikipedia, news)",
-                              progress=5)
+            async def step(text: str, progress: int) -> None:
+                await _update_job(job_id, db, current_step=text, progress=progress)
 
-            financial_data = scrape_vendor_financials(vendor_name)
-            industry       = financial_data.get("industry", client_profile["industry"])
+            async def read_cache(name: str) -> dict | None:
+                return await _read_cert_cache(name, db)
 
-            await _update_job(job_id, db,
-                              current_step="Checking OFAC sanctions and compliance signals",
-                              progress=10)
+            async def write_cache(name: str, found: dict) -> None:
+                await _write_cert_cache(name, found, db)
 
-            compliance_data = scrape_vendor_compliance(vendor_name, industry=industry)
+            # Collect, then assess: the same two calls the eval harness
+            # replays from a snapshot (ADR 0022)
+            source = LiveSource(read_cache=read_cache, write_cache=write_cache)
+            collected = await pipeline.collect(source, vendor_name, client_profile, org_id, step)
+            outcome = await pipeline.assess(
+                collected, vendor_name, client_profile, weights, evaluation_id, step
+            )
+            meta_result, agent_results = outcome.meta, outcome.agent_results
+            response_data = outcome.response
 
-            # ── Step 2: Cert discovery (Redis → Supabase → Pipeline) ─────────
-            await _update_job(job_id, db,
-                              current_step="Checking certification registry cache",
-                              progress=15)
-
-            cert_discovery = await _read_cert_cache(vendor_name, db)
-
-            if cert_discovery is None:
-                await _update_job(job_id, db,
-                                  current_step="Discovering certifications: EDGAR → FedRAMP → CSA STAR",
-                                  progress=20)
-
-                cert_discovery = await discover_certifications(vendor_name)
-
-                # Only cache if pipeline found meaningful results
-                # CSA_STAR alone = rate-limited run = don't cache thin results
-                meaningful = [
-                    c for c in cert_discovery.get("certifications_found", [])
-                    if c != "CSA_STAR"
-                ]
-                if meaningful:
-                    await _write_cert_cache(vendor_name, cert_discovery, db)
-                else:
-                    log.info("cert_cache.write_skipped", vendor=vendor_name, reason="thin_results")
-
-            # Merge cert discovery results into compliance_data
-            compliance_data["certifications_found"]            = cert_discovery.get("certifications_found", [])
-            compliance_data["certification_evidence_tiers"]    = cert_discovery.get("certification_evidence_tiers", {})
-            compliance_data["regulatory_frameworks_disclosed"] = cert_discovery.get("regulatory_frameworks_disclosed", [])
-            compliance_data["cert_evidence"]                   = cert_discovery.get("evidence", [])
-            compliance_data["cert_sources_checked"]            = cert_discovery.get("sources_checked", [])
-            compliance_data["edgar_cik"]                       = cert_discovery.get("edgar_cik")
-
-            # ── Step 3: Build agent state ─────────────────────────────────────
-            await _update_job(job_id, db,
-                              current_step="Preparing agent context", progress=28)
-
-            state = {
-                "vendor_id":          f"v-{uuid.uuid4().hex[:6]}",
-                "vendor_name":        vendor_name,
-                "company_id":         client_profile["company_name"].lower().replace(" ", "-"),
-                "evaluation_id":      evaluation_id,
-                "weight_financial":   weights.get("financial",   0.30),
-                "weight_compliance":  weights.get("compliance",  0.25),
-                "weight_operational": weights.get("operational", 0.20),
-                "weight_reputation":  weights.get("reputation",  0.10),
-                "weight_strategic":   weights.get("strategic",   0.15),
-                "financial_data":     financial_data,
-                "compliance_data":    compliance_data,
-                "operational_data": {
-                    "vendor_name":        vendor_name,
-                    "industry":           industry,
-                    "years_in_operation": financial_data.get("years_in_operation"),
-                    "company_size": (
-                        "large" if (financial_data.get("ebitda") or 0) > 1_000_000_000
-                        else "mid" if (financial_data.get("ebitda") or 0) > 100_000_000
-                        else "small"
-                    ),
-                    "ebitda":         financial_data.get("ebitda"),
-                    "revenue_growth": financial_data.get("revenue_growth"),
-                },
-                "reputation_data": {
-                    "vendor_name":        vendor_name,
-                    "industry":           industry,
-                    "years_in_operation": financial_data.get("years_in_operation"),
-                    "certifications":     compliance_data.get("certifications_found", []),
-                    "news_red_flags":     compliance_data.get("news_red_flags", []),
-                    "ofac_status":        compliance_data.get("ofac_status"),
-                    "ofac_clear":         compliance_data.get("ofac_clear"),
-                    "revenue_growth":     financial_data.get("revenue_growth"),
-                },
-                "strategic_data": {
-                    "vendor_name":        vendor_name,
-                    "industry":           industry,
-                    "years_in_operation": financial_data.get("years_in_operation"),
-                    "revenue_growth":     financial_data.get("revenue_growth"),
-                    "gross_margin":       financial_data.get("gross_margin"),
-                    "ebitda":             financial_data.get("ebitda"),
-                    "certifications":     compliance_data.get("certifications_found", []),
-                    "client_profile":     client_profile,
-                },
-                "pipeline_status":   "running",
-                "conflict_detected": False,
-                "data_complete":     True,
-                "missing_fields":    [],
-            }
-
-            # ── Step 4: Run specialist agents ─────────────────────────────────
-            # Brief cooldown before agents to let cert extraction window clear
-            log.info("pipeline.cooldown", seconds=15)
-            await asyncio.sleep(15)
-
-            agent_map = {
-                "financial":   run_financial_agent,
-                "compliance":  run_compliance_agent,
-                "operational": run_operational_agent,
-                "reputation":  run_reputation_agent,
-                "strategic":   run_strategic_agent,
-            }
-            output_key_map = {
-                "financial":   "financial_output",
-                "compliance":  "compliance_output",
-                "operational": "operational_output",
-                "reputation":  "reputation_output",
-                "strategic":   "strategic_output",
-            }
-            # Progress checkpoints for each agent
-            agent_progress = {
-                "financial":   40,
-                "compliance":  54,
-                "operational": 66,
-                "reputation":  78,
-                "strategic":   88,
-            }
-
-            agent_results: dict[str, Any] = {}   # an output dict, or None if it failed
-            agent_errors: dict[str, str] = {}   # why an agent has no score, in words a user can act on
-            for name, fn in agent_map.items():
-                try:
-                    await asyncio.sleep(12)   # Spacing between agent calls
-
-                    # Update progress so frontend shows which agent is running
-                    await _update_job(job_id, db,
-                                      current_step=f"Running {name} analysis agent...",
-                                      progress=agent_progress[name])
-
-                    # Inject RAG context for this agent's domain
-                    rag_context = retrieve_context(
-                        vendor_name=vendor_name,
-                        industry=industry,
-                        domain=name,
-                        org_id=org_id,
-                    )
-                    if rag_context:
-                        state[f"{name}_data"]["rag_context"] = rag_context
-                        log.info("rag.context_injected", agent=name)
-
-                    result = await run_agent_with_retry(fn, state, name)
-                    state[output_key_map[name]] = result
-                    agent_results[name]         = result
-
-                except Exception as e:
-                    log.warning("agent.failed", agent=name, error=str(e), exc_info=True)
-                    state[output_key_map[name]] = None
-                    agent_results[name]         = None
-                    agent_errors[name]          = describe_failure(e)
-
-            # Ensure compliance output has cert tiers for meta-agent.
-            # Sanctions status is NOT taken from here by the meta-agent — it
-            # reads compliance_data directly, so it survives a failed
-            # compliance agent. This overwrite just keeps the stored agent
-            # output consistent with the deterministic screen.
-            if state.get("compliance_output"):
-                state["compliance_output"]["certification_evidence_tiers"] = \
-                    compliance_data.get("certification_evidence_tiers", {})
-                state["compliance_output"]["sanctions_clear"] = \
-                    compliance_data.get("ofac_clear")
-                if agent_results.get("compliance"):
-                    agent_results["compliance"]["certification_evidence_tiers"] = \
-                        compliance_data.get("certification_evidence_tiers", {})
-
-            # ── Step 5: Meta-agent synthesis ──────────────────────────────────
-            await _update_job(job_id, db,
-                              current_step="Synthesising recommendation (meta-agent)", progress=92)
-
-            meta_result = await run_meta_agent(state)
-
-            # ── Step 6: Persist evaluation to Supabase ────────────────────────
-            await _update_job(job_id, db,
-                              current_step="Saving evaluation results", progress=96)
+            # ── Persist evaluation ────────────────────────────────────────────
+            await step("Saving evaluation results", 96)
 
             def safe_score(agent_name):
                 r = agent_results.get(agent_name)
@@ -566,41 +393,6 @@ async def _run_pipeline_steps(
                 agent_outputs=     agent_results,
             )
             EvaluationRepository(db).add(eval_row)  # stamps the org
-
-            # Build the response payload
-            response_data = {
-                "evaluation_id":     evaluation_id,
-                "vendor_name":       vendor_name,
-                "recommendation":    meta_result.get("final_recommendation"),
-                "composite_score":   meta_result.get("composite_score"),
-                "risk_score":        meta_result.get("risk_score"),
-                "fit_score":         meta_result.get("fit_score"),
-                "confidence":        meta_result.get("aggregate_confidence"),
-                "dealbreaker_status": meta_result.get("dealbreaker_status"),
-                "ofac_status":        meta_result.get("ofac_status"),
-                "ofac_matches":       compliance_data.get("ofac_matches", []),
-                "unavailable_agents": meta_result.get("unavailable_agents", []),
-                "truncated_agents":   meta_result.get("truncated_agents", []),
-                "fallback_agents":    meta_result.get("fallback_agents", []),
-                "agent_errors":       agent_errors,
-                "agent_models": {
-                    name: agent_results[name].get("model")
-                    for name in agent_map if agent_results[name]
-                },
-                "agent_scores": {
-                    name: (agent_results[name].get("score")
-                           if agent_results[name] else None)
-                    for name in agent_map
-                },
-                "red_flags":                       meta_result.get("all_red_flags", []),
-                "final_explanation":               meta_result.get("final_explanation"),
-                "certifications_found":            compliance_data.get("certifications_found", []),
-                "certification_evidence_tiers":    compliance_data.get("certification_evidence_tiers", {}),
-                "regulatory_frameworks_disclosed": compliance_data.get("regulatory_frameworks_disclosed", []),
-                "cert_evidence":                   compliance_data.get("cert_evidence", []),
-                "edgar_cik":                       compliance_data.get("edgar_cik"),
-                "industry":                        industry,
-            }
 
             # Store in ChromaDB for RAG cross-vendor context
             store_evaluation(evaluation_id, response_data, org_id=org_id)

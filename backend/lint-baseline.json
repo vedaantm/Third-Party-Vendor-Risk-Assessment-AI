@@ -57,7 +57,6 @@
       "union-attr": 2
     },
     "app/api/routes.py": {
-      "arg-type": 1,
       "assignment": 5
     },
     "app/db/database.py": {
@@ -72,7 +71,7 @@
     },
     "app/services/scraper.py": {
       "arg-type": 2,
-      "assignment": 2,
+      "assignment": 1,
       "operator": 1,
       "return-value": 5,
       "union-attr": 8
@@ -92,9 +91,7 @@
     },
     "app/api/routes.py": {
       "B008": 7,
-      "BLE001": 1,
-      "I001": 1,
-      "UP017": 5
+      "BLE001": 1
     },
     "app/db/database.py": {
       "I001": 1
@@ -131,7 +128,6 @@
     },
     "app/services/scraper.py": {
       "BLE001": 16,
-      "RUF013": 1,
       "S110": 2,
       "S112": 1,
       "SIM102": 2

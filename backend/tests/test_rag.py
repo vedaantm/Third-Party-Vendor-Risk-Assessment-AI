@@ -371,6 +371,8 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
 
     from app.api import routes
     from app.db.models import Evaluation, Job
+    from app.orchestrator import pipeline as pipeline_module
+    from app.orchestrator import sources
 
     seeded = _seeded_shared_state()
     monkeypatch.setattr(routes, "AsyncSessionLocal", Session)
@@ -413,15 +415,15 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
         }
 
     monkeypatch.setattr(
-        routes, "asyncio", type("A", (), {"sleep": staticmethod(sleep)})
+        pipeline_module, "asyncio", type("A", (), {"sleep": staticmethod(sleep)})
     )
     monkeypatch.setattr(
-        routes,
+        sources,
         "scrape_vendor_financials",
         lambda name: {"industry": "Software", "ebitda": 1e9},
     )
     monkeypatch.setattr(
-        routes,
+        sources,
         "scrape_vendor_compliance",
         lambda name, industry=None: {
             "ofac_status": "clear",
@@ -432,10 +434,10 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
             "industry": industry,
         },
     )
-    monkeypatch.setattr(routes, "discover_certifications", discover)
-    monkeypatch.setattr(routes, "run_meta_agent", meta)
+    monkeypatch.setattr(sources, "discover_certifications", discover)
+    monkeypatch.setattr(pipeline_module, "run_meta_agent", meta)
     for name in agents:
-        monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
+        monkeypatch.setattr(pipeline_module, f"run_{name}_agent", make_agent(name))
 
     profile = {
         **test_api.CLIENT_PROFILE,
