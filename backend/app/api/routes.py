@@ -37,7 +37,7 @@ REDIS INTEGRATION:
 import asyncio
 import math
 import uuid
-from typing import Any
+from typing import Annotated, Any
 
 from datetime import datetime, timezone, timedelta
 
@@ -72,7 +72,7 @@ from app.llm.errors               import describe_failure
 from app.services.scraper         import scrape_vendor_financials, scrape_vendor_compliance
 from app.services.rag_service     import store_evaluation, retrieve_context
 from app.services.compliance_discovery import discover_certifications
-from app.services import evaluation_capacity, limits
+from app.services import companies, evaluation_capacity, limits
 from app.llm import capacity
 
 # Redis cache layer — gracefully falls back to Supabase if Redis is down
@@ -805,34 +805,35 @@ async def get_job_status(
 # ─── GET /companies/search ────────────────────────────────────────────────────
 
 @router.get("/companies/search", dependencies=[require("can_view")])
-async def search_companies(q: str = ""):
+async def search_companies(db: Annotated[AsyncSession, Depends(get_db)], q: str = ""):
     """
-    Search SEC-registered companies by name or ticker.
-    Powers the autocomplete dropdown in the frontend.
-    Returns top 10 matches with name, ticker, and CIK.
+    Candidates for the company picker (ADR 0023): listed companies from the
+    directory (Wikidata and the SEC), best match first, then registered
+    companies from GLEIF. Public reference data: the same for every org.
+
+    Each candidate keeps the old fields (name, ticker, cik) for the current
+    form, plus company_id, which identifies it exactly.
     """
-    if len(q.strip()) < 2:
-        return {"companies": []}
+    result = await companies.search(db, q)
+    for c in result["companies"]:
+        primary = c.get("primary_listing") or (c["listings"][0] if c["listings"] else None)
+        c["ticker"] = primary["ticker"] if primary else ""
+        c["cik"] = c.get("cik") or ""
+    return result
 
-    from app.services.edgar_pipeline import _load_ticker_cik_map
-    ticker_map = _load_ticker_cik_map()
 
-    q_lower = q.lower().strip()
-    matches = []
-    for ticker, data in ticker_map.items():
-        name = data.get("title", "")
-        if q_lower in name.lower() or q_lower in ticker.lower():
-            matches.append({
-                "name":   name,
-                "ticker": ticker,
-                "cik":    str(data["cik"]).zfill(10),
-            })
-
-    matches.sort(key=lambda x: (
-        0 if x["name"].lower().startswith(q_lower) else 1,
-        x["name"]
-    ))
-    return {"companies": matches[:10]}
+@router.get("/companies/{company_id}", dependencies=[require("can_view")])
+async def get_company(company_id: str, db: Annotated[AsyncSession, Depends(get_db)]):
+    """One company by the id the picker returned; 404 if there is none."""
+    try:
+        company = await companies.get(db, company_id)
+    except companies.gleif.Unavailable as e:
+        raise HTTPException(
+            status_code=503, detail="The company register (GLEIF) is unavailable; try again."
+        ) from e
+    if company is None:
+        raise HTTPException(status_code=404, detail="No such company")
+    return company
 
 
 # ─── GET /evaluations ─────────────────────────────────────────────────────────

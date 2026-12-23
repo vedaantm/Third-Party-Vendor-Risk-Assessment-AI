@@ -466,3 +466,28 @@ class AuditEvent(Base):
     created_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
     prev_hash:   Mapped[str] = mapped_column(String(64), nullable=False)   # 64 zeros for seq 1
     hash:        Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class Company(Base):
+    """
+    One company in the directory (ADR 0023): public reference data from
+    Wikidata and the SEC, shared by every org and holding nothing of any
+    org's. Written only by the refresh command (scripts/refresh_companies.py,
+    as the database owner); the app may only read it.
+    """
+    __tablename__ = "companies"
+    __table_args__ = (
+        Index("ix_companies_cik", "cik"),
+        Index("ix_companies_lei", "lei"),
+    )
+
+    company_id:   Mapped[str] = mapped_column(String(64), primary_key=True)   # "wd:Q37156", "sec:0000051143"
+    name:         Mapped[str] = mapped_column(String(512), nullable=False)
+    names:        Mapped[list] = mapped_column(JSON, nullable=False)          # every known name, name first
+    country:      Mapped[str | None] = mapped_column(String(2), nullable=True)   # ISO 3166-1 alpha-2
+    cik:          Mapped[str | None] = mapped_column(String(10), nullable=True)
+    lei:          Mapped[str | None] = mapped_column(String(20), nullable=True)
+    websites:     Mapped[list] = mapped_column(JSON, nullable=False)
+    listings:     Mapped[list] = mapped_column(JSON, nullable=False)          # [{ticker, exchange_id, exchange, mic, yahoo_symbol}]
+    sources:      Mapped[list] = mapped_column(JSON, nullable=False)
+    refreshed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

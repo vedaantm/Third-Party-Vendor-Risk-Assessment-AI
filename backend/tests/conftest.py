@@ -169,6 +169,22 @@ def _redis_down_by_default(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_company_directory_loaded(monkeypatch):
+    """Every test starts with no directory in memory, and never asks GLEIF for real."""
+    import httpx
+
+    from app.services.companies import directory, gleif
+
+    monkeypatch.setattr(directory, "_index", directory.Index())
+    monkeypatch.setattr(directory, "_checked_at", 0.0)
+
+    def refuse(request):
+        raise httpx.ConnectError("GLEIF is not reachable from tests", request=request)
+
+    monkeypatch.setattr(gleif, "_transport", httpx.MockTransport(refuse))
+
+
+@pytest.fixture(autouse=True)
 def _no_capacity_observed(monkeypatch):
     """Every test starts knowing nothing about the account's model capacity."""
     from app.llm import capacity

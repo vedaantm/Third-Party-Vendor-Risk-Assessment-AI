@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Select, desc, select, text, update
+from sqlalchemy import Select, delete, desc, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import tenant
@@ -42,6 +42,7 @@ from app.db.models import (
     ApiKey,
     AuditEvent,
     CertCache,
+    Company,
     Decision,
     Evaluation,
     Job,
@@ -473,6 +474,35 @@ class CertCacheRepository:
     def add(self, row: CertCache) -> CertCache:
         self.session.add(row)
         return row
+
+
+class CompanyRepository:
+    """
+    The company directory (ADR 0023): public reference data, shared by every
+    org. The app only reads it; replace_all is for the refresh, which runs
+    as the database owner.
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def latest_refresh(self) -> datetime | None:
+        return (
+            await self.session.execute(select(func.max(Company.refreshed_at)))
+        ).scalar()
+
+    async def count(self) -> int:
+        return (
+            await self.session.execute(select(func.count()).select_from(Company))
+        ).scalar_one()
+
+    async def all(self) -> Sequence[Company]:
+        return (await self.session.execute(select(Company))).scalars().all()
+
+    async def replace_all(self, rows: list[Company]) -> None:
+        """Every row replaced, in the caller's transaction: commit it once."""
+        await self.session.execute(delete(Company))
+        self.session.add_all(rows)
 
 
 # ─── Maintenance (every org) ──────────────────────────────────────────────────

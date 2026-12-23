@@ -57,6 +57,7 @@ ROUTE_PERMISSIONS = {
     ("GET", "/api/v1/jobs/{job_id}"): VIEW,
     ("GET", "/api/v1/jobs"): VIEW,
     ("GET", "/api/v1/companies/search"): VIEW,
+    ("GET", "/api/v1/companies/{company_id}"): VIEW,
     ("GET", "/api/v1/evaluations"): VIEW,
     ("GET", "/api/v1/evaluations/{evaluation_id}"): VIEW,
     ("GET", "/api/v1/evaluations/{evaluation_id}/report"): VIEW,

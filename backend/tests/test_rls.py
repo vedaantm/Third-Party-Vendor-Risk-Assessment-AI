@@ -334,6 +334,41 @@ def test_shared_public_data_needs_no_org(app_db):
     assert run(_write(app_db, None, sql)) == 1
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        (
+            "INSERT INTO companies (company_id, name, names, websites, listings, sources, "
+            "refreshed_at) VALUES ('wd:Q1', 'X', '[]', '[]', '[]', '[]', now())"
+        ),
+        "UPDATE companies SET name = 'edited'",
+        "DELETE FROM companies",
+    ],
+)
+def test_the_company_directory_is_read_only_for_the_app(app_db, sql):
+    """Migration 0009: only the refresh (as the owner) writes it (ADR 0023)."""
+    with pytest.raises(DBAPIError, match="permission denied"):
+        run(_write(app_db, None, sql))
+
+
+def test_the_app_can_read_the_company_directory(app_db, owner):
+    async def go():
+        async with owner() as db:
+            await db.execute(
+                text(
+                    "INSERT INTO companies (company_id, name, names, websites, listings, sources, "
+                    "refreshed_at) VALUES ('wd:Q37156', 'IBM', '[]', '[]', '[]', '[]', now())"
+                )
+            )
+            await db.commit()
+        async with app_db() as db:
+            return (
+                (await db.execute(text("SELECT name FROM companies"))).scalars().all()
+            )
+
+    assert run(go()) == ["IBM"]
+
+
 # ── The schema ────────────────────────────────────────────
 
 
