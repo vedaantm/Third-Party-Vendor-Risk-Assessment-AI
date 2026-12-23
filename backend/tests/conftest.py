@@ -72,6 +72,7 @@ TEST_ENV = {
     "LOG_FORMAT": "json",
     "AGENT_STRUCTURED_OUTPUT": "true",
     "AGENT_FALLBACK_MODEL": "openai/gpt-oss-20b",  # the production default
+    "SEARXNG_URL": "",  # blank → unset: tests never reach a search engine
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
     "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",

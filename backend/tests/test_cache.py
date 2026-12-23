@@ -50,11 +50,11 @@ def test_key_is_versioned_lowercased_and_trimmed_with_7_day_ttl(monkeypatch):
         client = install_fake_redis(monkeypatch)
         await cache.set_cert_cache_redis("  OKTA ", CERT)
         keys = await client.keys("*")
-        ttl = await client.ttl("cert:v2:okta")
+        ttl = await client.ttl("cert:v3:okta")
         hit = await cache.get_cert_cache_redis("okta")
         return keys, ttl, hit
     keys, ttl, hit = asyncio.run(body())
-    assert keys == ["cert:v2:okta"]
+    assert keys == ["cert:v3:okta"]
     assert 7 * 86400 - 5 <= ttl <= 7 * 86400
     assert hit == CERT
 
@@ -100,7 +100,7 @@ def test_write_error_does_not_raise(monkeypatch):
 def test_corrupt_entry_returns_none(monkeypatch):
     async def body():
         client = install_fake_redis(monkeypatch)
-        await client.set("cert:v2:okta", "{not json")
+        await client.set("cert:v3:okta", "{not json")
         return await cache.get_cert_cache_redis("Okta")
     assert asyncio.run(body()) is None
 
@@ -280,7 +280,7 @@ def test_l2_hit_returns_data_and_warms_redis(monkeypatch, db_url):
         await seed_row(Session, "okta", now() - timedelta(days=1))
         async with Session() as s:
             data = await routes._read_cert_cache("Okta", s)
-        return data, await client.get("cert:v2:okta")
+        return data, await client.get("cert:v3:okta")
     data, warmed = asyncio.run(body())
     assert data == CERT
     assert json.loads(warmed) == CERT
@@ -353,7 +353,7 @@ def test_write_goes_to_both_tiers_and_upserts(monkeypatch, db_url):
         async with Session() as s:
             count = await s.scalar(select(func.count()).select_from(CertCache))
             row = await s.get(CertCache, "okta")
-        return count, row, json.loads(await client.get("cert:v2:okta"))
+        return count, row, json.loads(await client.get("cert:v3:okta"))
     count, row, redis_value = asyncio.run(body())
     assert count == 1
     assert row.certifications_found == ["ISO27001"] and row.edgar_cik is None

@@ -47,6 +47,12 @@ then constrains decoding to the schema (supported on gpt-oss-20b and
 confirmed the bounds (score 0–100, confidence 0–1) are accepted.
 `validate_agent_output` still runs as a second check.
 
+*Correction (2026-12-22, ADR 0020):* strict mode is not a guarantee in
+practice. Groq still rejected a gpt-oss-20b answer with one item outside
+an enum (400 `json_validate_failed`). The agents' schema has no enums, and
+a rejected answer takes the cut-off path above. The code-side checks are
+what make the output safe.
+
 ### Output cut off: one retry, never a made-up score
 
 Output cut off by `max_tokens` arrives one of two ways:

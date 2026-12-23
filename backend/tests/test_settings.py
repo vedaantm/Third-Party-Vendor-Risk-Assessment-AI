@@ -219,6 +219,16 @@ def test_agent_fallback_model(clean_env, tmp_path, value, expected):
     assert Settings(_env_file=make_env_file(tmp_path, **values)).agent_fallback_model == expected
 
 
+@pytest.mark.parametrize("value, expected", [
+    (None, None), ("", None), ("  ", None), ("http://searxng:8080", "http://searxng:8080"),
+])
+def test_searxng_url_blank_means_unset(clean_env, tmp_path, value, expected):
+    values = {"GROQ_API_KEY": "g", "DATABASE_URL": "d"}
+    if value is not None:
+        values["SEARXNG_URL"] = value
+    assert Settings(_env_file=make_env_file(tmp_path, **values)).searxng_url == expected
+
+
 # ── MIGRATION_DATABASE_URL (ADR 0012) ─────────────────────
 
 @pytest.mark.parametrize("value, expected", [

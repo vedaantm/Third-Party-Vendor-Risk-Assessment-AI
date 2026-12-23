@@ -8,9 +8,7 @@ Fix 3: Web fallback skipped when 2+ VERIFIED_REGISTRY certs already found.
 """
 
 from app.log import get_logger
-from app.services.cert_pipeline import (
-    discover_and_extract_certifications as discover_via_web,
-)
+from app.services.certs.web import discover_via_web
 from app.services.csa_star_connector import check_csa_star
 from app.services.edgar_pipeline import discover_certifications_from_edgar
 from app.services.fedramp_connector import check_fedramp
@@ -86,7 +84,12 @@ async def discover_certifications(
         import asyncio
         log.info("cert_discovery.web_fallback_started", vendor=company_name)
         await asyncio.sleep(5)  # cooldown between EDGAR and web extraction calls
-        web_result = await discover_via_web(company_name)
+        try:
+            web_result = await discover_via_web(company_name)
+        except Exception as e:  # noqa: BLE001 - registries' results stand without the web
+            log.warning("cert_discovery.web_failed", vendor=company_name,
+                        error=f"{type(e).__name__}: {e}"[:300])
+            web_result = {}
 
         if web_result.get("certifications_found"):
             for cert in web_result["certifications_found"]:

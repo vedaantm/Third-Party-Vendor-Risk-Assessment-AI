@@ -1,0 +1,22 @@
+# SearXNG for certification discovery's last-resort web search (ADR 0020).
+# Only the backend calls it, over the compose network, so the bot limiter
+# and the image proxy are off. The secret comes from SEARXNG_SECRET.
+use_default_settings: true
+
+general:
+  instance_name: "vendoriq-search"
+
+server:
+  limiter: false
+  image_proxy: false
+  public_instance: false
+
+search:
+  safe_search: 0
+  # The backend asks for JSON (GET /search?q=...&format=json)
+  formats:
+    - html
+    - json
+
+outgoing:
+  request_timeout: 6.0

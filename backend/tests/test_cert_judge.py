@@ -1,0 +1,366 @@
+"""
+The certification judge (app/services/certs/judge.py, ADR 0020): a finding
+is accepted only with status "holds" and a quote that is really in the
+passage and really names the certification. The model is faked; the live
+test runs the real one over the labelled fixtures.
+"""
+
+import asyncio
+import json
+
+import groq
+import httpx
+import pytest
+from test_cert_patterns import LABELS, fixture_page
+
+from app.services.certs import judge
+from app.services.certs.judge import (
+    Finding,
+    Judgement,
+    judge_pages,
+    select_passages,
+    verify,
+)
+from app.services.certs.patterns import Page, Passage
+
+TRUST = Page(
+    "https://northwind.example/trust",
+    "Certifications. We are ISO/IEC 27001:2022 certified. Our SOC 2 Type II report "
+    "is available under NDA. We are pursuing FedRAMP Moderate. We comply with GDPR.",
+)
+
+
+def finding(cert, quote, status="holds", passage=1):
+    return {"passage": passage, "certification": cert, "status": status, "quote": quote}
+
+
+class FakeJudge:
+    """Stands in for get_llm(...).with_structured_output(Judgement, ...)."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)  # Judgement dicts or exceptions, one per call
+        self.calls, self.llm_kwargs, self.structured_kwargs = [], None, None
+
+    def get_llm(self, **kwargs):
+        self.llm_kwargs = kwargs
+        return self
+
+    max_tokens = 4000
+
+    def model_copy(self, update):
+        self.copies = [*getattr(self, "copies", []), update]
+        return self
+
+    def with_structured_output(self, schema, **kwargs):
+        self.structured_kwargs = (schema, kwargs)
+        return self
+
+    async def ainvoke(self, messages):
+        self.calls.append(messages)
+        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if isinstance(answer, Exception):
+            raise answer
+        return Judgement.model_validate(answer)
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    def install(*answers):
+        f = FakeJudge(*answers)
+        monkeypatch.setattr(judge, "get_llm", f.get_llm)
+        return f
+
+    return install
+
+
+@pytest.fixture
+def sleeps(monkeypatch):
+    recorded = []
+
+    async def sleep(seconds):
+        recorded.append(seconds)
+
+    monkeypatch.setattr(judge.asyncio, "sleep", sleep)
+    return recorded
+
+
+def run(pages, vendor="Northwind"):
+    return asyncio.run(judge_pages(vendor, pages))
+
+
+# ── What is accepted ─────────────────────────────────────────────────────────
+
+
+def test_held_certifications_with_verified_quotes_are_accepted(fake):
+    f = fake(
+        {
+            "findings": [
+                finding("ISO27001", "We are ISO/IEC 27001:2022 certified."),
+                finding(
+                    "SOC2_Type2", "Our SOC 2 Type II report is available under NDA"
+                ),
+                finding(
+                    "FedRAMP", "We are pursuing FedRAMP Moderate", status="in_progress"
+                ),
+            ]
+        }
+    )
+    result = run([TRUST])
+    assert result["certifications_found"] == ["ISO27001", "SOC2_Type2"]
+    assert result["evidence"] == [
+        'ISO27001 — "We are ISO/IEC 27001:2022 certified" [source: https://northwind.example/trust]',
+        (
+            'SOC2_Type2 — "Our SOC 2 Type II report is available under NDA" '
+            "[source: https://northwind.example/trust]"
+        ),
+    ]
+    assert result["regulatory_frameworks_disclosed"] == ["GDPR"]
+    assert result["sources_checked"] == ["https://northwind.example/trust"]
+    assert result["uncertain"] == []
+    assert len(f.calls) == 1
+
+
+def test_the_judge_call_uses_the_small_model_strict_schema_and_prompt(fake):
+    f = fake({"findings": []})
+    run([TRUST])
+    assert f.llm_kwargs == {
+        "model_id": "openai/gpt-oss-20b",
+        "max_tokens": 4000,
+        "reasoning_effort": "medium",
+    }
+    assert f.structured_kwargs == (Judgement, {"method": "json_schema", "strict": True})
+    system, human = f.calls[0]
+    assert system.content == judge.PROMPT.text and judge.PROMPT.id == "cert_judge.v1"
+    assert "Vendor: Northwind" in human.content
+    assert "Allowed certifications: SOC1, SOC2, SOC2_Type1" in human.content
+    assert "[1] (source: https://northwind.example/trust)" in human.content
+
+
+PASSAGE = [
+    Passage(
+        "u",
+        "Certifications: we are ISO 27001 certified. Our SOC 2 report is "
+        "available to customers.",
+        frozenset({"ISO27001", "SOC2"}),
+    )
+]
+
+
+@pytest.mark.parametrize(
+    "item, expected",
+    [
+        (
+            finding("ISO27001", "we are ISO 27001 certified"),
+            ("ISO27001", "we are ISO 27001 certified"),
+        ),
+        (
+            finding("ISO27001", "  We are ISO 27001   certified.  "),
+            ("ISO27001", "We are ISO 27001 certified"),
+        ),
+        # Invented or paraphrased evidence
+        (finding("ISO27001", "we have held ISO 27001 since 2015"), None),
+        # A real quote that names another certification
+        (finding("ISO27001", "Our SOC 2 report is available to customers"), None),
+        # Type claimed, quote names no type: kept as plain SOC 2
+        (
+            finding("SOC2_Type2", "Our SOC 2 report is available to customers"),
+            ("SOC2", "Our SOC 2 report is available to customers"),
+        ),
+        (finding("ISO27001", "we are ISO 27001 certified", status="not_a_claim"), None),
+        (
+            finding("ISO27001", "we are ISO 27001 certified", status="not_the_vendor"),
+            None,
+        ),
+        (finding("ISO27001", "we are ISO 27001 certified", status="expired"), None),
+        (finding("ISO27001", "we are ISO 27001 certified", passage=2), None),
+        (finding("ISO27001", "we are ISO 27001 certified", passage=0), None),
+        (finding("ISO27001", "ISO 27001"), None),  # too short to be evidence
+        (finding("CBPR", "we are ISO 27001 certified"), None),  # not a tracked name
+    ],
+)
+def test_verify(item, expected):
+    assert verify(Finding.model_validate(item), PASSAGE) == expected
+
+
+def test_plain_soc2_is_dropped_when_a_report_type_is_known(fake):
+    page = Page("u", "We hold SOC 2 attestation. Our SOC 2 Type II report covers 2026.")
+    fake(
+        {
+            "findings": [
+                finding("SOC2", "We hold SOC 2 attestation"),
+                finding("SOC2_Type2", "Our SOC 2 Type II report covers 2026"),
+            ]
+        }
+    )
+    assert run([page])["certifications_found"] == ["SOC2_Type2"]
+
+
+def test_a_certification_is_reported_once(fake):
+    fake(
+        {
+            "findings": [
+                finding("ISO27001", "We are ISO/IEC 27001:2022 certified"),
+                finding("ISO27001", "We are ISO/IEC 27001:2022 certified."),
+            ]
+        }
+    )
+    result = run([TRUST])
+    assert (
+        result["certifications_found"] == ["ISO27001"] and len(result["evidence"]) == 1
+    )
+
+
+# ── When the model is not called, or fails ───────────────────────────────────
+
+
+def test_no_mentions_no_model_call(fake):
+    f = fake(AssertionError("must not be called"))
+    result = run([Page("u", "We encrypt data and comply with HIPAA.")])
+    assert result["certifications_found"] == [] and f.calls == []
+    assert result["regulatory_frameworks_disclosed"] == ["HIPAA"]
+
+
+def test_model_failure_claims_nothing_and_says_so(fake):
+    request = httpx.Request("POST", "https://api.groq.com")
+    fake(groq.APIConnectionError(request=request))
+    result = run([TRUST])
+    assert result["certifications_found"] == [] and result["evidence"] == []
+    assert result["uncertain"] == [
+        (
+            "Certification mentions were found but could not be checked "
+            "(the AI model was unavailable); none are reported."
+        )
+    ]
+    assert result["regulatory_frameworks_disclosed"] == ["GDPR"]  # needs no model
+
+
+def test_a_short_rate_limit_is_waited_out(fake, sleeps):
+    f = fake(
+        RuntimeError("Error code: 429 - rate_limit_exceeded. Please try again in 2.5s"),
+        {"findings": [finding("ISO27001", "We are ISO/IEC 27001:2022 certified")]},
+    )
+    assert run([TRUST])["certifications_found"] == ["ISO27001"]
+    assert sleeps == [3.5] and len(f.calls) == 2
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        "Error code: 429 - Limit 200000 on tokens per day (TPD). Please try again in 3m2s",
+        "Error code: 429 - rate_limit_exceeded",  # no wait given
+    ],
+)
+def test_a_daily_or_unknown_limit_is_not_waited_out(fake, sleeps, error):
+    fake(RuntimeError(error))
+    assert run([TRUST])["uncertain"] and sleeps == []
+
+
+def test_rate_limit_retries_are_bounded(fake, sleeps):
+    f = fake(RuntimeError("429 rate_limit_exceeded. try again in 1s"))
+    assert run([TRUST])["uncertain"]
+    assert len(f.calls) == 3 and len(sleeps) == 2
+
+
+def groq_400(failed_generation):
+    response = httpx.Response(
+        400, request=httpx.Request("POST", "https://api.groq.com")
+    )
+    return groq.BadRequestError(
+        "400",
+        response=response,
+        body={
+            "error": {
+                "code": "json_validate_failed",
+                "failed_generation": failed_generation,
+            }
+        },
+    )
+
+
+def test_an_answer_rejected_for_one_bad_item_keeps_the_good_ones(fake):
+    """Seen live: Groq rejected a whole answer because one item named "CBPR"."""
+    partial = json.dumps(
+        {
+            "findings": [
+                finding("ISO27001", "We are ISO/IEC 27001:2022 certified"),
+                {"passage": "one", "certification": "SOC2"},  # does not fit the schema
+                finding(
+                    "CBPR", "certified under the CBPR system"
+                ),  # fits, then fails verify
+            ]
+        }
+    )
+    f = fake(groq_400(partial))
+    result = run([TRUST])
+    assert result["certifications_found"] == ["ISO27001"] and len(f.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "partial", ["", '{"findings": [', '["not", "an object"]', '{"findings": 3}']
+)
+def test_an_unreadable_rejected_answer_is_reported_unchecked(fake, partial):
+    fake(groq_400(partial))
+    result = run([TRUST])
+    assert result["certifications_found"] == []
+    assert result["uncertain"]  # says the mentions went unchecked
+
+
+def test_an_unreadable_answer_is_retried_once_with_more_room(fake):
+    f = fake(
+        groq_400(""),
+        {"findings": [finding("ISO27001", "We are ISO/IEC 27001:2022 certified")]},
+    )
+    assert run([TRUST])["certifications_found"] == ["ISO27001"]
+    assert len(f.calls) == 2 and f.copies == [
+        {"max_tokens": 8000, "reasoning_effort": "low"}
+    ]
+
+
+def test_unreadable_twice_is_reported_unchecked_after_one_retry(fake):
+    f = fake(groq_400(""))
+    assert run([TRUST])["uncertain"] and len(f.calls) == 2
+
+
+# ── Choosing passages ────────────────────────────────────────────────────────
+
+
+def test_select_passages_caps_per_certification_and_overall():
+    iso = [Passage(f"u{i}", "ISO 27001", frozenset({"ISO27001"})) for i in range(5)]
+    mixed = [
+        Passage(f"m{i}", "x", frozenset({f"ISO{n}"}))
+        for i, n in enumerate(
+            [
+                "9001",
+                "14001",
+                "45001",
+                "13485",
+                "22301",
+                "20000",
+                "42001",
+                "27701",
+                "27017",
+                "27018",
+                "27001",
+            ]
+        )
+    ]
+    chosen = select_passages(
+        iso + mixed + [Passage("pci", "PCI DSS", frozenset({"PCI_DSS"}))] * 9
+    )
+    assert [p.url for p in chosen[:3]] == ["u0", "u1", "u2"]  # 3 per certification
+    assert len(chosen) == judge.MAX_PASSAGES
+    assert "m10" not in [p.url for p in chosen]  # ISO 27001 already has 3
+
+
+# ── Live: the real judge over the labelled fixtures ──────────────────────────
+
+
+@pytest.mark.live
+@pytest.mark.parametrize("name", sorted(LABELS))
+def test_live_judge_on_labelled_pages(real_groq_key, name):
+    label = LABELS[name]
+    found = set(
+        run([fixture_page(name)], vendor=label["vendor"])["certifications_found"]
+    )
+    assert set(label["holds"]) <= found, f"missed {set(label['holds']) - found}"
+    assert not found & set(label["not"]), f"accepted {found & set(label['not'])}"

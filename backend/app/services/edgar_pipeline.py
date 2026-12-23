@@ -17,6 +17,8 @@ import requests
 from bs4 import BeautifulSoup
 
 from app.log import get_logger
+from app.services.certs.judge import judge_pages
+from app.services.certs.patterns import Page
 from app.services.name_matching import names_match
 from app.services.scraper import _find_ticker
 
@@ -50,8 +52,6 @@ SEARCH_TERMS = [
     "SOX", "Sarbanes-Oxley",
     "FCPA",
 ]
-
-REGULATORY_ONLY = {"GDPR", "CCPA", "SOX", "FCPA"}
 
 WINDOW_RADIUS = 750
 MAX_HITS_PER_TERM = 2
@@ -220,8 +220,6 @@ def _extract_relevant_windows(text: str) -> str:
 async def discover_certifications_from_edgar(
     company_name: str, ticker_symbol: str | None = None
 ) -> dict:
-    from app.services.cert_extraction_agent import extract_certifications
-
     empty = {
         "certifications_found": [], "evidence": [],
         "regulatory_frameworks_disclosed": [],
@@ -255,16 +253,11 @@ async def discover_certifications_from_edgar(
             "edgar_filing_url": filing["url"],
         }
 
-    result = await extract_certifications([{"url": filing["url"], "text": relevant_text}])
-
-    # FIX 2: Belt-and-suspenders regulatory filter at EDGAR layer
-    leaked = [c for c in result.get("certifications_found", []) if c in REGULATORY_ONLY]
-    if leaked:
-        result["certifications_found"] = [
-            c for c in result["certifications_found"] if c not in REGULATORY_ONLY
-        ]
-        existing = set(result.get("regulatory_frameworks_disclosed", []))
-        result["regulatory_frameworks_disclosed"] = list(existing | set(leaked))
+    # The 10-K's compliance passages go through the same pattern scan and
+    # judge as web pages (ADR 0020): risk-factor language such as "if we
+    # lose FedRAMP authorization" is not a claim to hold it.
+    result = await judge_pages(registered_name or company_name,
+                               [Page(filing["url"], relevant_text)])
 
     result["sources_checked"] = [filing["url"]]
     result["edgar_cik"] = cik

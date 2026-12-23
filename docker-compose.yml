@@ -83,6 +83,8 @@ services:
       # Permissions (ADR 0013): the openfga service below
       OPENFGA_API_URL: "http://openfga:8080"
       OPENFGA_API_TOKEN: "${LOCAL_OPENFGA_KEY:-vendoriq-fga-local}"
+      # Certification discovery's web search (ADR 0020): the searxng service
+      SEARXNG_URL: "http://searxng:8080"
       # OpenTelemetry: off unless started with `make up-observability`
       OTEL_ENABLED: "${OTEL_ENABLED:-false}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-lgtm:4318"
@@ -150,6 +152,25 @@ services:
       retries: 5
     restart: unless-stopped
 
+
+  # ── SearXNG (web search for certification discovery, ADR 0020) ─────────────
+  # A self-hosted metasearch engine: the backend's last resort when a
+  # vendor's own trust pages show no certifications. JSON API on
+  # http://searxng:8080 inside the network; 127.0.0.1:8888 from this machine.
+  searxng:
+    image: searxng/searxng:2026.12.22-3d7dbb6a3@sha256:56b2e6d3c3d1ba7dc91d85404a84fadf9138e7ccb88bdd55571f2840390354e6
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./infra/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      SEARXNG_SECRET: "${LOCAL_SEARXNG_SECRET:-vendoriq-searxng-local}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
 
   # ── Keycloak (identity provider) ────────────────────────────────────────────
   # Realm "vendoriq" is imported from infra/keycloak/realm on first start and

@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     # (ADR 0019). Blank: no fallback — the agent is reported unavailable.
     agent_fallback_model: str | None = "openai/gpt-oss-20b"
     redis_url: str = "redis://localhost:6379"
+    # Self-hosted SearXNG for certification discovery's web search
+    # (ADR 0020); docker-compose sets http://searxng:8080. Unset: the DDGS
+    # library is used instead.
+    searxng_url: str | None = None
     chroma_path: str = "./chroma_db"
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
     cors_allow_origins: str | None = None
@@ -132,7 +136,7 @@ class Settings(BaseSettings):
         return value
 
     @field_validator("migration_database_url", "openfga_api_token",
-                     "agent_fallback_model", mode="before")
+                     "agent_fallback_model", "searxng_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         # .env.example ships these blank

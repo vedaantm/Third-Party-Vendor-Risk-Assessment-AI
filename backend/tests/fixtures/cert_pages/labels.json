@@ -1,0 +1,37 @@
+{
+  "trust_center.html": {
+    "vendor": "Northwind Cloud",
+    "holds": ["SOC2_Type2", "ISO27001", "PCI_DSS", "ISO27701"],
+    "not": ["FedRAMP", "SOC3"]
+  },
+  "product_marketing.html": {
+    "vendor": "Contoso Comply",
+    "holds": [],
+    "not": ["SOC2", "ISO27001", "PCI_DSS"]
+  },
+  "cloud_inherited.html": {
+    "vendor": "Fabrikam Analytics",
+    "holds": ["SOC2_Type1"],
+    "not": ["SOC1", "ISO27001", "SOC2_Type2"]
+  },
+  "expired.html": {
+    "vendor": "Litware",
+    "holds": ["ISO14001"],
+    "not": ["ISO9001"]
+  },
+  "annual_report_risks.txt": {
+    "vendor": "Proseware",
+    "holds": ["SOC2_Type2", "ISO27001"],
+    "not": ["FedRAMP"]
+  },
+  "job_posting.html": {
+    "vendor": "Wingtip Toys",
+    "holds": [],
+    "not": ["SOC2", "ISO27001", "PCI_DSS"]
+  },
+  "no_mentions.html": {
+    "vendor": "Tailspin",
+    "holds": [],
+    "not": []
+  }
+}
