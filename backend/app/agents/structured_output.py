@@ -9,15 +9,22 @@ that shape instead of free text we have to search for braces in.
 validate_agent_output still runs on the result as a second check — the
 meta-agent relies on its exact rules (no clamping, lists normalised).
 
-Two ways the schema path can come up short, both handed to the old text
-parser (parse_agent_output), which keeps its truncation salvage until the
-Phase 2 evals show it can go:
+The schema is sent with strict=true: Groq constrains decoding to it, so
+the JSON always parses and keeps its bounds — unless max_tokens cuts it
+off. gpt-oss models reason before they answer and that hidden reasoning
+counts toward max_tokens, so a long think can leave no room for the JSON
+(the cause of the empty compliance and strategic scores in early runs).
+Output cut off that way is retried once, with twice the budget and low
+reasoning effort (ADR 0019). Only if the retry is cut off too does the old
+text parser (parse_agent_output) get the partial text: it salvages score
+and confidence when both made it out, flagged as truncated, and raises
+AgentOutputError otherwise — a missing score is never invented.
 
-  - Groq rejects output that is not valid JSON for the schema — usually
-    because max_tokens cut it off — with 400 json_validate_failed and the
-    partial text in 'failed_generation'.
-  - The JSON arrives but does not fit the model (e.g. score 850); the raw
-    text goes to the parser, whose validation raises AgentOutputError.
+Cut off shows up two ways:
+
+  - Groq rejects the partial output with 400 json_validate_failed and puts
+    it in 'failed_generation'.
+  - The response arrives with finish_reason "length" and no parsed object.
 
 AGENT_STRUCTURED_OUTPUT=false switches back to the plain text call, so the
 two modes can be compared in evals.
@@ -54,6 +61,20 @@ def _failed_generation(error: Exception) -> str | None:
     return detail.get("failed_generation") or ""
 
 
+def finish_reason(message) -> str | None:
+    metadata = getattr(message, "response_metadata", None) or {}
+    return metadata.get("finish_reason")
+
+
+def with_more_room(llm):
+    """
+    The same model with twice the token budget and low reasoning effort,
+    for a call whose output was cut off.
+    """
+    budget = (getattr(llm, "max_tokens", None) or 1000) * 2
+    return llm.model_copy(update={"max_tokens": budget, "reasoning_effort": "low"})
+
+
 async def run_scoring_call(llm, messages: list, parse: Callable[[str], dict],
                            agent: str = "") -> dict:
     """
@@ -70,19 +91,35 @@ async def run_scoring_call(llm, messages: list, parse: Callable[[str], dict],
     # Imported here: base_agent imports this module
     from app.agents.base_agent import validate_agent_output
 
-    structured = llm.with_structured_output(AgentOutput, method="json_schema", include_raw=True)
-    try:
-        out = await structured.ainvoke(messages)
-    except Exception as e:
-        partial = _failed_generation(e)
-        if partial is None:
-            raise
-        log.warning("agent.schema_rejected", agent=agent, reason="json_validate_failed",
-                    partial_chars=len(partial))
-        return parse(partial)
+    for attempt in (1, 2):
+        structured = llm.with_structured_output(
+            AgentOutput, method="json_schema", include_raw=True, strict=True)
+        last = attempt == 2
+        try:
+            out = await structured.ainvoke(messages)
+        except Exception as e:
+            partial = _failed_generation(e)
+            if partial is None:
+                raise
+            log.warning("agent.output_cut_off", agent=agent, reason="json_validate_failed",
+                        partial_chars=len(partial), attempt=attempt)
+            if last:
+                return parse(partial)
+            llm = with_more_room(llm)
+            continue
 
-    if out.get("parsed") is not None:
-        return validate_agent_output(out["parsed"].model_dump())
+        if out.get("parsed") is not None:
+            return validate_agent_output(out["parsed"].model_dump())
 
-    log.warning("agent.schema_mismatch", agent=agent, error=str(out.get("parsing_error"))[:300])
-    return parse(out["raw"].content)
+        raw = out["raw"]
+        if finish_reason(raw) == "length" and not last:
+            log.warning("agent.output_cut_off", agent=agent, reason="length",
+                        partial_chars=len(raw.content or ""), attempt=attempt)
+            llm = with_more_room(llm)
+            continue
+
+        log.warning("agent.schema_mismatch", agent=agent,
+                    error=str(out.get("parsing_error"))[:300])
+        return parse(raw.content)
+
+    raise AssertionError("unreachable")  # pragma: no cover

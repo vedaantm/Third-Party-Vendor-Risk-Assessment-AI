@@ -48,6 +48,16 @@ def test_one_missing_value_is_reported_alone(clean_env, monkeypatch):
     assert "GROQ_API_KEY" not in str(err.value)
 
 
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_blank_groq_key_fails_at_startup(clean_env, monkeypatch, blank):
+    """.env.example ships GROQ_API_KEY= blank: refuse it, don't fail every evaluation."""
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.setenv("GROQ_API_KEY", blank)
+    monkeypatch.setenv("DATABASE_URL", "sqlite://")
+    with pytest.raises(SettingsError, match="GROQ_API_KEY must not be blank"):
+        get_settings.__wrapped__()
+
+
 # ── Sources and precedence ────────────────────────────────
 
 def test_real_environment_beats_env_file(clean_env, monkeypatch, tmp_path):
@@ -192,6 +202,21 @@ def test_build_engine_leaves_non_postgres_urls_alone(engine_calls):
     database, calls = engine_calls
     database.build_engine("sqlite+aiosqlite:///x.db")
     assert "connect_args" not in calls[0][1]
+
+
+# ── AGENT_FALLBACK_MODEL (ADR 0019) ───────────────────────
+
+@pytest.mark.parametrize("value, expected", [
+    (None, "openai/gpt-oss-20b"),   # unset: the default
+    ("", None),                     # blank: no fallback
+    ("  ", None),
+    ("llama-3.1-8b-instant", "llama-3.1-8b-instant"),
+])
+def test_agent_fallback_model(clean_env, tmp_path, value, expected):
+    values = {"GROQ_API_KEY": "g", "DATABASE_URL": "d"}
+    if value is not None:
+        values["AGENT_FALLBACK_MODEL"] = value
+    assert Settings(_env_file=make_env_file(tmp_path, **values)).agent_fallback_model == expected
 
 
 # ── MIGRATION_DATABASE_URL (ADR 0012) ─────────────────────

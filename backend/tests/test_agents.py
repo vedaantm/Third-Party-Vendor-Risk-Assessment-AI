@@ -31,16 +31,49 @@ VALID_JSON = (
 
 
 class FakeLLM:
-    """Answers the reasoning pass (no SystemMessage) and the scoring pass."""
+    """
+    Answers the reasoning pass (no SystemMessage) and the scoring pass.
 
-    def __init__(self, scoring_reply=VALID_JSON, scoring_error=None):
-        self.scoring_reply, self.scoring_error = scoring_reply, scoring_error
+    scoring_reply / scoring_error / reasoning_reply may be lists: one entry
+    per call, the last repeating, to script a cut-off followed by a retry.
+    """
+
+    def __init__(self, scoring_reply=VALID_JSON, scoring_error=None, finish_reason="stop",
+                 reasoning_reply=REASONING, max_tokens=1000):
+        self.scoring_replies = _script(scoring_reply)
+        self.scoring_errors = _script(scoring_error)
+        self.finish_reasons = _script(finish_reason)
+        self.reasoning_replies = _script(reasoning_reply)
+        self.max_tokens = max_tokens
         self.calls = []
-        self.structured_requests = []   # (schema, method, include_raw)
+        self.structured_requests = []   # (schema, method, include_raw, strict)
+        self.copies = []                # model_copy updates, in order
 
-    def with_structured_output(self, schema, *, method, include_raw):
+    @property
+    def scoring_reply(self):
+        return self.scoring_replies[0]
+
+    @scoring_reply.setter
+    def scoring_reply(self, value):
+        self.scoring_replies = _script(value)
+
+    @property
+    def scoring_error(self):
+        return self.scoring_errors[0]
+
+    @scoring_error.setter
+    def scoring_error(self, value):
+        self.scoring_errors = _script(value)
+
+    def model_copy(self, update):
+        """Like pydantic's: the retry with more room is recorded, same answers."""
+        self.copies.append(update)
+        self.max_tokens = update.get("max_tokens", self.max_tokens)
+        return self
+
+    def with_structured_output(self, schema, *, method, include_raw, strict=None):
         """Like LangChain's include_raw mode: parse failures come back, not raised."""
-        self.structured_requests.append((schema, method, include_raw))
+        self.structured_requests.append((schema, method, include_raw, strict))
         llm = self
 
         class Structured:
@@ -57,14 +90,31 @@ class FakeLLM:
     async def ainvoke(self, messages):
         self.calls.append(messages)
         if isinstance(messages[0], SystemMessage):
-            if self.scoring_error:
-                raise self.scoring_error
-            return SimpleNamespace(content=self.scoring_reply)
-        return SimpleNamespace(content=REASONING)
+            n = len(self.scoring_messages_all) - 1
+            error = _nth(self.scoring_errors, n)
+            if error:
+                raise error
+            return SimpleNamespace(content=_nth(self.scoring_replies, n),
+                                   response_metadata={"finish_reason": _nth(self.finish_reasons, n)})
+        n = sum(1 for m in self.calls if not isinstance(m[0], SystemMessage)) - 1
+        return SimpleNamespace(content=_nth(self.reasoning_replies, n),
+                               response_metadata={"finish_reason": "stop"})
+
+    @property
+    def scoring_messages_all(self):
+        return [m for m in self.calls if isinstance(m[0], SystemMessage)]
 
     @property
     def scoring_messages(self):
-        return next(m for m in self.calls if isinstance(m[0], SystemMessage))
+        return self.scoring_messages_all[0]
+
+
+def _script(value):
+    return value if isinstance(value, list) else [value]
+
+
+def _nth(script, n):
+    return script[min(n, len(script) - 1)]
 
 
 @pytest.fixture
@@ -172,11 +222,44 @@ def test_agent_propagates_rate_limit_errors_for_retry(fake_llm, name, run_agent,
 
 
 def test_agent_uses_two_llms_with_separate_token_budgets(monkeypatch):
-    budgets = []
-    monkeypatch.setattr(base_agent, "get_llm",
-                        lambda **kw: budgets.append(kw["max_tokens"]) or FakeLLM())
+    """Room for hidden reasoning in both; the scoring step reasons at low effort."""
+    built = []
+    monkeypatch.setattr(base_agent, "get_llm", lambda **kw: built.append(kw) or FakeLLM())
     FinancialAgent()
-    assert budgets == [1200, 1500]
+    assert [(kw["max_tokens"], kw.get("reasoning_effort")) for kw in built] == [
+        (2500, None), (2000, "low")]
+    assert {kw["model_id"] for kw in built} == {"openai/gpt-oss-120b"}
+
+
+def test_agent_builds_its_llms_on_the_task_model(monkeypatch):
+    """using_model (the fallback, ADR 0019) reaches the agent's LLMs and its result."""
+    from app.llm.config import using_model
+    built = []
+    monkeypatch.setattr(base_agent, "get_llm", lambda **kw: built.append(kw) or FakeLLM())
+    with using_model("openai/gpt-oss-20b"):
+        result = asyncio.run(FinancialAgent().run(make_state()))
+    assert {kw["model_id"] for kw in built} == {"openai/gpt-oss-20b"}
+    assert result["model"] == "openai/gpt-oss-20b"
+
+
+def test_agent_result_names_its_model(fake_llm):
+    assert asyncio.run(FinancialAgent().run(make_state()))["model"] == "openai/gpt-oss-120b"
+
+
+def test_empty_analysis_is_retried_with_more_room(fake_llm):
+    fake_llm.reasoning_replies = ["", REASONING]
+    result = asyncio.run(FinancialAgent().run(make_state()))
+    assert result["reasoning"] == REASONING and result["score"] == 78.0
+    assert fake_llm.copies == [{"max_tokens": 2000, "reasoning_effort": "low"}]
+
+
+@pytest.mark.parametrize("reply", ["", "   \n"])
+def test_analysis_empty_twice_fails_the_agent(fake_llm, reply):
+    """Never score on an empty analysis: the agent fails, no scoring call is made."""
+    fake_llm.reasoning_replies = [reply]
+    with pytest.raises(AgentOutputError, match="analysis step returned no text"):
+        asyncio.run(FinancialAgent().run(make_state()))
+    assert fake_llm.scoring_messages_all == []
 
 
 # ── Output parsing and validation ─────────────────────────

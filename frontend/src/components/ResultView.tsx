@@ -41,7 +41,12 @@ export default function ResultView({ result, report, reportError }: Props) {
       </div>
 
       <OfacBanner status={result.ofac_status} matches={result.ofac_matches} />
-      <AgentWarnings unavailable={result.unavailable_agents ?? []} truncated={truncated} />
+      <AgentWarnings
+        unavailable={result.unavailable_agents ?? []}
+        truncated={truncated}
+        fallback={result.fallback_agents ?? []}
+        errors={result.agent_errors ?? {}}
+      />
 
       <ScoreSummary
         composite={result.composite_score}

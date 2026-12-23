@@ -36,8 +36,8 @@ REDIS INTEGRATION:
 
 import asyncio
 import math
-import re
 import uuid
+from typing import Any
 
 from datetime import datetime, timezone, timedelta
 
@@ -67,6 +67,8 @@ from app.agents.operational_agent import run_operational_agent
 from app.agents.reputation_agent  import run_reputation_agent
 from app.agents.strategic_agent   import run_strategic_agent
 from app.agents.meta_agent        import run_meta_agent
+from app.agents.retry             import run_agent_with_retry
+from app.llm.errors               import describe_failure
 from app.services.scraper         import scrape_vendor_financials, scrape_vendor_compliance
 from app.services.rag_service     import store_evaluation, retrieve_context
 from app.services.compliance_discovery import discover_certifications
@@ -290,42 +292,6 @@ async def _update_job(
     await db.commit()
 
 
-# ─── Agent Retry Wrapper ──────────────────────────────────────────────────────
-
-async def _run_agent_with_retry(fn, state: dict, name: str, max_retries: int = 3):
-    """
-    Run a specialist agent with automatic retry on rate limit.
-
-    Groq sometimes returns 429 with an exact wait time in the error message:
-    "Rate limit reached... Please try again in 1.35s"
-    
-    We parse that exact wait time instead of using a fixed sleep.
-    This is more efficient: if we need to wait 1.35s, we wait 1.35s.
-    Not 10s. Not 60s. Exactly what Groq says.
-    """
-    for attempt in range(max_retries + 1):
-        try:
-            return await fn(state)
-        except Exception as e:
-            error_str     = str(e)
-            is_rate_limit = "429" in error_str or "rate_limit_exceeded" in error_str
-
-            if is_rate_limit and attempt < max_retries:
-                # Parse the exact wait time from Groq's error message
-                wait_match = re.search(r"try again in (\d+(?:\.\d+)?)s", error_str)
-                if wait_match:
-                    wait = float(wait_match.group(1)) + 1.5   # Add 1.5s buffer
-                else:
-                    wait = (2 ** attempt) * 3   # Fallback: 3, 6, 12 seconds
-
-                wait = min(wait, 60)   # Never wait more than 60s per retry
-                log.warning("agent.rate_limited", agent=name, wait_s=round(wait, 1),
-                            attempt=attempt + 1, max_attempts=max_retries)
-                await asyncio.sleep(wait)
-            else:
-                raise
-
-
 # ─── The Evaluation Pipeline (Background Task) ────────────────────────────────
 
 async def _run_evaluation_pipeline(
@@ -511,7 +477,8 @@ async def _run_pipeline_steps(
                 "strategic":   88,
             }
 
-            agent_results = {}
+            agent_results: dict[str, Any] = {}   # an output dict, or None if it failed
+            agent_errors: dict[str, str] = {}   # why an agent has no score, in words a user can act on
             for name, fn in agent_map.items():
                 try:
                     await asyncio.sleep(12)   # Spacing between agent calls
@@ -532,7 +499,7 @@ async def _run_pipeline_steps(
                         state[f"{name}_data"]["rag_context"] = rag_context
                         log.info("rag.context_injected", agent=name)
 
-                    result = await _run_agent_with_retry(fn, state, name)
+                    result = await run_agent_with_retry(fn, state, name)
                     state[output_key_map[name]] = result
                     agent_results[name]         = result
 
@@ -540,6 +507,7 @@ async def _run_pipeline_steps(
                     log.warning("agent.failed", agent=name, error=str(e), exc_info=True)
                     state[output_key_map[name]] = None
                     agent_results[name]         = None
+                    agent_errors[name]          = describe_failure(e)
 
             # Ensure compliance output has cert tiers for meta-agent.
             # Sanctions status is NOT taken from here by the meta-agent — it
@@ -605,6 +573,12 @@ async def _run_pipeline_steps(
                 "ofac_matches":       compliance_data.get("ofac_matches", []),
                 "unavailable_agents": meta_result.get("unavailable_agents", []),
                 "truncated_agents":   meta_result.get("truncated_agents", []),
+                "fallback_agents":    meta_result.get("fallback_agents", []),
+                "agent_errors":       agent_errors,
+                "agent_models": {
+                    name: agent_results[name].get("model")
+                    for name in agent_map if agent_results[name]
+                },
                 "agent_scores": {
                     name: (agent_results[name].get("score")
                            if agent_results[name] else None)
@@ -637,8 +611,9 @@ async def _run_pipeline_steps(
 
         except Exception as e:
             # Record failure — never silently lose work
-            error_msg = f"{type(e).__name__}: {str(e)}"
-            log.exception("job.failed", error=error_msg)
+            # The job shows a readable reason; the log keeps the exception
+            error_msg = describe_failure(e)
+            log.exception("job.failed", error=f"{type(e).__name__}: {e}")
 
             try:
                 await _update_job(job_id, db,

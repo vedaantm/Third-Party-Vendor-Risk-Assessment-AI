@@ -14,12 +14,14 @@ import json
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+import groq
 import httpx
 import pytest
 from sqlalchemy import select
 
 import main_api
 from auth_tokens import ORG, OTHER_ORG, bearer
+from app.agents.base_agent import AgentOutputError
 from app.api import routes
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
@@ -721,8 +723,60 @@ def test_pipeline_exception_marks_job_failed(pipeline, monkeypatch):
     monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
     job = pipeline.run()
     assert job.status == "failed"
-    assert job.error == "RuntimeError: yfinance exploded"
+    # The job says what kind of failure it was; the details stay in the log
+    assert job.error == "Unexpected error (RuntimeError). The details are in the server logs."
     assert job.current_step == "Pipeline failed"
+
+
+def test_pipeline_model_provider_outage_is_explained(pipeline, monkeypatch):
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    def boom(name):
+        raise groq.APIConnectionError(request=request)
+    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    job = pipeline.run()
+    assert job.error == "Could not reach the AI model provider. Try again in a few minutes."
+
+
+def test_pipeline_records_why_an_agent_failed(pipeline):
+    pipeline.agents["operational"] = RuntimeError("model returned garbage")
+    pipeline.agents["strategic"] = AgentOutputError("could not parse")
+    result = pipeline.run().result
+    assert result["agent_errors"] == {
+        "operational": "Unexpected error (RuntimeError). The details are in the server logs.",
+        "strategic": "The AI model's answer was incomplete or unusable.",
+    }
+    assert set(result["agent_models"]) == {"financial", "compliance", "reputation"}
+
+
+def test_pipeline_reports_each_agents_model(pipeline):
+    for name in pipeline.agents:
+        pipeline.agents[name] = {**agent_output(), "model": "openai/gpt-oss-120b"}
+    result = pipeline.run().result
+    assert result["agent_models"] == {name: "openai/gpt-oss-120b" for name in pipeline.agents}
+    assert (result["fallback_agents"], result["agent_errors"]) == ([], {})
+
+
+def test_pipeline_falls_back_when_the_daily_limit_is_used_up(pipeline, monkeypatch):
+    """ADR 0019: compliance runs on the fallback model; nothing auto-approves."""
+    from app.agents import retry
+    from app.llm.config import current_model
+
+    async def no_wait(seconds):
+        raise AssertionError("a daily limit is not waited out")
+    monkeypatch.setattr(retry, "asyncio", SimpleNamespace(sleep=no_wait))
+
+    async def compliance(state):
+        if current_model() == "openai/gpt-oss-120b":
+            raise RuntimeError("Error code: 429 - Rate limit reached for model "
+                               "`openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000")
+        return {**agent_output(), "model": current_model()}
+    monkeypatch.setattr(routes, "run_compliance_agent", compliance)
+
+    result = pipeline.run().result
+    assert result["fallback_agents"] == ["compliance"]
+    assert result["agent_models"]["compliance"] == "openai/gpt-oss-20b"
+    assert result["agent_scores"]["compliance"] == 85.0
+    assert result["recommendation"] == "REVIEW"    # all 85s would otherwise APPROVE
 
 
 @pytest.fixture
@@ -801,60 +855,6 @@ def test_pipeline_applies_custom_weights(pipeline):
     weights = {"financial": 1.0, "compliance": 0.0, "operational": 0.0,
                "reputation": 0.0, "strategic": 0.0}
     assert pipeline.run(weights=weights).result["composite_score"] == 0.0
-
-
-# ── _run_agent_with_retry ─────────────────────────────────
-
-@pytest.fixture
-def sleeps(monkeypatch):
-    recorded = []
-
-    async def sleep(seconds):
-        recorded.append(seconds)
-
-    monkeypatch.setattr(routes, "asyncio", SimpleNamespace(sleep=sleep))
-    return recorded
-
-
-def flaky(*errors, result="ok"):
-    remaining = list(errors)
-
-    async def fn(state):
-        if remaining:
-            raise remaining.pop(0)
-        return result
-    return fn
-
-
-def test_retry_waits_exactly_what_groq_says_plus_buffer(sleeps):
-    fn = flaky(RuntimeError("429 rate_limit_exceeded. Please try again in 1.35s"))
-    assert asyncio.run(routes._run_agent_with_retry(fn, {}, "financial")) == "ok"
-    assert sleeps == [pytest.approx(2.85)]
-
-
-def test_retry_falls_back_to_exponential_backoff(sleeps):
-    fn = flaky(*[RuntimeError("429")] * 3)
-    asyncio.run(routes._run_agent_with_retry(fn, {}, "financial"))
-    assert sleeps == [3, 6, 12]
-
-
-def test_retry_wait_is_capped_at_60s(sleeps):
-    fn = flaky(RuntimeError("429 try again in 600s"))
-    asyncio.run(routes._run_agent_with_retry(fn, {}, "financial"))
-    assert sleeps == [60]
-
-
-def test_retry_gives_up_after_max_retries(sleeps):
-    fn = flaky(*[RuntimeError("429")] * 4)
-    with pytest.raises(RuntimeError):
-        asyncio.run(routes._run_agent_with_retry(fn, {}, "financial"))
-    assert len(sleeps) == 3
-
-
-def test_non_rate_limit_error_is_not_retried(sleeps):
-    with pytest.raises(ValueError):
-        asyncio.run(routes._run_agent_with_retry(flaky(ValueError("bad output")), {}, "financial"))
-    assert sleeps == []
 
 
 # ── CORS ──────────────────────────────────────────────────
