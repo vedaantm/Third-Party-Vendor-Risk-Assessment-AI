@@ -1,0 +1,1 @@
+Government contracts. If we fail to obtain FedRAMP authorization for our platform, we may be unable to sell to U.S. federal agencies, which could harm our growth. Security and compliance. We have obtained SOC 2 Type II reports and ISO 27001 certification for our core platform, and we undergo annual surveillance audits. We are subject to the GDPR and the CCPA.

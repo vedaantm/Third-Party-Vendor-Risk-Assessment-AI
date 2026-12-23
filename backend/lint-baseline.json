@@ -15,9 +15,6 @@
     "app/log.py",
     "app/orchestrator/state.py",
     "app/services/cache.py",
-    "app/services/cert_discovery_agent.py",
-    "app/services/cert_extraction_agent.py",
-    "app/services/cert_pipeline.py",
     "app/services/compliance_discovery.py",
     "app/services/csa_star_connector.py",
     "app/services/edgar_pipeline.py",
@@ -65,12 +62,6 @@
     },
     "app/db/database.py": {
       "call-overload": 1
-    },
-    "app/services/cert_discovery_agent.py": {
-      "var-annotated": 1
-    },
-    "app/services/cert_extraction_agent.py": {
-      "union-attr": 1
     },
     "app/services/edgar_pipeline.py": {
       "var-annotated": 1
@@ -121,17 +112,6 @@
       "F401": 2,
       "F841": 1,
       "S110": 2
-    },
-    "app/services/cert_discovery_agent.py": {
-      "BLE001": 3,
-      "I001": 1
-    },
-    "app/services/cert_extraction_agent.py": {
-      "I001": 1
-    },
-    "app/services/cert_pipeline.py": {
-      "BLE001": 4,
-      "FURB188": 2
     },
     "app/services/csa_star_connector.py": {
       "BLE001": 3,

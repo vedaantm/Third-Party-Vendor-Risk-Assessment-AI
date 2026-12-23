@@ -113,15 +113,16 @@ async def get_cert_cache_redis(vendor_name: str) -> dict | None:
     Try to get cert discovery results from Redis.
     Returns None if not in Redis (caller should check Supabase next).
 
-    Cache key: cert:v2:{vendor_name_normalized}
+    Cache key: cert:v3:{vendor_name_normalized}
     The version prefix invalidates the entire cache when the data format or
-    discovery logic changes (v2: stricter registry name matching).
+    discovery logic changes (v2: stricter registry name matching; v3: trust
+    pages and the quote-checked judge, ADR 0020).
     """
     client = await _get_redis()
     if not client:
         return None   # Redis down — skip to Supabase
 
-    key = f"cert:v2:{vendor_name.lower().strip()}"
+    key = f"cert:v3:{vendor_name.lower().strip()}"
 
     try:
         raw = await client.get(key)
@@ -146,7 +147,7 @@ async def set_cert_cache_redis(vendor_name: str, cert_result: dict) -> None:
     if not client:
         return   # Redis down — Supabase write still happens
 
-    key = f"cert:v2:{vendor_name.lower().strip()}"
+    key = f"cert:v3:{vendor_name.lower().strip()}"
 
     try:
         await client.setex(
@@ -169,7 +170,7 @@ async def invalidate_cert_cache(vendor_name: str) -> None:
     if not client:
         return
 
-    key = f"cert:v2:{vendor_name.lower().strip()}"
+    key = f"cert:v3:{vendor_name.lower().strip()}"
     try:
         await client.delete(key)
         log.info("cert_cache.redis_cleared", vendor=vendor_name)

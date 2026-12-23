@@ -1,0 +1,257 @@
+# backend/app/services/certs/judge.py
+
+"""
+Deciding which certification mentions are real claims (ADR 0020).
+
+gpt-oss-20b reads the passages the pattern scan found and, for each
+mention, says whether the vendor itself currently holds the certification
+— with a quote. The answer comes back as a strict JSON schema, and code
+then accepts a finding only if:
+
+  - its status is "holds";
+  - the quote appears, word for word, in the passage it cites (so the
+    model cannot invent evidence);
+  - the quote itself names that certification (so a quote about SOC 2
+    cannot support ISO 27001). "SOC2_Type2" whose quote names no type is
+    kept as "SOC2".
+
+No passages, no model call. If the model cannot be reached the result says
+so in "uncertain" and claims nothing.
+"""
+
+import asyncio
+import json
+from typing import Literal
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel, Field, ValidationError
+
+from app.agents.retry import is_daily_limit, is_rate_limit, rate_limit_wait
+from app.agents.structured_output import _failed_generation, with_more_room
+from app.llm.config import ReasoningEffort, get_llm
+from app.log import get_logger
+from app.prompts import load_prompt
+from app.services.certs.patterns import (
+    CERTS,
+    Page,
+    Passage,
+    find_passages,
+    names_cert,
+    normalize,
+    regulations_named,
+)
+
+log = get_logger(__name__)
+
+JUDGE_MODEL = "openai/gpt-oss-20b"
+PROMPT = load_prompt("cert_judge", 1)
+MAX_PASSAGES = 16  # per call: about 5K input tokens at most
+PASSAGES_PER_CERT = 3  # the clearest few mentions of each are enough
+MIN_QUOTE_CHARS = 12
+# Medium effort, not low: at low effort the model paraphrased its quotes
+# ("Fabrikam Analytics completed..." for "Fabrikam itself completed..."),
+# which verify() then rightly rejects. One call per vendor on the small
+# model, so the extra reasoning (about 1,200 tokens) is cheap.
+REASONING_EFFORT: ReasoningEffort = "medium"
+OUTPUT_BUDGET = 4000
+MAX_RATE_LIMIT_RETRIES = 2
+UNCHECKED = (
+    "Certification mentions were found but could not be checked "
+    "(the AI model was unavailable); none are reported."
+)
+
+
+class Finding(BaseModel):
+    passage: int = Field(description="Number of the passage the quote is copied from")
+    # A string, not an enum: Groq rejects the whole answer when one item
+    # misses an enum, even in strict mode (seen with "CBPR"). Names that are
+    # not tracked certifications are dropped in verify().
+    certification: str = Field(description="Canonical name from the allowed list")
+    status: Literal["holds", "in_progress", "expired", "not_the_vendor", "not_a_claim"]
+    quote: str = Field(description="Exact text copied from that passage")
+
+
+class Judgement(BaseModel):
+    findings: list[Finding]
+
+
+def select_passages(passages: list[Passage]) -> list[Passage]:
+    """At most PASSAGES_PER_CERT per certification and MAX_PASSAGES overall, in page order."""
+    chosen, per_cert = [], dict.fromkeys(CERTS, 0)
+    for passage in passages:
+        if any(per_cert[c] < PASSAGES_PER_CERT for c in passage.certs):
+            chosen.append(passage)
+            for c in passage.certs:
+                per_cert[c] += 1
+        if len(chosen) == MAX_PASSAGES:
+            break
+    return chosen
+
+
+def _prompt(vendor: str, passages: list[Passage]) -> str:
+    blocks = "\n\n".join(
+        f"[{i}] (source: {p.url})\n{p.text}" for i, p in enumerate(passages, start=1)
+    )
+    return (
+        f"Vendor: {vendor}\n\nAllowed certifications: {', '.join(CERTS)}"
+        f"\n\nPassages:\n\n{blocks}"
+    )
+
+
+def verify(finding: Finding, passages: list[Passage]) -> tuple[str, str] | None:
+    """(certification, quote) when the finding holds up against the page; None otherwise."""
+    if finding.status != "holds" or not 1 <= finding.passage <= len(passages):
+        return None
+    passage = passages[finding.passage - 1]
+    quote = normalize(finding.quote).strip(" .\"'")
+    if len(quote) < MIN_QUOTE_CHARS or quote.lower() not in passage.text.lower():
+        log.info(
+            "cert_judge.quote_rejected",
+            cert=finding.certification,
+            reason="not_in_passage",
+        )
+        return None
+    cert = finding.certification
+    if not names_cert(cert, quote):
+        if cert.startswith("SOC2_") and names_cert("SOC2", quote):
+            cert = "SOC2"
+        else:
+            log.info(
+                "cert_judge.quote_rejected", cert=cert, reason="does_not_name_cert"
+            )
+            return None
+    return cert, quote
+
+
+async def _ask(vendor: str, passages: list[Passage]) -> Judgement:
+    llm = get_llm(
+        model_id=JUDGE_MODEL,
+        max_tokens=OUTPUT_BUDGET,
+        reasoning_effort=REASONING_EFFORT,
+    )
+    messages = [
+        SystemMessage(content=PROMPT.text),
+        HumanMessage(content=_prompt(vendor, passages)),
+    ]
+    waits = 0
+    retried_unreadable = False
+    while True:
+        structured = llm.with_structured_output(
+            Judgement, method="json_schema", strict=True
+        )
+        try:
+            answer = await structured.ainvoke(messages)
+            return (
+                answer
+                if isinstance(answer, Judgement)
+                else Judgement.model_validate(answer)
+            )
+        except Exception as e:  # sorted below: salvage, retry, wait, or re-raise
+            salvaged = _salvage(e)
+            if salvaged is not None:
+                return salvaged
+            if _failed_generation(e) is not None and not retried_unreadable:
+                # Rejected and unreadable: usually empty, the budget spent on
+                # hidden reasoning. Once more with twice the room (ADR 0019).
+                log.warning("cert_judge.unreadable_answer_retried")
+                retried_unreadable = True
+                llm = with_more_room(llm)
+                continue
+            wait = rate_limit_wait(e) if is_rate_limit(e) else None
+            if (
+                wait is None
+                or is_daily_limit(e, wait)
+                or waits == MAX_RATE_LIMIT_RETRIES
+            ):
+                raise
+            waits += 1
+            log.warning("cert_judge.rate_limited", wait_s=round(wait + 1, 1))
+            await asyncio.sleep(wait + 1)
+
+
+def _salvage(error: Exception) -> Judgement | None:
+    """
+    The findings that fit the schema, from an answer Groq rejected because
+    one did not (400 json_validate_failed). None if this is another error,
+    or the answer cannot be read at all (cut off, not an object).
+    """
+    partial = _failed_generation(error)
+    if partial is None:
+        return None
+    try:
+        items = json.loads(partial).get("findings")
+    except (ValueError, AttributeError):
+        return None
+    if not isinstance(items, list):
+        return None
+    findings = []
+    for item in items:
+        try:
+            findings.append(Finding.model_validate(item))
+        except ValidationError:
+            continue
+    log.warning(
+        "cert_judge.output_salvaged",
+        kept=len(findings),
+        dropped=len(items) - len(findings),
+    )
+    return Judgement(findings=findings)
+
+
+def empty_result(sources: list[str], uncertain: list[str] | None = None) -> dict:
+    return {
+        "certifications_found": [],
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "uncertain": uncertain or [],
+        "explicitly_not_mentioned": [],
+        "sources_checked": sources,
+    }
+
+
+async def judge_pages(vendor: str, pages: list[Page]) -> dict:
+    """Certifications the vendor holds according to pages, each with a verified quote."""
+    sources = [p.url for p in pages]
+    regulations = sorted(set().union(*(regulations_named(p.text) for p in pages)))
+    passages = [passage for page in pages for passage in find_passages(page)]
+    result = empty_result(sources)
+    result["regulatory_frameworks_disclosed"] = regulations
+    if not passages:
+        log.info(
+            "cert_judge.skipped", vendor=vendor, reason="no_certification_mentions"
+        )
+        return result
+
+    chosen = select_passages(passages)
+    log.info(
+        "cert_judge.started", vendor=vendor, passages=len(chosen), found=len(passages)
+    )
+    try:
+        judgement = await _ask(vendor, chosen)
+    except Exception as e:  # noqa: BLE001 - any model failure: report unchecked, claim nothing
+        log.warning(
+            "cert_judge.failed", vendor=vendor, error=f"{type(e).__name__}: {e}"[:300]
+        )
+        result["uncertain"] = [UNCHECKED]
+        return result
+
+    found: dict[str, str] = {}
+    for finding in judgement.findings:
+        verified = verify(finding, chosen)
+        if verified and verified[0] not in found:
+            cert, quote = verified
+            found[cert] = (
+                f'{cert} — "{quote[:300]}" [source: {chosen[finding.passage - 1].url}]'
+            )
+    # A Type 1 or Type 2 report already says SOC 2
+    if "SOC2" in found and ({"SOC2_Type1", "SOC2_Type2"} & found.keys()):
+        del found["SOC2"]
+    result["certifications_found"] = list(found)
+    result["evidence"] = list(found.values())
+    log.info(
+        "cert_judge.finished",
+        vendor=vendor,
+        certifications=list(found),
+        findings=len(judgement.findings),
+    )
+    return result
