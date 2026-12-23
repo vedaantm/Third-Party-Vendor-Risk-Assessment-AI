@@ -2,6 +2,8 @@
 
 import asyncio
 
+import pytest
+
 from app.llm.config import PRIMARY_MODEL, current_model, get_llm, using_model
 from app.services.limits import usage_meter
 
@@ -59,3 +61,38 @@ def test_using_model_does_not_leak_into_concurrent_tasks():
 
     asyncio.run(main())
     assert seen == {"fallback": "openai/gpt-oss-20b", "other": PRIMARY_MODEL}
+
+
+# ── Model profiles (ADR 0021) ─────────────────────────────
+
+
+def test_a_capped_model_never_gets_more_than_it_accepts():
+    """qwen on this account refuses max_tokens over 1,000 outright (measured)."""
+    assert get_llm(model_id="qwen/qwen3.8-27b", max_tokens=4000).max_tokens == 1000
+    assert get_llm(model_id="qwen/qwen3.8-27b", max_tokens=600).max_tokens == 600
+    assert get_llm(model_id="openai/gpt-oss-20b", max_tokens=4000).max_tokens == 4000
+
+
+def test_more_room_on_a_capped_model_stays_within_its_cap():
+    from app.agents.structured_output import with_more_room
+
+    roomier = with_more_room(get_llm(model_id="qwen/qwen3.8-27b", max_tokens=800))
+    assert (roomier.max_tokens, roomier.reasoning_effort) == (1000, "none")
+
+
+@pytest.mark.parametrize(
+    "model, effort, sent",
+    [
+        ("openai/gpt-oss-120b", "medium", "medium"),
+        ("qwen/qwen3.8-27b", "low", "none"),  # qwen takes only none / default
+        ("qwen/qwen3.8-27b", "medium", "default"),
+        ("qwen/qwen3.8-27b", None, None),
+        ("some/unlisted-model", "low", None),  # unknown: the model's own default
+    ],
+)
+def test_reasoning_effort_is_translated_per_model(model, effort, sent):
+    assert get_llm(model_id=model, reasoning_effort=effort).reasoning_effort == sent
+
+
+def test_outside_an_event_loop_no_shared_client_is_attached():
+    assert get_llm().http_async_client is None

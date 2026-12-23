@@ -8,10 +8,12 @@ Groq limits each model per minute (requests, tokens) and per day. A
 per-minute limit clears in seconds: the agent waits as long as Groq says
 and tries again. A per-day limit does not clear within an evaluation, so
 waiting is pointless: the agent is run once more on the fallback model
-(AGENT_FALLBACK_MODEL), and its result is marked "fallback" — the
-meta-agent never makes an automated decision on such an evaluation. With
-no fallback model, or when the fallback is limited too, the agent fails
-with ModelQuotaExhausted, whose message says what happened.
+(AGENT_FALLBACK_MODELS), and its result is marked "fallback" — the
+meta-agent never makes an automated decision on such an evaluation.
+AGENT_FALLBACK_MODELS is a chain: each limited model hands over to the
+next one not known to be out of requests (llm/capacity.py, ADR 0021).
+When none is left, the agent fails with ModelQuotaExhausted, whose
+message says what happened.
 """
 
 import asyncio
@@ -19,7 +21,8 @@ import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from app.llm.config import current_model, using_model
+from app.llm import capacity
+from app.llm.config import PRIMARY_MODEL, current_model, using_model
 from app.log import get_logger
 from app.settings import settings
 
@@ -123,10 +126,31 @@ async def run_agent_with_retry(
     raise AssertionError("unreachable")  # pragma: no cover
 
 
+def agent_chain() -> tuple[str, ...]:
+    return tuple(dict.fromkeys((PRIMARY_MODEL, *settings.agent_fallback_chain)))
+
+
+# An agent makes two requests (analysis, scoring); a fallback model with
+# fewer known to be left would only fail again
+REQUESTS_PER_AGENT = 2
+
+
+async def _next_model(model: str) -> str | None:
+    """The first model after model in the chain not known to be out of requests."""
+    chain = agent_chain()
+    later = chain[chain.index(model) + 1 :] if model in chain else chain[1:]
+    for candidate in later:
+        left = await capacity.available(candidate)
+        if left is None or left >= REQUESTS_PER_AGENT:
+            return candidate
+        log.info("agent.fallback_skipped", model=candidate, left=round(left, 1))
+    return None
+
+
 async def _on_fallback(fn, state, name, max_retries, sleep, wait) -> dict:
     model = current_model()
-    fallback = settings.agent_fallback_model
-    if not fallback or fallback == model:
+    fallback = await _next_model(model)
+    if fallback is None:
         log.warning("agent.quota_exhausted", agent=name, model=model)
         raise ModelQuotaExhausted(
             f"The AI model's usage limit ({model}) is used up; it resets {_when(wait)}."

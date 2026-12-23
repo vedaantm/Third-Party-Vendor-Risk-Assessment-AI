@@ -651,12 +651,12 @@ def pipeline(Session, monkeypatch):
     for name in fx.agents:
         monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
 
-    def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub"):
+    def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub", hold=None):
         add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=vendor, status="pending"))
         asyncio.run(REAL_PIPELINE(
             job_id=job_id, vendor_name=vendor, client_profile=dict(CLIENT_PROFILE),
             weights=weights or {}, evaluation_id=f"eval-{job_id}", org_id=ORG,
-            run_by=run_by,
+            run_by=run_by, hold=hold,
         ))
         [job] = fetch(Session, Job, job_id=job_id)
         return job
@@ -683,6 +683,13 @@ def test_pipeline_happy_path(pipeline):
     assert pipeline.stored[0][2] == ORG         # the RAG copy is tagged too
     assert {c["org_id"] for c in pipeline.rag_calls} == {ORG}   # and RAG reads are scoped
     assert len(pipeline.rag_calls) == 5         # one per agent
+
+
+def test_pipeline_runs_the_agents_capacity_is_secured_for(pipeline):
+    from app.services import evaluation_capacity
+
+    pipeline.run()
+    assert set(pipeline.agent_states) == set(evaluation_capacity.AGENTS)
 
 
 def test_pipeline_result_is_visible_through_jobs_endpoint(pipeline):
@@ -726,6 +733,22 @@ def test_pipeline_exception_marks_job_failed(pipeline, monkeypatch):
     # The job says what kind of failure it was; the details stay in the log
     assert job.error == "Unexpected error (RuntimeError). The details are in the server logs."
     assert job.current_step == "Pipeline failed"
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_pipeline_gives_back_what_it_held(pipeline, monkeypatch, fails):
+    """However the run ends, its unspent held requests go back (ADR 0021)."""
+    from app.llm import capacity
+
+    if fails:
+        def boom(name):
+            raise RuntimeError("yfinance exploded")
+        monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    hold = capacity.Hold("eval-job-p", {"openai/gpt-oss-120b": 10})
+    asyncio.run(capacity.reserve(hold))
+    job = pipeline.run(hold=hold)
+    assert job.status == ("failed" if fails else "complete")
+    assert asyncio.run(capacity.reserved("openai/gpt-oss-120b")) == 0
 
 
 def test_pipeline_model_provider_outage_is_explained(pipeline, monkeypatch):

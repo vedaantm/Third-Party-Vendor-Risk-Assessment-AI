@@ -6,6 +6,10 @@
 
 ## Context
 
+> Two statements below ("Private vendors were not found" and "Marketing …
+> got through") were not measured; see ADR 0021, "Corrections to earlier
+> records".
+
 The registries (SEC EDGAR, FedRAMP, CSA STAR) cover few vendors well. For
 the rest, certifications came from a web fallback (`cert_pipeline.py`):
 

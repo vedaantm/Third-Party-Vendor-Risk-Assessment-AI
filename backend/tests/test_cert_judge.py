@@ -43,6 +43,7 @@ class FakeJudge:
 
     def get_llm(self, **kwargs):
         self.llm_kwargs = kwargs
+        self.models = [*getattr(self, "models", []), kwargs["model_id"]]
         return self
 
     max_tokens = 4000
@@ -350,6 +351,130 @@ def test_select_passages_caps_per_certification_and_overall():
     assert [p.url for p in chosen[:3]] == ["u0", "u1", "u2"]  # 3 per certification
     assert len(chosen) == judge.MAX_PASSAGES
     assert "m10" not in [p.url for p in chosen]  # ISO 27001 already has 3
+
+
+def test_a_small_limit_keeps_every_certification_before_any_repeat():
+    soc = [Passage(f"s{i}", "SOC 2", frozenset({"SOC2"})) for i in range(3)]
+    iso = Passage("iso", "ISO 27001", frozenset({"ISO27001"}))
+    pci = Passage("pci", "PCI DSS", frozenset({"PCI_DSS"}))
+    chosen = select_passages([*soc, iso, pci], limit=3)
+    assert [p.url for p in chosen] == ["s0", "iso", "pci"]  # page order kept
+
+
+def test_with_room_to_spare_selection_is_unchanged():
+    passages = [
+        Passage(f"u{i}", "x", frozenset({c}))
+        for i, c in enumerate(["SOC2", "SOC2", "ISO27001", "SOC2", "SOC2"])
+    ]
+    assert [p.url for p in select_passages(passages)] == ["u0", "u1", "u2", "u3"]
+
+
+# ── The fallback chain (ADR 0021) ────────────────────────────────────────────
+
+DAILY = (
+    "Error code: 429 - Limit 100 on requests per day (RPD). Please try again in 14m24s"
+)
+QWEN = "qwen/qwen3.8-27b"
+
+
+def many_mentions(n):
+    """A page whose n sentences each name a different tracked certification."""
+    names = [
+        "ISO 9001",
+        "ISO 14001",
+        "ISO 45001",
+        "ISO 13485",
+        "ISO 22301",
+        "ISO 20000",
+        "ISO 42001",
+        "ISO 27701",
+        "ISO 27017",
+        "ISO 27018",
+        "ISO 27001",
+        "PCI DSS",
+    ][:n]
+    return Page(
+        "https://northwind.example/trust",
+        (" filler" * 100 + " ").join(f"We are {name} certified." for name in names),
+    )
+
+
+def test_a_daily_limit_hands_the_judge_to_the_next_model(fake, sleeps):
+    f = fake(
+        RuntimeError(DAILY),
+        {"findings": [finding("ISO27001", "We are ISO/IEC 27001:2022 certified")]},
+    )
+    result = run([TRUST])
+    assert result["certifications_found"] == ["ISO27001"] and not result["uncertain"]
+    assert f.models == [judge.JUDGE_MODEL, QWEN] and sleeps == []
+
+
+def test_a_capped_model_gets_fewer_passages_and_its_numbering_is_checked(fake):
+    page = many_mentions(12)
+    # 8 of the 12 are sent, the first 8 in page order; ISO 27018 (the 10th)
+    # is not among them, so a finding citing passage 10 is rejected
+    f = fake(
+        RuntimeError(DAILY),
+        {
+            "findings": [
+                finding("ISO27018", "We are ISO 27018 certified", passage=10),
+                finding("ISO27701", "We are ISO 27701 certified", passage=8),
+            ]
+        },
+    )
+    result = run([page])
+    sent = f.calls[-1][1].content
+    assert "[8]" in sent and "[9]" not in sent
+    assert result["certifications_found"] == ["ISO27701"]
+
+
+def test_the_primary_model_is_sent_every_passage(fake):
+    f = fake({"findings": []})
+    run([many_mentions(12)])
+    assert f.models == [judge.JUDGE_MODEL] and "[12]" in f.calls[-1][1].content
+
+
+def test_a_model_known_to_be_out_of_requests_is_not_called(fake, monkeypatch):
+    import time
+
+    from app.llm import capacity
+
+    monkeypatch.setitem(
+        capacity._local, judge.JUDGE_MODEL, capacity.Observation(100, 0, time.time())
+    )
+    f = fake({"findings": [finding("ISO27001", "We are ISO/IEC 27001:2022 certified")]})
+    assert run([TRUST])["certifications_found"] == ["ISO27001"]
+    assert f.models == [QWEN]
+
+
+def test_every_model_out_of_requests_claims_nothing(fake, monkeypatch):
+    import time
+
+    from app.llm import capacity
+
+    for model in (judge.JUDGE_MODEL, QWEN):
+        monkeypatch.setitem(
+            capacity._local, model, capacity.Observation(100, 0, time.time())
+        )
+    f = fake({"findings": [finding("ISO27001", "We are ISO/IEC 27001:2022 certified")]})
+    result = run([TRUST])
+    assert result["certifications_found"] == [] and result["uncertain"] == [
+        judge.UNCHECKED
+    ]
+    assert not f.calls
+
+
+def test_without_a_fallback_a_daily_limit_claims_nothing(fake, monkeypatch):
+    monkeypatch.setattr(judge.settings, "cert_judge_fallback_models", "")
+    f = fake(RuntimeError(DAILY), {"findings": []})
+    assert run([TRUST])["uncertain"] == [judge.UNCHECKED]
+    assert f.models == [judge.JUDGE_MODEL]
+
+
+def test_other_failures_are_not_handed_over(fake):
+    f = fake(ValueError("boom"), {"findings": []})
+    assert run([TRUST])["uncertain"] == [judge.UNCHECKED]
+    assert f.models == [judge.JUDGE_MODEL]
 
 
 # ── Live: the real judge over the labelled fixtures ──────────────────────────

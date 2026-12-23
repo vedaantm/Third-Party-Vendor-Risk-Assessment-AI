@@ -71,7 +71,8 @@ TEST_ENV = {
     "LOG_LEVEL": "WARNING",  # quiet test output
     "LOG_FORMAT": "json",
     "AGENT_STRUCTURED_OUTPUT": "true",
-    "AGENT_FALLBACK_MODEL": "openai/gpt-oss-20b",  # the production default
+    "AGENT_FALLBACK_MODELS": "openai/gpt-oss-20b",  # the production default
+    "CERT_JUDGE_FALLBACK_MODELS": "qwen/qwen3.8-27b",  # the production default
     "SEARXNG_URL": "",  # blank → unset: tests never reach a search engine
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
     "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
@@ -165,6 +166,15 @@ def _redis_down_by_default(monkeypatch):
     # Never reconnect on its own — REDIS_URL from backend/.env may point at a
     # real local Redis, which the loopback-only network guard would allow.
     monkeypatch.setattr(cache, "_redis_retry_at", float("inf"))
+
+
+@pytest.fixture(autouse=True)
+def _no_capacity_observed(monkeypatch):
+    """Every test starts knowing nothing about the account's model capacity."""
+    from app.llm import capacity
+
+    monkeypatch.setattr(capacity, "_local", {})
+    monkeypatch.setattr(capacity, "_local_holds", {})
 
 
 # ── Sign-in: a stubbed JWKS serving the test signing key ──────────────────

@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import AliasChoices, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -28,6 +28,7 @@ class Settings(BaseSettings):
         env_file=BACKEND_DIR / ".env",   # relative to the code, not the cwd
         env_file_encoding="utf-8",
         extra="ignore",                  # .env may hold unrelated keys (e.g. PYTHONPATH)
+        populate_by_name=True,           # fields with a legacy env name still take their own
     )
 
     # ── Required ──────────────────────────────────────────
@@ -51,10 +52,17 @@ class Settings(BaseSettings):
     # Agents' scoring call uses a JSON schema (structured output); false
     # falls back to the plain-text call, for eval comparisons.
     agent_structured_output: bool = True
-    # When the primary model's daily limit is used up, agents run on this
-    # model instead, and the evaluation is marked for human review
-    # (ADR 0019). Blank: no fallback — the agent is reported unavailable.
-    agent_fallback_model: str | None = "openai/gpt-oss-20b"
+    # When the primary model's daily limit is used up, agents run on these
+    # models instead, in order (comma-separated), and the evaluation is
+    # marked for human review (ADR 0019, 0021). Blank: no fallback.
+    # AGENT_FALLBACK_MODEL (one model, before ADR 0021) is still read, so a
+    # deployment that blanked it to turn fallback off keeps it off.
+    agent_fallback_models: str = Field(
+        default="openai/gpt-oss-20b",
+        validation_alias=AliasChoices("agent_fallback_models", "agent_fallback_model"),
+    )
+    # The same for the certification judge (ADR 0020, 0021)
+    cert_judge_fallback_models: str = "qwen/qwen3.8-27b"
     redis_url: str = "redis://localhost:6379"
     # Self-hosted SearXNG for certification discovery's web search
     # (ADR 0020); docker-compose sets http://searxng:8080. Unset: the DDGS
@@ -126,6 +134,14 @@ class Settings(BaseSettings):
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
 
+    @property
+    def agent_fallback_chain(self) -> tuple[str, ...]:
+        return _models(self.agent_fallback_models)
+
+    @property
+    def cert_judge_fallback_chain(self) -> tuple[str, ...]:
+        return _models(self.cert_judge_fallback_models)
+
     @field_validator("groq_api_key")
     @classmethod
     def _key_is_set(cls, value: SecretStr) -> SecretStr:
@@ -136,11 +152,16 @@ class Settings(BaseSettings):
         return value
 
     @field_validator("migration_database_url", "openfga_api_token",
-                     "agent_fallback_model", "searxng_url", mode="before")
+                     "searxng_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         # .env.example ships these blank
         return None if isinstance(value, str) and not value.strip() else value
+
+
+def _models(value: str) -> tuple[str, ...]:
+    """ "a, b,,a" -> ("a", "b"): order kept, blanks and repeats dropped."""
+    return tuple(dict.fromkeys(m.strip() for m in value.split(",") if m.strip()))
 
 
 class SettingsError(RuntimeError):
