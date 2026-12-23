@@ -457,3 +457,61 @@ def test_verified_soc2_type1_does_not_clear_type2_dealbreaker(dealbreaker):
 ])
 def test_soc2_report_type_rules(dealbreaker, tiers, status):
     assert run(dealbreaker_state([dealbreaker], tiers))["dealbreaker_status"] == status
+
+
+# ── Fallback model (ADR 0019) ─────────────────────────────
+# An agent re-run on the smaller fallback model after the primary's daily
+# limit ran out: its score counts, but the evaluation is never decided
+# automatically — only an OFAC match or a hard dealbreaker still rejects.
+
+def fallback_output(score=100.0, confidence=1.0):
+    return output(score=score, confidence=confidence, model="openai/gpt-oss-20b", fallback=True)
+
+
+@pytest.mark.parametrize("agent", AGENTS)
+def test_fallback_output_forces_review_never_auto_approves(agent):
+    perfect = output(score=100.0, confidence=1.0)
+    state = make_state(**{name: perfect for name in AGENTS})
+    state[f"{agent}_output"] = fallback_output()
+    result = run(state)
+    assert result["final_recommendation"] == "REVIEW"
+    assert result["fallback_agents"] == [agent]
+    assert "smaller fallback model" in result["decision_reason"]
+    assert result["composite_score"] == pytest.approx(100.0)   # counted at full weight
+
+
+def test_fallback_output_with_low_scores_reviews_instead_of_rejecting():
+    low = output(score=20.0, confidence=0.9)
+    state = make_state(financial=fallback_output(20.0, 0.9), compliance=low,
+                       operational=low, reputation=low, strategic=low)
+    assert run(state)["final_recommendation"] == "REVIEW"
+
+
+def test_fallback_output_does_not_override_hard_rejects():
+    assert run(make_state(ofac_status="match", financial=fallback_output()))[
+        "final_recommendation"] == "REJECT"
+    state = make_state(financial=fallback_output(),
+                       strategic=output(dealbreakers_triggered=["criminal investigation"]))
+    assert run(state)["final_recommendation"] == "REJECT"
+
+
+def test_fallback_agents_are_listed_and_explained():
+    result = run(make_state(financial=fallback_output(), reputation=fallback_output()))
+    assert result["fallback_agents"] == ["financial", "reputation"]
+    assert "Fallback Model  : financial, reputation" in result["final_explanation"]
+    assert "daily limit resets" in result["final_explanation"]
+
+
+def test_primary_model_outputs_report_no_fallback():
+    result = run(make_state(financial=output(model="openai/gpt-oss-120b")))
+    assert result["fallback_agents"] == []
+    assert "Fallback Model  : none" in result["final_explanation"]
+    assert result["final_recommendation"] == "APPROVE"
+
+
+def test_fallback_agents_get_an_action_item_after_truncation():
+    text = _get_action_items("REVIEW", 80, 0.97, [], "clear", [], ["operational"], ["financial"])
+    assert "truncated analysis (operational)" in text
+    assert "3. Re-run or manually check the truncated" in text
+    assert "4. Re-run once the main model's daily limit resets, or check the " \
+           "fallback-model analysis (financial) by hand." in text

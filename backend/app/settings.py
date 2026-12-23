@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     # Agents' scoring call uses a JSON schema (structured output); false
     # falls back to the plain-text call, for eval comparisons.
     agent_structured_output: bool = True
+    # When the primary model's daily limit is used up, agents run on this
+    # model instead, and the evaluation is marked for human review
+    # (ADR 0019). Blank: no fallback — the agent is reported unavailable.
+    agent_fallback_model: str | None = "openai/gpt-oss-20b"
     redis_url: str = "redis://localhost:6379"
     chroma_path: str = "./chroma_db"
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
@@ -118,7 +122,17 @@ class Settings(BaseSettings):
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
 
-    @field_validator("migration_database_url", "openfga_api_token", mode="before")
+    @field_validator("groq_api_key")
+    @classmethod
+    def _key_is_set(cls, value: SecretStr) -> SecretStr:
+        # A blank key is sent as an empty Bearer header, and every model
+        # call then fails as a connection error mid-evaluation
+        if not value.get_secret_value().strip():
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("migration_database_url", "openfga_api_token",
+                     "agent_fallback_model", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         # .env.example ships these blank
@@ -133,7 +147,8 @@ def _describe(error: ValidationError) -> str:
     lines = []
     for item in error.errors():
         name = ".".join(str(p) for p in item["loc"]).upper()
-        problem = "is required but not set" if item["type"] == "missing" else item["msg"]
+        problem = ("is required but not set" if item["type"] == "missing"
+                   else item["msg"].removeprefix("Value error, "))
         lines.append(f"  - {name} {problem}")
     return (
         "VendorIQ configuration is invalid:\n" + "\n".join(lines) +

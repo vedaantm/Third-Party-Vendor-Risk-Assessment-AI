@@ -3,34 +3,37 @@ import math
 import re
 from abc import ABC, abstractmethod
 from langchain_core.messages import SystemMessage, HumanMessage
-from app.agents.structured_output import run_scoring_call
-from app.llm.config import get_llm, PRIMARY_MODEL
+from app.agents.structured_output import finish_reason, run_scoring_call, with_more_room
+from app.llm.config import current_model, get_llm
 from app.log import get_logger
 from app.orchestrator.state import VendorRiskState
 
 log = get_logger(__name__)
 
+# Output tokens per call, hidden reasoning included (ADR 0019)
+REASONING_MAX_TOKENS = 2500
+SCORING_MAX_TOKENS   = 2000
+
 
 class BaseAgent(ABC):
 
-    def __init__(self, model_id: str = PRIMARY_MODEL):
-        # Two separate LLM instances with different token budgets.
+    def __init__(self, model_id: str | None = None):
+        # Two LLM instances with separate token budgets, so a long analysis
+        # can never take the room the scoring JSON needs.
         #
-        # WHY TWO INSTANCES?
-        # Step 1 (reasoning) needs 1,200 tokens for a thorough
-        # 6-8 sentence chain-of-thought analysis with source citations.
-        #
-        # Step 2 (scoring) only needs ~600 tokens for the JSON output,
-        # but it MUST be complete — a truncated JSON silently returns
-        # score: 0.0 via the fallback, corrupting the entire evaluation.
-        #
-        # Using separate budgets means reasoning can be verbose without
-        # ever stealing tokens from the JSON output step.
+        # gpt-oss models reason before they answer, and that hidden
+        # reasoning counts toward max_tokens (ADR 0019). The old budgets
+        # (1,200 and 1,500) left some calls no room for the answer at all.
+        # Step 1 keeps its default reasoning effort — the analysis is the
+        # thinking — and gets room for it. Step 2 only turns that analysis
+        # into the AgentOutput JSON, so it reasons at low effort.
+        self.model_id = model_id or current_model()
         self.reasoning_llm = get_llm(
-            model_id=model_id, temperature=0.0, max_tokens=1200
+            model_id=self.model_id, temperature=0.0, max_tokens=REASONING_MAX_TOKENS
         )
         self.scoring_llm = get_llm(
-            model_id=model_id, temperature=0.0, max_tokens=1500
+            model_id=self.model_id, temperature=0.0, max_tokens=SCORING_MAX_TOKENS,
+            reasoning_effort="low",
         )
         # Keep self.llm pointing to scoring for backward compatibility
         # with any subclass that calls self.llm directly
@@ -78,6 +81,7 @@ class BaseAgent(ABC):
         result = await run_scoring_call(self.llm, messages,
                                         parse=self._parse_json_response, agent=agent)
         result["reasoning"] = reasoning
+        result["model"] = self.model_id
         return result
 
     async def _get_reasoning(self, vendor_name: str, domain_data: dict) -> str:
@@ -126,8 +130,15 @@ class BaseAgent(ABC):
     End with a one-line verdict for the CPO.
     """
         messages = [HumanMessage(content=reasoning_prompt)]
-        # Use reasoning_llm (1,200 tokens) — reasoning is verbose
         response = await self.reasoning_llm.ainvoke(messages)
+        if not _text(response):
+            # Hidden reasoning used the whole budget: retry once with more
+            # room, rather than score on an empty analysis.
+            log.warning("agent.reasoning_empty", agent=type(self).__name__,
+                        finish_reason=finish_reason(response))
+            response = await with_more_room(self.reasoning_llm).ainvoke(messages)
+        if not _text(response):
+            raise AgentOutputError("the analysis step returned no text")
         return response.content
     
     def _build_user_prompt(
@@ -178,6 +189,12 @@ class BaseAgent(ABC):
     def _parse_json_response(self, raw: str) -> dict:
         log.debug("agent.raw_output", agent=type(self).__name__, raw=raw)
         return parse_agent_output(raw)
+
+
+def _text(message) -> str:
+    """A model reply's text, stripped; "" when it has none."""
+    content = message.content
+    return content.strip() if isinstance(content, str) else ""
 
 
 class AgentOutputError(Exception):

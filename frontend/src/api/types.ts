@@ -93,6 +93,10 @@ export interface EvaluationResult {
    * results stored before routes.py started returning it.
    */
   truncated_agents?: string[];
+  /** Agents run on the fallback model (forces REVIEW); absent on older results. */
+  fallback_agents?: string[];
+  /** Why an unavailable agent has no result; absent on older results. */
+  agent_errors?: Record<string, string>;
   agent_scores: Record<AgentKey, number | null>;
   red_flags: string[];
   final_explanation: string | null;

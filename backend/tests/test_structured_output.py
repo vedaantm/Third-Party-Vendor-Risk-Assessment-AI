@@ -56,7 +56,7 @@ def test_schema_requires_every_field_and_bounds_the_numbers():
 @pytest.mark.parametrize("name, run_agent, system_prompt", AGENT_CASES, ids=AGENT_IDS)
 def test_agents_request_the_agent_output_schema(fake_llm, name, run_agent, system_prompt):
     result = asyncio.run(run_agent(make_state()))
-    assert fake_llm.structured_requests == [(AgentOutput, "json_schema", True)]
+    assert fake_llm.structured_requests == [(AgentOutput, "json_schema", True, True)]
     assert result["score"] == 78.0 and result["reasoning"]
 
 
@@ -99,12 +99,72 @@ def test_fenced_json_that_misses_the_schema_parser_is_recovered_by_the_text_pars
     assert result["score"] == 78.0
 
 
-def test_truncated_output_rejected_by_groq_is_salvaged():
-    partial = '{"score": 64, "confidence": 0.8, "explanation": "Thin margins and rising debt", "evid'
-    llm = FakeLLM(scoring_error=groq_400("json_validate_failed", partial))
+def test_the_schema_is_requested_in_strict_mode():
+    llm = FakeLLM()
+    score(llm)
+    assert llm.structured_requests == [(AgentOutput, "json_schema", True, True)]
+    assert llm.copies == []          # a complete answer is not retried
+
+
+# ── Output cut off by max_tokens (ADR 0019) ──────────────────────────────────
+
+CUT = '{"score": 64, "confidence": 0.8, "explanation": "Thin margins and rising debt", "evid'
+
+
+@pytest.mark.parametrize("first", [
+    {"scoring_error": [groq_400("json_validate_failed", ""), None]},       # Groq rejects it
+    {"scoring_reply": ["", VALID_JSON], "finish_reason": ["length", "stop"]},  # arrives cut
+    {"scoring_reply": [CUT, VALID_JSON], "finish_reason": ["length", "stop"]},
+])
+def test_cut_off_output_is_retried_once_with_more_room(first):
+    llm = FakeLLM(max_tokens=2000, **first)
+    result = score(llm)
+    assert result["score"] == 78.0 and "truncated" not in result
+    assert llm.copies == [{"max_tokens": 4000, "reasoning_effort": "low"}]
+    assert len(llm.scoring_messages_all) == 2
+
+
+def test_cut_off_twice_is_salvaged_and_flagged():
+    llm = FakeLLM(scoring_error=groq_400("json_validate_failed", CUT))
     result = score(llm)
     assert (result["score"], result["confidence"], result["truncated"]) == (64.0, 0.8, True)
     assert result["red_flags"] == ["Agent output was truncated — red flags may be incomplete"]
+    assert len(llm.copies) == 1      # one retry, no more
+
+
+def test_arriving_cut_off_twice_goes_to_the_text_parser():
+    llm = FakeLLM(scoring_reply=CUT, finish_reason="length")
+    result = score(llm)
+    assert result["truncated"] is True and len(llm.copies) == 1
+
+
+@pytest.mark.parametrize("reply", ["", '{"score": 64'])
+def test_cut_off_twice_without_score_and_confidence_raises(reply):
+    """Never a made-up 0: the agent fails and its weight is redistributed."""
+    with pytest.raises(AgentOutputError):
+        score(FakeLLM(scoring_reply=reply, finish_reason="length"))
+
+
+def test_a_complete_answer_that_misses_the_schema_is_not_retried():
+    llm = FakeLLM(scoring_reply='{"score": 850}', finish_reason="stop")
+    with pytest.raises(AgentOutputError):
+        score(llm)
+    assert llm.copies == []
+
+
+def test_with_more_room_doubles_the_budget_and_lowers_effort():
+    llm = FakeLLM(max_tokens=1500)
+    assert structured_output.with_more_room(llm) is llm
+    assert llm.copies == [{"max_tokens": 3000, "reasoning_effort": "low"}]
+
+
+def test_with_more_room_on_a_real_model():
+    from app.llm.config import get_llm
+    llm = get_llm(max_tokens=1200, reasoning_effort="medium")
+    roomier = structured_output.with_more_room(llm)
+    assert (roomier.max_tokens, roomier.reasoning_effort) == (2400, "low")
+    assert (llm.max_tokens, llm.reasoning_effort) == (1200, "medium")   # original untouched
+    assert roomier.model_name == llm.model_name and roomier.callbacks == llm.callbacks
 
 
 @pytest.mark.parametrize("failed_generation", ["", None, '{"score": 64'])

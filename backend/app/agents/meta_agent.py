@@ -253,6 +253,9 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
     # as red flags — may be lost, so the evaluation can't be trusted to
     # auto-approve or auto-reject.
     truncated_agents = sorted(k for k in available if outputs[k].get("truncated"))
+    # Run on the smaller fallback model after the primary's daily limit ran
+    # out (ADR 0019): a usable score, but not one to decide on unreviewed.
+    fallback_agents = sorted(k for k in available if (outputs[k] or {}).get("fallback"))
 
     # ── Recommendation logic ──────────────────────────────
     # Order matters: hard rejects first, then anything that blocks an
@@ -300,6 +303,13 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
             f"Output from {', '.join(truncated_agents)} was truncated — its "
             f"score was recovered, but red flags and evidence after the "
             f"cut-off may be missing. Route to a human reviewer."
+        )
+    elif fallback_agents:
+        recommendation = "REVIEW"
+        decision_reason = (
+            f"The main AI model's usage limit was reached, so "
+            f"{', '.join(fallback_agents)} ran on a smaller fallback model. "
+            f"Its scores are usable but less reliable — route to a human reviewer."
         )
     elif composite < REJECT_BELOW_COMPOSITE and avg_conf >= REJECT_MIN_CONFIDENCE:
         recommendation = "REJECT"
@@ -364,12 +374,13 @@ SCORES:
   OFAC Screening  : {ofac_status}
   Agents Missing  : {', '.join(unavailable_agents) if unavailable_agents else 'none'}
   Agents Truncated: {', '.join(truncated_agents) if truncated_agents else 'none'}
+  Fallback Model  : {', '.join(fallback_agents) if fallback_agents else 'none'}
 
 RED FLAGS ({len(all_red_flags)} total):
 {chr(10).join(f'  ⚠ {f}' for f in all_red_flags) if all_red_flags else '  None detected'}
 
 WHAT YOU SHOULD DO:
-{_get_action_items(recommendation, composite, avg_conf, all_red_flags, ofac_status, unavailable_agents, truncated_agents)}
+{_get_action_items(recommendation, composite, avg_conf, all_red_flags, ofac_status, unavailable_agents, truncated_agents, fallback_agents)}
 """
 
     return {
@@ -383,6 +394,7 @@ WHAT YOU SHOULD DO:
         "ofac_status":         ofac_status,
         "unavailable_agents":  unavailable_agents,
         "truncated_agents":    truncated_agents,
+        "fallback_agents":     fallback_agents,
         "all_red_flags":       all_red_flags,
         "final_explanation":   explanation.strip(),
         "pipeline_status":     "complete"
@@ -397,6 +409,7 @@ def _get_action_items(
     ofac_status: str = "clear",
     unavailable_agents: list | None = None,
     truncated_agents: list | None = None,
+    fallback_agents: list | None = None,
 ) -> str:
     actions = []
 
@@ -453,6 +466,13 @@ def _get_action_items(
         actions.append(
             f"{action_num}. Re-run or manually check the truncated analysis "
             f"({', '.join(truncated_agents)}) — red flags may be missing."
+        )
+        action_num += 1
+
+    if fallback_agents:
+        actions.append(
+            f"{action_num}. Re-run once the main model's daily limit resets, or "
+            f"check the fallback-model analysis ({', '.join(fallback_agents)}) by hand."
         )
         action_num += 1
 
