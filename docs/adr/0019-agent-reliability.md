@@ -80,7 +80,8 @@ built on an empty analysis.
 - **Daily limits:** a TPD or RPD message, or a wait over 60 s. The agent
   is not retried on the same model. It runs once more on
   `AGENT_FALLBACK_MODEL` (default `openai/gpt-oss-20b`, which has its own
-  limits). The result is marked `fallback: true` and records its
+  limits). ADR 0021 makes this a chain, `AGENT_FALLBACK_MODELS`, that
+  skips models known to be out of requests. The result is marked `fallback: true` and records its
   `model`.
 - **The meta-agent never decides a fallback evaluation automatically.**
   Any fallback agent forces REVIEW, just like truncation. Only an OFAC

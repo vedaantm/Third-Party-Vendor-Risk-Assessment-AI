@@ -71,8 +71,12 @@ def with_more_room(llm):
     The same model with twice the token budget and low reasoning effort,
     for a call whose output was cut off.
     """
-    budget = (getattr(llm, "max_tokens", None) or 1000) * 2
-    return llm.model_copy(update={"max_tokens": budget, "reasoning_effort": "low"})
+    from app.llm.config import effort_for, output_budget
+
+    model = getattr(llm, "model_name", "") or ""
+    budget = output_budget(model, (getattr(llm, "max_tokens", None) or 1000) * 2)
+    return llm.model_copy(update={"max_tokens": budget,
+                                  "reasoning_effort": effort_for(model, "low") or "low"})
 
 
 async def run_scoring_call(llm, messages: list, parse: Callable[[str], dict],

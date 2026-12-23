@@ -329,3 +329,91 @@ def test_document_extraction_tokens_count_against_its_org(redis, monkeypatch):
         return await limits.llm_tokens_used(ORG)
 
     assert run(go()) == 77
+
+
+# ── Model capacity, checked before an evaluation starts (ADR 0021) ──
+
+
+def capacity_left(**left):
+    """Requests left per model, as if Groq had just reported them."""
+    import time
+
+    from app.llm import capacity
+
+    names = {
+        "big": "openai/gpt-oss-120b",
+        "small": "openai/gpt-oss-20b",
+        "qwen": "qwen/qwen3.8-27b",
+    }
+    for short, remaining in left.items():
+        capacity._local[names[short]] = capacity.Observation(
+            100, remaining, time.time()
+        )
+
+
+def jobs(db):
+    from sqlalchemy import select
+
+    from app.db.models import Job
+
+    async def go():
+        async with db.inspect() as s:
+            return (await s.execute(select(Job.job_id))).scalars().all()
+
+    return run(go())
+
+
+def test_without_the_capacity_to_finish_it_is_503_and_nothing_starts(
+    db, client, redis, per_hour, queued
+):
+    capacity_left(big=3, small=4, qwen=50)  # agents need 10 on 120b then 20b
+    per_hour(1)
+    refused = evaluate(client)
+    assert refused.status_code == 503
+    assert 1 <= int(refused.headers["retry-after"]) <= 86400
+    detail = refused.json()["detail"]
+    assert (
+        "capacity" in detail
+        and "analysis agents" in detail
+        and "try again in about" in detail
+    )
+    assert queued == [] and jobs(db) == []
+    # The refusal did not use the org's one evaluation this hour
+    capacity_left(big=100)
+    assert evaluate(client).status_code == 202
+
+
+def test_an_evaluation_spills_onto_the_fallback_model_when_it_must(
+    db, client, redis, queued
+):
+    capacity_left(big=6, small=100, qwen=100)
+    assert evaluate(client).status_code == 202
+    [call] = queued
+    assert call["hold"].hold_id == call["evaluation_id"]
+    # Three agents on 120b; two on 20b, which also takes the judge's two
+    assert call["hold"].requests == {"openai/gpt-oss-120b": 6, "openai/gpt-oss-20b": 6}
+
+
+def test_held_requests_are_not_promised_to_the_next_evaluation(
+    db, client, redis, queued
+):
+    capacity_left(big=15, small=0, qwen=100)
+    assert evaluate(client).status_code == 202
+    assert evaluate(client).status_code == 503  # 5 left once the first's 10 are held
+
+
+def test_refused_by_the_orgs_own_limit_gives_the_held_requests_back(
+    db, client, redis, per_hour, queued
+):
+    from app.llm import capacity
+
+    capacity_left(big=100, small=100, qwen=100)
+    per_hour(1)
+    assert evaluate(client).status_code == 202
+    assert evaluate(client).status_code == 429
+    assert run(capacity.reserved("openai/gpt-oss-120b")) == 10  # only the queued one's
+
+
+def test_an_unknown_account_starts_evaluations(db, client, redis, queued):
+    """Nothing observed yet (a fresh process, Redis empty): allowed; the first call records."""
+    assert evaluate(client).status_code == 202

@@ -3,7 +3,9 @@
 """
 Deciding which certification mentions are real claims (ADR 0020).
 
-gpt-oss-20b reads the passages the pattern scan found and, for each
+gpt-oss-20b (or, once its daily limit is reached, the next model in
+CERT_JUDGE_FALLBACK_MODELS; ADR 0021) reads the passages the pattern scan
+found and, for each
 mention, says whether the vendor itself currently holds the certification
 — with a quote. The answer comes back as a strict JSON schema, and code
 then accepts a finding only if:
@@ -28,7 +30,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.agents.retry import is_daily_limit, is_rate_limit, rate_limit_wait
 from app.agents.structured_output import _failed_generation, with_more_room
-from app.llm.config import ReasoningEffort, get_llm
+from app.llm import capacity
+from app.llm.config import ReasoningEffort, get_llm, profile
 from app.log import get_logger
 from app.prompts import load_prompt
 from app.services.certs.patterns import (
@@ -40,12 +43,16 @@ from app.services.certs.patterns import (
     normalize,
     regulations_named,
 )
+from app.settings import settings
 
 log = get_logger(__name__)
 
 JUDGE_MODEL = "openai/gpt-oss-20b"
 PROMPT = load_prompt("cert_judge", 1)
 MAX_PASSAGES = 16  # per call: about 5K input tokens at most
+# A model capped at about 1,000 output tokens (qwen3.8-27b on Groq's free
+# tier) cannot fit findings for 16 passages; 8 fit with room (ADR 0021).
+SMALL_OUTPUT_MAX_PASSAGES = 8
 PASSAGES_PER_CERT = 3  # the clearest few mentions of each are enough
 MIN_QUOTE_CHARS = 12
 # Medium effort, not low: at low effort the model paraphrased its quotes
@@ -75,17 +82,24 @@ class Judgement(BaseModel):
     findings: list[Finding]
 
 
-def select_passages(passages: list[Passage]) -> list[Passage]:
-    """At most PASSAGES_PER_CERT per certification and MAX_PASSAGES overall, in page order."""
-    chosen, per_cert = [], dict.fromkeys(CERTS, 0)
-    for passage in passages:
-        if any(per_cert[c] < PASSAGES_PER_CERT for c in passage.certs):
-            chosen.append(passage)
-            for c in passage.certs:
-                per_cert[c] += 1
-        if len(chosen) == MAX_PASSAGES:
-            break
-    return chosen
+def select_passages(
+    passages: list[Passage], limit: int = MAX_PASSAGES
+) -> list[Passage]:
+    """
+    At most PASSAGES_PER_CERT per certification and `limit` overall, in page
+    order. When there are more than `limit`, breadth comes first: every
+    certification's first mention before any certification's second, so a
+    small limit never drops a certification for a repeat of another.
+    """
+    ranked, seen = [], dict.fromkeys(CERTS, 0)
+    for index, passage in enumerate(passages):
+        rank = min(seen[c] for c in passage.certs)
+        for c in passage.certs:
+            seen[c] += 1
+        if rank < PASSAGES_PER_CERT:
+            ranked.append((rank, index, passage))
+    kept = sorted(ranked, key=lambda r: (r[0], r[1]))[:limit]
+    return [passage for _, _, passage in sorted(kept, key=lambda r: r[1])]
 
 
 def _prompt(vendor: str, passages: list[Passage]) -> str:
@@ -123,11 +137,52 @@ def verify(finding: Finding, passages: list[Passage]) -> tuple[str, str] | None:
     return cert, quote
 
 
-async def _ask(vendor: str, passages: list[Passage]) -> Judgement:
+def judge_chain() -> tuple[str, ...]:
+    return tuple(dict.fromkeys((JUDGE_MODEL, *settings.cert_judge_fallback_chain)))
+
+
+def passage_limit(model: str) -> int:
+    """A model with a small output cap gets fewer passages, so its findings fit."""
+    cap = profile(model).max_output_tokens
+    return (
+        SMALL_OUTPUT_MAX_PASSAGES
+        if cap is not None and cap < OUTPUT_BUDGET
+        else MAX_PASSAGES
+    )
+
+
+class JudgeUnavailable(RuntimeError):
+    """Every model in the judge's chain is out of requests."""
+
+
+async def _ask(vendor: str, passages: list[Passage]) -> tuple[Judgement, list[Passage]]:
+    """
+    The judgement and the passages it numbers, chosen from all `passages`
+    to fit the model that answered. A model whose daily limit is
+    reached (or known to be) hands over to the next in the chain (ADR 0021).
+    """
+    last: Exception | None = None
+    for model in judge_chain():
+        left = await capacity.available(model)
+        if left is not None and left < 1:
+            log.info("cert_judge.model_skipped", model=model, left=round(left, 1))
+            continue
+        sent = select_passages(passages, passage_limit(model))
+        try:
+            return await _ask_model(model, vendor, sent), sent
+        except Exception as e:
+            if not (is_rate_limit(e) and is_daily_limit(e, rate_limit_wait(e))):
+                raise
+            log.warning("cert_judge.daily_limit", model=model)
+            last = e
+    raise JudgeUnavailable(
+        "every certification judge model is out of requests"
+    ) from last
+
+
+async def _ask_model(model: str, vendor: str, passages: list[Passage]) -> Judgement:
     llm = get_llm(
-        model_id=JUDGE_MODEL,
-        max_tokens=OUTPUT_BUDGET,
-        reasoning_effort=REASONING_EFFORT,
+        model_id=model, max_tokens=OUTPUT_BUDGET, reasoning_effort=REASONING_EFFORT
     )
     messages = [
         SystemMessage(content=PROMPT.text),
@@ -153,7 +208,7 @@ async def _ask(vendor: str, passages: list[Passage]) -> Judgement:
             if _failed_generation(e) is not None and not retried_unreadable:
                 # Rejected and unreadable: usually empty, the budget spent on
                 # hidden reasoning. Once more with twice the room (ADR 0019).
-                log.warning("cert_judge.unreadable_answer_retried")
+                log.warning("cert_judge.unreadable_answer_retried", model=model)
                 retried_unreadable = True
                 llm = with_more_room(llm)
                 continue
@@ -165,7 +220,9 @@ async def _ask(vendor: str, passages: list[Passage]) -> Judgement:
             ):
                 raise
             waits += 1
-            log.warning("cert_judge.rate_limited", wait_s=round(wait + 1, 1))
+            log.warning(
+                "cert_judge.rate_limited", model=model, wait_s=round(wait + 1, 1)
+            )
             await asyncio.sleep(wait + 1)
 
 
@@ -222,12 +279,14 @@ async def judge_pages(vendor: str, pages: list[Page]) -> dict:
         )
         return result
 
-    chosen = select_passages(passages)
     log.info(
-        "cert_judge.started", vendor=vendor, passages=len(chosen), found=len(passages)
+        "cert_judge.started",
+        vendor=vendor,
+        passages=len(select_passages(passages)),
+        found=len(passages),
     )
     try:
-        judgement = await _ask(vendor, chosen)
+        judgement, chosen = await _ask(vendor, passages)
     except Exception as e:  # noqa: BLE001 - any model failure: report unchecked, claim nothing
         log.warning(
             "cert_judge.failed", vendor=vendor, error=f"{type(e).__name__}: {e}"[:300]

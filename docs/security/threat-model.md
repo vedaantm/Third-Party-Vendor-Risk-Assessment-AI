@@ -13,6 +13,7 @@ is closed.
 | T-4 | Limits | Rate limits and the AI budget let requests through while Redis is down | Low | Accepted, 2026-12-16 |
 | T-5 | Outbound fetching | Certification discovery fetches URLs chosen by outsiders (SSRF) | Medium → Low | Mitigated, 2026-12-22 (public addresses only, every hop; DNS rebinding accepted) |
 | T-6 | Outbound fetching | A vendor's own page can steer the certification judge | Low | Accepted, 2026-12-22 |
+| T-7 | Limits | One organisation can use up the shared daily model capacity for every organisation | Medium | Open, 2026-12-23 |
 
 ## Tenant isolation
 
@@ -198,6 +199,24 @@ still fail closed.
 
 **Accepted (2026-12-16),** because refusing every evaluation while Redis
 restarts is the worse failure. Alert on `limits.unavailable`.
+
+### T-7: one organisation using up the shared model capacity
+
+**What happens.** The Groq account allows about 10 evaluations a day on
+the primary model (ADR 0021), shared by every organisation. The
+per-organisation limit is 20 evaluations an hour (ADR 0017), so one
+organisation can use all of it.
+
+**Who could exploit it.** Any user allowed to run evaluations, in any
+organisation, deliberately or by running a batch. Other organisations are
+then refused with 503 and a retry time; their data is not exposed.
+
+**Severity: medium.** Availability for other tenants, not data.
+
+**Open (2026-12-23).** The fix is a per-organisation share of the daily
+capacity in the ADR 0021 planner, sized from the measured account limit.
+Until then, set `EVALUATIONS_PER_HOUR` low on a shared deployment, and
+alert on `capacity.short`.
 
 ## Outbound fetching
 

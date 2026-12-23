@@ -12,12 +12,13 @@ from app.settings import Settings, SettingsError, get_settings, settings
 
 FIELDS = set(Settings.model_fields)
 ENV_NAMES = {f.upper() for f in FIELDS}
+LEGACY_ENV_NAMES = {"AGENT_FALLBACK_MODEL"}  # still read; TEST_ENV's new names outrank it
 
 
 @pytest.fixture
 def clean_env(monkeypatch):
     """No Settings variables in the environment."""
-    for name in ENV_NAMES:
+    for name in ENV_NAMES | LEGACY_ENV_NAMES:
         monkeypatch.delenv(name, raising=False)
 
 
@@ -204,19 +205,53 @@ def test_build_engine_leaves_non_postgres_urls_alone(engine_calls):
     assert "connect_args" not in calls[0][1]
 
 
-# ── AGENT_FALLBACK_MODEL (ADR 0019) ───────────────────────
+# ── Fallback chains (ADR 0019, 0021) ──────────────────────
 
 @pytest.mark.parametrize("value, expected", [
-    (None, "openai/gpt-oss-20b"),   # unset: the default
-    ("", None),                     # blank: no fallback
-    ("  ", None),
-    ("llama-3.1-8b-instant", "llama-3.1-8b-instant"),
+    (None, ("openai/gpt-oss-20b",)),   # unset: the default
+    ("", ()),                          # blank: no fallback
+    ("  ", ()),
+    ("openai/gpt-oss-20b, qwen/qwen3.8-27b", ("openai/gpt-oss-20b", "qwen/qwen3.8-27b")),
+    ("a,,b, a ,", ("a", "b")),         # order kept; blanks and repeats dropped
 ])
-def test_agent_fallback_model(clean_env, tmp_path, value, expected):
+def test_agent_fallback_chain(clean_env, tmp_path, value, expected):
     values = {"GROQ_API_KEY": "g", "DATABASE_URL": "d"}
     if value is not None:
-        values["AGENT_FALLBACK_MODEL"] = value
-    assert Settings(_env_file=make_env_file(tmp_path, **values)).agent_fallback_model == expected
+        values["AGENT_FALLBACK_MODELS"] = value
+    assert Settings(_env_file=make_env_file(tmp_path, **values)).agent_fallback_chain == expected
+
+
+@pytest.mark.parametrize("values, expected", [
+    ({"AGENT_FALLBACK_MODEL": ""}, ()),                   # turned off before ADR 0021: stays off
+    ({"AGENT_FALLBACK_MODEL": "x"}, ("x",)),
+    ({"AGENT_FALLBACK_MODEL": "x", "AGENT_FALLBACK_MODELS": "y"}, ("y",)),  # new name wins
+])
+def test_legacy_agent_fallback_model_is_still_read(clean_env, tmp_path, values, expected):
+    env = make_env_file(tmp_path, GROQ_API_KEY="g", DATABASE_URL="d", **values)
+    assert Settings(_env_file=env).agent_fallback_chain == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    (None, ("qwen/qwen3.8-27b",)),     # unset: the default
+    ("", ()),
+    ("qwen/qwen3.8-27b, openai/gpt-oss-120b", ("qwen/qwen3.8-27b", "openai/gpt-oss-120b")),
+])
+def test_cert_judge_fallback_chain(clean_env, tmp_path, value, expected):
+    values = {"GROQ_API_KEY": "g", "DATABASE_URL": "d"}
+    if value is not None:
+        values["CERT_JUDGE_FALLBACK_MODELS"] = value
+    assert Settings(_env_file=make_env_file(tmp_path, **values)).cert_judge_fallback_chain == expected
+
+
+def test_every_shipped_chain_model_has_a_profile(clean_env):
+    """A chain model without a profile could be sent values it rejects (ADR 0021)."""
+    from app.llm.config import MODEL_PROFILES, PRIMARY_MODEL
+    from app.services.certs.judge import JUDGE_MODEL
+
+    shipped = Settings(_env_file=None, groq_api_key="g", database_url="d")
+    chain = {PRIMARY_MODEL, JUDGE_MODEL, *shipped.agent_fallback_chain,
+             *shipped.cert_judge_fallback_chain}
+    assert chain <= set(MODEL_PROFILES)
 
 
 @pytest.mark.parametrize("value, expected", [

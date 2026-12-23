@@ -196,7 +196,7 @@ def test_fallback_model_waits_out_its_own_per_minute_limit(sleeps):
 
 
 def test_no_fallback_model_fails_with_a_clear_message(sleeps, monkeypatch):
-    monkeypatch.setattr(settings, "agent_fallback_model", None)
+    monkeypatch.setattr(settings, "agent_fallback_models", "")
     with pytest.raises(ModelQuotaExhausted) as raised:
         run(limited_on("openai/gpt-oss-120b"))
     assert str(raised.value) == (
@@ -226,6 +226,6 @@ def test_fallback_limited_too_fails_with_a_clear_message(sleeps):
     ],
 )
 def test_reset_time_wording(sleeps, monkeypatch, wait, when):
-    monkeypatch.setattr(settings, "agent_fallback_model", None)
+    monkeypatch.setattr(settings, "agent_fallback_models", "")
     with pytest.raises(ModelQuotaExhausted, match=f"resets {when}.$"):
         run(flaky(groq_429("per day", retry_after=str(wait))))

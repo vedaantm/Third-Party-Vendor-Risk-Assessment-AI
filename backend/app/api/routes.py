@@ -48,7 +48,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authz import require
-from app.auth import CurrentPrincipal, OrgId
+from app.auth import CurrentPrincipal, OrgId, Principal
 from app.db import tenant
 from app.db.database import get_db, AsyncSessionLocal
 from app.db.repositories import (
@@ -72,7 +72,8 @@ from app.llm.errors               import describe_failure
 from app.services.scraper         import scrape_vendor_financials, scrape_vendor_compliance
 from app.services.rag_service     import store_evaluation, retrieve_context
 from app.services.compliance_discovery import discover_certifications
-from app.services import limits
+from app.services import evaluation_capacity, limits
+from app.llm import capacity
 
 # Redis cache layer — gracefully falls back to Supabase if Redis is down
 from app.services.cache import (
@@ -302,18 +303,25 @@ async def _run_evaluation_pipeline(
     evaluation_id: str,
     org_id:        str,
     run_by:        str | None = None,
+    hold:          capacity.Hold | None = None,
 ) -> None:
     """
     Runs the pipeline for org_id: bound to every log line, and the tenant
     context every repository reads (ADR 0011). A background task outlives
-    its request, so the org is passed in, not inherited.
+    its request, so the org is passed in, not inherited. hold is the model
+    capacity POST /evaluate secured; it is spent as requests are made and
+    released at the end, however the run ends (ADR 0021).
     """
+    hold = hold or capacity.Hold(evaluation_id, {})
     with (
         structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name, org_id=org_id),
         tenant.tenant_scope(org_id),
     ):
         log.info("job.started")
-        async with limits.metering(org_id):  # model tokens count against the org (ADR 0017)
+        async with (
+            capacity.holding(hold),
+            limits.metering(org_id),  # model tokens count against the org (ADR 0017)
+        ):
             await _run_pipeline_steps(job_id, vendor_name, client_profile,
                                       weights, evaluation_id, org_id, run_by)
 
@@ -648,6 +656,42 @@ async def evaluate_vendor(
         The work is not done when this endpoint responds — hence 202.
         This is the correct semantics, not pedantry.
     """
+    # Random UUIDs: public ids must not be guessable (the org filter is the
+    # guard, this is defence in depth)
+    job_id        = str(uuid.uuid4())
+    evaluation_id = str(uuid.uuid4())
+
+    # Can the model provider finish it? Secured before the per-org limits,
+    # so a refusal here costs the org nothing (ADR 0021)
+    plan = await evaluation_capacity.secure(evaluation_id)
+    if not plan.ok:
+        raise HTTPException(
+            status_code=503,
+            detail=evaluation_capacity.refusal(plan),
+            headers={"Retry-After": str(plan.retry_after)},
+        )
+    try:
+        return await _accept_evaluation(
+            request, background_tasks, org_id, principal, db,
+            job_id, evaluation_id, plan.hold,
+        )
+    except BaseException:
+        # Not queued (over the org's limits, or the job could not be
+        # saved): the requests held for it go back at once
+        await capacity.release(plan.hold)
+        raise
+
+
+async def _accept_evaluation(
+    request:          EvaluateRequest,
+    background_tasks: BackgroundTasks,
+    org_id:           str,
+    principal:        Principal,
+    db:               AsyncSession,
+    job_id:           str,
+    evaluation_id:    str,
+    hold:             capacity.Hold,
+):
     vendor_name    = request.vendor_name
     client_profile = request.client_profile.model_dump()
     weights        = request.weights
@@ -661,11 +705,6 @@ async def evaluate_vendor(
             detail=verdict.detail,
             headers={"Retry-After": str(verdict.retry_after)},
         )
-
-    # Random UUIDs: public ids must not be guessable (the org filter is the
-    # guard, this is defence in depth)
-    job_id        = str(uuid.uuid4())
-    evaluation_id = str(uuid.uuid4())
 
     # Create the job record immediately
     # This persists in PostgreSQL before the background task starts.
@@ -700,6 +739,7 @@ async def evaluate_vendor(
         evaluation_id = evaluation_id,
         org_id        = org_id,
         run_by        = principal.user_id,
+        hold          = hold,
     )
 
     # Return 202 — the job ID is how the client tracks progress
