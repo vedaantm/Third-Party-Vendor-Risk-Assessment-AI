@@ -1,0 +1,165 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor_name": "Vanta"
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {}
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "Vanta"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 16 Dec 2026 06:45:18 GMT",
+            "snippet": "Vanta lays off 16% of staff, CEO says company got more sluggish as it grew  TechCrunch",
+            "source": "TechCrunch",
+            "title": "Vanta lays off 16% of staff, CEO says company got more sluggish as it grew - TechCrunch"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 15:37:01 GMT",
+            "snippet": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes  Paulick Report",
+            "source": "Paulick Report",
+            "title": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes - Paulick Report"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 15:47:08 GMT",
+            "snippet": "Vanta hits $400M ARR, adding $100M in seven months  Dealroom",
+            "source": "Dealroom",
+            "title": "Vanta hits $400M ARR, adding $100M in seven months - Dealroom"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 14:39:08 GMT",
+            "snippet": "Your security team is probably working this holiday weekend. Here's what's on their list  Fresno Bee",
+            "source": "Fresno Bee",
+            "title": "Your security team is probably working this holiday weekend. Here's what's on their list - Fresno Bee"
+          },
+          {
+            "date": "Fri, 18 Dec 2026 11:00:12 GMT",
+            "snippet": "Barclays to review RTO after staff backlash; Vanta CEO says company doing ‘extremely well’ amid layoffs  Ragan Communications",
+            "source": "Ragan Communications",
+            "title": "Barclays to review RTO after staff backlash; Vanta CEO says company doing ‘extremely well’ amid layoffs - Ragan Communications"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor_name": "Vanta"
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "SOC2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC2"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "SOC2 — \"Walking the walk: SOC 2 Type II Lessons learned from Vanta's SOC 2 journey and how we leveraged Vanta to get compliant\" [source: https://www.vanta.com/all-categories/soc-2]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA"
+        ],
+        "sources_checked": [
+          "https://www.vanta.com/products/soc-2",
+          "https://www.vanta.com/",
+          "https://www.vanta.com/products/iso-27001",
+          "https://www.vanta.com/downloads/emea-oct-how-to-streamline-iso-27001-and-soc-2-compliance-with-automation",
+          "https://www.vanta.com/all-categories/soc-2",
+          "https://www.vanta.com/products/trust-center"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-011",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "bdcb558",
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-23T05:31:58+00:00",
+  "schema": 1,
+  "vendor_name": "Vanta"
+}

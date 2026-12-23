@@ -1,0 +1,211 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "CrowdStrike Holdings, Inc.",
+        "current_ratio": 1.59,
+        "debt_equity_ratio": 0.1383,
+        "ebitda": 191855008,
+        "gross_margin": 75.39,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 3.53,
+        "net_margin": 1.68,
+        "quick_ratio": 1.376,
+        "revenue_growth": 28.3,
+        "years_in_operation": 15
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 08:31:00 GMT",
+            "snippet": "The Zacks Analyst Blog Highlights Okta, CrowdStrike, SentinelOne and Zscaler  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "The Zacks Analyst Blog Highlights Okta, CrowdStrike, SentinelOne and Zscaler - Yahoo Finance"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 08:29:00 GMT",
+            "snippet": "“While they’re trying to figure out which end is up”: Arora sees an opening in CrowdStrike-Zscaler deal  CTech",
+            "source": "CTech",
+            "title": "“While they’re trying to figure out which end is up”: Arora sees an opening in CrowdStrike-Zscaler deal - CTech"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 21:39:12 GMT",
+            "snippet": "CrowdStrike: OpenAI's Weekend Security Incident Creates Opportunity Now - Buy (CRWD)  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "CrowdStrike: OpenAI's Weekend Security Incident Creates Opportunity Now - Buy (CRWD) - Seeking Alpha"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 14:29:00 GMT",
+            "snippet": "Cramer's Mad Dash: CrowdStrike  CNBC",
+            "source": "CNBC",
+            "title": "Cramer's Mad Dash: CrowdStrike - CNBC"
+          },
+          {
+            "date": "Sun, 20 Dec 2026 15:17:00 GMT",
+            "snippet": "CrowdStrike leads a stock rally few saw coming  TheStreet",
+            "source": "TheStreet",
+            "title": "CrowdStrike leads a stock rally few saw coming - TheStreet"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO42001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
+          "SOC2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "FedRAMP",
+          "CSA_STAR",
+          "ISO42001",
+          "PCI_DSS",
+          "SOC2",
+          "ISO27001"
+        ],
+        "edgar_cik": "0001535527",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm",
+        "evidence": [
+          "FedRAMP — \"Our platform is authorized by several federal agencies via the Federal Risk and Authorization Management Program (\"FedRAMP\")\" [source: https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm]",
+          "CSA_STAR — CSA STAR third-party certified (Level 2): CrowdStrike — services: Falcon Platform. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Falcon Platform' (designation: Compliant, impact level: Moderate, authorized: 2022-08-17T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO42001 — \"CrowdStrike has achieved the ISO/IEC 42001 certification, a global standard that reflects our commitment to AI development practices that are trustworthy, transparent, and aligned with international best practices for AI governance\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "PCI_DSS — \"CrowdStrike provides a PCI DSS AOC for its customers\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "SOC2 — \"CrowdStrike is compliant with Service Organization Control 2 standards and provides Falcon platform customers with a SOC 2® report. The Type 2 report addresses the suitability of design and the operating effectiveness of the controls\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "CSA_STAR — \"The Falcon platform attains both Security, Trust, Assurance, and Risk (STAR) Level 1 and STAR Level 2 within CSA STAR's public registry\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "FedRAMP — \"In addition, CrowdStrike has achieved FedRAMP® High authorization\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "ISO27001 — \"CrowdStrike has been independently assessed and certified to the new ISO/IEC 27001:2022 standard, which reflects our commitment to safeguarding information, managing risks effectively, and adhering to global security standards\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm",
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/",
+          "https://www.crowdstrike.com/wp-content/uploads/2024/01/Solution-Brief_Vanta-.pdf",
+          "https://www.crowdstrike.com/en-us/press-releases/crowdstrike-achieves-new-iso-27001-certification/",
+          "https://www.crowdstrike.com/it-it/why-crowdstrike/crowdstrike-compliance-certification/",
+          "https://www.crowdstrike.com/ja-jp/why-crowdstrike/crowdstrike-compliance-certification/",
+          "https://www.crowdstrike.com/es-es/why-crowdstrike/crowdstrike-compliance-certification/"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "CrowdStrike"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-009",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "bdcb558",
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-23T05:30:44+00:00",
+  "schema": 1,
+  "vendor_name": "CrowdStrike"
+}

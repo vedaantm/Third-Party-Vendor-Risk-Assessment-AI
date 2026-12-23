@@ -1,0 +1,186 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "currency": "Yahoo Finance / yfinance",
+          "currency_note": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Tata Consultancy Services Limited",
+        "currency": "INR",
+        "currency_note": "Financial figures in INR, not USD",
+        "current_ratio": 2.479,
+        "debt_equity_ratio": 0.0983,
+        "ebitda": 728509972480,
+        "gross_margin": 40.65,
+        "industry": "IT Services",
+        "interest_coverage": 54.37,
+        "net_margin": 18.22,
+        "quick_ratio": 2.279,
+        "revenue_growth": 11.2,
+        "years_in_operation": 58
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 10:33:00 GMT",
+            "snippet": "Tata Consultancy Services advances Tuesday, outperforms competitors  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Tata Consultancy Services advances Tuesday, outperforms competitors - MarketWatch"
+          },
+          {
+            "date": "Fri, 11 Dec 2026 08:00:00 GMT",
+            "snippet": "Tata Consultancy Services Unveils TCS Payer Competitive Intelligence -  HIT Consultant",
+            "source": "HIT Consultant",
+            "title": "Tata Consultancy Services Unveils TCS Payer Competitive Intelligence - - HIT Consultant"
+          },
+          {
+            "date": "Tue, 15 Dec 2026 14:00:16 GMT",
+            "snippet": "TCS, Infosys or HCLTech: Which IT major is best placed for the AI boom?  CNBC TV18",
+            "source": "CNBC TV18",
+            "title": "TCS, Infosys or HCLTech: Which IT major is best placed for the AI boom? - CNBC TV18"
+          },
+          {
+            "date": "Mon, 24 Aug 2026 07:00:00 GMT",
+            "snippet": "Porsche sells MHP to Tata Consultancy Services  Porsche Newsroom",
+            "source": "Porsche Newsroom",
+            "title": "Porsche sells MHP to Tata Consultancy Services - Porsche Newsroom"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 10:33:00 GMT",
+            "snippet": "Tata Consultancy Services slips Monday, underperforms competitors  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Tata Consultancy Services slips Monday, underperforms competitors - MarketWatch"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "CSA_STAR"
+        ],
+        "edgar_cik": "0001622842",
+        "edgar_filing_url": null,
+        "evidence": [
+          "CSA_STAR — CSA STAR third-party certified (Level 2): Tata Consultancy Services — services: TCS Enterprise Cloud Platform. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "HIPAA"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Tata Consultancy Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-001",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "bdcb558",
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-23T05:26:25+00:00",
+  "schema": 1,
+  "vendor_name": "Tata Consultancy Services"
+}

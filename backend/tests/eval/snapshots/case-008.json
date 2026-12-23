@@ -1,0 +1,190 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor_name": "IBM"
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "industry": "IT Services",
+        "years_in_operation": 115
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "IBM"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 21 Dec 2026 22:55:46 GMT",
+            "snippet": "IBM Bob was an unsung AI coding agent until this month. Now search interest in the tool is up 5,000%  Fast Company",
+            "source": "Fast Company",
+            "title": "IBM Bob was an unsung AI coding agent until this month. Now search interest in the tool is up 5,000% - Fast Company"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 23:55:01 GMT",
+            "snippet": "Cramer's lightning round: Buy IBM  CNBC",
+            "source": "CNBC",
+            "title": "Cramer's lightning round: Buy IBM - CNBC"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 17:30:04 GMT",
+            "snippet": "What Must Be True To Buy IBM Stock Now?  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "What Must Be True To Buy IBM Stock Now? - Yahoo Finance"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 15:48:00 GMT",
+            "snippet": "IBM Glen trail eroding from stormwater runoff, director says  WBNG",
+            "source": "WBNG",
+            "title": "IBM Glen trail eroding from stormwater runoff, director says - WBNG"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 23:00:00 GMT",
+            "snippet": "'A computer can never be held accountable, therefore a computer must never make a management decision': Quote of the day by IBM — wise words on the importance of human decision-making  TechRadar",
+            "source": "TechRadar",
+            "title": "'A computer can never be held accountable, therefore a computer must never make a management decision': Quote of the day by IBM — wise words on the importance of human decision-making - TechRadar"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor_name": "IBM"
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001",
+          "SOC2_Type2",
+          "ISO27017",
+          "ISO27018",
+          "ISO27701"
+        ],
+        "edgar_cik": "0000353524",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/353524/000035352402000006/dec10k1.txt",
+        "evidence": [
+          "CSA_STAR — CSA STAR third-party certified (Level 2): IBM — services: IBM Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'IBM Cloud for Government' (designation: Compliant, impact level: High, authorized: 2019-11-14T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"IBM has obtained certificates to the ISO 27001 standard by country or business unit\" [source: https://www.ibm.com/support/pages/ibm-iso-27001-certifications]",
+          "SOC2_Type2 — \"The services listed below have a SOC 2 Type 2 report available, representing a period of time during which controls were assessed\" [source: https://www.ibm.com/products/cloud/compliance/soc-2]",
+          "ISO27017 — \"See ISO 27001 / 27017 / 27018 / 27701 Certified Product Listing →\" [source: https://www.ibm.com/products/aspera/compliance]",
+          "ISO27018 — \"See ISO 27001 / 27017 / 27018 / 27701 Certified Product Listing →\" [source: https://www.ibm.com/products/aspera/compliance]",
+          "ISO27701 — \"See ISO 27001 / 27017 / 27018 / 27701 Certified Product Listing →\" [source: https://www.ibm.com/products/aspera/compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.ibm.com/support/pages/ibm-iso-27001-certifications",
+          "https://www.ibm.com/products/cloud/compliance/soc-2",
+          "https://cloud.ibm.com/docs/overview?topic=overview-compliance&locale=en",
+          "https://www.ibm.com/products/aspera/compliance",
+          "https://www.ibm.com/products/cloud/compliance",
+          "https://www.ibm.com/software/reports/compatibility/clarity-reports/report/html/softwareReqsForProduct?deliverableId=5DF45EE07ADD11EC8F143999C7A19C3A"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-008",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "bdcb558",
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-23T05:30:14+00:00",
+  "schema": 1,
+  "vendor_name": "IBM"
+}
