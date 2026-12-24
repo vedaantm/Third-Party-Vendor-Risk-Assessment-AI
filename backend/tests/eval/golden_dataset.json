@@ -1,9 +1,20 @@
 {
   "_metadata": {
-    "version": "1.0",
+    "version": "1.2",
     "created": "2026-07-30",
     "description": "Ground truth dataset for VendorRisk evaluation accuracy testing. Each case represents a vendor evaluation with manually assigned correct recommendation. Used for: (1) accuracy metric computation, (2) RAGAS faithfulness evaluation, (3) CI/CD regression gate.",
-    "how_to_use": "Run tests/eval/run_eval.py to evaluate the live system against these labels. The script queries Supabase for existing evaluation results and computes agreement percentage.",
+    "vendor_identity": "The company each case evaluates, fixed as the user would pick it in the form (ADR 0024); case-011 is an unlisted vendor whose website the user gave.",
+    "how_to_use": "make eval-record records a case's input once (tests/eval/snapshots/); make eval-replay runs the production pipeline on it (tests/eval/harness.py, ADR 0022).",
+    "default_client_profile": {
+      "company_name": "VendorIQ Eval Buyer",
+      "industry": "Financial Services",
+      "contract_value": 2000000,
+      "contract_years": 3,
+      "risk_appetite": "medium",
+      "priorities": ["data security", "regulatory compliance", "service reliability"],
+      "dealbreakers": ["active OFAC sanctions"],
+      "nice_to_have": ["SOC2_Type2", "ISO27001"]
+    },
     "label_criteria": {
       "APPROVE": "Strong financials, all mandatory certs present with VERIFIED_REGISTRY evidence, no red flags, confidence > 95%",
       "REVIEW":  "Good fundamentals but certs are CORROBORATED not VERIFIED, or confidence < 95%, or minor concerns requiring sign-off",
@@ -14,6 +25,7 @@
     {
       "id": "case-001",
       "vendor_name": "Tata Consultancy Services",
+      "vendor_identity": {"kind": "listed", "name": "Tata Consultancy Services", "company_id": "wd:Q13227919", "names": ["Tata Consultancy Services", "TATA CONSULTANCY SERVICES LIMITED (Mumbai)", "TCS"], "country": "IN", "yahoo_symbol": "TCS.NS", "exchange": "National Stock Exchange of India", "ticker": "TCS", "cik": null, "lei": null, "domain": "tcs.com"},
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [85, 95],
@@ -29,6 +41,7 @@
     {
       "id": "case-002",
       "vendor_name": "Infosys",
+      "vendor_identity": {"kind": "listed", "name": "Infosys", "company_id": "wd:Q26989", "names": ["Infosys limited", "ITL", "Infosys (India)", "Infosys Limited", "Infosys Limitied", "Infosys Ltd", "Infosys Technologies", "Infosys Technologies Limited", "Infy"], "country": "IN", "yahoo_symbol": "INFY.NS", "exchange": "National Stock Exchange of India", "ticker": "INFY", "cik": "0001067491", "lei": "335800TYLGG93MM7PR89", "domain": "infosys.com"},
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [70, 88],
@@ -44,6 +57,7 @@
     {
       "id": "case-003",
       "vendor_name": "Workday",
+      "vendor_identity": {"kind": "listed", "name": "Workday", "company_id": "wd:Q8034666", "names": ["Workday, Inc.", "Workday", "workday.com"], "country": "US", "yahoo_symbol": "WDAY", "exchange": "New York Stock Exchange", "ticker": "WDAY", "cik": "0001327811", "lei": "549300J0DYC0N31V7G13", "domain": "workday.com"},
       "industry": "Software",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [85, 95],
@@ -59,6 +73,7 @@
     {
       "id": "case-004",
       "vendor_name": "Okta",
+      "vendor_identity": {"kind": "listed", "name": "Okta", "company_id": "wd:Q55627388", "names": ["Okta", "OKTA", "Okta, Inc.", "SaaSure Inc.", "okta.com"], "country": "US", "yahoo_symbol": "OKTA", "exchange": "Nasdaq", "ticker": "OKTA", "cik": "0001660134", "lei": "549300N8J06I8MRHU620", "domain": "okta.com"},
       "industry": "Cybersecurity",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [88, 97],
@@ -74,6 +89,7 @@
     {
       "id": "case-005",
       "vendor_name": "Salesforce",
+      "vendor_identity": {"kind": "listed", "name": "Salesforce", "company_id": "wd:Q941127", "names": ["Salesforce", "SFDC", "Salesforce.com, Inc.", "salesforce.com", "Salesforce, Inc."], "country": "US", "yahoo_symbol": "CRM", "exchange": "New York Stock Exchange", "ticker": "CRM", "cik": "0001108524", "lei": "RCGZFPDMRW58VJ54VR07", "domain": "salesforce.com"},
       "industry": "Software",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [85, 95],
@@ -89,6 +105,7 @@
     {
       "id": "case-006",
       "vendor_name": "Microsoft",
+      "vendor_identity": {"kind": "listed", "name": "Microsoft", "company_id": "wd:Q2283", "names": ["Microsoft", "microsoft.com", "MICROSOFT CORP"], "country": "US", "yahoo_symbol": "MSFT", "exchange": "Nasdaq", "ticker": "MSFT", "cik": "0000789019", "lei": "INR2EJN1ERAN0W5ZP974", "domain": "microsoft.com"},
       "industry": "Software",
       "expected_recommendation": "APPROVE",
       "expected_composite_score_range": [92, 100],
@@ -104,6 +121,7 @@
     {
       "id": "case-007",
       "vendor_name": "Accenture",
+      "vendor_identity": {"kind": "listed", "name": "Accenture", "company_id": "wd:Q338825", "names": ["Accenture", "Accenture (Dublin)", "Accenture Global Solutions Limited (Dublin)", "Accenture PLC", "Accenture plc"], "country": "IE", "yahoo_symbol": "ACN", "exchange": "New York Stock Exchange", "ticker": "ACN", "cik": "0001467373", "lei": "5493000EWHDSR3MZWH98", "domain": "accenture.com"},
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [87, 96],
@@ -119,6 +137,7 @@
     {
       "id": "case-008",
       "vendor_name": "IBM",
+      "vendor_identity": {"kind": "listed", "name": "IBM", "company_id": "wd:Q37156", "names": ["IBM", "18M", "IBM Corp.", "International Business Machines Corporation (Armonk, NY)", "ibm.com", "INTERNATIONAL BUSINESS MACHINES CORP"], "country": "US", "yahoo_symbol": "IBM", "exchange": "New York Stock Exchange", "ticker": "IBM", "cik": "0000051143", "lei": "VGRQXHF3J8VDLUA7XE92", "domain": "ibm.com"},
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [80, 92],
@@ -134,6 +153,7 @@
     {
       "id": "case-009",
       "vendor_name": "CrowdStrike",
+      "vendor_identity": {"kind": "listed", "name": "CrowdStrike", "company_id": "wd:Q24890758", "names": ["CrowdStrike", "CrowdStrike Holdings, Inc."], "country": "US", "yahoo_symbol": "CRWD", "exchange": "Nasdaq", "ticker": "CRWD", "cik": "0001535527", "lei": null, "domain": "crowdstrike.com"},
       "industry": "Cybersecurity",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [85, 95],
@@ -149,6 +169,7 @@
     {
       "id": "case-010",
       "vendor_name": "Wipro",
+      "vendor_identity": {"kind": "listed", "name": "Wipro", "company_id": "wd:Q1364176", "names": ["Wipro", "Western India Palm Refined Oils Limited", "Western India Products Limited", "Wipro Limited (Bangalore)", "WIPRO LTD"], "country": "IN", "yahoo_symbol": "WIPRO.NS", "exchange": "National Stock Exchange of India", "ticker": "WIPRO", "cik": "0001123799", "lei": null, "domain": "wipro.com"},
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [78, 90],
@@ -164,6 +185,7 @@
     {
       "id": "case-011",
       "vendor_name": "Vanta",
+      "vendor_identity": {"kind": "unlisted", "name": "Vanta", "company_id": null, "names": ["Vanta"], "country": null, "yahoo_symbol": null, "exchange": null, "ticker": null, "cik": null, "lei": null, "domain": "vanta.com"},
       "industry": "Cybersecurity",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [55, 75],
@@ -179,6 +201,7 @@
     {
       "id": "case-012",
       "vendor_name": "SAP SE",
+      "vendor_identity": {"kind": "listed", "name": "SAP SE", "company_id": "wd:Q552581", "names": ["SAP", "SAP SE", "SAP SE (Walldorf)", "sap.com"], "country": "DE", "yahoo_symbol": "SAP.DE", "exchange": "Frankfurt Stock Exchange", "ticker": "SAP", "cik": "0001000184", "lei": "529900D6BF99LW9R2E68", "domain": "sap.com"},
       "industry": "Software",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [82, 93],

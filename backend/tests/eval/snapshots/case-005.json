@@ -1,0 +1,260 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001108524",
+          "company_id": "wd:Q941127",
+          "country": "US",
+          "domain": "salesforce.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "RCGZFPDMRW58VJ54VR07",
+          "name": "Salesforce",
+          "names": [
+            "Salesforce",
+            "SFDC",
+            "Salesforce.com, Inc.",
+            "salesforce.com",
+            "Salesforce, Inc."
+          ],
+          "ticker": "CRM",
+          "yahoo_symbol": "CRM"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Salesforce, Inc.",
+        "current_ratio": 0.73,
+        "debt_equity_ratio": 1.0317,
+        "ebitda": 13093999616,
+        "gross_margin": 77.25,
+        "industry": "Software",
+        "net_margin": 21.21,
+        "quick_ratio": 0.552,
+        "revenue_growth": 13.4,
+        "years_in_operation": 27
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "Salesforce"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 16:07:00 GMT",
+            "snippet": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back - Yahoo Finance"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 22:39:00 GMT",
+            "snippet": "Salesforce AI Toll Could Be a Gift to Database Providers  The Information",
+            "source": "The Information",
+            "title": "Salesforce AI Toll Could Be a Gift to Database Providers - The Information"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 16:01:18 GMT",
+            "snippet": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM)  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM) - Seeking Alpha"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 19:12:02 GMT",
+            "snippet": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development  The Detroit News",
+            "source": "The Detroit News",
+            "title": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development - The Detroit News"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 21:54:00 GMT",
+            "snippet": "Salesforce CPQ Migration: What Enterprises Should Assess Before Making a Change  USA Today",
+            "source": "USA Today",
+            "title": "Salesforce CPQ Migration: What Enterprises Should Assess Before Making a Change - USA Today"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001108524",
+          "company_id": "wd:Q941127",
+          "country": "US",
+          "domain": "salesforce.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "RCGZFPDMRW58VJ54VR07",
+          "name": "Salesforce",
+          "names": [
+            "Salesforce",
+            "SFDC",
+            "Salesforce.com, Inc.",
+            "salesforce.com",
+            "Salesforce, Inc."
+          ],
+          "ticker": "CRM",
+          "yahoo_symbol": "CRM"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "VERIFIED_REGISTRY",
+          "ISO27017": "VERIFIED_REGISTRY",
+          "ISO27018": "VERIFIED_REGISTRY",
+          "SOC1": "VERIFIED_REGISTRY",
+          "SOC2": "VERIFIED_REGISTRY",
+          "SOC3": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "SOC1",
+          "SOC2",
+          "SOC3",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "CSA_STAR",
+          "FedRAMP"
+        ],
+        "edgar_cik": "0001108524",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+        "evidence": [
+          "SOC1 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "SOC2 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "SOC3 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "ISO27001 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "ISO27017 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "ISO27018 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "CSA_STAR — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
+          "CSA_STAR — CSA STAR third-party certified (Level 2): Salesforce — services: Salesforce CRM. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Salesforce Government Cloud' (designation: Compliant, impact level: Moderate, authorized: 2020-11-02T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+          "CSA STAR Registry",
+          "FedRAMP Marketplace"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Salesforce"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Salesforce"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Salesforce"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Salesforce"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Salesforce"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-005",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001108524",
+    "company_id": "wd:Q941127",
+    "country": "US",
+    "domain": "salesforce.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "RCGZFPDMRW58VJ54VR07",
+    "name": "Salesforce",
+    "names": [
+      "Salesforce",
+      "SFDC",
+      "Salesforce.com, Inc.",
+      "salesforce.com",
+      "Salesforce, Inc."
+    ],
+    "ticker": "CRM",
+    "yahoo_symbol": "CRM"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:24:20+00:00",
+  "schema": 2,
+  "vendor_name": "Salesforce"
+}

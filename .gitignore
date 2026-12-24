@@ -7,3 +7,6 @@ node_modules/
 
 # make audit scratch file
 backend/.audit-requirements.txt
+
+# eval harness run output (tests/eval/harness.py replay)
+backend/tests/eval/runs/

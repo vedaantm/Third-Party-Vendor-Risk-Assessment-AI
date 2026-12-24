@@ -6,14 +6,17 @@ then the judge. Fetching, search and the judge are faked.
 """
 
 import asyncio
+import dataclasses
 from types import SimpleNamespace
 
 import httpx
 import pytest
+import vendors
 
 from app.services.certs import search as search_module
 from app.services.certs import web
 from app.services.certs.fetch import FetchedPage
+from app.services.companies.identity import unlisted
 from app.settings import settings
 
 
@@ -47,10 +50,15 @@ def fp(url, text, links=()):
 @pytest.fixture
 def env(monkeypatch):
     state = SimpleNamespace(
-        domain="vendor.example", searches=[], results={}, judged=None
+        domain="vendor.example",
+        searches=[],
+        results={},
+        judged=None,
+        judgements=[],
+        verdicts=[],  # verdicts: what each judge call verifies, in order
     )
 
-    monkeypatch.setattr(web, "company_domain", lambda name: state.domain)
+    monkeypatch.setattr(web, "company_domain", lambda vendor: state.domain)
 
     async def search(query):
         state.searches.append(query)
@@ -60,8 +68,11 @@ def env(monkeypatch):
 
     async def judge_pages(vendor, pages):
         state.judged = (vendor, [p.url for p in pages])
+        state.judgements.append([p.url for p in pages])
+        verdict = state.verdicts.pop(0) if state.verdicts else ["judged"]
         return {
-            "certifications_found": ["judged"],
+            "certifications_found": verdict,
+            "evidence": [f"{c} — quote" for c in verdict],
             "sources_checked": [p.url for p in pages],
         }
 
@@ -70,16 +81,20 @@ def env(monkeypatch):
 
 
 def discover(fetcher, name="Vendor Inc"):
-    return asyncio.run(web.discover_via_web(name, fetcher=fetcher))
+    return asyncio.run(web.discover_via_web(unlisted(name), fetcher=fetcher))
 
 
 TRUST = "https://trust.vendor.example/"
 RICH = "Certifications: SOC 2 Type II, ISO 27001, PCI DSS Level 1 and ISO 27701."
 
 
+THREE = ["SOC2_Type2", "ISO27001", "PCI_DSS"]
+
+
 def test_trust_pages_that_list_certifications_need_no_search(env):
+    env.verdicts = [THREE]
     f = FakeFetcher({TRUST: fp(TRUST, RICH)})
-    assert discover(f)["certifications_found"] == ["judged"]
+    assert discover(f)["certifications_found"] == THREE
     assert env.searches == []
     assert env.judged == ("Vendor Inc", [TRUST])
     assert f.requested[:10] == web.trust_page_urls("vendor.example")
@@ -238,33 +253,62 @@ def fake_yf(info):
     return SimpleNamespace(Ticker=lambda symbol: SimpleNamespace(info=info))
 
 
+NO_DOMAIN = dataclasses.replace(vendors.OKTA, domain=None)
+
+
+def test_the_directorys_domain_is_used_without_asking_yahoo(monkeypatch):
+    def must_not_run(symbol):
+        raise AssertionError("Yahoo was asked")
+
+    monkeypatch.setattr(web, "yf", SimpleNamespace(Ticker=must_not_run))
+    assert (
+        web.company_domain(vendors.TCS) == "tcs.com"
+    )  # once rejected: no name word in "tcs"
+
+
 @pytest.mark.parametrize(
     "info, expected",
     [
         ({"longName": "Okta, Inc.", "website": "https://www.okta.com"}, "okta.com"),
         ({"longName": "Okta, Inc.", "website": "https://okta.com/"}, "okta.com"),
+        # Yahoo's name for the symbol is not the vendor's: the ticker is out of date
         ({"longName": "Unrelated Holdings", "website": "https://www.okta.com"}, None),
-        ({"longName": "Okta, Inc.", "website": "https://ovbhd.com"}, None),
         ({"longName": "Okta, Inc."}, None),
+        ({"website": "https://www.okta.com"}, None),
     ],
 )
-def test_company_domain(monkeypatch, info, expected):
-    monkeypatch.setattr(web, "_find_ticker", lambda name: "OKTA")
-    monkeypatch.setattr(web, "yf", fake_yf(info))
-    assert web.company_domain("Okta") == expected
+def test_a_listed_vendor_without_a_domain_gets_its_symbols_website(
+    monkeypatch, info, expected
+):
+    asked = []
+    monkeypatch.setattr(
+        web,
+        "yf",
+        SimpleNamespace(
+            Ticker=lambda symbol: asked.append(symbol) or SimpleNamespace(info=info)
+        ),
+    )
+    assert web.company_domain(NO_DOMAIN) == expected
+    assert asked == ["OKTA"]  # its own symbol, not a search
 
 
-def test_company_domain_none_without_a_listing(monkeypatch):
-    monkeypatch.setattr(web, "_find_ticker", lambda name: "")
-    assert web.company_domain("Private Startup") is None
+def test_an_unlisted_vendor_without_a_website_has_no_domain(monkeypatch):
+    def must_not_run(symbol):
+        raise AssertionError("Yahoo was asked")
+
+    monkeypatch.setattr(web, "yf", SimpleNamespace(Ticker=must_not_run))
+    assert web.company_domain(vendors.PRIVATE) is None
+    assert web.company_domain(
+        dataclasses.replace(vendors.PRIVATE, domain="private.example")
+    ) == ("private.example")
 
 
 def test_company_domain_lookup_errors_mean_no_domain(monkeypatch):
-    def boom(name):
+    def boom(symbol):
         raise RuntimeError("yahoo down")
 
-    monkeypatch.setattr(web, "_find_ticker", boom)
-    assert web.company_domain("Okta") is None
+    monkeypatch.setattr(web, "yf", SimpleNamespace(Ticker=boom))
+    assert web.company_domain(NO_DOMAIN) is None
 
 
 # ── Search: SearXNG first, DDGS as the fallback ──────────────────────────────
@@ -342,3 +386,49 @@ def test_ddgs_keeps_only_http_links(monkeypatch):
 
     monkeypatch.setattr(search_module, "DDGS", FakeDDGS)
     assert search_module._ddgs("q") == ["https://a.example/"]
+
+
+def test_a_menu_that_names_certifications_but_proves_few_adds_a_search(env):
+    # IBM's compliance page lists programs by name only: the judge keeps none
+    search = "site:vendor.example SOC 2 ISO 27001 compliance certifications"
+    found = "https://www.vendor.example/news/iso-27001-certified"
+    env.results = {search: [found]}
+    env.verdicts = [["SOC2_Type2"], ["ISO27001", "SOC2_Type2"]]
+    f = FakeFetcher(
+        {TRUST: fp(TRUST, RICH), found: fp(found, "We are ISO 27001 certified")}
+    )
+    result = discover(f)
+    # The search pages alone are judged a second time; nothing is judged twice
+    assert env.judgements == [[TRUST], [found]]
+    assert result["certifications_found"] == ["SOC2_Type2", "ISO27001"]
+    assert result["evidence"] == ["SOC2_Type2 — quote", "ISO27001 — quote"]
+    assert result["sources_checked"] == [TRUST, found]
+
+
+def test_a_menu_with_no_search_results_keeps_what_the_judge_verified(env):
+    env.verdicts = [["SOC2_Type2"]]
+    f = FakeFetcher({TRUST: fp(TRUST, RICH)})
+    assert discover(f)["certifications_found"] == ["SOC2_Type2"]
+    assert len(env.judgements) == 1
+
+
+def test_merge_results_keeps_each_certifications_first_evidence():
+    first = {
+        "certifications_found": ["A"],
+        "evidence": ["A — 1"],
+        "sources_checked": ["u1"],
+        "regulatory_frameworks_disclosed": ["SOX"],
+    }
+    second = {
+        "certifications_found": ["A", "B"],
+        "evidence": ["A — 2", "B — 2"],
+        "sources_checked": ["u1", "u2"],
+        "regulatory_frameworks_disclosed": ["GDPR"],
+        "uncertain": ["x"],
+    }
+    merged = web.merge_results(first, second)
+    assert merged["certifications_found"] == ["A", "B"]
+    assert merged["evidence"] == ["A — 1", "B — 2"]
+    assert merged["sources_checked"] == ["u1", "u2"]
+    assert merged["regulatory_frameworks_disclosed"] == ["GDPR", "SOX"]
+    assert merged["uncertain"] == ["x"] and merged["explicitly_not_mentioned"] == []

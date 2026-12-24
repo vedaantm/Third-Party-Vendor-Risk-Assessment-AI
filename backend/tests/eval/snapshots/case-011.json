@@ -1,0 +1,222 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "vanta.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Vanta",
+          "names": [
+            "Vanta"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Cybersecurity"
+      }
+    },
+    {
+      "args": {
+        "industry": "Cybersecurity",
+        "vendor_name": "Vanta"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Cybersecurity",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 11:53:39 GMT",
+            "snippet": "Vanta Lays Off 16% of Staff to Eliminate Overlapping Roles  BankInfoSecurity",
+            "source": "BankInfoSecurity",
+            "title": "Vanta Lays Off 16% of Staff to Eliminate Overlapping Roles - BankInfoSecurity"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:52:34 GMT",
+            "snippet": "Vanta looks to bounce back in Blue Norther Stakes  Daily Racing Form",
+            "source": "Daily Racing Form",
+            "title": "Vanta looks to bounce back in Blue Norther Stakes - Daily Racing Form"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 15:37:01 GMT",
+            "snippet": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes  Paulick Report",
+            "source": "Paulick Report",
+            "title": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes - Paulick Report"
+          },
+          {
+            "date": "Tue, 15 Dec 2026 08:00:00 GMT",
+            "snippet": "Vanta lays off 16% of staff, CEO says company got more sluggish as it grew  TechCrunch",
+            "source": "TechCrunch",
+            "title": "Vanta lays off 16% of staff, CEO says company got more sluggish as it grew - TechCrunch"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 15:47:08 GMT",
+            "snippet": "Vanta hits $400M ARR, adding $100M in seven months  Dealroom",
+            "source": "Dealroom",
+            "title": "Vanta hits $400M ARR, adding $100M in seven months - Dealroom"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "vanta.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Vanta",
+          "names": [
+            "Vanta"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO22301": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC2_Type2",
+          "ISO27001",
+          "ISO22301"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "SOC2_Type2 — \"Vanta maintains a SOC 2 Type II attestation and an ISO 27001 compliance certification\" [source: https://www.vanta.com/company/security]",
+          "ISO27001 — \"Vanta maintains a SOC 2 Type II attestation and an ISO 27001 compliance certification\" [source: https://www.vanta.com/company/security]",
+          "ISO22301 — \"Vanta ISO 22301 dashboard showing evidence completion at 65%\" [source: https://www.vanta.com/products/automated-compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://trust.vanta.com/",
+          "https://www.vanta.com/lp/demo-1k?utm_campaign=1k_offer&utm_source=founder-podcast&utm_medium=podcast",
+          "https://www.vanta.com/company/security",
+          "https://www.vanta.com/demo-uk?utm_campaign=programmatic-emea&utm_source=programmatic&utm_medium=podcast",
+          "https://trust.vanta.com",
+          "https://www.vanta.com/products/automated-compliance",
+          "https://www.vanta.com/products/trust-center",
+          "https://www.vanta.com/products/ai",
+          "https://www.vanta.com/solutions/startup",
+          "https://www.vanta.com/solutions/mid-market"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vanta"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-011",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "vanta.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Vanta",
+    "names": [
+      "Vanta"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:28:29+00:00",
+  "schema": 2,
+  "vendor_name": "Vanta"
+}

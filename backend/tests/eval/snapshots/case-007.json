@@ -1,0 +1,269 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001467373",
+          "company_id": "wd:Q338825",
+          "country": "IE",
+          "domain": "accenture.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "5493000EWHDSR3MZWH98",
+          "name": "Accenture",
+          "names": [
+            "Accenture",
+            "Accenture (Dublin)",
+            "Accenture Global Solutions Limited (Dublin)",
+            "Accenture PLC",
+            "Accenture plc"
+          ],
+          "ticker": "ACN",
+          "yahoo_symbol": "ACN"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Accenture plc",
+        "current_ratio": 1.214,
+        "debt_equity_ratio": 0.4305,
+        "ebitda": 13612492800,
+        "gross_margin": 32.08,
+        "industry": "IT Services",
+        "interest_coverage": 38.48,
+        "net_margin": 11.48,
+        "quick_ratio": 1.085,
+        "revenue_growth": 3.7,
+        "years_in_operation": 37
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Accenture"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "ACCENTURE BUILDING MATERIALS [IFCA] (SDN #30971)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 09:55:59 GMT",
+            "snippet": "IITs look for answers after Accenture recalls nearly 80 offers ‘without explanation’  ThePrint",
+            "source": "ThePrint",
+            "title": "IITs look for answers after Accenture recalls nearly 80 offers ‘without explanation’ - ThePrint"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 02:27:00 GMT",
+            "snippet": "Accenture CEO Julie Sweet may have just busted biggest AI myth; as she tells everyone predicting 'death o  The Times of India",
+            "source": "The Times of India",
+            "title": "Accenture CEO Julie Sweet may have just busted biggest AI myth; as she tells everyone predicting 'death o - The Times of India"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 15:45:13 GMT",
+            "snippet": "Rep. Dan Newhouse Trims Accenture Holdings Again, Selling Up To $15,000  Benzinga",
+            "source": "Benzinga",
+            "title": "Rep. Dan Newhouse Trims Accenture Holdings Again, Selling Up To $15,000 - Benzinga"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 19:03:01 GMT",
+            "snippet": "Accenture Is Getting Paid to Make AI Actually Work  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Accenture Is Getting Paid to Make AI Actually Work - Yahoo Finance"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 18:43:01 GMT",
+            "snippet": "Accenture Is Getting Paid to Make AI Actually Work  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Accenture Is Getting Paid to Make AI Actually Work - The Motley Fool"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001467373",
+          "company_id": "wd:Q338825",
+          "country": "IE",
+          "domain": "accenture.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "5493000EWHDSR3MZWH98",
+          "name": "Accenture",
+          "names": [
+            "Accenture",
+            "Accenture (Dublin)",
+            "Accenture Global Solutions Limited (Dublin)",
+            "Accenture PLC",
+            "Accenture plc"
+          ],
+          "ticker": "ACN",
+          "yahoo_symbol": "ACN"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "VERIFIED_REGISTRY",
+          "ISO27701": "VERIFIED_REGISTRY",
+          "NIST_CSF": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "ISO27001",
+          "ISO27701",
+          "CSA_STAR",
+          "FedRAMP",
+          "NIST_CSF",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0001467373",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm",
+        "evidence": [
+          "ISO27001 — \"ISO 27001/27701, NIST Cyber Security Framework, CSA Security Trust and Assurance Registry\" [source: https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm]",
+          "ISO27701 — \"ISO 27001/27701, NIST Cyber Security Framework, CSA Security Trust and Assurance Registry\" [source: https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm]",
+          "CSA_STAR — CSA STAR self-assessment filed (Level 1): Accenture — services: Accenture Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Accenture Extended Detection and Response (XDR) for government' (designation: Compliant, impact level: Moderate, authorized: 2019-10-18T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"ISO 27001/27701 certified program ensures client teams understand and comply with data privacy and security obligations relevant to each client engagement\" [source: https://www.accenture.com/content/dam/accenture/final/a-com-migration/r3-3/pdf/pdf-153/accenture-information-security-overview.pdf]",
+          "ISO27701 — \"ISO 27001/27701 certified program ensures client teams understand and comply with data privacy and security obligations relevant to each client engagement\" [source: https://www.accenture.com/content/dam/accenture/final/a-com-migration/r3-3/pdf/pdf-153/accenture-information-security-overview.pdf]",
+          "NIST_CSF — \"A hybrid set of internationally recognized standards including ISO 27001/27701, NIST CSF, CSA STAR and CIS Critical Security Controls underpins our security framework\" [source: https://www.accenture.com/content/dam/accenture/final/capabilities/technology/technology-innovation/document/Accenture-Information-Security-at-Accenture.pdf]",
+          "CSA_STAR — \"A hybrid set of internationally recognized standards including ISO 27001/27701, NIST CSF, CSA STAR and CIS Critical Security Controls underpins our security framework\" [source: https://www.accenture.com/content/dam/accenture/final/capabilities/technology/technology-innovation/document/Accenture-Information-Security-at-Accenture.pdf]",
+          "SOC2_Type2 — \"SSAE18 SOC2 Reports. During each calendar year, Provider will provide, at Provider's cost, a Statement on Standards for Attestation Engagements 18 (\"SSAE18\") Service Organization Control Type 2 (\"SOC2 Type 2\") report for identified locations and Provider Offerings, covering information security mana\" [source: https://www.accenture.com/content/dam/accenture/final/a-com-migration/pdf/pdf-169/acccenture-normes-conformite-france-en.pdf]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm",
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.accenture.com/en/services/cybersecurity?country=US",
+          "https://www.accenture.com/en/services/emerging-technology/quantum-security",
+          "https://www.accenture.com/content/dam/accenture/final/a-com-migration/r3-3/pdf/pdf-153/accenture-information-security-overview.pdf",
+          "https://www.accenture.com/content/dam/accenture/final/capabilities/technology/technology-innovation/document/Accenture-Information-Security-at-Accenture.pdf",
+          "https://www.accenture.com/content/dam/accenture/final/a-com-migration/pdf/pdf-169/acccenture-normes-conformite-france-en.pdf",
+          "https://www.accenture.com/content/dam/accenture/final/accenture-com/document/Accenture-Information-Security-Overview-2023.pdf",
+          "https://www.accenture.com/en/support/legal/approach-schrems-ii",
+          "https://www.accenture.com/content/dam/accenture/final/accenture-com/document-3/Accenture-Information-Security.pdf"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Accenture"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Accenture"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Accenture"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Accenture"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Accenture"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-007",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001467373",
+    "company_id": "wd:Q338825",
+    "country": "IE",
+    "domain": "accenture.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "5493000EWHDSR3MZWH98",
+    "name": "Accenture",
+    "names": [
+      "Accenture",
+      "Accenture (Dublin)",
+      "Accenture Global Solutions Limited (Dublin)",
+      "Accenture PLC",
+      "Accenture plc"
+    ],
+    "ticker": "ACN",
+    "yahoo_symbol": "ACN"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:25:38+00:00",
+  "schema": 2,
+  "vendor_name": "Accenture"
+}

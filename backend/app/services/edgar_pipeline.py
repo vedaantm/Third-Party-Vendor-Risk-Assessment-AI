@@ -3,9 +3,10 @@
 """
 SEC EDGAR-based certification discovery.
 
-Fix 1: Entity validation — validates SEC-registered company name against
-the search term before trusting the filing. Prevents ticker collisions
-(e.g. "IBM" resolving to IBM Credit LLC instead of IBM Corp).
+The filing is the vendor's own: its CIK comes from the company the user
+picked (ADR 0024), never from a search by ticker or name, which once
+resolved "IBM" to IBM Credit LLC. The SEC's registered name is still
+checked against the vendor's names before the filing is used.
 
 Fix 2: Regulatory filter — GDPR, CCPA, SOX, FCPA moved to
 regulatory_frameworks_disclosed, never certifications_found.
@@ -19,8 +20,8 @@ from bs4 import BeautifulSoup
 from app.log import get_logger
 from app.services.certs.judge import judge_pages
 from app.services.certs.patterns import Page
+from app.services.companies.identity import VendorIdentity
 from app.services.name_matching import names_match
-from app.services.scraper import _find_ticker
 
 log = get_logger(__name__)
 
@@ -57,56 +58,24 @@ WINDOW_RADIUS = 750
 MAX_HITS_PER_TERM = 2
 MAX_TOTAL_CHARS = 8000 #previously 12000
 
-_ticker_cik_cache: dict | None = None
 
 
-def _load_ticker_cik_map() -> dict:
-    global _ticker_cik_cache
-    if _ticker_cik_cache is not None:
-        return _ticker_cik_cache
-    try:
-        resp = requests.get(
-            "https://www.sec.gov/files/company_tickers.json",
-            headers=EDGAR_HEADERS, timeout=15,
-        )
-        data = resp.json()
-        _ticker_cik_cache = {
-            entry["ticker"].upper(): {
-                "cik": entry["cik_str"],
-                "title": entry["title"],
-            }
-            for entry in data.values()
-        }
-    except Exception as e:
-        log.warning("edgar.ticker_map_failed", error=str(e))
-        _ticker_cik_cache = {}
-    return _ticker_cik_cache
+def _registered_name_agrees(vendor: VendorIdentity, registered_name: str) -> bool:
+    return any(
+        names_match(name, registered_name) or names_match(registered_name, name)
+        for name in vendor.names
+    )
 
 
-def _resolve_cik_by_name(company_name: str) -> str | None:
-    try:
-        resp = requests.get(
-            "https://www.sec.gov/cgi-bin/browse-edgar",
-            params={
-                "action": "getcompany",
-                "company": company_name,
-                "dateb": "", "owner": "include", "count": "10",
-            },
-            headers=EDGAR_HEADERS, timeout=15,
-        )
-        match = re.search(r"CIK=(\d{10})", resp.text)
-        return match.group(1) if match else None
-    except Exception as e:
-        log.warning("edgar.name_search_failed", vendor=company_name, error=str(e))
-        return None
-
-
-def _fetch_and_validate_submissions(cik: str, company_name: str) -> tuple[str | None, dict | None]:
+def _fetch_and_validate_submissions(
+    cik: str, vendor: VendorIdentity
+) -> tuple[str | None, dict | None]:
     """
-    FIX 1: Fetches EDGAR submissions JSON for a CIK and validates that the
-    SEC-registered name actually matches the company we searched for.
-    Returns (registered_name, latest_filing) or (None, None) on mismatch.
+    The SEC's submissions for a CIK: (registered_name, latest annual filing),
+    or (None, None) when the registered name is none of the vendor's names
+    (a CIK out of date in the directory's sources).
     """
+    company_name = vendor.name
     try:
         resp = requests.get(
             f"https://data.sec.gov/submissions/CIK{cik}.json",
@@ -115,8 +84,8 @@ def _fetch_and_validate_submissions(cik: str, company_name: str) -> tuple[str | 
         data = resp.json()
         registered_name = data.get("name", "")
 
-        if not names_match(company_name, registered_name):
-            log.info("edgar.cik_rejected", cik=cik, registered_name=registered_name, vendor=company_name)
+        if not _registered_name_agrees(vendor, registered_name):
+            log.warning("edgar.cik_rejected", cik=cik, registered_name=registered_name, vendor=company_name)
             return None, None
 
         log.info("edgar.cik_validated", cik=cik, registered_name=registered_name)
@@ -144,36 +113,20 @@ def _fetch_and_validate_submissions(cik: str, company_name: str) -> tuple[str | 
 
 
 def _resolve_cik(
-    company_name: str, ticker_symbol: str | None = None
+    vendor: VendorIdentity,
 ) -> tuple[str | None, str | None, dict | None]:
     """
-    Returns (cik, registered_name, latest_annual_filing) or (None, None, None).
-    Validates name at every step — never trusts a CIK without confirming
-    the registered name matches the company we searched for.
+    (cik, registered_name, latest_annual_filing), or (None, None, None).
+    Only the CIK the vendor's identity carries is used: a vendor without
+    one (unlisted, or not an SEC filer) has no EDGAR filing to read, and
+    searching EDGAR by name would attach another company's 10-K.
     """
-    ticker_symbol = ticker_symbol or _find_ticker(company_name)
-    candidate_cik = None
-
-    if ticker_symbol:
-        bare_ticker = ticker_symbol.split(".")[0].upper()
-        ticker_map = _load_ticker_cik_map()
-        entry = ticker_map.get(bare_ticker)
-        if entry and names_match(company_name, entry["title"]):
-            candidate_cik = str(entry["cik"]).zfill(10)
-
-    if candidate_cik:
-        name, filing = _fetch_and_validate_submissions(candidate_cik, company_name)
-        if name:
-            return candidate_cik, name, filing
-        log.info("edgar.ticker_cik_rejected", vendor=company_name, fallback="name_search")
-
-    name_cik = _resolve_cik_by_name(company_name)
-    if name_cik and name_cik != candidate_cik:
-        name, filing = _fetch_and_validate_submissions(name_cik, company_name)
-        if name:
-            return name_cik, name, filing
-
-    return None, None, None
+    if not vendor.cik:
+        return None, None, None
+    name, filing = _fetch_and_validate_submissions(vendor.cik, vendor)
+    if not name:
+        return None, None, None
+    return vendor.cik, name, filing
 
 
 def _fetch_filing_text(url: str) -> str:
@@ -217,9 +170,8 @@ def _extract_relevant_windows(text: str) -> str:
     return "\n---\n".join(pieces)
 
 
-async def discover_certifications_from_edgar(
-    company_name: str, ticker_symbol: str | None = None
-) -> dict:
+async def discover_certifications_from_edgar(vendor: VendorIdentity) -> dict:
+    company_name = vendor.name
     empty = {
         "certifications_found": [], "evidence": [],
         "regulatory_frameworks_disclosed": [],
@@ -228,7 +180,7 @@ async def discover_certifications_from_edgar(
         "edgar_cik": None, "edgar_filing_url": None,
     }
 
-    cik, registered_name, filing = _resolve_cik(company_name, ticker_symbol)
+    cik, registered_name, filing = _resolve_cik(vendor)
 
     if not cik:
         log.info("edgar.no_cik", vendor=company_name)

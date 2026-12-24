@@ -7,9 +7,11 @@ HTTP and the LLM are faked; live tests hit SEC and the FedRAMP dataset.
 """
 
 import asyncio
+import dataclasses
 from types import SimpleNamespace
 
 import pytest
+import vendors
 
 from app.services import (
     compliance_discovery,
@@ -76,17 +78,7 @@ def submissions(name, forms):
     }
 
 
-@pytest.fixture
-def okta_ticker(monkeypatch):
-    monkeypatch.setattr(edgar_pipeline, "_find_ticker", lambda name: "OKTA")
-    monkeypatch.setattr(
-        edgar_pipeline,
-        "_load_ticker_cik_map",
-        lambda: {"OKTA": {"cik": 1660134, "title": "Okta, Inc."}},
-    )
-
-
-def test_resolve_cik_via_ticker_picks_latest_annual_filing(monkeypatch, okta_ticker):
+def test_resolve_cik_reads_the_vendors_own_cik_and_its_latest_annual_filing(monkeypatch):
     http = FakeHTTP(
         {
             "CIK0001660134.json": response(
@@ -103,20 +95,18 @@ def test_resolve_cik_via_ticker_picks_latest_annual_filing(monkeypatch, okta_tic
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
 
-    cik, name, filing = edgar_pipeline._resolve_cik("Okta")
+    cik, name, filing = edgar_pipeline._resolve_cik(vendors.OKTA)
     assert (cik, name) == ("0001660134", "Okta, Inc.")
     assert filing["form"] == "10-K"
     assert filing["url"] == (
         "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000010/doc1.htm"
     )
+    assert len(http.calls) == 1  # the submissions only: no ticker map, no name search
 
 
 def test_resolve_cik_accepts_20f(monkeypatch):
-    monkeypatch.setattr(edgar_pipeline, "_find_ticker", lambda name: "INFY")
-    monkeypatch.setattr(
-        edgar_pipeline,
-        "_load_ticker_cik_map",
-        lambda: {"INFY": {"cik": 1067491, "title": "Infosys Ltd"}},
+    infosys = dataclasses.replace(
+        vendors.OKTA, name="Infosys", names=("Infosys", "Infosys Ltd"), cik="0001067491"
     )
     http = FakeHTTP(
         {
@@ -126,64 +116,60 @@ def test_resolve_cik_accepts_20f(monkeypatch):
         }
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
-    assert edgar_pipeline._resolve_cik("Infosys")[2]["form"] == "20-F"
+    assert edgar_pipeline._resolve_cik(infosys)[2]["form"] == "20-F"
 
 
-def test_ticker_with_mismatched_title_falls_back_to_name_search(monkeypatch):
-    monkeypatch.setattr(edgar_pipeline, "_find_ticker", lambda name: "VNT")
-    monkeypatch.setattr(
-        edgar_pipeline,
-        "_load_ticker_cik_map",
-        lambda: {"VNT": {"cik": 1, "title": "Vontier Corp"}},
-    )
+def test_an_acronym_vendor_matches_its_registered_name_through_its_other_names(monkeypatch):
+    # "IBM" shares no word with "INTERNATIONAL BUSINESS MACHINES CORP": the
+    # old name check rejected IBM's own filing
     http = FakeHTTP(
         {
-            "browse-edgar": response(text="<a href='?CIK=0000099999'>"),
-            "CIK0000099999.json": response(submissions("Vanta Inc.", [("10-K", "x")])),
+            "CIK0000051143.json": response(
+                submissions("INTERNATIONAL BUSINESS MACHINES CORP", [("10-K", "x")])
+            )
         }
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
-    cik, name, _ = edgar_pipeline._resolve_cik("Vanta")
-    assert (cik, name) == ("0000099999", "Vanta Inc.")
-    assert not any(
-        "CIK0000000001" in c for c in http.calls
-    )  # mismatched ticker CIK never fetched
+    cik, name, _ = edgar_pipeline._resolve_cik(vendors.IBM)
+    assert (cik, name) == ("0000051143", "INTERNATIONAL BUSINESS MACHINES CORP")
 
 
-def test_registered_name_mismatch_is_rejected(monkeypatch, okta_ticker):
+@pytest.mark.parametrize(
+    "vendor",
+    [vendors.PRIVATE, vendors.TCS],  # unlisted; listed but not an SEC filer
+    ids=["unlisted", "listed-without-cik"],
+)
+def test_a_vendor_without_a_cik_never_searches_edgar(monkeypatch, vendor):
+    http = FakeHTTP({})
+    monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
+    assert edgar_pipeline._resolve_cik(vendor) == (None, None, None)
+    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendor))
+    assert result["edgar_cik"] is None and result["certifications_found"] == []
+    assert http.calls == []
+
+
+def test_registered_name_mismatch_is_rejected_without_a_fallback(monkeypatch):
     http = FakeHTTP(
         {
             "CIK0001660134.json": response(
                 submissions("Octa Holdings Ltd", [("10-K", "x")])
             ),
-            "browse-edgar": response(text="no results"),
+            "browse-edgar": response(text="<a href='?CIK=0000099999'>"),
         }
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
-    assert edgar_pipeline._resolve_cik("Okta") == (None, None, None)
+    assert edgar_pipeline._resolve_cik(vendors.OKTA) == (None, None, None)
+    assert not any("browse-edgar" in c for c in http.calls)  # no search by name
 
 
-def test_no_annual_filing_returns_cik_only(monkeypatch, okta_ticker):
+def test_no_annual_filing_returns_cik_only(monkeypatch):
     http = FakeHTTP(
         {"CIK0001660134.json": response(submissions("Okta, Inc.", [("8-K", "x")]))}
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar("Okta"))
+    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
     assert result["edgar_cik"] == "0001660134"
     assert result["certifications_found"] == [] and result["edgar_filing_url"] is None
-
-
-def test_unresolvable_company_returns_empty(monkeypatch):
-    monkeypatch.setattr(edgar_pipeline, "_find_ticker", lambda name: "")
-    monkeypatch.setattr(
-        edgar_pipeline.requests,
-        "get",
-        FakeHTTP({"browse-edgar": response(text="nothing")}).get,
-    )
-    result = asyncio.run(
-        edgar_pipeline.discover_certifications_from_edgar("Private Startup")
-    )
-    assert result["edgar_cik"] is None and result["certifications_found"] == []
 
 
 def test_extract_relevant_windows_centres_on_terms_and_merges():
@@ -209,7 +195,7 @@ def test_extract_relevant_windows_without_terms_is_empty():
     assert edgar_pipeline._extract_relevant_windows("revenue grew strongly") == ""
 
 
-def test_edgar_filing_goes_to_the_judge(monkeypatch, okta_ticker):
+def test_edgar_filing_goes_to_the_judge(monkeypatch):
     http = FakeHTTP(
         {
             "CIK0001660134.json": response(
@@ -235,7 +221,7 @@ def test_edgar_filing_goes_to_the_judge(monkeypatch, okta_ticker):
         }
 
     monkeypatch.setattr(edgar_pipeline, "judge_pages", fake_judge)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar("Okta"))
+    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
     assert result["certifications_found"] == ["ISO27001"]
     assert set(result["regulatory_frameworks_disclosed"]) == {"GDPR", "SOX"}
     assert result["edgar_filing_url"].endswith("/doc0.htm")
@@ -244,7 +230,7 @@ def test_edgar_filing_goes_to_the_judge(monkeypatch, okta_ticker):
     assert "ISO 27001" in seen["pages"][0].text
 
 
-def test_filing_without_compliance_terms_skips_llm(monkeypatch, okta_ticker):
+def test_filing_without_compliance_terms_skips_llm(monkeypatch):
     http = FakeHTTP(
         {
             "CIK0001660134.json": response(
@@ -259,7 +245,7 @@ def test_filing_without_compliance_terms_skips_llm(monkeypatch, okta_ticker):
         raise AssertionError("LLM should not be called")
 
     monkeypatch.setattr(edgar_pipeline, "judge_pages", must_not_run)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar("Okta"))
+    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
     assert result["certifications_found"] == [] and len(result["sources_checked"]) == 1
 
 
@@ -458,11 +444,13 @@ def discovery(monkeypatch):
         web_called=False,
     )
 
-    async def edgar(name, ticker=None):
+    async def edgar(vendor):
+        state.edgar_for = vendor
         return state.edgar
 
-    async def web(name):
+    async def web(vendor):
         state.web_called = True
+        state.web_for = vendor
         return state.web
 
     monkeypatch.setattr(
@@ -475,8 +463,8 @@ def discovery(monkeypatch):
     return state
 
 
-def discover(name="Okta"):
-    return asyncio.run(compliance_discovery.discover_certifications(name))
+def discover(vendor=vendors.OKTA):
+    return asyncio.run(compliance_discovery.discover_certifications(vendor))
 
 
 def test_registry_tiers_win_over_web(discovery):
@@ -568,7 +556,7 @@ def test_csa_and_fedramp_results_are_merged(discovery):
 
 
 def test_nothing_found_anywhere(discovery):
-    result = discover("Private Startup")
+    result = discover(vendors.PRIVATE)
     assert (
         result["certifications_found"] == []
         and result["certification_evidence_tiers"] == {}
@@ -664,7 +652,7 @@ def test_names_exact_and_overlap():
 
 @pytest.mark.live
 def test_live_edgar_resolves_okta_annual_filing():
-    cik, name, filing = edgar_pipeline._resolve_cik("Okta")
+    cik, name, filing = edgar_pipeline._resolve_cik(vendors.OKTA)
     assert cik == "0001660134" and "okta" in name.lower()
     assert filing and filing["form"] in edgar_pipeline.ANNUAL_FILING_FORMS
 
@@ -682,8 +670,13 @@ def test_web_failure_keeps_the_registry_results(discovery, monkeypatch):
     discovery.fedramp = {"fedramp_found": True, "fedramp_tier": "VERIFIED_REGISTRY",
                          "fedramp_evidence": "authorized"}
 
-    async def broken_web(name):
+    async def broken_web(vendor):
         raise RuntimeError("parser exploded")
     monkeypatch.setattr(compliance_discovery, "discover_via_web", broken_web)
     result = discover()
     assert result["certification_evidence_tiers"] == {"FedRAMP": "VERIFIED_REGISTRY"}
+
+
+def test_edgar_and_the_web_are_given_the_vendors_identity(discovery):
+    discover(vendors.IBM)
+    assert discovery.edgar_for is vendors.IBM and discovery.web_for is vendors.IBM

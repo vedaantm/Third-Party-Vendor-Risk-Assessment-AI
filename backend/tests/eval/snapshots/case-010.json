@@ -1,0 +1,251 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001123799",
+          "company_id": "wd:Q1364176",
+          "country": "IN",
+          "domain": "wipro.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Wipro",
+          "names": [
+            "Wipro",
+            "Western India Palm Refined Oils Limited",
+            "Western India Products Limited",
+            "Wipro Limited (Bangalore)",
+            "WIPRO LTD"
+          ],
+          "ticker": "WIPRO",
+          "yahoo_symbol": "WIPRO.NS"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "currency": "Yahoo Finance / yfinance",
+          "currency_note": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Wipro Limited",
+        "currency": "INR",
+        "currency_note": "Financial figures in INR, not USD",
+        "current_ratio": 1.7,
+        "debt_equity_ratio": 0.2775,
+        "ebitda": 179207995392,
+        "gross_margin": 28.87,
+        "industry": "IT Services",
+        "interest_coverage": 22.93,
+        "net_margin": 13.58,
+        "quick_ratio": 1.596,
+        "revenue_growth": 9.1,
+        "years_in_operation": 81
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Wipro"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 10:32:00 GMT",
+            "snippet": "Wipro falls Wednesday, underperforms competitors  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Wipro falls Wednesday, underperforms competitors - MarketWatch"
+          },
+          {
+            "date": "Tue, 15 Dec 2026 18:30:26 GMT",
+            "snippet": "Wipro’s AI Proof Research: AI Moves Beyond Pilots, Enterprise Transformation Remains Work in Progress  Wipro",
+            "source": "Wipro",
+            "title": "Wipro’s AI Proof Research: AI Moves Beyond Pilots, Enterprise Transformation Remains Work in Progress - Wipro"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 19:15:23 GMT",
+            "snippet": "Wipro’s struggle to keep its spot  The Morning Context",
+            "source": "The Morning Context",
+            "title": "Wipro’s struggle to keep its spot - The Morning Context"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 03:55:08 GMT",
+            "snippet": "IT Q3 Preview: How Will TCS, Infosys, Wipro And Other Peers Perform Amid Muted Demand? MOFSL On 16 Stocks  NDTV Profit",
+            "source": "NDTV Profit",
+            "title": "IT Q3 Preview: How Will TCS, Infosys, Wipro And Other Peers Perform Amid Muted Demand? MOFSL On 16 Stocks - NDTV Profit"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 03:44:51 GMT",
+            "snippet": "Wipro names Phanikumar Penukonda Vice President, COO and Global Delivery Head of Engineering  https://hrtoday.in/",
+            "source": "https://hrtoday.in/",
+            "title": "Wipro names Phanikumar Penukonda Vice President, COO and Global Delivery Head of Engineering - https://hrtoday.in/"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001123799",
+          "company_id": "wd:Q1364176",
+          "country": "IN",
+          "domain": "wipro.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Wipro",
+          "names": [
+            "Wipro",
+            "Western India Palm Refined Oils Limited",
+            "Western India Products Limited",
+            "Wipro Limited (Bangalore)",
+            "WIPRO LTD"
+          ],
+          "ticker": "WIPRO",
+          "yahoo_symbol": "WIPRO.NS"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "ISO27001": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "ISO27001"
+        ],
+        "edgar_cik": "0001123799",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1123799/000119312526253514/wit-20260331.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR self-assessment filed (Level 1): Wipro — services: Wipro Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "ISO27001 — \"Wipro has maintained ISO/IEC 27001 certification for over two decades\" [source: https://www.wipro.com/content/dam/nexus/en/sustainability/pdf/information-security-policy.pdf]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "https://careers.wipro.com/job/Technology-Project-Manager/217734-en_US/",
+          "https://www.wipro.com/cybersecurity/beyond-the-breach-how-to-safeguard-your-organization-from-third-party-risks/",
+          "https://www.wipro.com/content/dam/nexus/en/sustainability/pdf/information-security-policy.pdf",
+          "https://careers.wipro.com/job/TECHNICAL-LEAD-L1/228060-en_US",
+          "https://careers.wipro.com/job/SOLUTION-ARCHITECT-L1/199860-en_US/"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Wipro"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Wipro"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Wipro"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Wipro"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Wipro"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-010",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001123799",
+    "company_id": "wd:Q1364176",
+    "country": "IN",
+    "domain": "wipro.com",
+    "exchange": "National Stock Exchange of India",
+    "kind": "listed",
+    "lei": null,
+    "name": "Wipro",
+    "names": [
+      "Wipro",
+      "Western India Palm Refined Oils Limited",
+      "Western India Products Limited",
+      "Wipro Limited (Bangalore)",
+      "WIPRO LTD"
+    ],
+    "ticker": "WIPRO",
+    "yahoo_symbol": "WIPRO.NS"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:27:35+00:00",
+  "schema": 2,
+  "vendor_name": "Wipro"
+}

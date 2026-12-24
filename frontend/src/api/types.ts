@@ -32,9 +32,16 @@ export interface ClientProfile {
   nice_to_have: string[];
 }
 
+/** The company_id a request sends for a vendor that is not listed (ADR 0024). */
+export const UNLISTED = "unlisted";
+
 /** routes.EvaluateRequest — weights must name all five agents and sum to 1. */
 export interface EvaluateRequest {
   vendor_name: string;
+  /** A company_id from GET /companies/search, or UNLISTED. */
+  company_id: string;
+  /** Only for a vendor the directory has no website for. */
+  vendor_website?: string;
   client_profile: ClientProfile;
   weights: Weights;
 }
@@ -44,6 +51,7 @@ export interface EvaluateAccepted {
   job_id: string;
   evaluation_id: string;
   vendor_name: string;
+  vendor_identity: VendorIdentity;
   status: "pending";
   message: string;
   poll_url: string;
@@ -79,6 +87,8 @@ export interface Job {
 export interface EvaluationResult {
   evaluation_id: string;
   vendor_name: string;
+  /** Which company was evaluated; absent on results from before ADR 0024. */
+  vendor_identity?: VendorIdentity | null;
   recommendation: Recommendation | null;
   composite_score: number | null;
   risk_score: number | null;
@@ -110,10 +120,54 @@ export interface EvaluationResult {
 
 // ── GET /api/v1/companies/search ──────────────────────────
 
-export interface CompanyMatch {
-  name: string;
+export interface Listing {
   ticker: string;
-  cik: string;
+  exchange_id: string;
+  exchange: string | null;
+  mic: string | null;
+  yahoo_symbol: string | null;
+}
+
+/**
+ * A candidate for the picker: a listed company from the directory
+ * (Wikidata and the SEC), or a registered one from GLEIF (ADR 0023).
+ */
+export interface CompanyMatch {
+  company_id: string;
+  kind: "listed" | "registered";
+  name: string;
+  also_known_as: string[];
+  country: string | null;
+  cik: string | null;
+  lei: string | null;
+  website: string | null;
+  listings: Listing[];
+  primary_listing: Listing | null;
+  /** registered only: e.g. LAPSED */
+  registration_status?: string | null;
+  /** Older fields, kept by the API */
+  ticker: string;
+}
+
+export interface CompanySearchResult {
+  companies: CompanyMatch[];
+  registered_search: "ok" | "unavailable" | "skipped";
+  directory: { ready: boolean; companies: number; refreshed_at: string | null; stale: boolean };
+}
+
+/** VendorIdentity.as_dict (backend/app/services/companies/identity.py). */
+export interface VendorIdentity {
+  kind: "listed" | "registered" | "unlisted";
+  name: string;
+  company_id: string | null;
+  names: string[];
+  country: string | null;
+  yahoo_symbol: string | null;
+  exchange: string | null;
+  ticker: string | null;
+  cik: string | null;
+  lei: string | null;
+  domain: string | null;
 }
 
 // ── GET /api/v1/evaluations ───────────────────────────────
@@ -128,6 +182,8 @@ export interface EvaluationSummary {
   confidence: number | null;
   recommendation: Recommendation | null;
   red_flags: string[] | null;
+  /** Which company was evaluated; null for evaluations from before ADR 0024. */
+  vendor_identity: VendorIdentity | null;
   created_at: string;
 }
 

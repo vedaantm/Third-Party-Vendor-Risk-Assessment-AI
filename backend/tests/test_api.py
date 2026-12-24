@@ -17,12 +17,17 @@ from types import SimpleNamespace
 import groq
 import httpx
 import pytest
+import vendors
 from sqlalchemy import select
 
 import main_api
 from auth_tokens import ORG, OTHER_ORG, bearer
 from app.agents.base_agent import AgentOutputError
 from app.api import routes
+from app.orchestrator import pipeline as pipeline_module
+from app.orchestrator import sources
+from app.services import rag_service
+from app.services.companies import identity
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
 from app.log import configure_logging, get_logger
@@ -38,7 +43,8 @@ CLIENT_PROFILE = {
     "priorities": ["cloud infrastructure"], "dealbreakers": ["active OFAC sanctions"],
     "nice_to_have": ["ISO27001 certified"],
 }
-EVALUATE_BODY = {"vendor_name": "Okta", "client_profile": CLIENT_PROFILE}
+# "unlisted": the tests here are not about which company (test_vendor_identity.py is)
+EVALUATE_BODY = {"vendor_name": "Okta", "company_id": "unlisted", "client_profile": CLIENT_PROFILE}
 
 
 # ── Fixtures ──────────────────────────────────────────────
@@ -598,8 +604,9 @@ def pipeline(Session, monkeypatch):
     async def sleep(seconds):
         fx.sleeps.append(seconds)
 
-    async def discover(name):
+    async def discover(vendor):
         fx.discover_calls += 1
+        fx.discovered_for = vendor
         return fx.discovered
 
     def make_agent(name):
@@ -611,25 +618,27 @@ def pipeline(Session, monkeypatch):
             return dict(result)
         return agent
 
-    monkeypatch.setattr(routes, "asyncio", SimpleNamespace(sleep=sleep))
-    monkeypatch.setattr(routes, "scrape_vendor_financials", lambda name: dict(fx.financial))
-    monkeypatch.setattr(routes, "scrape_vendor_compliance",
+    monkeypatch.setattr(pipeline_module, "asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(sources, "scrape_vendor_financials", lambda vendor: dict(fx.financial))
+    monkeypatch.setattr(sources, "scrape_vendor_compliance",
                         lambda name, industry=None: dict(fx.compliance, industry=industry))
-    monkeypatch.setattr(routes, "discover_certifications", discover)
+    monkeypatch.setattr(sources, "discover_certifications", discover)
     def retrieve(**kw):
         fx.rag_calls.append(kw)
         return fx.rag_context
 
-    monkeypatch.setattr(routes, "retrieve_context", retrieve)
+    monkeypatch.setattr(rag_service, "retrieve_context", retrieve)
     monkeypatch.setattr(routes, "store_evaluation",
                         lambda eid, data, *, org_id: fx.stored.append((eid, data, org_id)))
     for name in fx.agents:
-        monkeypatch.setattr(routes, f"run_{name}_agent", make_agent(name))
+        monkeypatch.setattr(pipeline_module, f"run_{name}_agent", make_agent(name))
 
-    def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub", hold=None):
-        add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=vendor, status="pending"))
+    def run(job_id="job-p", vendor="Okta", weights=None, run_by="runner-sub", hold=None,
+            company=None):
+        company = company or identity.unlisted(vendor)
+        add_rows(Session, Job(org_id=ORG, job_id=job_id, vendor_name=company.name, status="pending"))
         asyncio.run(REAL_PIPELINE(
-            job_id=job_id, vendor_name=vendor, client_profile=dict(CLIENT_PROFILE),
+            job_id=job_id, vendor=company, client_profile=dict(CLIENT_PROFILE),
             weights=weights or {}, evaluation_id=f"eval-{job_id}", org_id=ORG,
             run_by=run_by, hold=hold,
         ))
@@ -702,7 +711,7 @@ def test_pipeline_unknown_ofac_status_reaches_agents_as_none(pipeline):
 def test_pipeline_exception_marks_job_failed(pipeline, monkeypatch):
     def boom(name):
         raise RuntimeError("yfinance exploded")
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     job = pipeline.run()
     assert job.status == "failed"
     # The job says what kind of failure it was; the details stay in the log
@@ -718,7 +727,7 @@ def test_pipeline_gives_back_what_it_held(pipeline, monkeypatch, fails):
     if fails:
         def boom(name):
             raise RuntimeError("yfinance exploded")
-        monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+        monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     hold = capacity.Hold("eval-job-p", {"openai/gpt-oss-120b": 10})
     asyncio.run(capacity.reserve(hold))
     job = pipeline.run(hold=hold)
@@ -730,7 +739,7 @@ def test_pipeline_model_provider_outage_is_explained(pipeline, monkeypatch):
     request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
     def boom(name):
         raise groq.APIConnectionError(request=request)
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     job = pipeline.run()
     assert job.error == "Could not reach the AI model provider. Try again in a few minutes."
 
@@ -768,7 +777,7 @@ def test_pipeline_falls_back_when_the_daily_limit_is_used_up(pipeline, monkeypat
             raise RuntimeError("Error code: 429 - Rate limit reached for model "
                                "`openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000")
         return {**agent_output(), "model": current_model()}
-    monkeypatch.setattr(routes, "run_compliance_agent", compliance)
+    monkeypatch.setattr(pipeline_module, "run_compliance_agent", compliance)
 
     result = pipeline.run().result
     assert result["fallback_agents"] == ["compliance"]
@@ -784,6 +793,17 @@ def log_lines():
     configure_logging("DEBUG", "json", stream=buf)
     yield lambda: [json.loads(x) for x in buf.getvalue().splitlines() if x.strip()]
     configure_logging(settings.log_level, settings.log_format)
+
+
+def test_pipeline_runs_on_the_chosen_company_and_says_which(pipeline):
+    job = pipeline.run(job_id="job-ibm", company=vendors.IBM)
+    assert job.status == "complete", job.error
+    assert pipeline.discovered_for == vendors.IBM  # certifications read for IBM itself
+    assert job.result["vendor_identity"]["company_id"] == "wd:Q37156"
+    [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-ibm")
+    assert row.vendor_identity == vendors.IBM.as_dict()
+    # The certification cache is the company's, whatever name it was typed as
+    assert fetch(pipeline.Session, CertCache, vendor_name="wd:q37156")
 
 
 def test_pipeline_binds_job_id_and_vendor_to_every_log_line(pipeline, log_lines):
@@ -807,7 +827,7 @@ def test_pipeline_job_context_is_unbound_afterwards(pipeline, log_lines):
 def test_pipeline_failure_is_logged_with_traceback(pipeline, monkeypatch, log_lines):
     def boom(name):
         raise RuntimeError("yfinance exploded")
-    monkeypatch.setattr(routes, "scrape_vendor_financials", boom)
+    monkeypatch.setattr(sources, "scrape_vendor_financials", boom)
     pipeline.run(job_id="job-err")
     [failed] = [x for x in log_lines() if x["event"] == "job.failed"]
     assert failed["level"] == "error" and failed["job_id"] == "job-err"
@@ -823,7 +843,7 @@ def test_pipeline_injects_rag_context_per_agent(pipeline):
 
 
 def test_pipeline_cert_cache_hit_skips_discovery(pipeline):
-    add_rows(pipeline.Session, CertCache(vendor_name="okta", cached_at=ts(60), **DISCOVERED))
+    add_rows(pipeline.Session, CertCache(vendor_name="unlisted:okta", cached_at=ts(60), **DISCOVERED))
     pipeline.run()
     assert pipeline.discover_calls == 0
 
@@ -831,14 +851,14 @@ def test_pipeline_cert_cache_hit_skips_discovery(pipeline):
 def test_pipeline_caches_meaningful_discovery(pipeline):
     pipeline.run()
     assert pipeline.discover_calls == 1
-    assert fetch(pipeline.Session, CertCache, vendor_name="okta")
+    assert fetch(pipeline.Session, CertCache, vendor_name="unlisted:okta")
 
 
 def test_pipeline_does_not_cache_csa_star_only_results(pipeline):
     pipeline.discovered = {**DISCOVERED, "certifications_found": ["CSA_STAR"],
                            "certification_evidence_tiers": {"CSA_STAR": "CORROBORATED"}}
     pipeline.run()
-    assert fetch(pipeline.Session, CertCache, vendor_name="okta") == []
+    assert fetch(pipeline.Session, CertCache, vendor_name="unlisted:okta") == []
 
 
 def test_pipeline_merges_cert_tiers_into_compliance_output(pipeline):

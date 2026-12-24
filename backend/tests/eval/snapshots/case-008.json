@@ -1,0 +1,274 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000051143",
+          "company_id": "wd:Q37156",
+          "country": "US",
+          "domain": "ibm.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "VGRQXHF3J8VDLUA7XE92",
+          "name": "IBM",
+          "names": [
+            "IBM",
+            "18M",
+            "IBM Corp.",
+            "International Business Machines Corporation (Armonk, NY)",
+            "ibm.com",
+            "INTERNATIONAL BUSINESS MACHINES CORP"
+          ],
+          "ticker": "IBM",
+          "yahoo_symbol": "IBM"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "International Business Machines Corporation",
+        "current_ratio": 0.855,
+        "debt_equity_ratio": 1.8544,
+        "ebitda": 16634000384,
+        "gross_margin": 57.97,
+        "industry": "IT Services",
+        "interest_coverage": 6.34,
+        "net_margin": 15.99,
+        "quick_ratio": 0.681,
+        "revenue_growth": 4.7,
+        "years_in_operation": 115
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "IBM"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 21 Dec 2026 22:53:00 GMT",
+            "snippet": "Chart Master: The technical read on IBM  CNBC",
+            "source": "CNBC",
+            "title": "Chart Master: The technical read on IBM - CNBC"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 22:55:46 GMT",
+            "snippet": "IBM Bob was an unsung AI coding agent until this month. Now search interest in the tool is up 5,000%  Fast Company",
+            "source": "Fast Company",
+            "title": "IBM Bob was an unsung AI coding agent until this month. Now search interest in the tool is up 5,000% - Fast Company"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 04:18:45 GMT",
+            "snippet": "Steven Clausen, IBM Engineer and Outdoorsman, Dies at 69  https://www.thedailycatch.org/",
+            "source": "https://www.thedailycatch.org/",
+            "title": "Steven Clausen, IBM Engineer and Outdoorsman, Dies at 69 - https://www.thedailycatch.org/"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:55:34 GMT",
+            "snippet": "IBM Visa Crisis: US Careers, Indian Salaries?  GreatAndhra",
+            "source": "GreatAndhra",
+            "title": "IBM Visa Crisis: US Careers, Indian Salaries? - GreatAndhra"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 04:00:56 GMT",
+            "snippet": "IBM US Visa Shake-Up: Indian Employees Face Job Loss, Huge Pay Cuts  NDTV",
+            "source": "NDTV",
+            "title": "IBM US Visa Shake-Up: Indian Employees Face Job Loss, Huge Pay Cuts - NDTV"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000051143",
+          "company_id": "wd:Q37156",
+          "country": "US",
+          "domain": "ibm.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "VGRQXHF3J8VDLUA7XE92",
+          "name": "IBM",
+          "names": [
+            "IBM",
+            "18M",
+            "IBM Corp.",
+            "International Business Machines Corporation (Armonk, NY)",
+            "ibm.com",
+            "INTERNATIONAL BUSINESS MACHINES CORP"
+          ],
+          "ticker": "IBM",
+          "yahoo_symbol": "IBM"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "ISO9001": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "SOC1",
+          "SOC2",
+          "SOC3",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "ISO27701",
+          "ISO9001"
+        ],
+        "edgar_cik": "0000051143",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR third-party certified (Level 2): IBM — services: IBM Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'IBM Cloud for Government' (designation: Compliant, impact level: High, authorized: 2019-11-14T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "SOC1 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "SOC2 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "SOC3 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "ISO27001 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "ISO27017 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "ISO27018 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "ISO27701 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]",
+          "ISO9001 — \"ISO 27001 ISO 27017 ISO 27018 ISO 27701 ISO 9001 SOC 1 SOC 2 SOC 3\" [source: https://www.ibm.com/products/cloud/compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.ibm.com/trust",
+          "https://www.ibm.com/solutions/security",
+          "https://www.ibm.com/legal",
+          "https://www.ibm.com/products/cloud/compliance"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "IBM"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-008",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0000051143",
+    "company_id": "wd:Q37156",
+    "country": "US",
+    "domain": "ibm.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "VGRQXHF3J8VDLUA7XE92",
+    "name": "IBM",
+    "names": [
+      "IBM",
+      "18M",
+      "IBM Corp.",
+      "International Business Machines Corporation (Armonk, NY)",
+      "ibm.com",
+      "INTERNATIONAL BUSINESS MACHINES CORP"
+    ],
+    "ticker": "IBM",
+    "yahoo_symbol": "IBM"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:26:37+00:00",
+  "schema": 2,
+  "vendor_name": "IBM"
+}

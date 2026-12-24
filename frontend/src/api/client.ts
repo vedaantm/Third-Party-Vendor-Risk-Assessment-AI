@@ -1,5 +1,5 @@
 import type {
-  CompanyMatch,
+  CompanySearchResult,
   DecisionChoice,
   DecisionState,
   EvaluateAccepted,
@@ -92,12 +92,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 422 && Array.isArray(detail)) {
     throw new ApiError(422, "Some fields are invalid.", detail as ValidationErrorItem[]);
   }
-  const message = typeof detail === "string" ? detail : `Request failed (${response.status}).`;
+  // Structured details (e.g. 409 company_choice_required) carry a message
+  const structured = (detail as { message?: unknown } | null | undefined)?.message;
+  const message =
+    typeof detail === "string"
+      ? detail
+      : typeof structured === "string"
+        ? structured
+        : `Request failed (${response.status}).`;
   throw new ApiError(response.status, message, [], stepUp);
 }
 
 export function searchCompanies(q: string, signal?: AbortSignal) {
-  return request<{ companies: CompanyMatch[] }>(`/companies/search?q=${encodeURIComponent(q)}`, { signal });
+  return request<CompanySearchResult>(`/companies/search?q=${encodeURIComponent(q)}`, { signal });
 }
 
 export function submitEvaluation(body: EvaluateRequest) {

@@ -16,14 +16,16 @@ import math
 
 from app.agents.retry import REQUESTS_PER_AGENT, agent_chain
 from app.llm import capacity
+from app.orchestrator.pipeline import AGENTS
 from app.services.certs.judge import judge_chain
 
-# The specialist agents the pipeline runs (routes.agent_map), each making
+# AGENTS: the specialist agents the pipeline runs, each making
 # REQUESTS_PER_AGENT calls on one model
-AGENTS = ("financial", "compliance", "operational", "reputation", "strategic")
-# Certification checks: at most one judge call for the vendor's web pages
-# and one for its SEC filings (a cache hit makes none)
-CERT_JUDGE_REQUESTS = 2
+__all__ = ["AGENTS", "CERT_JUDGE_REQUESTS", "needs", "refusal", "secure"]
+# Certification checks: at most two judge calls for the vendor's web pages
+# (its own pages, then search results when too few hold up: ADR 0024) and
+# one for its SEC filings (a cache hit makes none)
+CERT_JUDGE_REQUESTS = 3
 
 
 def needs() -> list[capacity.Need]:

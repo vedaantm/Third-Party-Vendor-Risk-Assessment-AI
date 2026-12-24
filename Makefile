@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke eval-record eval-check eval-replay migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -74,8 +74,23 @@ frontend/node_modules: frontend/package-lock.json
 	cd frontend && $(NPM) ci
 	@touch $@
 
-eval-smoke: ## Prompt-change evals (Phase 2) - fails until they exist
-	@echo "eval-smoke: there is no eval harness yet; it arrives in Phase 2." >&2
+# The eval harness (ADR 0022): CASES="case-001 case-004", or ALL=1.
+# Recording uses the local SearXNG, as the backend container does.
+EVAL_SEARXNG ?= http://127.0.0.1:8888
+EVAL = cd backend && PYTHONPATH=. uv run --locked python tests/eval/harness.py
+EVAL_CASES = $(if $(ALL),--all,$(CASES))
+
+eval-record: ## Record golden cases' input once (live collectors): CASES=... or ALL=1
+	cd backend && SEARXNG_URL=$(EVAL_SEARXNG) PYTHONPATH=. uv run --locked python tests/eval/harness.py record $(EVAL_CASES) $(if $(FORCE),--force)
+
+eval-check: ## Every snapshot replays cleanly (no network, no model)
+	$(EVAL) check $(CASES)
+
+eval-replay: ## Replay cases through the real agents (about 10 primary-model requests each)
+	$(EVAL) replay $(EVAL_CASES)
+
+eval-smoke: ## Prompt-change evals (Phase 2) - fails until the metrics exist
+	@echo "eval-smoke: replay exists (make eval-replay); the metrics and gate are still to come." >&2
 	@echo "CLAUDE.md requires it for prompt changes, so those are blocked until then." >&2
 	@exit 1
 

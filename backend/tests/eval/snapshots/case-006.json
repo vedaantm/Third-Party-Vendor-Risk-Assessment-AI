@@ -1,0 +1,261 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000789019",
+          "company_id": "wd:Q2283",
+          "country": "US",
+          "domain": "microsoft.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "INR2EJN1ERAN0W5ZP974",
+          "name": "Microsoft",
+          "names": [
+            "Microsoft",
+            "microsoft.com",
+            "MICROSOFT CORP"
+          ],
+          "ticker": "MSFT",
+          "yahoo_symbol": "MSFT"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Microsoft Corporation",
+        "current_ratio": 1.225,
+        "debt_equity_ratio": 0.2847,
+        "ebitda": 205690994688,
+        "gross_margin": 67.66,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 55.39,
+        "net_margin": 41.17,
+        "quick_ratio": 1.068,
+        "revenue_growth": 18.8,
+        "years_in_operation": 51
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Microsoft"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 17:31:00 GMT",
+            "snippet": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA  The Hacker News",
+            "source": "The Hacker News",
+            "title": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA - The Hacker News"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 19:45:20 GMT",
+            "snippet": "Microsoft is making one of the biggest changes to the Windows kernel in years  MakeUseOf",
+            "source": "MakeUseOf",
+            "title": "Microsoft is making one of the biggest changes to the Windows kernel in years - MakeUseOf"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 12:01:16 GMT",
+            "snippet": "Where Microsoft Office still runs circles around free alternatives  PCWorld",
+            "source": "PCWorld",
+            "title": "Where Microsoft Office still runs circles around free alternatives - PCWorld"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 04:11:14 GMT",
+            "snippet": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft  ET Enterprise AI",
+            "source": "ET Enterprise AI",
+            "title": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft - ET Enterprise AI"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 18:30:03 GMT",
+            "snippet": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here?  Barchart.com",
+            "source": "Barchart.com",
+            "title": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here? - Barchart.com"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000789019",
+          "company_id": "wd:Q2283",
+          "country": "US",
+          "domain": "microsoft.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "INR2EJN1ERAN0W5ZP974",
+          "name": "Microsoft",
+          "names": [
+            "Microsoft",
+            "microsoft.com",
+            "MICROSOFT CORP"
+          ],
+          "ticker": "MSFT",
+          "yahoo_symbol": "MSFT"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO27018": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27018",
+          "ISO27001"
+        ],
+        "edgar_cik": "0000789019",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR third-party certified (Level 2): Microsoft — services: Azure, Office 365. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Azure Commercial Cloud' (designation: Compliant, impact level: High, authorized: 2019-05-03T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27018 — \"ISO/IEC 27018\" [source: https://www.microsoft.com/en-us/trust-center/privacy]",
+          "ISO27001 — \"ISO/IEC 27001\" [source: https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://trust.microsoft.com/",
+          "https://www.microsoft.com/en-us/trust-center",
+          "https://www.microsoft.com/en-us/security",
+          "https://www.microsoft.com/en-us/legal/compliance",
+          "https://learn.microsoft.com/en-us/credentials/",
+          "https://www.microsoft.com/en-us/trust-center/data-for-ai-training",
+          "https://www.microsoft.com/en-us/trust-center/security/ai-accelerated-cryptographic-risk",
+          "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative",
+          "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/sfi-progress-report-july-2026",
+          "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/patterns-and-practices",
+          "https://www.microsoft.com/en-us/trust-center/privacy",
+          "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001",
+          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-home",
+          "https://learn.microsoft.com/en-us/microsoft-365-app-certification/docs/certification",
+          "https://learn.microsoft.com/en-us/answers/questions/5522218/use-soc2-as-proof-for-a-client",
+          "https://learn.microsoft.com/en-us/azure/compliance/",
+          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-soc-2"
+        ]
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Microsoft"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Microsoft"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Microsoft"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Microsoft"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Microsoft"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-006",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0000789019",
+    "company_id": "wd:Q2283",
+    "country": "US",
+    "domain": "microsoft.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "INR2EJN1ERAN0W5ZP974",
+    "name": "Microsoft",
+    "names": [
+      "Microsoft",
+      "microsoft.com",
+      "MICROSOFT CORP"
+    ],
+    "ticker": "MSFT",
+    "yahoo_symbol": "MSFT"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-24T06:24:25+00:00",
+  "schema": 2,
+  "vendor_name": "Microsoft"
+}

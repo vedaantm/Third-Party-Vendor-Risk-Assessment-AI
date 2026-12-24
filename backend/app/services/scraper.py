@@ -7,6 +7,8 @@ import yfinance as yf
 from bs4 import BeautifulSoup
 
 from app.log import get_logger
+from app.services.companies.identity import VendorIdentity
+from app.services.name_matching import names_match
 from app.services.ofac_screening import check_ofac
 
 log = get_logger(__name__)
@@ -143,12 +145,18 @@ def _classify_industry_fallback(company_name: str) -> str | None:
 # PUBLIC FUNCTIONS
 # ══════════════════════════════════════════════════════════
 
-def scrape_vendor_financials(company_name: str) -> dict:
-    log.info("scraper.financials_started", vendor=company_name)
+def scrape_vendor_financials(vendor: VendorIdentity) -> dict:
+    """
+    Market data from the vendor's own Yahoo symbol (ADR 0024), never from a
+    search by name: an unlisted vendor has none, so it gets none.
+    """
+    company_name = vendor.name
+    log.info("scraper.financials_started", vendor=company_name,
+             company_id=vendor.company_id, symbol=vendor.yahoo_symbol)
     data    = {}
     sources = {}
 
-    yf_data = _scrape_yfinance(company_name)
+    yf_data = _scrape_yfinance(vendor)
     if yf_data:
         data.update(yf_data)
         for key in yf_data:
@@ -166,7 +174,7 @@ def scrape_vendor_financials(company_name: str) -> dict:
         sources["years_in_operation"] = "Wikipedia"
         log.info("scraper.years_found", years=years, source="wikipedia")
 
-    revenue = _scrape_revenue_macrotrends(company_name)
+    revenue = _scrape_revenue_macrotrends(vendor)
     if revenue:
         data.update(revenue)
         for key in revenue:
@@ -187,7 +195,7 @@ def scrape_vendor_financials(company_name: str) -> dict:
     return data
 
 
-def scrape_vendor_compliance(company_name: str, industry: str = None) -> dict:
+def scrape_vendor_compliance(company_name: str, industry: str | None = None) -> dict:
     log.info("scraper.compliance_started", vendor=company_name)
     data = {}
 
@@ -260,28 +268,39 @@ def scrape_vendor_news(company_name: str, max_articles: int = 5) -> list:
 # FINANCIAL SCRAPERS
 # ══════════════════════════════════════════════════════════
 
-def _scrape_yfinance(company_name: str) -> dict:
-    try:
-        ticker_symbol = _find_ticker(company_name)
-        if not ticker_symbol:
-            return {}
+def yahoo_names_agree(vendor: VendorIdentity, listed_name: str) -> bool:
+    """
+    Whether Yahoo's name for the symbol is one of the vendor's names, or
+    extends one ("Toyota" ~ "Toyota Motor Corporation"). A check that the
+    directory's ticker is still current, not a search: every known name
+    counts, so "IBM" agrees with "International Business Machines Corporation".
+    """
+    return any(
+        names_match(name, listed_name) or names_match(listed_name, name)
+        for name in vendor.names
+    )
 
-        log.info("scraper.ticker_found", ticker=ticker_symbol)
+
+def _scrape_yfinance(vendor: VendorIdentity) -> dict:
+    company_name = vendor.name
+    ticker_symbol = vendor.yahoo_symbol
+    if not ticker_symbol:
+        return {}
+    try:
         ticker = yf.Ticker(ticker_symbol)
         info   = ticker.info
 
         if not info:
             return {}
 
-        # Validate ticker actually belongs to this company.
-        # Prevents "Vanta" → 0220.KL (Malaysian oil company).
-        long_name = (info.get("longName") or info.get("shortName") or "").lower()
-        name_tokens = set(re.findall(r"[a-z]{3,}", company_name.lower()))
-        name_tokens -= {"the", "inc", "ltd", "corp", "group", "company"}
-        long_name_tokens = set(re.findall(r"[a-z]{3,}", long_name))
-        if long_name and name_tokens and not (name_tokens & long_name_tokens):
-            log.info("scraper.ticker_rejected", vendor=company_name, listed_name=info.get("longName"))
+        # The directory's ticker can be out of date (reassigned after a
+        # delisting): Yahoo's name for it must be one of this vendor's
+        long_name = info.get("longName") or info.get("shortName") or ""
+        if long_name and not yahoo_names_agree(vendor, long_name):
+            log.warning("scraper.ticker_rejected", vendor=company_name,
+                        symbol=ticker_symbol, listed_name=long_name)
             return {}
+        log.info("scraper.ticker_confirmed", symbol=ticker_symbol, listed_name=long_name)
 
         result = {
             "company_name":         info.get("longName", company_name),
@@ -300,14 +319,13 @@ def _scrape_yfinance(company_name: str) -> dict:
             "duns_credit_score":    None,
         }
 
-        # Flag non-USD currencies for non-US tickers
-        if ticker_symbol and ("." in ticker_symbol):
-            exchange = ticker_symbol.split(".")[-1]
-            currency_map = {"NS": "INR", "BO": "INR", "L": "GBP", "PA": "EUR", "DE": "EUR"}
-            currency = currency_map.get(exchange)
-            if currency and currency != "USD":
-                result["currency"] = currency
-                result["currency_note"] = f"Financial figures in {currency}, not USD"
+        # The currency the figures are reported in, as Yahoo states it
+        # (financialCurrency: the statements'; currency: the quote's). The
+        # old suffix table knew five exchanges; the directory has dozens.
+        currency = info.get("financialCurrency") or info.get("currency")
+        if currency and currency != "USD":
+            result["currency"] = currency
+            result["currency_note"] = f"Financial figures in {currency}, not USD"
 
         try:
             financials = ticker.financials
@@ -371,11 +389,14 @@ def _scrape_years_from_wikipedia(company_name: str) -> int:
         return None
 
 
-def _scrape_revenue_macrotrends(company_name: str) -> dict:
+def _scrape_revenue_macrotrends(vendor: VendorIdentity) -> dict:
+    # Macrotrends covers US listings, in USD: a symbol with an exchange
+    # suffix (TCS.NS) has no page there
+    company_name = vendor.name
+    ticker_symbol = vendor.yahoo_symbol
+    if not ticker_symbol or "." in ticker_symbol:
+        return {}
     try:
-        ticker_symbol = _find_ticker(company_name)
-        if not ticker_symbol:
-            return {}
 
         slug = company_name.lower().replace(" ", "-")
         url  = (
@@ -640,19 +661,6 @@ def _news_fallback(company_name: str, max_articles: int = 5) -> list:
 # ══════════════════════════════════════════════════════════
 # HELPERS
 # ══════════════════════════════════════════════════════════
-
-def _find_ticker(company_name: str) -> str:
-    try:
-        url  = (
-            f"https://query2.finance.yahoo.com/v1/finance/"
-            f"search?q={company_name.replace(' ', '+')}&quotesCount=1"
-        )
-        resp   = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
-        quotes = resp.json().get("quotes", [])
-        return quotes[0].get("symbol", "") if quotes else ""
-    except Exception:
-        return ""
-
 
 def _parse_dollar(text: str) -> float:
     text = text.replace("$", "").replace(",", "").strip()
