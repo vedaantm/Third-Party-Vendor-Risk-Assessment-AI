@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getReport } from "../api/client";
 import type { EvaluationReport, EvaluationResult, Job } from "../api/types";
+import { ErrorIcon, Spinner, WarningIcon } from "../components/Icons";
 import ResultView from "../components/ResultView";
 import { useJobPolling } from "../hooks/useJobPolling";
 
@@ -28,26 +29,29 @@ function ProgressPanel({ job }: { job: Job | null }) {
   const progress = Math.max(0, Math.min(100, job?.progress ?? 0));
   return (
     <div className="card">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-lg font-semibold">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-lg font-semibold tracking-tight">
           Evaluating {job?.vendor_name ?? "vendor"}
         </h1>
-        <span className="text-sm tabular-nums text-slate-600">{progress}%</span>
+        <span className="font-mono text-13 tabular-nums text-gray-900">{progress}%</span>
       </div>
       <div
-        className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+        className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-gray-200"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
         aria-label="Evaluation progress"
       >
-        <div className="h-full rounded-full bg-slate-700 transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="h-full rounded-full bg-gray-1000 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
       </div>
-      <p className="mt-3 text-sm text-slate-600" aria-live="polite">
-        {job?.current_step ?? "Waiting for the evaluation to start…"}
+      <div className="mt-4 flex items-center gap-2 text-sm text-gray-1000">
+        <Spinner className="h-4 w-4 shrink-0 text-gray-900" />
+        <p aria-live="polite">{job?.current_step ?? "Waiting for the evaluation to start…"}</p>
+      </div>
+      <p className="mt-2 text-13 text-gray-900">
+        Status: {job?.status ?? "pending"}. This page updates every few seconds; you can leave it and find the result in History.
       </p>
-      <p className="mt-1 text-xs text-slate-500">Status: {job?.status ?? "pending"}. This page updates every few seconds.</p>
     </div>
   );
 }
@@ -59,9 +63,12 @@ export default function JobPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl">
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800">
-          <p className="font-medium">{error}</p>
-          <Link to="/" className="mt-3 inline-block underline">Start a new evaluation</Link>
+        <div role="alert" className="note note-error p-5">
+          <ErrorIcon className="note-icon text-red-900" />
+          <div className="min-w-0">
+            <p className="font-semibold">{error}</p>
+            <Link to="/" className="btn-secondary btn-sm mt-4">Start a new evaluation</Link>
+          </div>
         </div>
       </div>
     );
@@ -70,10 +77,13 @@ export default function JobPage() {
   if (job?.status === "failed") {
     return (
       <div className="mx-auto max-w-2xl">
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800">
-          <p className="font-medium">The evaluation of {job.vendor_name} failed.</p>
-          {job.error && <p className="mt-2 font-mono text-xs">{job.error}</p>}
-          <Link to="/" className="mt-3 inline-block underline">Start a new evaluation</Link>
+        <div role="alert" className="note note-error p-5">
+          <ErrorIcon className="note-icon text-red-900" />
+          <div className="min-w-0">
+            <p className="font-semibold">The evaluation of {job.vendor_name} failed.</p>
+            {job.error && <p className="mt-2 break-words font-mono text-xs">{job.error}</p>}
+            <Link to="/" className="btn-secondary btn-sm mt-4">Start a new evaluation</Link>
+          </div>
         </div>
       </div>
     );
@@ -86,7 +96,12 @@ export default function JobPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-3">
       <ProgressPanel job={job} />
-      {warning && <p className="text-sm text-amber-800">{warning}</p>}
+      {warning && (
+        <p className="note note-warning">
+          <WarningIcon className="note-icon text-amber-900" />
+          <span>{warning}</span>
+        </p>
+      )}
     </div>
   );
 }

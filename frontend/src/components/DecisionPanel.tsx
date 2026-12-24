@@ -3,6 +3,7 @@ import { ApiError, getDecisions, postDecision } from "../api/client";
 import type { DecisionChoice, DecisionOutcome, DecisionState } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { formatDate } from "../lib/format";
+import { WarningIcon } from "./Icons";
 
 /**
  * Approve or reject an evaluation (ADR 0014). The API enforces the rules;
@@ -44,6 +45,13 @@ const OUTCOME_LABEL: Record<DecisionOutcome, string> = {
   rejected: "Rejected",
 };
 
+const OUTCOME_BADGE: Record<DecisionOutcome, string> = {
+  pending: "badge-gray",
+  awaiting_second_approval: "badge-amber",
+  approved: "badge-green",
+  rejected: "badge-red",
+};
+
 export default function DecisionPanel({ evaluationId }: { evaluationId: string }) {
   const auth = useAuth();
   const [state, setState] = useState<DecisionState | null>(null);
@@ -74,7 +82,7 @@ export default function DecisionPanel({ evaluationId }: { evaluationId: string }
     return (
       <section className="card" aria-label="Decision">
         <h2 className="section-title">Decision</h2>
-        <p className="mt-2 text-sm text-red-700">{loadError}</p>
+        <p className="field-error">{loadError}</p>
       </section>
     );
   }
@@ -121,47 +129,57 @@ export default function DecisionPanel({ evaluationId }: { evaluationId: string }
 
   return (
     <section className="card" aria-label="Decision">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="section-title">Decision</h2>
-        <p className="text-sm font-medium text-slate-900" data-testid="decision-outcome">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="section-title">Decision</h2>
+          <p className="section-description">The AI recommends; a person decides. Every decision is recorded.</p>
+        </div>
+        <p className={`badge h-6 px-2.5 text-13 ${OUTCOME_BADGE[state.outcome]}`} data-testid="decision-outcome">
           {OUTCOME_LABEL[state.outcome]}
         </p>
       </div>
       {overriding && !final && (
-        <p className="mt-2 text-sm text-amber-800">
-          The AI recommended REJECT. Approving needs two approvers, each giving a reason.
+        <p className="note note-warning mt-4">
+          <WarningIcon className="note-icon text-amber-900" />
+          <span>The AI recommended REJECT. Approving needs two approvers, each giving a reason.</span>
         </p>
       )}
 
       {state.decisions.length > 0 && (
-        <ul className="mt-3 space-y-2 text-sm">
+        <ul className="mt-4 space-y-2 text-sm">
           {state.decisions.map((d) => (
-            <li key={`${d.decided_by}-${d.created_at}`} className="rounded-md bg-slate-50 px-3 py-2">
+            <li key={`${d.decided_by}-${d.created_at}`} className="rounded-md border border-gray-400 bg-background-200 px-3 py-2.5">
               <span className="font-medium">{d.decision === "approve" ? "Approved" : "Rejected"}</span>
               {" by "}
-              {d.decided_by_name ?? "an approver"} · {formatDate(d.created_at)}
-              {d.reason && <p className="mt-1 text-slate-700">{d.reason}</p>}
+              {d.decided_by_name ?? "an approver"} <span className="text-gray-900">· {formatDate(d.created_at)}</span>
+              {d.reason && <p className="mt-1 text-gray-1000">{d.reason}</p>}
             </li>
           ))}
         </ul>
       )}
 
       {you && !you.can_decide && you.why_not && (!final || you.why_not === RECORDED) && (
-        <p className="mt-3 text-sm text-slate-600">{you.why_not}</p>
+        <p className="mt-4 text-sm text-gray-900">{you.why_not}</p>
       )}
 
       {you?.can_decide && (
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-4 border-t border-gray-300 pt-5">
           {draft && (
-            <p role="status" className="text-sm text-slate-700">
+            <p role="status" className="note note-neutral">
               You signed in again. Confirm your decision to record it.
             </p>
           )}
-          <fieldset className="flex gap-4 text-sm">
-            <legend className="sr-only">Your decision</legend>
+          <fieldset className="grid gap-2 text-sm sm:grid-cols-2">
+            <legend className="label">Your decision</legend>
             {(["approve", "reject"] as const).map((value) => (
-              <label key={value} className="flex items-center gap-2">
+              <label
+                key={value}
+                className={`flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2.5 font-medium transition-colors ${
+                  choice === value ? "border-gray-1000 bg-gray-100" : "border-gray-400 hover:border-gray-500 hover:bg-background-200"
+                }`}
+              >
                 <input
+                  className="h-4 w-4 accent-gray-1000"
                   type="radio"
                   name="decision"
                   value={value}
@@ -172,10 +190,10 @@ export default function DecisionPanel({ evaluationId }: { evaluationId: string }
               </label>
             ))}
           </fieldset>
-          <label className="block text-sm">
-            <span className="text-slate-700">Reason{reasonNeeded ? " (required)" : " (optional)"}</span>
+          <label className="block">
+            <span className="label">Reason{reasonNeeded ? " (required)" : " (optional)"}</span>
             <textarea
-              className="mt-1 w-full rounded-md border border-slate-300 p-2"
+              className="input"
               rows={3}
               maxLength={4000}
               value={reason}
@@ -183,13 +201,13 @@ export default function DecisionPanel({ evaluationId }: { evaluationId: string }
             />
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="field-error">
               {error}
             </p>
           )}
           <button
             type="button"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="btn-primary"
             disabled={!choice || submitting}
             onClick={() => void submit()}
           >

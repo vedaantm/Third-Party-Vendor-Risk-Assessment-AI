@@ -1,10 +1,12 @@
 import type { Recommendation } from "../api/types";
 
-const STYLES: Record<Recommendation, string> = {
-  APPROVE: "border-emerald-300 bg-emerald-50 text-emerald-800",
-  REVIEW: "border-amber-300 bg-amber-50 text-amber-800",
-  REJECT: "border-red-300 bg-red-50 text-red-800",
+const STYLES: Record<Recommendation, { box: string; dot: string }> = {
+  APPROVE: { box: "border-green-400 bg-green-100 text-green-1000", dot: "bg-green-700" },
+  REVIEW: { box: "border-amber-400 bg-amber-100 text-amber-1000", dot: "bg-amber-700" },
+  REJECT: { box: "border-red-400 bg-red-100 text-red-1000", dot: "bg-red-700" },
 };
+
+const UNKNOWN = { box: "border-gray-400 bg-gray-100 text-gray-1000", dot: "bg-gray-700" };
 
 export default function RecommendationBadge({
   value,
@@ -14,10 +16,13 @@ export default function RecommendationBadge({
   size?: "sm" | "md";
 }) {
   const known = value === "APPROVE" || value === "REVIEW" || value === "REJECT";
-  const style = known ? STYLES[value] : "border-slate-300 bg-slate-50 text-slate-700";
-  const sizing = size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm";
+  const style = known ? STYLES[value] : UNKNOWN;
+  const sizing = size === "sm" ? "h-6 gap-1.5 px-2 text-xs" : "h-8 gap-2 px-3 text-13";
   return (
-    <span className={`inline-flex items-center rounded-md border font-semibold tracking-wide ${style} ${sizing}`}>
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full border font-semibold tracking-wide ${style.box} ${sizing}`}
+    >
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
       {known ? value : "NO DECISION"}
     </span>
   );

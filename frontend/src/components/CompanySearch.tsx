@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { searchCompanies } from "../api/client";
 import type { CompanyMatch } from "../api/types";
+import { CheckCircleIcon } from "./Icons";
 
 /** What the user chose (ADR 0024): a company from the directory, or "not listed". */
 export type VendorChoice = { kind: "company"; company: CompanyMatch } | { kind: "unlisted" } | null;
@@ -140,41 +141,47 @@ export default function CompanySearch({ value, choice, onChange, onChoose, error
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute z-20 mt-1.5 max-h-80 w-full overflow-auto rounded-lg border border-gray-400 bg-background-100 p-1 shadow-menu"
         >
           {results.map((c, i) => (
             <li
               key={c.company_id}
               role="option"
               aria-selected={i === active}
-              className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-slate-100" : "hover:bg-slate-50"}`}
+              className={`cursor-pointer rounded-md px-3 py-2 text-sm ${i === active ? "bg-gray-200" : "hover:bg-gray-100"}`}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(i);
               }}
             >
-              <span className="block text-slate-900">{c.name}</span>
-              <span className="block text-xs text-slate-500">{describeCompany(c)}</span>
+              <span className="block font-medium text-gray-1000">{c.name}</span>
+              <span className="block text-13 text-gray-900">{describeCompany(c)}</span>
             </li>
           ))}
           <li
             role="option"
             aria-selected={active === results.length}
-            className={`cursor-pointer border-t border-slate-100 px-3 py-2 text-sm ${
-              active === results.length ? "bg-slate-100" : "hover:bg-slate-50"
+            className={`mt-1 cursor-pointer rounded-md px-3 py-2 text-sm shadow-[0_-1px_0_0_rgb(var(--gray-300))] ${
+              active === results.length ? "bg-gray-200" : "hover:bg-gray-100"
             }`}
             onMouseDown={(e) => {
               e.preventDefault();
               pick(results.length);
             }}
           >
-            <span className="block text-slate-900">None of these: “{searched}” is not listed</span>
-            <span className="block text-xs text-slate-500">Evaluated by name, without stock-market or SEC data</span>
+            <span className="block font-medium text-gray-1000">None of these: “{searched}” is not listed</span>
+            <span className="block text-13 text-gray-900">Evaluated by name, without stock-market or SEC data</span>
           </li>
         </ul>
       )}
       {choice && (
-        <p id={choiceId} className="mt-1 text-sm text-slate-700" data-testid="vendor-choice">
+        <p
+          id={choiceId}
+          className="mt-2 flex items-start gap-2 rounded-md border border-gray-400 bg-background-200 px-3 py-2 text-sm text-gray-1000"
+          data-testid="vendor-choice"
+        >
+          <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-green-900" />
+          <span>
           {choice.kind === "company" ? (
             <>
               Evaluating <strong>{choice.company.name}</strong> ({describeCompany(choice.company)})
@@ -185,10 +192,11 @@ export default function CompanySearch({ value, choice, onChange, onChoose, error
               will be used.
             </>
           )}
+          </span>
         </p>
       )}
-      {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
-      {!error && notice && <p className="mt-1 text-xs text-slate-500">{notice}</p>}
+      {error && <p className="field-error">{error}</p>}
+      {!error && notice && <p className="hint">{notice}</p>}
     </div>
   );
 }

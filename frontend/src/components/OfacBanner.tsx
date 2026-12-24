@@ -1,4 +1,5 @@
 import type { OfacStatus } from "../api/types";
+import { CheckCircleIcon, ErrorIcon, WarningIcon } from "./Icons";
 
 interface Props {
   status: OfacStatus | string | null | undefined;
@@ -9,10 +10,10 @@ interface Props {
 
 type Tone = "clear" | "match" | "screen";
 
-const TONE_CLASSES: Record<Tone, string> = {
-  clear: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  match: "border-red-300 bg-red-50 text-red-900",
-  screen: "border-amber-300 bg-amber-50 text-amber-900",
+const TONE: Record<Tone, { note: string; icon: typeof CheckCircleIcon; iconClass: string }> = {
+  clear: { note: "note-success", icon: CheckCircleIcon, iconClass: "text-green-900" },
+  match: { note: "note-error", icon: ErrorIcon, iconClass: "text-red-900" },
+  screen: { note: "note-warning", icon: WarningIcon, iconClass: "text-amber-900" },
 };
 
 /**
@@ -55,28 +56,32 @@ export default function OfacBanner({ status, matches, missingNote }: Props) {
   }
 
   const list = matches ?? [];
+  const { note, icon: Icon, iconClass } = TONE[tone];
 
   return (
     <section
       role={tone === "clear" ? "status" : "alert"}
       aria-label="OFAC sanctions screening"
       data-ofac-tone={tone}
-      className={`rounded-lg border p-4 ${TONE_CLASSES[tone]}`}
+      className={`note ${note}`}
     >
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <p className="mt-1 text-sm">{detail}</p>
-      {list.length > 0 && (
-        <div className="mt-3">
-          <p className="text-xs font-semibold uppercase tracking-wide opacity-80">SDN entries</p>
-          <ul className="mt-1 space-y-1 text-sm" aria-label="OFAC SDN matches">
-            {list.map((m) => (
-              <li key={m} className="font-mono text-xs leading-relaxed">
-                {m}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Icon className={`note-icon ${iconClass}`} />
+      <div className="min-w-0">
+        <h2 className="font-semibold">{title}</h2>
+        <p className="mt-1">{detail}</p>
+        {list.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-medium opacity-80">SDN entries</p>
+            <ul className="mt-1 space-y-1" aria-label="OFAC SDN matches">
+              {list.map((m) => (
+                <li key={m} className="break-words font-mono text-xs leading-relaxed">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

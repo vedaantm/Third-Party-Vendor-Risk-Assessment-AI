@@ -1,22 +1,22 @@
-const TIERS: Record<string, { label: string; className: string; description: string }> = {
+const TIERS: Record<string, { label: string; badge: string; description: string }> = {
   VERIFIED_REGISTRY: {
     label: "Verified",
-    className: "border-slate-800 bg-slate-800 text-white",
+    badge: "badge-green",
     description: "Registry or SEC filing",
   },
   CORROBORATED: {
     label: "Corroborated",
-    className: "border-slate-300 bg-slate-100 text-slate-800",
+    badge: "badge-blue",
     description: "Vendor's own published sources",
   },
   SELF_REPORTED_UNVERIFIABLE: {
     label: "Self-reported",
-    className: "border-amber-300 bg-amber-50 text-amber-800",
+    badge: "badge-amber",
     description: "No independent source",
   },
   CONTRADICTED: {
     label: "Contradicted",
-    className: "border-red-300 bg-red-50 text-red-800",
+    badge: "badge-red",
     description: "Evidence conflicts",
   },
 };
@@ -33,31 +33,28 @@ export default function CertificationTiers({ tiers, regulations }: Props) {
     <div className="card">
       <h2 className="section-title">Certifications and evidence tier</h2>
       {entries.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">No certifications found.</p>
+        <p className="mt-2 text-sm text-gray-900">No certifications found.</p>
       ) : (
         <table className="mt-3 w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-slate-500">
+            <tr className="border-b border-gray-400 text-left text-13 text-gray-900">
               <th className="pb-2 font-medium">Certification</th>
               <th className="pb-2 font-medium">Evidence</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-gray-300">
             {entries.map(([cert, tier]) => {
               const info = TIERS[tier];
               return (
                 <tr key={cert}>
-                  <td className="py-2 font-mono text-xs text-slate-800">{cert}</td>
-                  <td className="py-2">
-                    <span
-                      className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${
-                        info?.className ?? "border-slate-300 bg-white text-slate-700"
-                      }`}
-                      title={info?.description}
-                    >
-                      {info?.label ?? tier}
-                    </span>
-                    {info && <span className="ml-2 text-xs text-slate-500">{info.description}</span>}
+                  <td className="py-2.5 pr-3 align-top font-mono text-13 text-gray-1000">{cert}</td>
+                  <td className="py-2.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className={`badge ${info?.badge ?? "badge-gray"}`} title={info?.description}>
+                        {info?.label ?? tier}
+                      </span>
+                      {info && <span className="text-13 text-gray-900">{info.description}</span>}
+                    </div>
                   </td>
                 </tr>
               );
@@ -66,8 +63,9 @@ export default function CertificationTiers({ tiers, regulations }: Props) {
         </table>
       )}
       {regs.length > 0 && (
-        <p className="mt-4 text-xs text-slate-600">
-          <span className="font-medium">Regulations disclosed</span> (laws, not certifications): {regs.join(", ")}
+        <p className="mt-4 border-t border-gray-300 pt-3 text-13 text-gray-900">
+          <span className="font-medium text-gray-1000">Regulations disclosed</span> (laws, not certifications):{" "}
+          {regs.join(", ")}
         </p>
       )}
     </div>

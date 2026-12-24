@@ -1,52 +1,77 @@
-import { NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthProvider";
+import { LogoMark } from "./components/Icons";
 import EvaluatePage from "./pages/EvaluatePage";
 import HistoryPage from "./pages/HistoryPage";
 import JobPage from "./pages/JobPage";
 import ReportPage from "./pages/ReportPage";
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return isActive
-    ? "rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-900"
-    : "rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900";
+  return `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive ? "bg-gray-100 text-gray-1000" : "text-gray-900 hover:bg-gray-100 hover:text-gray-1000"
+  }`;
+}
+
+/** Up to two initials, for the avatar beside the user's name. */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? [parts[0]![0], parts[parts.length - 1]![0]] : [parts[0]?.[0]];
+  return letters.filter(Boolean).join("").toUpperCase();
+}
+
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-md py-16 text-center">
+      <p className="font-mono text-13 text-gray-900">404</p>
+      <h1 className="page-title mt-2">Page not found.</h1>
+      <Link to="/" className="btn-secondary mt-6">
+        Go to Evaluate
+      </Link>
+    </div>
+  );
 }
 
 export default function App() {
   const auth = useAuth();
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <span className="text-base font-semibold tracking-tight">VendorIQ</span>
-          <nav className="flex gap-1">
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-gray-400 bg-background-100/85 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <Link to="/" className="flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight text-gray-1000">
+            <LogoMark />
+            <span className="sr-only sm:not-sr-only">VendorIQ</span>
+          </Link>
+          <nav aria-label="Main" className="flex gap-1">
             <NavLink to="/" end className={navClass}>
               Evaluate
             </NavLink>
             <NavLink to="/history" className={navClass}>
               History
             </NavLink>
-            {auth && (
-              <div className="ml-4 flex items-center gap-2 border-l border-slate-200 pl-4">
-                <span className="text-sm text-slate-600">{auth.name}</span>
-                <button
-                  type="button"
-                  onClick={auth.signOut}
-                  className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-                >
-                  Sign out
-                </button>
-              </div>
-            )}
           </nav>
+          {auth && (
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              <span
+                aria-hidden="true"
+                className="hidden h-7 w-7 items-center sm:flex justify-center rounded-full border border-gray-400 bg-gray-100 text-xs font-medium text-gray-1000"
+              >
+                {initials(auth.name)}
+              </span>
+              <span className="hidden text-sm text-gray-1000 sm:inline">{auth.name}</span>
+              <button type="button" onClick={auth.signOut} className="btn-tertiary btn-sm">
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Routes>
           <Route path="/" element={<EvaluatePage />} />
           <Route path="/jobs/:jobId" element={<JobPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/evaluations/:evaluationId/report" element={<ReportPage />} />
-          <Route path="*" element={<p className="text-slate-600">Page not found.</p>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </div>

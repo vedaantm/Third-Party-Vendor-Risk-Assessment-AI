@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useLocation, useNavigate } from "react-router-dom";
 import type { User } from "oidc-client-ts";
 import { setAuthHooks } from "../api/client";
+import { LogoMark, Spinner } from "../components/Icons";
 import { IDLE_TIMEOUT_MS, startIdleTracker, type IdleState, type IdleTracker } from "./idle";
 import { CALLBACK_PATH, isPublicPath, type AuthClient, type SignInState } from "./oidc";
 
@@ -139,11 +140,11 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
   if (publicPage) return <>{children}</>;
   if (status.kind === "error") {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="text-slate-700">{status.message}</p>
+      <AuthScreen>
+        <p className="text-sm text-gray-1000">{status.message}</p>
         <button
           type="button"
-          className="mt-4 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          className="btn-primary mt-6 w-full"
           onClick={() => {
             redirecting.current = false;
             signIn("/");
@@ -151,11 +152,18 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
         >
           Sign in again
         </button>
-      </div>
+      </AuthScreen>
     );
   }
   if (status.kind === "loading" || location.pathname === CALLBACK_PATH) {
-    return <p className="px-4 py-16 text-center text-slate-600">Signing in…</p>;
+    return (
+      <AuthScreen>
+        <p className="flex items-center justify-center gap-2 text-sm text-gray-900">
+          <Spinner />
+          Signing in…
+        </p>
+      </AuthScreen>
+    );
   }
 
   const user = status.user;
@@ -175,27 +183,42 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
   );
 }
 
+/** Centred panel for the moments before the app shows: signing in, or a sign-in error. */
+function AuthScreen({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background-200 px-4">
+      <div className="w-full max-w-sm rounded-lg border border-gray-400 bg-background-100 p-8 text-center shadow-surface">
+        <div className="mb-6 flex items-center justify-center gap-2 text-[15px] font-semibold tracking-tight text-gray-1000">
+          <LogoMark />
+          VendorIQ
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function IdleWarning({ secondsLeft, onStay }: { secondsLeft: number; onStay: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-1000/40 px-4 backdrop-blur-[2px]">
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="idle-title"
         aria-describedby="idle-body"
-        className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-sm rounded-lg border border-gray-400 bg-background-100 p-6 shadow-modal"
       >
-        <h2 id="idle-title" className="text-lg font-semibold text-slate-900">
+        <h2 id="idle-title" className="text-lg font-semibold tracking-tight text-gray-1000">
           Still there?
         </h2>
-        <p id="idle-body" className="mt-2 text-sm text-slate-700">
+        <p id="idle-body" className="mt-2 text-sm text-gray-900">
           You'll be signed out in {secondsLeft} {secondsLeft === 1 ? "second" : "seconds"} because there
           has been no activity.
         </p>
         <button
           type="button"
           autoFocus
-          className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          className="btn-primary mt-6 w-full"
           onClick={onStay}
         >
           Stay signed in
