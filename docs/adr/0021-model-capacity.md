@@ -68,7 +68,7 @@ call failed part way through an evaluation:
 | Need | Chain | Requests |
 |---|---|---|
 | analysis agents | 120b, then `AGENT_FALLBACK_MODELS` | 10, in units of 2 |
-| certification checks | 20b, then `CERT_JUDGE_FALLBACK_MODELS` | 2 (web pages, SEC filings) |
+| certification checks | 20b, then `CERT_JUDGE_FALLBACK_MODELS` | 3 (web pages, search results when those pages prove too little, SEC filings; 2 before ADR 0024) |
 
 How the check works:
 

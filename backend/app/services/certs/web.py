@@ -3,12 +3,14 @@
 """
 Certifications from the vendor's own web pages (ADR 0020), in order:
 
-  1. The vendor's domain, from its listed website, checked against its
-     name (so "Vanta" never resolves to an unrelated site).
+  1. The vendor's domain, from the company the user picked (ADR 0024):
+     the directory's website, else the one Yahoo lists for its confirmed
+     symbol, else the website the user gave. Never found by name.
   2. Its trust and security pages, tried directly: trust.<domain>,
      <domain>/security, /trust, /compliance, ...
   3. One hop of links on those pages that look like compliance pages.
-  4. Only if none of that names a certification: web search (SearXNG),
+  4. Only if those pages name fewer than three certifications, or name
+     them without proving them (a menu): web search (SearXNG),
      keeping results on the vendor's domain — or, with no known domain,
      results whose host carries the vendor's name.
   5. The pattern scan and the judge (judge.judge_pages) over what was
@@ -35,8 +37,10 @@ from app.services.certs.fetch import (
 from app.services.certs.judge import empty_result, judge_pages
 from app.services.certs.patterns import certs_named
 from app.services.certs.search import search
+from app.services.companies.directory import host
+from app.services.companies.identity import VendorIdentity
 from app.services.name_matching import core_tokens
-from app.services.scraper import _find_ticker
+from app.services.scraper import yahoo_names_agree
 
 log = get_logger(__name__)
 
@@ -54,69 +58,33 @@ EDITORIAL = re.compile(
 )
 MAX_SEARCH_PAGES = 6
 
-DOMAIN_STOPWORDS = {
-    "tech",
-    "corp",
-    "group",
-    "company",
-    "services",
-    "solutions",
-    "the",
-    "inc",
-    "ltd",
-}
 
-
-def company_domain(company_name: str) -> str | None:
+def company_domain(vendor: VendorIdentity) -> str | None:
     """
-    The vendor's domain from its listed website, if that listing is really
-    this vendor: the listed name must share a word with ours, and the
-    domain must contain one of our name's longer words.
+    The vendor's own domain. The directory's website is the company's own
+    (Wikidata's official website, or the one the user gave); a listed
+    company without one gets the website Yahoo lists for its symbol, once
+    Yahoo's name for the symbol is confirmed to be the vendor's.
     """
-    try:
-        ticker_symbol = _find_ticker(company_name)
-        if not ticker_symbol:
-            return None
-        info = yf.Ticker(ticker_symbol).info
-
-        long_name = info.get("longName", "") or info.get("shortName", "")
-        if long_name:
-            name_tokens = (
-                set(re.findall(r"[a-z]+", company_name.lower())) - DOMAIN_STOPWORDS
-            )
-            long_tokens = (
-                set(re.findall(r"[a-z]+", long_name.lower())) - DOMAIN_STOPWORDS
-            )
-            if not (name_tokens & long_tokens):
-                log.info(
-                    "cert_web.domain_rejected",
-                    vendor=company_name,
-                    reason="name_mismatch",
-                    listed_name=long_name,
-                )
-                return None
-
-        website = info.get("website")
-        if not website:
-            return None
-        domain = host_of(website)
-        meaningful = {
-            t
-            for t in re.findall(r"[a-z]{4,}", company_name.lower())
-            if t not in DOMAIN_STOPWORDS
-        }
-        if meaningful and not any(t in domain.split(".")[0] for t in meaningful):
-            log.info(
-                "cert_web.domain_rejected",
-                vendor=company_name,
-                reason="domain_mismatch",
-                domain=domain,
-            )
-            return None
-        return domain or None
-    except Exception as e:  # noqa: BLE001 - yfinance raises many types; no domain is normal
-        log.warning("cert_web.domain_lookup_failed", vendor=company_name, error=str(e))
+    if vendor.domain:
+        return vendor.domain
+    if not vendor.yahoo_symbol:
         return None
+    try:
+        info = yf.Ticker(vendor.yahoo_symbol).info
+    except Exception as e:  # noqa: BLE001 - yfinance raises many types; no domain is normal
+        log.warning("cert_web.domain_lookup_failed", vendor=vendor.name, error=str(e))
+        return None
+    listed_name = info.get("longName") or info.get("shortName") or ""
+    if not listed_name or not yahoo_names_agree(vendor, listed_name):
+        log.warning(
+            "cert_web.domain_rejected",
+            vendor=vendor.name,
+            symbol=vendor.yahoo_symbol,
+            listed_name=listed_name,
+        )
+        return None
+    return host(info.get("website") or "")
 
 
 def is_editorial(url: str) -> bool:
@@ -156,8 +124,11 @@ async def _search_pages(
     return await fetcher.fetch_many(urls[:MAX_SEARCH_PAGES])
 
 
-async def discover_via_web(company_name: str, fetcher: Fetcher | None = None) -> dict:
-    domain = await asyncio.to_thread(company_domain, company_name)
+async def discover_via_web(
+    vendor: VendorIdentity, fetcher: Fetcher | None = None
+) -> dict:
+    company_name = vendor.name
+    domain = await asyncio.to_thread(company_domain, vendor)
     log.info("cert_web.domain", vendor=company_name, domain=domain)
     async with fetcher or Fetcher() as f:
         pages: list[FetchedPage] = []
@@ -179,8 +150,46 @@ async def discover_via_web(company_name: str, fetcher: Fetcher | None = None) ->
                 pages=len(pages),
                 urls=[p.url for p in pages],
             )
-        if len(_certs_named(pages)) < ENOUGH_CERTS:
-            pages += await _search_pages(f, company_name, domain)
+        if len(_certs_named(pages)) >= ENOUGH_CERTS:
+            # Named is not shown: a menu ("SOC 1 SOC 2 ISO 27001 ...") names
+            # many certifications and proves none. Judge the vendor's pages
+            # first, and search as well when too few survive the judge.
+            own = await judge_pages(company_name, [p.page() for p in pages])
+            if len(own["certifications_found"]) >= ENOUGH_CERTS:
+                return own
+            found = await _search_pages(f, company_name, domain)
+            if not found:
+                return own
+            log.info(
+                "cert_web.search_after_judge",
+                vendor=company_name,
+                verified=len(own["certifications_found"]),
+                pages=len(found),
+            )
+            return merge_results(
+                own, await judge_pages(company_name, [p.page() for p in found])
+            )
+        pages += await _search_pages(f, company_name, domain)
         if not pages:
             return empty_result([], ["No vendor pages could be fetched"])
         return await judge_pages(company_name, [p.page() for p in pages])
+
+
+def merge_results(first: dict, second: dict) -> dict:
+    """Two judgements of different pages as one; a certification keeps its first evidence."""
+    merged = {key: list(first.get(key, [])) for key in empty_result([])}
+    for cert, evidence in zip(
+        second.get("certifications_found", []), second.get("evidence", []), strict=False
+    ):
+        if cert not in merged["certifications_found"]:
+            merged["certifications_found"].append(cert)
+            merged["evidence"].append(evidence)
+    for key in (
+        "regulatory_frameworks_disclosed",
+        "uncertain",
+        "explicitly_not_mentioned",
+        "sources_checked",
+    ):
+        merged[key] += [v for v in second.get(key, []) if v not in merged[key]]
+    merged["regulatory_frameworks_disclosed"].sort()
+    return merged

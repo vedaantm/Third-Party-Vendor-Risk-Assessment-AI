@@ -23,6 +23,7 @@ from test_decisions import as_, run
 
 from app.api import routes
 from app.services import limits
+from app.services.companies import identity
 from app.settings import settings
 
 NOW = 1_797_400_000.0  # 2026-12-16, mid-morning UTC
@@ -305,7 +306,7 @@ def test_an_evaluations_model_tokens_count_against_its_org(redis, monkeypatch):
     async def go():
         await routes._run_evaluation_pipeline(
             job_id="j",
-            vendor_name="Okta",
+            vendor=identity.unlisted("Okta"),
             client_profile={},
             weights={},
             evaluation_id="e",
@@ -390,8 +391,8 @@ def test_an_evaluation_spills_onto_the_fallback_model_when_it_must(
     assert evaluate(client).status_code == 202
     [call] = queued
     assert call["hold"].hold_id == call["evaluation_id"]
-    # Three agents on 120b; two on 20b, which also takes the judge's two
-    assert call["hold"].requests == {"openai/gpt-oss-120b": 6, "openai/gpt-oss-20b": 6}
+    # Three agents on 120b; two on 20b, which also takes the judge's three
+    assert call["hold"].requests == {"openai/gpt-oss-120b": 6, "openai/gpt-oss-20b": 7}
 
 
 def test_held_requests_are_not_promised_to_the_next_evaluation(

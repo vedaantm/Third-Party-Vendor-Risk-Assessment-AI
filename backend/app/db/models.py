@@ -95,6 +95,9 @@ class Evaluation(Base):
     agent_outputs: Mapped[dict | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=True
     )
+    # Which company was evaluated (ADR 0024): VendorIdentity.as_dict().
+    # None for evaluations from before the company directory.
+    vendor_identity: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     # When it ran
     created_at: Mapped[datetime] = mapped_column(
@@ -122,6 +125,7 @@ class Evaluation(Base):
             "confidence":     self.confidence,
             "recommendation": self.recommendation,
             "red_flags":      self.red_flags,
+            "vendor_identity": self.vendor_identity,
             "created_at":     self.created_at.isoformat(),
         }
 

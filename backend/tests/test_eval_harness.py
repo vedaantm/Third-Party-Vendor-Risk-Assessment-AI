@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import vendors
 
 from app.orchestrator import pipeline, sources
 from app.orchestrator.sources import (
@@ -46,9 +47,11 @@ PROFILE = {
     "dealbreakers": ["active OFAC sanctions"],
     "nice_to_have": [],
 }
+OKTA = vendors.OKTA
 CASE = {
     "id": "case-x",
     "vendor_name": "Okta",
+    "vendor_identity": OKTA.as_dict(),
     "client_profile": PROFILE,
     "expected_recommendation": "REVIEW",
     "expected_composite_score_range": [80, 95],
@@ -73,7 +76,7 @@ class FakeLive:
     def __init__(self):
         self.calls = []
 
-    async def financials(self, vendor_name):
+    async def financials(self, vendor):
         self.calls.append("financials")
         return {
             "industry": "Software",
@@ -94,7 +97,7 @@ class FakeLive:
             "industry": industry,
         }
 
-    async def certifications(self, vendor_name, step):
+    async def certifications(self, vendor, step):
         self.calls.append("certifications")
         return {
             "certifications_found": ["SOC2_Type2"],
@@ -114,13 +117,14 @@ def recorded(case=CASE, live=None):
     snap = Snapshot(
         case_id=case["id"],
         vendor_name=case["vendor_name"],
+        identity=case["vendor_identity"],
         client_profile=case["client_profile"],
         org_id=harness.EVAL_ORG,
     )
     source = RecordingSource(live or FakeLive(), snap)
     collected = run(
         pipeline.collect(
-            source, case["vendor_name"], case["client_profile"], harness.EVAL_ORG
+            source, harness.vendor_of(case), case["client_profile"], harness.EVAL_ORG
         )
     )
     return snap, collected
@@ -148,10 +152,8 @@ def test_an_unknown_type_is_refused_not_stringified():
 def test_recording_run_and_replays_see_exactly_the_same_input():
     snap, while_recording = recorded()
     snap = Snapshot.from_json(snap.to_json())
-    first = run(pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG))
-    second = run(
-        pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG)
-    )
+    first = run(pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG))
+    second = run(pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG))
     assert first == second == while_recording
     assert first.financial_data["ebitda"] == 2e9  # the numpy value, as JSON gives it
     assert first.financial_data["segments"] == ["cloud", "identity"]
@@ -166,7 +168,10 @@ def test_every_collector_call_is_recorded_once():
         "certifications",
         *["rag_context"] * 5,
     ]
+    # The company itself, not the name: another company of the same name is another call
+    assert snap.calls[0]["args"] == {"vendor": OKTA.as_dict()}
     assert snap.calls[1]["args"] == {"vendor_name": "Okta", "industry": "Software"}
+    assert snap.calls[2]["args"] == {"vendor": OKTA.as_dict()}
     assert {
         c["args"]["org_id"] for c in snap.calls if c["method"] == "rag_context"
     } == {harness.EVAL_ORG}
@@ -187,7 +192,7 @@ def test_a_replay_never_reaches_the_live_collectors(monkeypatch):
     from app.services import rag_service
 
     monkeypatch.setattr(rag_service, "retrieve_context", boom)
-    run(pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG))
+    run(pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG))
 
 
 def test_a_question_the_snapshot_cannot_answer_is_an_error_not_a_guess():
@@ -197,28 +202,29 @@ def test_a_question_the_snapshot_cannot_answer_is_an_error_not_a_guess():
     with pytest.raises(SnapshotMismatch, match=r"compliance.*Healthcare"):
         run(replay.compliance("Okta", "Healthcare"))
     with pytest.raises(SnapshotMismatch, match="rag_context"):
-        run(pipeline.collect(replay, "Okta", other, "another-org"))
+        run(pipeline.collect(replay, OKTA, other, "another-org"))
 
 
 def test_changing_a_replayed_answer_does_not_change_the_next_replay():
     snap, _ = recorded()
     replay = ReplaySource(snap)
-    first = run(replay.financials("Okta"))
+    first = run(replay.financials(OKTA))
     first["ebitda"] = -1
-    assert run(replay.financials("Okta"))["ebitda"] == 2e9
+    assert run(replay.financials(OKTA))["ebitda"] == 2e9
 
 
 @pytest.mark.parametrize(
     "text, message",
     [
         ("not json", "not valid JSON"),
-        ('{"schema": 99}', "schema 99, expected 1"),
+        ('{"schema": 99}', "schema 99, expected 2"),
+        ('{"schema": 1}', "schema 1, expected 2"),  # recorded before identities
         ("[]", "schema None"),
-        ('{"schema": 1, "case_id": "x"}', "missing"),
+        ('{"schema": 2, "case_id": "x"}', "missing"),
         (
             (
-                '{"schema": 1, "case_id": "x", "vendor_name": "v", "client_profile": {}, '
-                '"org_id": "o", "calls": [{"method": "financials"}]}'
+                '{"schema": 2, "case_id": "x", "vendor_name": "v", "identity": {}, '
+                '"client_profile": {}, "org_id": "o", "calls": [{"method": "financials"}]}'
             ),
             "missing",
         ),
@@ -281,7 +287,7 @@ def test_assess_gives_the_agents_identical_input_on_every_replay(monkeypatch):
     snap, _ = recorded()
     for _ in range(2):
         collected = run(
-            pipeline.collect(ReplaySource(snap), "Okta", PROFILE, harness.EVAL_ORG)
+            pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG)
         )
         run(pipeline.assess(collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e"))
     assert set(seen) == set(pipeline.AGENTS)
@@ -321,7 +327,24 @@ def test_record_keeps_an_existing_snapshot_unless_forced(tmp_path):
 @pytest.mark.parametrize(
     "change, problem",
     [
-        ({"vendor_name": "Okta, Inc."}, "vendor 'Okta'"),
+        (
+            {
+                "vendor_name": "Okta, Inc.",
+                "vendor_identity": {**OKTA.as_dict(), "name": "Okta, Inc."},
+            },
+            "vendor 'Okta'",
+        ),
+        # Same name, another company: the snapshot is of the wrong one
+        (
+            {
+                "vendor_identity": {
+                    **OKTA.as_dict(),
+                    "company_id": "wd:Q1",
+                    "yahoo_symbol": "X",
+                }
+            },
+            "company 'wd:Q55627388'",
+        ),
         (
             {"client_profile": {**PROFILE, "dealbreakers": []}},
             "a different client profile",
@@ -373,6 +396,22 @@ def test_the_golden_cases_load_with_a_client_profile_each():
     cases = harness.load_cases()
     assert len(cases) >= 12
     assert all(set(c["client_profile"]) == set(PROFILE) for c in cases.values())
+
+
+def test_every_golden_case_names_the_company_it_evaluates():
+    for case in harness.load_cases().values():
+        vendor = harness.vendor_of(case)  # a valid identity, named as the case is
+        assert vendor.kind in ("listed", "unlisted"), case["id"]
+        if vendor.kind == "listed":
+            assert vendor.yahoo_symbol and vendor.domain, case["id"]
+
+
+def test_a_case_whose_identity_is_named_otherwise_is_refused():
+    case = {**CASE, "vendor_identity": {**OKTA.as_dict(), "name": "Okta, Inc."}}
+    with pytest.raises(harness.HarnessError, match="named 'Okta, Inc.'"):
+        harness.vendor_of(case)
+    with pytest.raises(harness.HarnessError, match="no valid vendor_identity"):
+        harness.vendor_of({**CASE, "vendor_identity": {"kind": "listed"}})
 
 
 def test_pick():

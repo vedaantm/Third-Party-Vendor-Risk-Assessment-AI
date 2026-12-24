@@ -32,12 +32,15 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from app.log import get_logger
+from app.services.companies.identity import VendorIdentity
 from app.services.compliance_discovery import discover_certifications
 from app.services.scraper import scrape_vendor_compliance, scrape_vendor_financials
 
 log = get_logger(__name__)
 
-SNAPSHOT_SCHEMA = 1
+# 2: financials and certifications are asked for a VendorIdentity, which
+# the snapshot records (ADR 0024)
+SNAPSHOT_SCHEMA = 2
 
 # progress callback: (what is happening, percent done)
 Step = Callable[[str, int], Awaitable[None]]
@@ -48,11 +51,11 @@ async def no_step(_text: str, _progress: int) -> None:
 
 
 class DataSource(Protocol):
-    async def financials(self, vendor_name: str) -> dict: ...
+    async def financials(self, vendor: VendorIdentity) -> dict: ...
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict: ...
 
-    async def certifications(self, vendor_name: str, step: Step) -> dict: ...
+    async def certifications(self, vendor: VendorIdentity, step: Step) -> dict: ...
 
     async def rag_context(
         self, vendor_name: str, industry: str | None, domain: str, org_id: str
@@ -61,7 +64,8 @@ class DataSource(Protocol):
 
 # ─── Live ─────────────────────────────────────────────────────────────────────
 
-# (vendor_name) -> cached discovery or None; (vendor_name, discovery) -> None
+# (cache key) -> cached discovery or None; (cache key, discovery) -> None.
+# The key is VendorIdentity.cache_key: the company, not the name typed.
 CacheRead = Callable[[str], Awaitable[dict | None]]
 CacheWrite = Callable[[str, dict], Awaitable[None]]
 
@@ -75,27 +79,27 @@ class LiveSource:
         self._read_cache = read_cache
         self._write_cache = write_cache
 
-    async def financials(self, vendor_name: str) -> dict:
-        return scrape_vendor_financials(vendor_name)
+    async def financials(self, vendor: VendorIdentity) -> dict:
+        return scrape_vendor_financials(vendor)
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict:
         return scrape_vendor_compliance(vendor_name, industry=industry)
 
-    async def certifications(self, vendor_name: str, step: Step) -> dict:
+    async def certifications(self, vendor: VendorIdentity, step: Step) -> dict:
         if self._read_cache is not None:
-            cached = await self._read_cache(vendor_name)
+            cached = await self._read_cache(vendor.cache_key)
             if cached is not None:
                 return cached
         await step("Discovering certifications: EDGAR → FedRAMP → CSA STAR", 20)
-        found = await discover_certifications(vendor_name)
+        found = await discover_certifications(vendor)
         if self._write_cache is not None:
             # CSA_STAR alone is what a rate-limited run finds: not worth caching
             if [c for c in found.get("certifications_found", []) if c != "CSA_STAR"]:
-                await self._write_cache(vendor_name, found)
+                await self._write_cache(vendor.cache_key, found)
             else:
                 log.info(
                     "cert_cache.write_skipped",
-                    vendor=vendor_name,
+                    vendor=vendor.name,
                     reason="thin_results",
                 )
         return found
@@ -147,6 +151,7 @@ def _key(method: str, args: dict) -> str:
 class Snapshot:
     case_id: str
     vendor_name: str
+    identity: dict  # VendorIdentity.as_dict() of the company recorded
     client_profile: dict
     org_id: str
     calls: list[dict] = field(default_factory=list)  # {"method", "args", "result"}
@@ -158,6 +163,7 @@ class Snapshot:
             "schema": SNAPSHOT_SCHEMA,
             "case_id": self.case_id,
             "vendor_name": self.vendor_name,
+            "identity": self.identity,
             "client_profile": self.client_profile,
             "org_id": self.org_id,
             "recorded_at": self.recorded_at,
@@ -184,6 +190,7 @@ class Snapshot:
             return cls(
                 case_id=body["case_id"],
                 vendor_name=body["vendor_name"],
+                identity=body["identity"],
                 client_profile=body["client_profile"],
                 org_id=body["org_id"],
                 calls=calls,
@@ -234,9 +241,9 @@ class RecordingSource:
             )
         return copy.deepcopy(value)
 
-    async def financials(self, vendor_name: str) -> dict:
-        args = {"vendor_name": vendor_name}
-        return self._keep("financials", args, await self.inner.financials(vendor_name))
+    async def financials(self, vendor: VendorIdentity) -> dict:
+        args = {"vendor": vendor.as_dict()}
+        return self._keep("financials", args, await self.inner.financials(vendor))
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict:
         args = {"vendor_name": vendor_name, "industry": industry}
@@ -244,10 +251,10 @@ class RecordingSource:
             "compliance", args, await self.inner.compliance(vendor_name, industry)
         )
 
-    async def certifications(self, vendor_name: str, step: Step) -> dict:
-        args = {"vendor_name": vendor_name}
+    async def certifications(self, vendor: VendorIdentity, step: Step) -> dict:
+        args = {"vendor": vendor.as_dict()}
         return self._keep(
-            "certifications", args, await self.inner.certifications(vendor_name, step)
+            "certifications", args, await self.inner.certifications(vendor, step)
         )
 
     async def rag_context(
@@ -284,16 +291,16 @@ class ReplaySource:
                 f"but the snapshot recorded {recorded or 'no such call'}; record it again"
             ) from None
 
-    async def financials(self, vendor_name: str) -> dict:
-        return self._answer("financials", {"vendor_name": vendor_name})
+    async def financials(self, vendor: VendorIdentity) -> dict:
+        return self._answer("financials", {"vendor": vendor.as_dict()})
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict:
         return self._answer(
             "compliance", {"vendor_name": vendor_name, "industry": industry}
         )
 
-    async def certifications(self, vendor_name: str, step: Step) -> dict:
-        return self._answer("certifications", {"vendor_name": vendor_name})
+    async def certifications(self, vendor: VendorIdentity, step: Step) -> dict:
+        return self._answer("certifications", {"vendor": vendor.as_dict()})
 
     async def rag_context(
         self, vendor_name: str, industry: str | None, domain: str, org_id: str

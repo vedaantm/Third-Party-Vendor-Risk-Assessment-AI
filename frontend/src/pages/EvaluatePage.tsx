@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, submitEvaluation } from "../api/client";
-import type { EvaluateRequest, Weights } from "../api/types";
-import CompanySearch from "../components/CompanySearch";
+import { UNLISTED, type EvaluateRequest, type Weights } from "../api/types";
+import CompanySearch, { type VendorChoice } from "../components/CompanySearch";
 import ListInput from "../components/ListInput";
 import WeightsEditor from "../components/WeightsEditor";
 import { fieldErrors } from "../lib/validation";
@@ -15,6 +15,8 @@ const INDUSTRIES = [
 
 interface FormState {
   vendorName: string;
+  vendor: VendorChoice;
+  vendorWebsite: string;
   companyName: string;
   industry: string;
   contractValue: string;
@@ -28,6 +30,8 @@ interface FormState {
 
 const INITIAL: FormState = {
   vendorName: "",
+  vendor: null,
+  vendorWebsite: "",
   companyName: "",
   industry: "",
   contractValue: "",
@@ -39,10 +43,20 @@ const INITIAL: FormState = {
   weights: DEFAULT_WEIGHTS,
 };
 
+/** The website field is offered when the directory has none for the vendor. */
+function asksForWebsite(f: FormState): boolean {
+  return f.vendor !== null && (f.vendor.kind === "unlisted" || !f.vendor.company.website);
+}
+
+const WEB_ADDRESS = /^https?:\/\/[^\s/]+\.[^\s]+$/i;
+
 /** Client-side checks that mirror routes.EvaluateRequest / ClientProfile. */
 function localErrors(f: FormState): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!f.vendorName.trim()) errors.vendor_name = "Enter the vendor to evaluate.";
+  else if (!f.vendor) errors.company_id = "Pick the vendor from the list, or choose that it is not listed.";
+  if (asksForWebsite(f) && f.vendorWebsite.trim() && !WEB_ADDRESS.test(f.vendorWebsite.trim()))
+    errors.vendor_website = "Enter a web address, e.g. https://www.example.com";
   if (!f.companyName.trim()) errors["client_profile.company_name"] = "Enter your company name.";
   if (!f.industry.trim()) errors["client_profile.industry"] = "Enter your industry.";
   const value = Number(f.contractValue);
@@ -56,8 +70,11 @@ function localErrors(f: FormState): Record<string, string> {
 }
 
 function toRequest(f: FormState): EvaluateRequest {
+  const website = asksForWebsite(f) ? f.vendorWebsite.trim() : "";
   return {
     vendor_name: f.vendorName.trim(),
+    company_id: f.vendor?.kind === "company" ? f.vendor.company.company_id : UNLISTED,
+    ...(website ? { vendor_website: website } : {}),
     client_profile: {
       company_name: f.companyName.trim(),
       industry: f.industry.trim(),
@@ -112,7 +129,7 @@ export default function EvaluatePage() {
   const otherServerErrors = Object.entries(errors).filter(
     ([key]) =>
       ![
-        "vendor_name", "client_profile.company_name", "client_profile.industry",
+        "vendor_name", "company_id", "vendor_website", "client_profile.company_name", "client_profile.industry",
         "client_profile.contract_value", "client_profile.contract_years", "client_profile.risk_appetite",
         "client_profile.priorities", "client_profile.dealbreakers", "client_profile.nice_to_have", "weights",
       ].includes(key),
@@ -139,7 +156,32 @@ export default function EvaluatePage() {
 
         <section className="card space-y-4">
           <h2 className="section-title">Vendor</h2>
-          <CompanySearch value={form.vendorName} onChange={(v) => set("vendorName", v)} error={err("vendor_name")} />
+          <CompanySearch
+            value={form.vendorName}
+            choice={form.vendor}
+            onChange={(v) => setForm((f) => ({ ...f, vendorName: v, vendor: null }))}
+            onChoose={(choice, name) => setForm((f) => ({ ...f, vendorName: name, vendor: choice }))}
+            error={err("vendor_name") ?? err("company_id")}
+          />
+          {asksForWebsite(form) && (
+            <div>
+              <label htmlFor="vendor-website" className="label">
+                Vendor website (optional)
+              </label>
+              <input
+                id="vendor-website"
+                className={`input ${err("vendor_website") ? "input-error" : ""}`}
+                value={form.vendorWebsite}
+                placeholder="https://www.example.com"
+                inputMode="url"
+                onChange={(e) => set("vendorWebsite", e.target.value)}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Its trust and security pages are read for certifications. Without it, they are searched for by name.
+              </p>
+              <FieldError message={err("vendor_website")} />
+            </div>
+          )}
         </section>
 
         <section className="card space-y-4">

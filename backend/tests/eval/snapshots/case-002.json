@@ -2,7 +2,29 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Infosys"
+        "vendor": {
+          "cik": "0001067491",
+          "company_id": "wd:Q26989",
+          "country": "IN",
+          "domain": "infosys.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": "335800TYLGG93MM7PR89",
+          "name": "Infosys",
+          "names": [
+            "Infosys limited",
+            "ITL",
+            "Infosys (India)",
+            "Infosys Limited",
+            "Infosys Limitied",
+            "Infosys Ltd",
+            "Infosys Technologies",
+            "Infosys Technologies Limited",
+            "Infy"
+          ],
+          "ticker": "INFY",
+          "yahoo_symbol": "INFY.NS"
+        }
       },
       "method": "financials",
       "result": {
@@ -45,16 +67,16 @@
         "ofac_status": "clear",
         "recent_news": [
           {
+            "date": "Wed, 23 Dec 2026 22:25:00 GMT",
+            "snippet": "Infosys Ltd. ADR falls Wednesday, underperforms market  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Infosys Ltd. ADR falls Wednesday, underperforms market - MarketWatch"
+          },
+          {
             "date": "Wed, 23 Dec 2026 02:11:59 GMT",
             "snippet": "Infosys Among Top 10 Firms Named For Tax Irregularities  Rediff.com",
             "source": "Rediff.com",
             "title": "Infosys Among Top 10 Firms Named For Tax Irregularities - Rediff.com"
-          },
-          {
-            "date": "Tue, 22 Dec 2026 10:30:00 GMT",
-            "snippet": "Infosys climbs Tuesday, outperforms market  MarketWatch",
-            "source": "MarketWatch",
-            "title": "Infosys climbs Tuesday, outperforms market - MarketWatch"
           },
           {
             "date": "Wed, 16 Dec 2026 04:07:00 GMT",
@@ -69,17 +91,39 @@
             "title": "Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained - Livemint"
           },
           {
-            "date": "Thu, 10 Dec 2026 08:00:00 GMT",
-            "snippet": "Infosys signs agreement with Sri Lankan government for Unique Digital Identity project  The Hindu",
-            "source": "The Hindu",
-            "title": "Infosys signs agreement with Sri Lankan government for Unique Digital Identity project - The Hindu"
+            "date": "Wed, 16 Dec 2026 01:59:57 GMT",
+            "snippet": "Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate  Moneycontrol.com",
+            "source": "Moneycontrol.com",
+            "title": "Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate - Moneycontrol.com"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Infosys"
+        "vendor": {
+          "cik": "0001067491",
+          "company_id": "wd:Q26989",
+          "country": "IN",
+          "domain": "infosys.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": "335800TYLGG93MM7PR89",
+          "name": "Infosys",
+          "names": [
+            "Infosys limited",
+            "ITL",
+            "Infosys (India)",
+            "Infosys Limited",
+            "Infosys Limitied",
+            "Infosys Ltd",
+            "Infosys Technologies",
+            "Infosys Technologies Limited",
+            "Infy"
+          ],
+          "ticker": "INFY",
+          "yahoo_symbol": "INFY.NS"
+        }
       },
       "method": "certifications",
       "result": {
@@ -175,9 +219,32 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001067491",
+    "company_id": "wd:Q26989",
+    "country": "IN",
+    "domain": "infosys.com",
+    "exchange": "National Stock Exchange of India",
+    "kind": "listed",
+    "lei": "335800TYLGG93MM7PR89",
+    "name": "Infosys",
+    "names": [
+      "Infosys limited",
+      "ITL",
+      "Infosys (India)",
+      "Infosys Limited",
+      "Infosys Limitied",
+      "Infosys Ltd",
+      "Infosys Technologies",
+      "Infosys Technologies Limited",
+      "Infy"
+    ],
+    "ticker": "INFY",
+    "yahoo_symbol": "INFY.NS"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:27:01+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:23:39+00:00",
+  "schema": 2,
   "vendor_name": "Infosys"
 }

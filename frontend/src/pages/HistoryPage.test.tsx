@@ -9,7 +9,7 @@ function summary(overrides: Partial<EvaluationSummary>): EvaluationSummary {
   return {
     id: "u1", vendor_name: "Okta", company_name: "Acme Corp", evaluation_id: "eval-1",
     scores: { financial: 84, compliance: 88, operational: 79, reputation: 76, strategic: 81, composite: 82.4, risk: 80.1, fit: 78.6 },
-    confidence: 0.88, recommendation: "REVIEW", red_flags: [], created_at: "2026-10-17T10:02:30+00:00",
+    confidence: 0.88, recommendation: "REVIEW", red_flags: [], vendor_identity: null, created_at: "2026-10-17T10:02:30+00:00",
     ...overrides,
   };
 }

@@ -2,12 +2,32 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Wipro"
+        "vendor": {
+          "cik": "0001123799",
+          "company_id": "wd:Q1364176",
+          "country": "IN",
+          "domain": "wipro.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Wipro",
+          "names": [
+            "Wipro",
+            "Western India Palm Refined Oils Limited",
+            "Western India Products Limited",
+            "Wipro Limited (Bangalore)",
+            "WIPRO LTD"
+          ],
+          "ticker": "WIPRO",
+          "yahoo_symbol": "WIPRO.NS"
+        }
       },
       "method": "financials",
       "result": {
         "_sources": {
           "company_name": "Yahoo Finance / yfinance",
+          "currency": "Yahoo Finance / yfinance",
+          "currency_note": "Yahoo Finance / yfinance",
           "current_ratio": "Yahoo Finance / yfinance",
           "debt_equity_ratio": "Yahoo Finance / yfinance",
           "ebitda": "Yahoo Finance / yfinance",
@@ -20,6 +40,8 @@
           "years_in_operation": "Wikipedia"
         },
         "company_name": "Wipro Limited",
+        "currency": "INR",
+        "currency_note": "Financial figures in INR, not USD",
         "current_ratio": 1.7,
         "debt_equity_ratio": 0.2775,
         "ebitda": 179207995392,
@@ -45,10 +67,10 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 10:32:00 GMT",
-            "snippet": "Wipro climbs Tuesday, outperforms market  MarketWatch",
+            "date": "Wed, 23 Dec 2026 10:32:00 GMT",
+            "snippet": "Wipro falls Wednesday, underperforms competitors  MarketWatch",
             "source": "MarketWatch",
-            "title": "Wipro climbs Tuesday, outperforms market - MarketWatch"
+            "title": "Wipro falls Wednesday, underperforms competitors - MarketWatch"
           },
           {
             "date": "Tue, 15 Dec 2026 18:30:26 GMT",
@@ -57,29 +79,47 @@
             "title": "Wipro’s AI Proof Research: AI Moves Beyond Pilots, Enterprise Transformation Remains Work in Progress - Wipro"
           },
           {
-            "date": "Sat, 19 Dec 2026 00:54:10 GMT",
-            "snippet": "Wipro Limited (WIT) Stock Price and Data  Business Insider",
-            "source": "Business Insider",
-            "title": "Wipro Limited (WIT) Stock Price and Data - Business Insider"
+            "date": "Wed, 23 Dec 2026 19:15:23 GMT",
+            "snippet": "Wipro’s struggle to keep its spot  The Morning Context",
+            "source": "The Morning Context",
+            "title": "Wipro’s struggle to keep its spot - The Morning Context"
           },
           {
-            "date": "Tue, 22 Dec 2026 12:23:19 GMT",
-            "snippet": "How Wipro Appliances Help Working Professionals Save Time on Everyday Household Tasks  TechBullion",
-            "source": "TechBullion",
-            "title": "How Wipro Appliances Help Working Professionals Save Time on Everyday Household Tasks - TechBullion"
+            "date": "Thu, 24 Dec 2026 03:55:08 GMT",
+            "snippet": "IT Q3 Preview: How Will TCS, Infosys, Wipro And Other Peers Perform Amid Muted Demand? MOFSL On 16 Stocks  NDTV Profit",
+            "source": "NDTV Profit",
+            "title": "IT Q3 Preview: How Will TCS, Infosys, Wipro And Other Peers Perform Amid Muted Demand? MOFSL On 16 Stocks - NDTV Profit"
           },
           {
-            "date": "Wed, 25 Nov 2026 08:00:00 GMT",
-            "snippet": "bp signs strategic partnership with Wipro to build best-in-class finance operations  BP global",
-            "source": "BP global",
-            "title": "bp signs strategic partnership with Wipro to build best-in-class finance operations - BP global"
+            "date": "Thu, 24 Dec 2026 03:44:51 GMT",
+            "snippet": "Wipro names Phanikumar Penukonda Vice President, COO and Global Delivery Head of Engineering  https://hrtoday.in/",
+            "source": "https://hrtoday.in/",
+            "title": "Wipro names Phanikumar Penukonda Vice President, COO and Global Delivery Head of Engineering - https://hrtoday.in/"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Wipro"
+        "vendor": {
+          "cik": "0001123799",
+          "company_id": "wd:Q1364176",
+          "country": "IN",
+          "domain": "wipro.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Wipro",
+          "names": [
+            "Wipro",
+            "Western India Palm Refined Oils Limited",
+            "Western India Products Limited",
+            "Wipro Limited (Bangalore)",
+            "WIPRO LTD"
+          ],
+          "ticker": "WIPRO",
+          "yahoo_symbol": "WIPRO.NS"
+        }
       },
       "method": "certifications",
       "result": {
@@ -108,8 +148,8 @@
           "https://careers.wipro.com/job/Technology-Project-Manager/217734-en_US/",
           "https://www.wipro.com/cybersecurity/beyond-the-breach-how-to-safeguard-your-organization-from-third-party-risks/",
           "https://www.wipro.com/content/dam/nexus/en/sustainability/pdf/information-security-policy.pdf",
-          "https://careers.wipro.com/job/SOLUTION-ARCHITECT-L1/199860-en_US/",
-          "https://careers.wipro.com/job/Okta-Workforce-Identity-Cloud-8-to-15-years-Pan-India/212013-en_US/"
+          "https://careers.wipro.com/job/TECHNICAL-LEAD-L1/228060-en_US",
+          "https://careers.wipro.com/job/SOLUTION-ARCHITECT-L1/199860-en_US/"
         ]
       }
     },
@@ -184,9 +224,28 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001123799",
+    "company_id": "wd:Q1364176",
+    "country": "IN",
+    "domain": "wipro.com",
+    "exchange": "National Stock Exchange of India",
+    "kind": "listed",
+    "lei": null,
+    "name": "Wipro",
+    "names": [
+      "Wipro",
+      "Western India Palm Refined Oils Limited",
+      "Western India Products Limited",
+      "Wipro Limited (Bangalore)",
+      "WIPRO LTD"
+    ],
+    "ticker": "WIPRO",
+    "yahoo_symbol": "WIPRO.NS"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:30:57+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:27:35+00:00",
+  "schema": 2,
   "vendor_name": "Wipro"
 }

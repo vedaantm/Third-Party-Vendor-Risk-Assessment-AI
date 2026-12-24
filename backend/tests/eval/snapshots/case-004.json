@@ -2,7 +2,25 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Okta"
+        "vendor": {
+          "cik": "0001660134",
+          "company_id": "wd:Q55627388",
+          "country": "US",
+          "domain": "okta.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300N8J06I8MRHU620",
+          "name": "Okta",
+          "names": [
+            "Okta",
+            "OKTA",
+            "Okta, Inc.",
+            "SaaSure Inc.",
+            "okta.com"
+          ],
+          "ticker": "OKTA",
+          "yahoo_symbol": "OKTA"
+        }
       },
       "method": "financials",
       "result": {
@@ -43,41 +61,59 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Wed, 23 Dec 2026 01:38:01 GMT",
-            "snippet": "What Have Okta Shareholders Had To Sit Through?  Trefis",
-            "source": "Trefis",
-            "title": "What Have Okta Shareholders Had To Sit Through? - Trefis"
+            "date": "Wed, 23 Dec 2026 20:30:01 GMT",
+            "snippet": "Adobe vs. Okta: Which Stock Is a Better Buy for 2027?  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Adobe vs. Okta: Which Stock Is a Better Buy for 2027? - The Motley Fool"
           },
           {
-            "date": "Tue, 22 Dec 2026 21:11:20 GMT",
-            "snippet": "Okta (OKTA) Named A Top AI Security Beneficiary By Analysts  Yahoo Finance",
+            "date": "Wed, 23 Dec 2026 15:09:12 GMT",
+            "snippet": "Okta (OKTA) Stock Could Be 19% Overvalued Despite Post Quantum Security Push  Yahoo Finance",
             "source": "Yahoo Finance",
-            "title": "Okta (OKTA) Named A Top AI Security Beneficiary By Analysts - Yahoo Finance"
+            "title": "Okta (OKTA) Stock Could Be 19% Overvalued Despite Post Quantum Security Push - Yahoo Finance"
           },
           {
-            "date": "Tue, 22 Dec 2026 13:13:00 GMT",
-            "snippet": "Palo Alto, Okta and Fortinet Stocks Are All on Pace for Their Best Years Ever  24/7 Wall St.",
-            "source": "24/7 Wall St.",
-            "title": "Palo Alto, Okta and Fortinet Stocks Are All on Pace for Their Best Years Ever - 24/7 Wall St."
+            "date": "Wed, 23 Dec 2026 07:58:24 GMT",
+            "snippet": "Okta Stock Rides A 7-Day Winning Streak To A 16% Gain  Trefis",
+            "source": "Trefis",
+            "title": "Okta Stock Rides A 7-Day Winning Streak To A 16% Gain - Trefis"
           },
           {
-            "date": "Tue, 22 Dec 2026 12:20:38 GMT",
-            "snippet": "Okta (NASDAQ:OKTA): Strong Growth Backed by a High-Quality Technical Setup  ChartMill",
-            "source": "ChartMill",
-            "title": "Okta (NASDAQ:OKTA): Strong Growth Backed by a High-Quality Technical Setup - ChartMill"
+            "date": "Wed, 23 Dec 2026 16:00:00 GMT",
+            "snippet": "Noteworthy ETF Inflows: BUG, OKTA, S, AKAM  Nasdaq",
+            "source": "Nasdaq",
+            "title": "Noteworthy ETF Inflows: BUG, OKTA, S, AKAM - Nasdaq"
           },
           {
-            "date": "Wed, 23 Dec 2026 03:43:34 GMT",
-            "snippet": "Okta appoints Paddy Srinivasan to board of directors  New India Abroad",
-            "source": "New India Abroad",
-            "title": "Okta appoints Paddy Srinivasan to board of directors - New India Abroad"
+            "date": "Wed, 23 Dec 2026 22:12:09 GMT",
+            "snippet": "Okta Insider Sold Shares Worth $2,300,274, According to a Recent SEC Filing  www.marketscreener.com",
+            "source": "www.marketscreener.com",
+            "title": "Okta Insider Sold Shares Worth $2,300,274, According to a Recent SEC Filing - www.marketscreener.com"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Okta"
+        "vendor": {
+          "cik": "0001660134",
+          "company_id": "wd:Q55627388",
+          "country": "US",
+          "domain": "okta.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300N8J06I8MRHU620",
+          "name": "Okta",
+          "names": [
+            "Okta",
+            "OKTA",
+            "Okta, Inc.",
+            "SaaSure Inc.",
+            "okta.com"
+          ],
+          "ticker": "OKTA",
+          "yahoo_symbol": "OKTA"
+        }
       },
       "method": "certifications",
       "result": {
@@ -98,11 +134,10 @@
         "edgar_cik": "0001660134",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm",
         "evidence": [
-          "SOC2_Type2 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "CSA_STAR — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "ISO27001 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification, ISO/IEC 27001:2022\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "ISO27018 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification, ISO/IEC 27001:2022, ISO/IEC 9 27017:2015, ISO/IEC 27018:2019\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "FedRAMP — \"Certain Okta Platform offerings maintain multiple agency Federal Risk and Authorization Management Program (\"FedRAMP\") Authorities to Operate\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "SOC2_Type2 — \"SOC 2 Type II Attestations\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "CSA_STAR — \"CSA Star Level 2 Certification\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "ISO27001 — \"ISO/IEC 27001:2022\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "ISO27018 — \"ISO/IEC 27018:2019\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
           "CSA_STAR — CSA STAR third-party certified (Level 2): Okta — services: Okta Identity Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
           "FedRAMP — FedRAMP Authorization confirmed: 'Okta IDaaS Government High Cloud (GHC)' (designation: Compliant, impact level: High, authorized: 2023-09-19T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
         ],
@@ -188,9 +223,28 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001660134",
+    "company_id": "wd:Q55627388",
+    "country": "US",
+    "domain": "okta.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300N8J06I8MRHU620",
+    "name": "Okta",
+    "names": [
+      "Okta",
+      "OKTA",
+      "Okta, Inc.",
+      "SaaSure Inc.",
+      "okta.com"
+    ],
+    "ticker": "OKTA",
+    "yahoo_symbol": "OKTA"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:27:27+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:24:17+00:00",
+  "schema": 2,
   "vendor_name": "Okta"
 }

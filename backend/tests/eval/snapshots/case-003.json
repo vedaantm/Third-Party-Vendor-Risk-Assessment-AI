@@ -2,7 +2,23 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Workday"
+        "vendor": {
+          "cik": "0001327811",
+          "company_id": "wd:Q8034666",
+          "country": "US",
+          "domain": "workday.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300J0DYC0N31V7G13",
+          "name": "Workday",
+          "names": [
+            "Workday, Inc.",
+            "Workday",
+            "workday.com"
+          ],
+          "ticker": "WDAY",
+          "yahoo_symbol": "WDAY"
+        }
       },
       "method": "financials",
       "result": {
@@ -43,41 +59,57 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 16:46:02 GMT",
-            "snippet": "Embark Appoints Paul Stanton and Chris Clement to Lead Workday Practice  citybiz",
-            "source": "citybiz",
-            "title": "Embark Appoints Paul Stanton and Chris Clement to Lead Workday Practice - citybiz"
+            "date": "Wed, 23 Dec 2026 16:08:28 GMT",
+            "snippet": "The 9-to-5 Workday May Be Dying. But Workers Could Lose Something Else Along With It  Inc.com",
+            "source": "Inc.com",
+            "title": "The 9-to-5 Workday May Be Dying. But Workers Could Lose Something Else Along With It - Inc.com"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 01:42:24 GMT",
+            "snippet": "Workday Login: How to Find Your Company’s Sign-In Page  Digital Boom",
+            "source": "Digital Boom",
+            "title": "Workday Login: How to Find Your Company’s Sign-In Page - Digital Boom"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 10:07:00 GMT",
+            "snippet": "They’re not done when the workday is over  USPS",
+            "source": "USPS",
+            "title": "They’re not done when the workday is over - USPS"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 01:13:35 GMT",
+            "snippet": "Workday owner David Duffield sells $17.6M in class A stock  Investing.com",
+            "source": "Investing.com",
+            "title": "Workday owner David Duffield sells $17.6M in class A stock - Investing.com"
           },
           {
             "date": "Thu, 17 Dec 2026 22:54:00 GMT",
             "snippet": "Vermont ends $80 million Workday transition effort  WPTZ",
             "source": "WPTZ",
             "title": "Vermont ends $80 million Workday transition effort - WPTZ"
-          },
-          {
-            "date": "Sun, 20 Dec 2026 22:35:17 GMT",
-            "snippet": "What Workday wants from next year’s Congress  Punchbowl News",
-            "source": "Punchbowl News",
-            "title": "What Workday wants from next year’s Congress - Punchbowl News"
-          },
-          {
-            "date": "Mon, 21 Dec 2026 10:05:00 GMT",
-            "snippet": "I'm the CEO of David's Bridal. I use an AI chief of staff and still cry when I see brides find their dream dress.  Business Insider",
-            "source": "Business Insider",
-            "title": "I'm the CEO of David's Bridal. I use an AI chief of staff and still cry when I see brides find their dream dress. - Business Insider"
-          },
-          {
-            "date": "Wed, 23 Dec 2026 03:31:43 GMT",
-            "snippet": "Coding agents increase workday density and decision fatigue for software engineers  TechGig",
-            "source": "TechGig",
-            "title": "Coding agents increase workday density and decision fatigue for software engineers - TechGig"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Workday"
+        "vendor": {
+          "cik": "0001327811",
+          "company_id": "wd:Q8034666",
+          "country": "US",
+          "domain": "workday.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300J0DYC0N31V7G13",
+          "name": "Workday",
+          "names": [
+            "Workday, Inc.",
+            "Workday",
+            "workday.com"
+          ],
+          "ticker": "WDAY",
+          "yahoo_symbol": "WDAY"
+        }
       },
       "method": "certifications",
       "result": {
@@ -91,21 +123,19 @@
           "ISO42001": "CORROBORATED",
           "NIST_CSF": "CORROBORATED",
           "SOC1": "CORROBORATED",
-          "SOC2_Type2": "CORROBORATED",
-          "SOC3": "CORROBORATED"
+          "SOC2": "CORROBORATED"
         },
         "certifications_found": [
           "FedRAMP",
           "CSA_STAR",
           "SOC1",
-          "SOC2_Type2",
+          "SOC2",
           "ISO27001",
           "ISO27701",
           "ISO27018",
           "ISO27017",
           "ISO42001",
-          "NIST_CSF",
-          "SOC3"
+          "NIST_CSF"
         ],
         "edgar_cik": "0001327811",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000014/wday-20260131.htm",
@@ -114,16 +144,15 @@
           "CSA_STAR — CSA STAR third-party certified (Level 2): Workday — services: Workday HCM. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
           "FedRAMP — FedRAMP Authorization confirmed: 'Workday Government Cloud (WGC)' (designation: Compliant, impact level: Moderate, authorized: 2022-04-04T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
           "SOC1 — \"soc1-type-2 SOC 1 Type II\" [source: https://compliance.workday.com/]",
-          "SOC2_Type2 — \"soc2-type-2 SOC 2 Type II\" [source: https://compliance.workday.com/]",
+          "SOC2 — \"soc2-type-2 SOC 2 Type II\" [source: https://compliance.workday.com/]",
           "ISO27001 — \"iso-27001 ISO 27001\" [source: https://compliance.workday.com/]",
           "ISO27701 — \"iso-27701 ISO 27701\" [source: https://compliance.workday.com/]",
           "ISO27018 — \"iso-27018 ISO 27018\" [source: https://compliance.workday.com/]",
           "ISO27017 — \"iso-27017 ISO 27017\" [source: https://compliance.workday.com/]",
           "ISO42001 — \"iso-42001 ISO 42001\" [source: https://compliance.workday.com/]",
-          "CSA_STAR — \"csa CSA sig SIG CSA STAR 1\" [source: https://compliance.workday.com/]",
           "FedRAMP — \"fedramp-moderate FedRAMP Moderate\" [source: https://compliance.workday.com/]",
           "NIST_CSF — \"nist NIST CSF\" [source: https://compliance.workday.com/]",
-          "SOC3 — \"The SOC 3 report, an independent assessment of our control environment performed by a third party, is publicly available and provides a summary of our control environment relevant to\" [source: https://www.workday.com/en-us/why-workday/trust/compliance.html]"
+          "CSA_STAR — \"Workday is STAR Level 1 Certified on the CSA STAR Registry\" [source: https://www.workday.com/en-us/why-workday/trust/compliance.html]"
         ],
         "regulatory_frameworks_disclosed": [
           "CCPA",
@@ -217,9 +246,26 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001327811",
+    "company_id": "wd:Q8034666",
+    "country": "US",
+    "domain": "workday.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "549300J0DYC0N31V7G13",
+    "name": "Workday",
+    "names": [
+      "Workday, Inc.",
+      "Workday",
+      "workday.com"
+    ],
+    "ticker": "WDAY",
+    "yahoo_symbol": "WDAY"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:27:12+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:23:49+00:00",
+  "schema": 2,
   "vendor_name": "Workday"
 }

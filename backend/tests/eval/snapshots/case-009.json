@@ -2,7 +2,22 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "CrowdStrike"
+        "vendor": {
+          "cik": "0001535527",
+          "company_id": "wd:Q24890758",
+          "country": "US",
+          "domain": "crowdstrike.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "CrowdStrike",
+          "names": [
+            "CrowdStrike",
+            "CrowdStrike Holdings, Inc."
+          ],
+          "ticker": "CRWD",
+          "yahoo_symbol": "CRWD"
+        }
       },
       "method": "financials",
       "result": {
@@ -45,41 +60,56 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 08:31:00 GMT",
-            "snippet": "The Zacks Analyst Blog Highlights Okta, CrowdStrike, SentinelOne and Zscaler  Yahoo Finance",
+            "date": "Thu, 24 Dec 2026 04:29:00 GMT",
+            "snippet": "Micron, Broadcom, CrowdStrike Insiders Cash Out Millions As AI Stocks Regain Momentum  Yahoo Finance",
             "source": "Yahoo Finance",
-            "title": "The Zacks Analyst Blog Highlights Okta, CrowdStrike, SentinelOne and Zscaler - Yahoo Finance"
+            "title": "Micron, Broadcom, CrowdStrike Insiders Cash Out Millions As AI Stocks Regain Momentum - Yahoo Finance"
           },
           {
-            "date": "Mon, 21 Dec 2026 08:29:00 GMT",
-            "snippet": "“While they’re trying to figure out which end is up”: Arora sees an opening in CrowdStrike-Zscaler deal  CTech",
-            "source": "CTech",
-            "title": "“While they’re trying to figure out which end is up”: Arora sees an opening in CrowdStrike-Zscaler deal - CTech"
+            "date": "Wed, 23 Dec 2026 16:05:02 GMT",
+            "snippet": "This Magnificent Cybersecurity Stock Might Be a Better Value Than CrowdStrike and Palo Alto Networks Heading Into 2027  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "This Magnificent Cybersecurity Stock Might Be a Better Value Than CrowdStrike and Palo Alto Networks Heading Into 2027 - The Motley Fool"
           },
           {
-            "date": "Mon, 21 Dec 2026 21:39:12 GMT",
-            "snippet": "CrowdStrike: OpenAI's Weekend Security Incident Creates Opportunity Now - Buy (CRWD)  Seeking Alpha",
+            "date": "Tue, 22 Dec 2026 16:26:14 GMT",
+            "snippet": "CrowdStrike: Non-Stop Cyberattacks Have Caused Investors To Accept Crazy Valuations (CRWD)  Seeking Alpha",
             "source": "Seeking Alpha",
-            "title": "CrowdStrike: OpenAI's Weekend Security Incident Creates Opportunity Now - Buy (CRWD) - Seeking Alpha"
+            "title": "CrowdStrike: Non-Stop Cyberattacks Have Caused Investors To Accept Crazy Valuations (CRWD) - Seeking Alpha"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 05:18:00 GMT",
+            "snippet": "The Zacks Analyst Blog Highlights Amazon, Texas, CrowdStrike, High Roller and Natural Alternatives  Yahoo Finance Singapore",
+            "source": "Yahoo Finance Singapore",
+            "title": "The Zacks Analyst Blog Highlights Amazon, Texas, CrowdStrike, High Roller and Natural Alternatives - Yahoo Finance Singapore"
           },
           {
             "date": "Mon, 21 Dec 2026 14:29:00 GMT",
             "snippet": "Cramer's Mad Dash: CrowdStrike  CNBC",
             "source": "CNBC",
             "title": "Cramer's Mad Dash: CrowdStrike - CNBC"
-          },
-          {
-            "date": "Sun, 20 Dec 2026 15:17:00 GMT",
-            "snippet": "CrowdStrike leads a stock rally few saw coming  TheStreet",
-            "source": "TheStreet",
-            "title": "CrowdStrike leads a stock rally few saw coming - TheStreet"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "CrowdStrike"
+        "vendor": {
+          "cik": "0001535527",
+          "company_id": "wd:Q24890758",
+          "country": "US",
+          "domain": "crowdstrike.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "CrowdStrike",
+          "names": [
+            "CrowdStrike",
+            "CrowdStrike Holdings, Inc."
+          ],
+          "ticker": "CRWD",
+          "yahoo_symbol": "CRWD"
+        }
       },
       "method": "certifications",
       "result": {
@@ -109,7 +139,7 @@
           "PCI_DSS — \"CrowdStrike provides a PCI DSS AOC for its customers\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
           "SOC2 — \"CrowdStrike is compliant with Service Organization Control 2 standards and provides Falcon platform customers with a SOC 2® report. The Type 2 report addresses the suitability of design and the operating effectiveness of the controls\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
           "CSA_STAR — \"The Falcon platform attains both Security, Trust, Assurance, and Risk (STAR) Level 1 and STAR Level 2 within CSA STAR's public registry\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
-          "FedRAMP — \"In addition, CrowdStrike has achieved FedRAMP® High authorization\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
+          "FedRAMP — \"The Falcon platform is authorized under the Federal Risk and Authorization Management Program (FedRAMP). In addition, CrowdStrike has achieved FedRAMP® High authorization\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]",
           "ISO27001 — \"CrowdStrike has been independently assessed and certified to the new ISO/IEC 27001:2022 standard, which reflects our commitment to safeguarding information, managing risks effectively, and adhering to global security standards\" [source: https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/]"
         ],
         "regulatory_frameworks_disclosed": [
@@ -125,10 +155,10 @@
           "FedRAMP Marketplace",
           "https://www.crowdstrike.com/en-us/why-crowdstrike/crowdstrike-compliance-certification/",
           "https://www.crowdstrike.com/wp-content/uploads/2024/01/Solution-Brief_Vanta-.pdf",
+          "https://www.crowdstrike.com/en-us/cybersecurity-101/data-security/iso-compliance/",
           "https://www.crowdstrike.com/en-us/press-releases/crowdstrike-achieves-new-iso-27001-certification/",
-          "https://www.crowdstrike.com/it-it/why-crowdstrike/crowdstrike-compliance-certification/",
-          "https://www.crowdstrike.com/ja-jp/why-crowdstrike/crowdstrike-compliance-certification/",
-          "https://www.crowdstrike.com/es-es/why-crowdstrike/crowdstrike-compliance-certification/"
+          "https://www.crowdstrike.com/en-us/cybersecurity-101/cloud-security/cloud-compliance/",
+          "https://www.crowdstrike.com/en-us/press-releases/crowdstrikes-falcon-fund-invests-in-vanta/"
         ]
       }
     },
@@ -203,9 +233,25 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001535527",
+    "company_id": "wd:Q24890758",
+    "country": "US",
+    "domain": "crowdstrike.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "CrowdStrike",
+    "names": [
+      "CrowdStrike",
+      "CrowdStrike Holdings, Inc."
+    ],
+    "ticker": "CRWD",
+    "yahoo_symbol": "CRWD"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:30:44+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:27:08+00:00",
+  "schema": 2,
   "vendor_name": "CrowdStrike"
 }

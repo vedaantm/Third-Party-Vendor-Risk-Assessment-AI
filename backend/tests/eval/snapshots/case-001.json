@@ -2,7 +2,23 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Tata Consultancy Services"
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q13227919",
+          "country": "IN",
+          "domain": "tcs.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Tata Consultancy Services",
+          "names": [
+            "Tata Consultancy Services",
+            "TATA CONSULTANCY SERVICES LIMITED (Mumbai)",
+            "TCS"
+          ],
+          "ticker": "TCS",
+          "yahoo_symbol": "TCS.NS"
+        }
       },
       "method": "financials",
       "result": {
@@ -49,10 +65,22 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 10:33:00 GMT",
-            "snippet": "Tata Consultancy Services advances Tuesday, outperforms competitors  MarketWatch",
+            "date": "Wed, 23 Dec 2026 10:33:00 GMT",
+            "snippet": "Tata Consultancy Services falls Wednesday, underperforms competitors  MarketWatch",
             "source": "MarketWatch",
-            "title": "Tata Consultancy Services advances Tuesday, outperforms competitors - MarketWatch"
+            "title": "Tata Consultancy Services falls Wednesday, underperforms competitors - MarketWatch"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 05:26:08 GMT",
+            "snippet": "Tata Consultancy Services Limited Market Cap – BSE:TCS  TradingView",
+            "source": "TradingView",
+            "title": "Tata Consultancy Services Limited Market Cap – BSE:TCS - TradingView"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 14:02:06 GMT",
+            "snippet": "Tata Consultancy Services shares decline 1.30% to close at Rs 2,500.00  재경일보",
+            "source": "재경일보",
+            "title": "Tata Consultancy Services shares decline 1.30% to close at Rs 2,500.00 - 재경일보"
           },
           {
             "date": "Fri, 11 Dec 2026 08:00:00 GMT",
@@ -61,29 +89,33 @@
             "title": "Tata Consultancy Services Unveils TCS Payer Competitive Intelligence - - HIT Consultant"
           },
           {
-            "date": "Tue, 15 Dec 2026 14:00:16 GMT",
+            "date": "Tue, 15 Dec 2026 08:00:00 GMT",
             "snippet": "TCS, Infosys or HCLTech: Which IT major is best placed for the AI boom?  CNBC TV18",
             "source": "CNBC TV18",
             "title": "TCS, Infosys or HCLTech: Which IT major is best placed for the AI boom? - CNBC TV18"
-          },
-          {
-            "date": "Mon, 24 Aug 2026 07:00:00 GMT",
-            "snippet": "Porsche sells MHP to Tata Consultancy Services  Porsche Newsroom",
-            "source": "Porsche Newsroom",
-            "title": "Porsche sells MHP to Tata Consultancy Services - Porsche Newsroom"
-          },
-          {
-            "date": "Mon, 21 Dec 2026 10:33:00 GMT",
-            "snippet": "Tata Consultancy Services slips Monday, underperforms competitors  MarketWatch",
-            "source": "MarketWatch",
-            "title": "Tata Consultancy Services slips Monday, underperforms competitors - MarketWatch"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Tata Consultancy Services"
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q13227919",
+          "country": "IN",
+          "domain": "tcs.com",
+          "exchange": "National Stock Exchange of India",
+          "kind": "listed",
+          "lei": null,
+          "name": "Tata Consultancy Services",
+          "names": [
+            "Tata Consultancy Services",
+            "TATA CONSULTANCY SERVICES LIMITED (Mumbai)",
+            "TCS"
+          ],
+          "ticker": "TCS",
+          "yahoo_symbol": "TCS.NS"
+        }
       },
       "method": "certifications",
       "result": {
@@ -93,15 +125,12 @@
         "certifications_found": [
           "CSA_STAR"
         ],
-        "edgar_cik": "0001622842",
+        "edgar_cik": null,
         "edgar_filing_url": null,
         "evidence": [
           "CSA_STAR — CSA STAR third-party certified (Level 2): Tata Consultancy Services — services: TCS Enterprise Cloud Platform. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]"
         ],
-        "regulatory_frameworks_disclosed": [
-          "GDPR",
-          "HIPAA"
-        ],
+        "regulatory_frameworks_disclosed": [],
         "sources_checked": [
           "CSA STAR Registry"
         ]
@@ -178,9 +207,26 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": null,
+    "company_id": "wd:Q13227919",
+    "country": "IN",
+    "domain": "tcs.com",
+    "exchange": "National Stock Exchange of India",
+    "kind": "listed",
+    "lei": null,
+    "name": "Tata Consultancy Services",
+    "names": [
+      "Tata Consultancy Services",
+      "TATA CONSULTANCY SERVICES LIMITED (Mumbai)",
+      "TCS"
+    ],
+    "ticker": "TCS",
+    "yahoo_symbol": "TCS.NS"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:26:25+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:23:07+00:00",
+  "schema": 2,
   "vendor_name": "Tata Consultancy Services"
 }

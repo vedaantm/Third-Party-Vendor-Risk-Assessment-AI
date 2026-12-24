@@ -489,3 +489,20 @@ def test_live_judge_on_labelled_pages(real_groq_key, name):
     )
     assert set(label["holds"]) <= found, f"missed {set(label['holds']) - found}"
     assert not found & set(label["not"]), f"accepted {found & set(label['not'])}"
+
+
+@pytest.mark.parametrize(
+    "quote, reason",
+    [
+        ("ISO 27001", "too_short"),
+        ("we have held ISO 27001 since 2015", "not_in_passage"),
+    ],
+)
+def test_a_rejected_quote_says_why(quote, reason, caplog):
+    import logging
+
+    with caplog.at_level(logging.INFO):
+        assert (
+            verify(Finding.model_validate(finding("ISO27001", quote)), PASSAGE) is None
+        )
+    assert f"'reason': '{reason}'" in caplog.text or f"reason={reason}" in caplog.text

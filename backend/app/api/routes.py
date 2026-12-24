@@ -34,7 +34,9 @@ REDIS INTEGRATION:
     If Redis is down, falls back to Supabase automatically.
 """
 
+import dataclasses
 import math
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
@@ -69,6 +71,8 @@ from app.services.cache import (
     get_cert_cache_redis,
     set_cert_cache_redis,
 )
+from app.services.companies.directory import host as identity_host
+from app.services.companies.identity import UNLISTED, VendorIdentity
 from app.services.rag_service import store_evaluation
 from app.settings import settings
 
@@ -94,8 +98,18 @@ AGENT_WEIGHT_KEYS = ("financial", "compliance", "operational", "reputation", "st
 WEIGHT_SUM_TOLERANCE = 1e-3   # allows float rounding, e.g. 0.30+0.25+0.20+0.10+0.15
 
 
+COMPANY_ID = re.compile(r"(wd:Q[1-9][0-9]{0,11}|sec:[0-9]{10}|lei:[A-Z0-9]{20})")
+MAX_VENDOR_NAME = 200
+
+
 class EvaluateRequest(BaseModel):
     vendor_name:    str
+    # Which company (ADR 0024): an id from GET /companies/search, or
+    # "unlisted". Left out, the name must match no listed company.
+    company_id:     str | None = None
+    # The vendor's website, for a vendor the directory has none for
+    # (an unlisted one, usually): where its trust pages are read
+    vendor_website: str | None = None
     client_profile: ClientProfile
     weights: dict[str, float] = {
         "financial":   0.30,
@@ -104,6 +118,35 @@ class EvaluateRequest(BaseModel):
         "reputation":  0.10,
         "strategic":   0.15,
     }
+
+    @field_validator("vendor_name")
+    @classmethod
+    def _validate_vendor_name(cls, name: str) -> str:
+        name = " ".join(name.split())
+        if not name:
+            raise ValueError("vendor_name must not be empty")
+        if len(name) > MAX_VENDOR_NAME:
+            raise ValueError(f"vendor_name must be at most {MAX_VENDOR_NAME} characters")
+        return name
+
+    @field_validator("company_id")
+    @classmethod
+    def _validate_company_id(cls, company_id: str | None) -> str | None:
+        if company_id is None or company_id == UNLISTED or COMPANY_ID.fullmatch(company_id):
+            return company_id
+        raise ValueError(
+            "company_id must be an id from GET /companies/search "
+            f"(wd:Q…, sec:…, lei:…) or {UNLISTED!r}"
+        )
+
+    @field_validator("vendor_website")
+    @classmethod
+    def _validate_vendor_website(cls, website: str | None) -> str | None:
+        if website is None or not website.strip():
+            return None
+        if len(website) > 2048 or not identity_host(website):
+            raise ValueError("vendor_website must be a web address, e.g. https://www.example.com")
+        return website.strip()
 
     @field_validator("weights")
     @classmethod
@@ -169,7 +212,7 @@ CERT_CACHE_VALID_AFTER = _parse_cert_cache_valid_after(
 )
 
 
-async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
+async def _read_cert_cache(cache_key: str, db: AsyncSession) -> dict | None:
     """
     Three-tier cert cache read:
         Tier 1: Redis       (< 1ms, in-memory)
@@ -180,12 +223,12 @@ async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
     AFTER:  Redis hit = < 1ms (60-100x faster)
     """
     # Tier 1: Try Redis first (fast path)
-    redis_result = await get_cert_cache_redis(vendor_name)
+    redis_result = await get_cert_cache_redis(cache_key)
     if redis_result is not None:
         return redis_result
 
     # Tier 2: Try Supabase (persistent fallback)
-    key = vendor_name.lower().strip()
+    key = cache_key.lower().strip()
     row = await CertCacheRepository(db).get(key)
 
     if not row:
@@ -193,15 +236,15 @@ async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
 
     cached_at = row.cached_at.replace(tzinfo=UTC)
     if CERT_CACHE_VALID_AFTER and cached_at < CERT_CACHE_VALID_AFTER:
-        log.info("cert_cache.stale", vendor=vendor_name, reason="before_valid_after")
+        log.info("cert_cache.stale", cache_key=cache_key, reason="before_valid_after")
         return None
 
     age = datetime.now(UTC) - cached_at
     if age > timedelta(days=CERT_CACHE_TTL_DAYS):
-        log.info("cert_cache.expired", vendor=vendor_name, age_days=age.days)
+        log.info("cert_cache.expired", cache_key=cache_key, age_days=age.days)
         return None
 
-    log.info("cert_cache.db_hit", vendor=vendor_name, age_days=age.days)
+    log.info("cert_cache.db_hit", cache_key=cache_key, age_days=age.days)
 
     # Found in Supabase — warm the Redis cache for next time
     cert_data = {
@@ -212,20 +255,20 @@ async def _read_cert_cache(vendor_name: str, db: AsyncSession) -> dict | None:
         "sources_checked":                 row.sources_checked or [],
         "edgar_cik":                       row.edgar_cik,
     }
-    await set_cert_cache_redis(vendor_name, cert_data)   # Warm Redis for next read
+    await set_cert_cache_redis(cache_key, cert_data)   # Warm Redis for next read
     return cert_data
 
 
-async def _write_cert_cache(vendor_name: str, cert_result: dict, db: AsyncSession) -> None:
+async def _write_cert_cache(cache_key: str, cert_result: dict, db: AsyncSession) -> None:
     """
     Write cert result to both Redis (fast) and Supabase (persistent).
     Both caches are always in sync.
     """
     # Write to Redis first (fast)
-    await set_cert_cache_redis(vendor_name, cert_result)
+    await set_cert_cache_redis(cache_key, cert_result)
 
     # Write to Supabase (persistent backup)
-    key = vendor_name.lower().strip()
+    key = cache_key.lower().strip()
     cache = CertCacheRepository(db)
     row = await cache.get(key)
 
@@ -249,7 +292,7 @@ async def _write_cert_cache(vendor_name: str, cert_result: dict, db: AsyncSessio
         ))
 
     await db.flush()
-    log.info("cert_cache.written", vendor=vendor_name)
+    log.info("cert_cache.written", cache_key=cache_key)
 
 
 # ─── Job Status Helpers ───────────────────────────────────────────────────────
@@ -288,7 +331,7 @@ async def _update_job(
 
 async def _run_evaluation_pipeline(
     job_id:        str,
-    vendor_name:   str,
+    vendor:        VendorIdentity,
     client_profile: dict,
     weights:       dict,
     evaluation_id: str,
@@ -305,7 +348,9 @@ async def _run_evaluation_pipeline(
     """
     hold = hold or capacity.Hold(evaluation_id, {})
     with (
-        structlog.contextvars.bound_contextvars(job_id=job_id, vendor=vendor_name, org_id=org_id),
+        structlog.contextvars.bound_contextvars(
+            job_id=job_id, vendor=vendor.name, company_id=vendor.company_id, org_id=org_id
+        ),
         tenant.tenant_scope(org_id),
     ):
         log.info("job.started")
@@ -313,13 +358,13 @@ async def _run_evaluation_pipeline(
             capacity.holding(hold),
             limits.metering(org_id),  # model tokens count against the org (ADR 0017)
         ):
-            await _run_pipeline_steps(job_id, vendor_name, client_profile,
+            await _run_pipeline_steps(job_id, vendor, client_profile,
                                       weights, evaluation_id, org_id, run_by)
 
 
 async def _run_pipeline_steps(
     job_id:        str,
-    vendor_name:   str,
+    vendor:        VendorIdentity,
     client_profile: dict,
     weights:       dict,
     evaluation_id: str,
@@ -358,7 +403,8 @@ async def _run_pipeline_steps(
             # Collect, then assess: the same two calls the eval harness
             # replays from a snapshot (ADR 0022)
             source = LiveSource(read_cache=read_cache, write_cache=write_cache)
-            collected = await pipeline.collect(source, vendor_name, client_profile, org_id, step)
+            vendor_name = vendor.name
+            collected = await pipeline.collect(source, vendor, client_profile, org_id, step)
             outcome = await pipeline.assess(
                 collected, vendor_name, client_profile, weights, evaluation_id, step
             )
@@ -391,6 +437,7 @@ async def _run_pipeline_steps(
                 red_flags=         meta_result.get("all_red_flags", []),
                 weights=           weights,
                 agent_outputs=     agent_results,
+                vendor_identity=   collected.vendor,
             )
             EvaluationRepository(db).add(eval_row)  # stamps the org
 
@@ -448,6 +495,10 @@ async def evaluate_vendor(
         The work is not done when this endpoint responds — hence 202.
         This is the correct semantics, not pedantry.
     """
+    # Which company, before anything is spent on it: a request that does
+    # not say, or names one that does not exist, costs no capacity
+    vendor = await _identify_vendor(request, db)
+
     # Random UUIDs: public ids must not be guessable (the org filter is the
     # guard, this is defence in depth)
     job_id        = str(uuid.uuid4())
@@ -464,7 +515,7 @@ async def evaluate_vendor(
         )
     try:
         return await _accept_evaluation(
-            request, background_tasks, org_id, principal, db,
+            request, vendor, background_tasks, org_id, principal, db,
             job_id, evaluation_id, plan.hold,
         )
     except BaseException:
@@ -474,8 +525,62 @@ async def evaluate_vendor(
         raise
 
 
+async def _identify_vendor(request: EvaluateRequest, db: AsyncSession) -> VendorIdentity:
+    """
+    The company the request is about (ADR 0024), or an HTTP error that
+    says what to send instead. Nothing is guessed.
+    """
+    try:
+        vendor = await companies.identify(db, request.vendor_name, request.company_id)
+    except companies.ChoiceRequired as e:
+        # Not a malformed request: a name that means several companies,
+        # or one the caller may not mean. The caller picks.
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "company_choice_required",
+                "message": str(e),
+                "candidates": e.candidates,
+            },
+        ) from e
+    except (companies.UnknownCompany, companies.NameMismatch) as e:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"loc": ["body", "company_id"], "msg": str(e), "type": "value_error"}],
+        ) from e
+    except companies.DirectoryNotReady as e:
+        raise HTTPException(
+            status_code=503,
+            detail="The company directory has not been loaded yet "
+                   "(make companies-refresh); try again in a few minutes.",
+            headers={"Retry-After": "300"},
+        ) from e
+    except companies.gleif.Unavailable as e:
+        raise HTTPException(
+            status_code=503,
+            detail="The registered-company service (GLEIF) is unavailable; try again shortly.",
+            headers={"Retry-After": "60"},
+        ) from e
+
+    if request.vendor_website:
+        given = identity_host(request.vendor_website)
+        if vendor.domain and given != vendor.domain:
+            raise HTTPException(
+                status_code=422,
+                detail=[{
+                    "loc": ["body", "vendor_website"],
+                    "msg": f"the directory gives {vendor.name}'s website as {vendor.domain}; "
+                           "leave vendor_website out",
+                    "type": "value_error",
+                }],
+            )
+        vendor = dataclasses.replace(vendor, domain=given)
+    return vendor
+
+
 async def _accept_evaluation(
     request:          EvaluateRequest,
+    vendor:           VendorIdentity,
     background_tasks: BackgroundTasks,
     org_id:           str,
     principal:        Principal,
@@ -484,7 +589,7 @@ async def _accept_evaluation(
     evaluation_id:    str,
     hold:             capacity.Hold,
 ):
-    vendor_name    = request.vendor_name
+    vendor_name    = vendor.name
     client_profile = request.client_profile.model_dump()
     weights        = request.weights
 
@@ -516,7 +621,12 @@ async def _accept_evaluation(
         action="evaluation.requested",
         target_type="job",
         target_id=job_id,
-        details={"vendor_name": vendor_name, "evaluated_for": request.client_profile.company_name},
+        details={
+            "vendor_name": vendor_name,
+            "company_id": vendor.company_id,
+            "identity_kind": vendor.kind,
+            "evaluated_for": request.client_profile.company_name,
+        },
     )
     await db.commit()
 
@@ -525,7 +635,7 @@ async def _accept_evaluation(
     background_tasks.add_task(
         _run_evaluation_pipeline,
         job_id        = job_id,
-        vendor_name   = vendor_name,
+        vendor        = vendor,
         client_profile = client_profile,
         weights       = weights,
         evaluation_id = evaluation_id,
@@ -541,6 +651,7 @@ async def _accept_evaluation(
             "job_id":        job_id,
             "evaluation_id": evaluation_id,
             "vendor_name":   vendor_name,
+            "vendor_identity": vendor.as_dict(),
             "status":        "pending",
             "message":       "Evaluation started. Poll /api/v1/jobs/{job_id} for progress.",
             "poll_url":      f"/api/v1/jobs/{job_id}",

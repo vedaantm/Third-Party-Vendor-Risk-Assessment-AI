@@ -19,7 +19,7 @@ def test_needs_follow_the_configured_chains(monkeypatch):
     )
     assert (judge.chain, judge.requests, judge.unit) == (
         ("openai/gpt-oss-20b", "qwen/qwen3.8-27b"),
-        2,
+        3,  # web pages, search results when they prove too little, SEC filing
         1,
     )
 

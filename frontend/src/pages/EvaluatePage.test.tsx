@@ -15,9 +15,44 @@ function renderPage() {
   );
 }
 
+const OKTA = {
+  company_id: "wd:Q55627388", kind: "listed", name: "Okta, Inc.", also_known_as: ["Okta"], country: "US",
+  cik: "0001660134", lei: null, website: "https://www.okta.com/",
+  listings: [{ ticker: "OKTA", exchange_id: "Q82059", exchange: "Nasdaq", mic: "XNAS", yahoo_symbol: "OKTA" }],
+  primary_listing: { ticker: "OKTA", exchange_id: "Q82059", exchange: "Nasdaq", mic: "XNAS", yahoo_symbol: "OKTA" },
+  ticker: "OKTA",
+};
+const STORE = {
+  ...OKTA, company_id: "wd:Q7727445", name: "The Container Store", website: null, cik: null,
+  listings: [{ ticker: "TCS", exchange_id: "Q13677", exchange: "New York Stock Exchange", mic: "XNYS", yahoo_symbol: "TCS" }],
+  primary_listing: { ticker: "TCS", exchange_id: "Q13677", exchange: "New York Stock Exchange", mic: "XNYS", yahoo_symbol: "TCS" },
+  ticker: "TCS",
+};
+const REGISTERED = {
+  company_id: "lei:5493001KJTIIGC8Y1R12", kind: "registered", name: "OKTA GMBH", also_known_as: [], country: "DE",
+  cik: null, lei: "5493001KJTIIGC8Y1R12", website: null, listings: [], primary_listing: null, ticker: "",
+  registration_status: "ISSUED",
+};
+const DIRECTORY = { ready: true, companies: 20486, refreshed_at: "2026-12-23T15:27:10+00:00", stale: false };
+
 const companySearch = on("GET", "/api/v1/companies/search", () =>
-  json(200, { companies: [{ name: "Okta, Inc.", ticker: "OKTA", cik: "0001660134" }] }),
+  json(200, { companies: [OKTA, STORE, REGISTERED], registered_search: "ok", directory: DIRECTORY }),
 );
+
+const accepted = on("POST", "/api/v1/evaluate", () =>
+  json(202, { job_id: "job-abc", evaluation_id: "eval-1", vendor_name: "Okta, Inc.", status: "pending",
+              message: "", poll_url: "/api/v1/jobs/job-abc" }));
+
+function postedBody(fetchMock: ReturnType<typeof mockFetch>) {
+  const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+  return post ? JSON.parse(post[1]!.body as string) : null;
+}
+
+async function fillClient(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText("Company name"), "Acme Corp");
+  await user.type(screen.getByLabelText("Industry"), "Financial Services");
+  await user.type(screen.getByLabelText("Contract value (USD)"), "500000");
+}
 
 async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Vendor"), "Okt");
@@ -36,12 +71,7 @@ vi.setConfig({ testTimeout: 15_000 });
 afterEach(() => vi.unstubAllGlobals());
 
 test("submits the exact request body the backend expects and opens the job", async () => {
-  const fetchMock = mockFetch(
-    companySearch,
-    on("POST", "/api/v1/evaluate", () =>
-      json(202, { job_id: "job-abc", evaluation_id: "eval-1", vendor_name: "Okta, Inc.", status: "pending",
-                  message: "", poll_url: "/api/v1/jobs/job-abc" })),
-  );
+  const fetchMock = mockFetch(companySearch, accepted);
   const user = userEvent.setup({ delay: null });
   renderPage();
   await fillValidForm(user);
@@ -51,6 +81,7 @@ test("submits the exact request body the backend expects and opens the job", asy
   const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")!;
   expect(JSON.parse(post[1]!.body as string)).toEqual({
     vendor_name: "Okta, Inc.",
+    company_id: "wd:Q55627388",
     client_profile: {
       company_name: "Acme Corp", industry: "Financial Services", contract_value: 500000,
       contract_years: 3, risk_appetite: "medium", priorities: ["24/7 support"],
@@ -119,4 +150,98 @@ test("reports an unreachable API", async () => {
   await fillValidForm(user);
   await user.click(screen.getByRole("button", { name: "Start evaluation" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Could not reach the VendorIQ API/));
+});
+
+// ── Which company (ADR 0024) ──────────────────────────────
+
+test("each match says where it is listed, and the list ends with not listed", async () => {
+  mockFetch(companySearch);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Okt");
+  expect(await screen.findByRole("option", { name: /Okta, Inc\.\s*Nasdaq · OKTA · US/ })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: /OKTA GMBH\s*Registered company, not listed · DE/ })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: /None of these: “Okt” is not listed/ })).toBeInTheDocument();
+});
+
+test("a typed name is not evaluated until the user picks a company or not listed", async () => {
+  const fetchMock = mockFetch(companySearch, accepted);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Okta");
+  await fillClient(user);
+  await user.click(screen.getByRole("button", { name: "Start evaluation" }));
+  expect(screen.getByText(/Pick the vendor from the list, or choose that it is not listed/)).toBeInTheDocument();
+  expect(postedBody(fetchMock)).toBeNull();
+});
+
+test("the chosen company is shown, and editing the name clears the choice", async () => {
+  mockFetch(companySearch);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "TCS");
+  await user.click(await screen.findByRole("option", { name: /The Container Store/ }));
+  expect(screen.getByTestId("vendor-choice")).toHaveTextContent(
+    "Evaluating The Container Store (New York Stock Exchange · TCS · US)",
+  );
+  await user.type(screen.getByLabelText("Vendor"), "x");
+  expect(screen.queryByTestId("vendor-choice")).not.toBeInTheDocument();
+});
+
+test("not listed sends unlisted, with the website the user gives", async () => {
+  const fetchMock = mockFetch(companySearch, accepted);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Vanta");
+  await user.click(await screen.findByRole("option", { name: /None of these: “Vanta” is not listed/ }));
+  expect(screen.getByTestId("vendor-choice")).toHaveTextContent(/Vanta as a company that is not listed/);
+  await user.type(screen.getByLabelText("Vendor website (optional)"), "https://www.vanta.com");
+  await fillClient(user);
+  await user.click(screen.getByRole("button", { name: "Start evaluation" }));
+  expect(await screen.findByText("job page")).toBeInTheDocument();
+  expect(postedBody(fetchMock)).toMatchObject({
+    vendor_name: "Vanta", company_id: "unlisted", vendor_website: "https://www.vanta.com",
+  });
+});
+
+test("a website that is not a web address is refused before sending", async () => {
+  const fetchMock = mockFetch(companySearch, accepted);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Vanta");
+  await user.click(await screen.findByRole("option", { name: /is not listed/ }));
+  await user.type(screen.getByLabelText("Vendor website (optional)"), "vanta");
+  await fillClient(user);
+  await user.click(screen.getByRole("button", { name: "Start evaluation" }));
+  expect(screen.getByText("Enter a web address, e.g. https://www.example.com")).toBeInTheDocument();
+  expect(postedBody(fetchMock)).toBeNull();
+});
+
+test("no website is asked for a company the directory has one for", async () => {
+  mockFetch(companySearch);
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Okt");
+  await user.click(await screen.findByRole("option", { name: /Okta, Inc\./ }));
+  expect(screen.queryByLabelText("Vendor website (optional)")).not.toBeInTheDocument();
+});
+
+test("says when the company directory is not loaded", async () => {
+  mockFetch(on("GET", "/api/v1/companies/search", () =>
+    json(200, { companies: [], registered_search: "ok", directory: { ...DIRECTORY, ready: false, companies: 0 } })));
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await user.type(screen.getByLabelText("Vendor"), "Okta");
+  expect(await screen.findByText(/company directory is not loaded yet/)).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: /“Okta” is not listed/ })).toBeInTheDocument();
+});
+
+test("a server that asks for a choice is shown its message", async () => {
+  mockFetch(companySearch, on("POST", "/api/v1/evaluate", () =>
+    json(409, { detail: { error: "company_choice_required", message: "'Okta' matches 1 company", candidates: [] } })));
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await fillValidForm(user);
+  await user.click(screen.getByRole("button", { name: "Start evaluation" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("'Okta' matches 1 company"));
 });
