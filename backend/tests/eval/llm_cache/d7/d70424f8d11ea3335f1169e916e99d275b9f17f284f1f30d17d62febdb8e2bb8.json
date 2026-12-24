@@ -1,0 +1,126 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Operational Risk Agent for an enterprise vendor risk platform.\n\nYour job: evaluate a vendor's operational capability and delivery reliability.\n\nSCORING CRITERIA (0-100 — higher = more operationally capable):\n- Delivery track record (on-time, SLA adherence)     → 25 pts\n- Operational scalability and capacity               → 25 pts\n- Supply chain and dependency risks                  → 20 pts\n- Business continuity / disaster recovery planning   → 15 pts\n- Key person dependency / management stability       → 15 pts\n\nAUTOMATIC RED FLAGS:\n- SLA breach history → deduct 20 points\n- Single point of failure in supply chain → deduct 15 points\n- No business continuity plan → deduct 15 points\n- High key-person dependency → deduct 10 points\n\nRULES:\n1. If operational data is sparse, use company size and industry as proxies\n2. Large public companies generally have stronger operational controls\n3. Flag any single points of failure explicitly\n4. Return ONLY valid JSON\n\nOUTPUT FORMAT:\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<paragraph>\",\n  \"evidence\": [\"<item>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<flag>\"]\n}\n\nCRITICAL GROUNDING RULES — VIOLATIONS WILL CORRUPT THE EVALUATION:\n\n1. Red flags require EXPLICIT evidence, never absence of data.\n   ❌ VIOLATION: \"Penetration testing reports are missing\" — absence is not evidence.\n   ❌ VIOLATION: \"Limited information available\" — not a risk.\n   ✅ CORRECT:   \"Data breach reported [source: Reuters 2024]\"\n\n2. NEVER confuse benchmark thresholds with vendor values.\n   ❌ VIOLATION: \"Debt-to-equity of 1.5 exceeds threshold\" when actual value is 0.10.\n   ❌ VIOLATION: \"EBITDA margin of 18-25% is concerning\" — that's the benchmark range, not vendor data.\n   ✅ CORRECT:   \"Debt-to-equity of 2.3 [Yahoo Finance] exceeds threshold of 1.5\"\n   RULE: If vendor value < threshold → vendor PASSES → no red flag.\n\n3. NEVER cite documents not in the provided data.\n   ❌ VIOLATION: \"[1] Tata Consultancy Services Annual Report 2022\" — never provided.\n   ❌ VIOLATION: \"vendor's website\" unless a URL was given to you.\n   ✅ CORRECT:   Only cite sources that appear in the data you received.\n\n4. NEVER use training knowledge about the company.\n   All facts must come from the provided data fields, not what you know\n   about the company from your training.\n\n5. If a metric is not in the provided data, say \"not provided\" and move on.\n   Do not estimate, infer, or substitute a typical industry value.\n\n6. A high score from another agent means that domain is healthy.\n   Do not contradict it with invented concerns.\n7. Financial ratios are already formatted — use these values directly:\n   - net_margin, gross_margin, revenue_growth are in PERCENT\n     (e.g. 13.9 means 13.9% — compare directly to benchmarks like 8% or 12%)\n   - debt_equity_ratio is a decimal ratio already divided\n     (e.g. 0.1021 means 10.21% leverage — acceptable threshold is 1.5)\n   - current_ratio and quick_ratio are raw ratios (healthy above 1.5)\n   - interest_coverage is a raw multiple (investment grade above 5x)\n   Never convert or multiply these values — they are correct as given.\n   13.9% revenue growth EXCEEDS an 8% benchmark — never say it is \"low\"\n   or \"below\" a lower threshold.\n",
+    "role": "system"
+   },
+   {
+    "content": "Vendor: Tata Consultancy Services\nYour conclusion: Verdict: TCS appears operationally sound, but request full financial ratios before final approval.\n\nKey data:\n{\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 58,\n  \"company_size\": \"large\",\n  \"ebitda\": 728509972480,\n  \"revenue_growth\": 11.2\n}\n\nOutput ONLY this JSON (no other text):\n{\"score\": <0-100>, \"explanation\": \"<one sentence>\", \"evidence\": [], \"confidence\": <0.0-1.0>, \"red_flags\": []}",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\n  \"score\": 85,\n  \"explanation\": \"TCS shows strong operational capability based on its large size, long history, and solid revenue growth in the IT services sector.\",\n  \"evidence\": [\n    \"industry: IT Services\",\n    \"years_in_operation: 58\",\n    \"company_size: large\",\n    \"revenue_growth: 11.2%\"\n  ],\n  \"confidence\": 0.7,\n  \"red_flags\": []\n}",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We have limited data. Use proxies: large public company, good. No red flags evidence. Score: high, maybe 85. Confidence moderate 0.7. Evidence: industry, years, size, revenue growth.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798154270,
+  "id": "chatcmpl-2d246d95-7ce7-4069-b419-046810d804cc",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5ecd3bf5f0",
+  "usage": {
+   "completion_time": 0.217162967,
+   "completion_tokens": 156,
+   "completion_tokens_details": {
+    "reasoning_tokens": 46
+   },
+   "prompt_time": 0.028217493,
+   "prompt_tokens": 1196,
+   "prompt_tokens_details": null,
+   "queue_time": 0.205369235,
+   "total_time": 0.24538046,
+   "total_tokens": 1352
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01man5hd4pef49g3c8v3n1mjnz",
+   "seed": 1420105327,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-24T23:17:50+00:00"
+}

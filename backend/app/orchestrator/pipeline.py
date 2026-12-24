@@ -199,8 +199,15 @@ async def assess(
     weights: dict,
     evaluation_id: str,
     step: Step = no_step,
+    pace: bool = True,
 ) -> Outcome:
-    """The agents and the meta-agent. collected is not changed."""
+    """
+    The agents and the meta-agent. collected is not changed.
+
+    pace=False skips the waits that keep model requests under Groq's
+    per-minute limits: only for a run that sends no requests (an eval
+    replay answered from the response cache, ADR 0026).
+    """
     await step("Preparing agent context", 28)
     state, compliance_data = _state(
         copy.deepcopy(collected), vendor_name, client_profile, weights, evaluation_id
@@ -208,8 +215,9 @@ async def assess(
     industry = collected.industry
 
     # Brief cooldown before agents to let cert extraction window clear
-    log.info("pipeline.cooldown", seconds=COOLDOWN_SECONDS)
-    await asyncio.sleep(COOLDOWN_SECONDS)
+    if pace:
+        log.info("pipeline.cooldown", seconds=COOLDOWN_SECONDS)
+        await asyncio.sleep(COOLDOWN_SECONDS)
 
     runners = _runners()
     agent_results: dict[str, Any] = {}  # an output dict, or None if it failed
@@ -218,7 +226,10 @@ async def assess(
     ] = {}  # why an agent has no score, in words a user can act on
     for name in AGENTS:
         try:
-            await asyncio.sleep(AGENT_SPACING_SECONDS)  # spacing between agent calls
+            if pace:
+                await asyncio.sleep(
+                    AGENT_SPACING_SECONDS
+                )  # spacing between agent calls
             await step(f"Running {name} analysis agent...", AGENT_PROGRESS[name])
 
             rag_context = collected.rag.get(name, "")

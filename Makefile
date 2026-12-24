@@ -86,8 +86,8 @@ eval-record: ## Record golden cases' input once (live collectors): CASES=... or 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)
 
-eval-replay: ## Replay cases through the real agents (about 10 primary-model requests each)
-	$(EVAL) replay $(EVAL_CASES)
+eval-replay: ## Replay cases through the agents; answers cached (CACHE=use|only|refresh|off, PRUNE=1)
+	$(EVAL) replay $(EVAL_CASES) --cache $(or $(CACHE),use) $(if $(PRUNE),--prune)
 
 eval-smoke: ## Prompt-change evals (Phase 2) - fails until the metrics exist
 	@echo "eval-smoke: replay exists (make eval-replay); the metrics and gate are still to come." >&2

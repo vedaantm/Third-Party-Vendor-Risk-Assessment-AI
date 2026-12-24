@@ -5,6 +5,7 @@ The eval harness: record each golden case's input once, then replay it
     make eval-record CASES="case-001 case-004"   # live collectors -> snapshots
     make eval-check                              # every snapshot loads and matches its case
     make eval-replay CASES=case-001              # snapshot -> the real agents -> a run file
+    make eval-replay ALL=1 CACHE=only            # the same, every answer from the cache
 
 record  runs the real collectors (yfinance, EDGAR, OFAC, the web, the
         certification judge, Chroma) for a case, with no certification
@@ -17,10 +18,19 @@ replay  feeds a snapshot through the production pipeline (collect, then
         primary model per case, secured first (ADR 0021): when the account
         cannot cover a case, the run stops and says when to retry.
         Results go to tests/eval/runs/<UTC time>/, never to a database.
+
+        The agents' model calls go through the response cache in
+        tests/eval/llm_cache/ (ADR 0026): a request answered before is
+        answered the same way again, without a model call. --cache picks
+        the mode: use (default; a miss calls the model and is stored),
+        only (a miss fails the case: no model, no capacity needed),
+        refresh (ask the model again and replace the answers) or off.
+        --prune, with --all, deletes the entries no case used.
 """
 
 import argparse
 import asyncio
+import contextlib
 import json
 import subprocess
 import sys
@@ -36,6 +46,7 @@ BACKEND_DIR = EVAL_DIR.parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.llm.response_cache import MODES, ResponseCache, caching
 from app.orchestrator import pipeline
 from app.orchestrator.sources import (
     LiveSource,
@@ -49,6 +60,8 @@ from app.services.companies.identity import VendorIdentity
 GOLDEN = EVAL_DIR / "golden_dataset.json"
 SNAPSHOTS = EVAL_DIR / "snapshots"
 RUNS = EVAL_DIR / "runs"
+LLM_CACHE = EVAL_DIR / "llm_cache"
+CACHE_CHOICES = (*MODES, "off")
 # Evals run as their own organisation: no client's past evaluations reach
 # the RAG context, and nothing an eval does is stored for anyone
 EVAL_ORG = "e0000000-0000-4000-8000-00000000e7a1"
@@ -222,11 +235,23 @@ class NotEnoughCapacity(Exception):
         self.retry_after = retry_after
 
 
-async def replay(case: dict, *, root: Path = SNAPSHOTS, secure: bool = True) -> dict:
+class CacheMisses(Exception):
+    """--cache only: the case needed answers the cache does not hold."""
+
+
+async def replay(
+    case: dict,
+    *,
+    root: Path = SNAPSHOTS,
+    secure: bool = True,
+    cache: ResponseCache | None = None,
+) -> dict:
     """One case through the production pipeline, from its snapshot. Returns the run record."""
     from app.llm import capacity
     from app.services import evaluation_capacity
 
+    if cache is not None and cache.mode == "only":
+        secure = False  # no model call can happen, so nothing to reserve
     snap = load_snapshot(case, root)
     started = time.monotonic()
     collected = await pipeline.collect(
@@ -241,13 +266,25 @@ async def replay(case: dict, *, root: Path = SNAPSHOTS, secure: bool = True) -> 
         if not plan.ok:
             raise NotEnoughCapacity(evaluation_capacity.refusal(plan), plan.retry_after)
         hold = plan.hold
+    before = cache.stats.as_dict() if cache else None
     async with capacity.holding(hold):
-        outcome = await pipeline.assess(
-            collected,
-            case["vendor_name"],
-            case["client_profile"],
-            DEFAULT_WEIGHTS,
-            evaluation_id,
+        with caching(cache) if cache else _no_cache():
+            outcome = await pipeline.assess(
+                collected,
+                case["vendor_name"],
+                case["client_profile"],
+                DEFAULT_WEIGHTS,
+                evaluation_id,
+                # Nothing reaches the model, so nothing to space out
+                pace=not (cache and cache.mode == "only"),
+            )
+    calls = _calls_since(before, cache) if cache else {"mode": "off"}
+    if calls.get("refused"):
+        # The agents turn a failed call into a missing analysis; a replay
+        # from the cache must instead say it was not one
+        raise CacheMisses(
+            f"{case['id']}: {calls['refused']} model call(s) have no stored answer "
+            "(a prompt or snapshot changed); replay with --cache use"
         )
     return {
         "case_id": case["id"],
@@ -273,6 +310,27 @@ async def replay(case: dict, *, root: Path = SNAPSHOTS, secure: bool = True) -> 
             "seconds": round(time.monotonic() - started, 1),
         },
         "collected": asdict(collected),
+        "model_calls": calls,
+    }
+
+
+@contextlib.contextmanager
+def _no_cache():
+    yield
+
+
+def _calls_since(before: dict, cache: ResponseCache) -> dict:
+    """This case's share of the cache's counts."""
+    after = cache.stats.as_dict()
+    by_model = {
+        m: n - before["live_by_model"].get(m, 0)
+        for m, n in after["live_by_model"].items()
+        if n - before["live_by_model"].get(m, 0)
+    }
+    return {
+        "mode": cache.mode,
+        **{k: after[k] - before[k] for k in ("hits", "live", "refused", "unreadable")},
+        "live_by_model": by_model,
     }
 
 
@@ -304,6 +362,17 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument(
                 "--out", type=Path, help="run folder (default: tests/eval/runs/<time>)"
             )
+            p.add_argument(
+                "--cache",
+                choices=CACHE_CHOICES,
+                default="use",
+                help="model response cache mode (default: use)",
+            )
+            p.add_argument(
+                "--prune",
+                action="store_true",
+                help="with --all: delete cache entries no case used",
+            )
     args = parser.parse_args(argv)
 
     try:
@@ -333,21 +402,44 @@ async def _run(args: argparse.Namespace, chosen: list[dict]) -> int:
         )
         return 1 if problems else 0
 
+    if args.prune and (not args.all or args.cache == "off"):
+        raise HarnessError(
+            "--prune needs --all and a cache: it keeps what every case used"
+        )
+    cache = None if args.cache == "off" else ResponseCache(LLM_CACHE, args.cache)
     out = args.out or RUNS / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    failed = 0
     for case in chosen:
         print(f"replaying {case['id']} ({case['vendor_name']}) ...", flush=True)
         try:
-            run = await replay(case)
+            run = await replay(case, cache=cache)
         except NotEnoughCapacity as e:
             print(f"stopped: {e}", file=sys.stderr)
             return EXIT_RETRY_LATER
+        except CacheMisses as e:
+            print(f"error: {e}", file=sys.stderr)
+            failed += 1
+            continue
         got, want = (
             run["result"]["recommendation"],
             run["expected"]["expected_recommendation"],
         )
+        calls = run["model_calls"]
+        source = (
+            f"{calls['hits']} from cache, {calls['live']} live"
+            if cache
+            else "cache off"
+        )
         print(
             f"  {got} (expected {want}), composite {run['result']['composite_score']}"
-            f" -> {write_run(run, out)}"
+            f" [{source}] -> {write_run(run, out)}"
+        )
+    if failed:
+        return 1
+    if args.prune and cache:
+        removed = cache.prune()
+        print(
+            f"pruned {len(removed)} cache entr{'y' if len(removed) == 1 else 'ies'} no case used"
         )
     return 0
 

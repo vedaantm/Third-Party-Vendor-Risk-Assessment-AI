@@ -452,3 +452,177 @@ def test_check_and_replay_never_open_the_rag_store():
         timeout=120,
     )
     assert out.stdout.strip().splitlines()[-1] == "False", out.stderr[-2000:]
+
+
+# ── The response cache through the real agents (ADR 0026) ─────────────────────
+
+
+class FakeGroqServer:
+    """
+    groq.AsyncGroq for every model the agents build: a reasoning call gets
+    prose, a scoring call (it sends a JSON schema) gets a score.
+    """
+
+    calls = 0
+
+    def __init__(self, **_):
+        self.chat = SimpleNamespace(completions=self)
+
+    async def create(self, **request):
+        from groq.types.chat import ChatCompletion
+
+        type(self).calls += 1
+        scoring = "response_format" in request
+        content = (
+            json.dumps(
+                {
+                    "score": 70.0 + type(self).calls,
+                    "explanation": "ok",
+                    "evidence": [],
+                    "confidence": 0.9,
+                    "red_flags": [],
+                }
+            )
+            if scoring
+            else f"reasoning #{type(self).calls}"
+        )
+        return ChatCompletion.model_validate(
+            {
+                "id": "c",
+                "object": "chat.completion",
+                "created": 0,
+                "model": request["model"],
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": content},
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 10,
+                    "completion_tokens": 10,
+                    "total_tokens": 20,
+                },
+            }
+        )
+
+
+@pytest.fixture
+def fake_groq(monkeypatch):
+    import groq
+
+    async def sleep(_):
+        return None
+
+    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
+    FakeGroqServer.calls = 0
+    monkeypatch.setattr(groq, "AsyncGroq", FakeGroqServer)
+    return FakeGroqServer
+
+
+def scores(result):
+    return result["result"]["agent_scores"], result["result"]["composite_score"]
+
+
+def test_a_second_replay_is_answered_from_the_cache_with_the_same_result(
+    tmp_path, fake_groq
+):
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    cache_root = tmp_path / "llm_cache"
+    first = run(
+        harness.replay(CASE, root=tmp_path, cache=harness.ResponseCache(cache_root))
+    )
+    live_calls = fake_groq.calls
+    # Two calls per agent: reasoning, then scoring
+    assert live_calls == 2 * len(pipeline.AGENTS)
+    assert (
+        first["model_calls"]["live"] == live_calls and first["model_calls"]["hits"] == 0
+    )
+
+    second = run(
+        harness.replay(
+            CASE, root=tmp_path, cache=harness.ResponseCache(cache_root, "only")
+        )
+    )
+    assert fake_groq.calls == live_calls  # not one more request
+    assert second["model_calls"] == {
+        "mode": "only",
+        "hits": live_calls,
+        "live": 0,
+        "refused": 0,
+        "unreadable": 0,
+        "live_by_model": {},
+    }
+    assert scores(second) == scores(first)
+    assert second["result"]["recommendation"] == first["result"]["recommendation"]
+
+
+def test_without_the_cache_the_model_is_asked_again(tmp_path, fake_groq):
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    first = run(harness.replay(CASE, root=tmp_path))
+    second = run(harness.replay(CASE, root=tmp_path))
+    assert first["model_calls"] == {"mode": "off"}
+    assert fake_groq.calls == 4 * len(pipeline.AGENTS)
+    # The fake answers differently each time, as a real model may
+    assert scores(second) != scores(first)
+
+
+def test_a_cache_only_replay_that_needs_the_model_fails_the_case(tmp_path, fake_groq):
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    with pytest.raises(harness.CacheMisses, match="no stored answer"):
+        run(
+            harness.replay(
+                CASE, root=tmp_path, cache=harness.ResponseCache(tmp_path / "c", "only")
+            )
+        )
+    assert fake_groq.calls == 0
+
+
+def test_prune_needs_every_case(tmp_path):
+    assert harness.main(["replay", "case-001", "--prune"]) == 2
+    assert harness.main(["replay", "--all", "--prune", "--cache", "off"]) == 2
+
+
+def test_assess_paces_model_requests_unless_told_none_are_sent(monkeypatch):
+    waits: list[float] = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    fake_agents(monkeypatch, {})
+    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
+    snap, _ = recorded()
+    collected = run(
+        pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG)
+    )
+    run(pipeline.assess(collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e"))
+    assert waits == [pipeline.COOLDOWN_SECONDS] + [
+        pipeline.AGENT_SPACING_SECONDS
+    ] * len(pipeline.AGENTS)
+    waits.clear()
+    run(
+        pipeline.assess(
+            collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e", pace=False
+        )
+    )
+    assert waits == []
+
+
+def test_only_a_cache_only_replay_skips_the_pacing(tmp_path, fake_groq, monkeypatch):
+    paced: list[bool] = []
+    assess = pipeline.assess
+
+    async def spy(*args, pace=True, **kwargs):
+        paced.append(pace)
+        return await assess(*args, pace=pace, **kwargs)
+
+    monkeypatch.setattr(pipeline, "assess", spy)
+    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    root = tmp_path / "c"
+    for mode in ("use", "only", "refresh"):
+        run(
+            harness.replay(CASE, root=tmp_path, cache=harness.ResponseCache(root, mode))
+        )
+    run(harness.replay(CASE, root=tmp_path))
+    assert paced == [True, False, True, True]
