@@ -20,6 +20,7 @@ import pytest
 from auth_tokens import ORG, OTHER_ORG, bearer
 
 from app.services import cache, rag_service
+from app.services.companies import identity
 from app.services.rag_service import MissingOrgError
 
 SHARED = {
@@ -420,7 +421,7 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     monkeypatch.setattr(
         sources,
         "scrape_vendor_financials",
-        lambda name: {"industry": "Software", "ebitda": 1e9},
+        lambda vendor: {"industry": "Software", "ebitda": 1e9},
     )
     monkeypatch.setattr(
         sources,
@@ -453,7 +454,7 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
             await s.commit()
         await test_api.REAL_PIPELINE(
             job_id="job-iso",
-            vendor_name="Okta",
+            vendor=identity.unlisted("Okta"),
             client_profile=profile,
             weights={},
             evaluation_id="eval-iso",
@@ -477,7 +478,8 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     # cert_cache (SQL and Redis) holds the public discovery result and nothing else
     cert_row = _cert_cache_dump(Session)
     redis_dump = _redis_dump(shared_redis)
-    assert '"vendor_name": "okta"' in cert_row  # the SQL copy was written
+    # The SQL copy was written, under the company's key (ADR 0024)
+    assert '"vendor_name": "unlisted:okta"' in cert_row
     assert redis_dump != "{}"  # and the Redis copy
     for field, value in test_api.DISCOVERED.items():
         assert json.dumps(value) in cert_row, field

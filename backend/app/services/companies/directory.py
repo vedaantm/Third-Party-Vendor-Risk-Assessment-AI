@@ -16,6 +16,7 @@ and reloaded when a refresh has written a newer one.
 """
 
 import time
+import urllib.parse
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
@@ -72,11 +73,36 @@ class Entry:
             "country": self.country,
             "cik": self.cik,
             "lei": self.lei,
-            "website": self.websites[0] if self.websites else None,
+            "website": primary_website(self),
             "listings": list(self.listings),
             "primary_listing": primary,
             "kind": "listed",
         }
+
+
+def host(url: str) -> str | None:
+    """ "https://www.ibm.com/us-en" -> "ibm.com"; None for anything that is not a web address."""
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+    except ValueError:
+        return None
+    hostname = (parts.hostname or "").lower().removeprefix("www.")
+    if parts.scheme not in ("http", "https") or "." not in hostname:
+        return None
+    return hostname
+
+
+def primary_website(entry: Entry) -> str | None:
+    """
+    One website for a company with several, by a fixed rule: the shortest
+    host, then the shortest address, then alphabetical. The sources list
+    websites in no particular order, and regional sites (ibm.com/in-en,
+    tcs.co.jp) are longer than the main one.
+    """
+    sites = [(h, w) for w in entry.websites if (h := host(w))]
+    if not sites:
+        return None
+    return min(sites, key=lambda hw: (len(hw[0]), len(hw[1]), hw[1]))[1]
 
 
 def primary_listing(entry: Entry) -> dict | None:

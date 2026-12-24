@@ -115,7 +115,7 @@
       "S110": 1
     },
     "app/services/edgar_pipeline.py": {
-      "BLE001": 3
+      "BLE001": 1
     },
     "app/services/fedramp_connector.py": {
       "BLE001": 1
@@ -127,7 +127,7 @@
       "BLE001": 5
     },
     "app/services/scraper.py": {
-      "BLE001": 16,
+      "BLE001": 15,
       "S110": 2,
       "S112": 1,
       "SIM102": 2

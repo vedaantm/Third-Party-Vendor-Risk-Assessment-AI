@@ -30,6 +30,7 @@ from app.agents.strategic_agent import run_strategic_agent
 from app.llm.errors import describe_failure
 from app.log import get_logger
 from app.orchestrator.sources import DataSource, Step, no_step
+from app.services.companies.identity import VendorIdentity
 
 log = get_logger(__name__)
 
@@ -62,6 +63,7 @@ def _runners() -> dict[str, Any]:
 class Collected:
     """Everything an evaluation read from the outside world."""
 
+    vendor: dict  # VendorIdentity.as_dict(): the company it was read for
     financial_data: dict
     industry: str | None
     compliance_data: dict  # sanctions and news, before certifications are merged in
@@ -80,20 +82,26 @@ class Outcome:
 
 async def collect(
     source: DataSource,
-    vendor_name: str,
+    vendor: VendorIdentity,
     client_profile: dict,
     org_id: str,
     step: Step = no_step,
 ) -> Collected:
+    """
+    vendor is the company the user chose (ADR 0024). Market data and
+    certifications are read for its identifiers; sanctions, news and the
+    RAG context are searched by its name.
+    """
+    vendor_name = vendor.name
     await step("Scraping financial data (yfinance, Wikipedia, news)", 5)
-    financial_data = await source.financials(vendor_name)
+    financial_data = await source.financials(vendor)
     industry = financial_data.get("industry", client_profile["industry"])
 
     await step("Checking OFAC sanctions and compliance signals", 10)
     compliance_data = await source.compliance(vendor_name, industry)
 
     await step("Checking certification registry cache", 15)
-    certifications = await source.certifications(vendor_name, step)
+    certifications = await source.certifications(vendor, step)
 
     # Retrieval reads the shared knowledge base and this org's own past
     # evaluations only (ADR 0010); it does not depend on the agents' answers
@@ -101,7 +109,9 @@ async def collect(
         name: await source.rag_context(vendor_name, industry, name, org_id)
         for name in AGENTS
     }
-    return Collected(financial_data, industry, compliance_data, certifications, rag)
+    return Collected(
+        vendor.as_dict(), financial_data, industry, compliance_data, certifications, rag
+    )
 
 
 def _state(
@@ -249,6 +259,8 @@ async def assess(
     response = {
         "evaluation_id": evaluation_id,
         "vendor_name": vendor_name,
+        # Which company this is, as the user chose it: "Evaluated as …"
+        "vendor_identity": collected.vendor,
         "recommendation": meta.get("final_recommendation"),
         "composite_score": meta.get("composite_score"),
         "risk_score": meta.get("risk_score"),

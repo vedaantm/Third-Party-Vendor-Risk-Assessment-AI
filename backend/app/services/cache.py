@@ -130,7 +130,7 @@ async def get_cert_cache_redis(vendor_name: str) -> dict | None:
             return None   # Cache miss
 
         data = json.loads(raw)
-        log.info("cert_cache.redis_hit", vendor=vendor_name)
+        log.info("cert_cache.redis_hit", cache_key=vendor_name)
         return data
 
     except Exception as e:
@@ -155,7 +155,7 @@ async def set_cert_cache_redis(vendor_name: str, cert_result: dict) -> None:
             CERT_CACHE_TTL_SECONDS,
             json.dumps(cert_result),
         )
-        log.info("cert_cache.redis_set", vendor=vendor_name, ttl_s=CERT_CACHE_TTL_SECONDS)
+        log.info("cert_cache.redis_set", cache_key=vendor_name, ttl_s=CERT_CACHE_TTL_SECONDS)
 
     except Exception as e:
         log.warning("redis.write_failed", error=str(e))
@@ -173,7 +173,7 @@ async def invalidate_cert_cache(vendor_name: str) -> None:
     key = f"cert:v3:{vendor_name.lower().strip()}"
     try:
         await client.delete(key)
-        log.info("cert_cache.redis_cleared", vendor=vendor_name)
+        log.info("cert_cache.redis_cleared", cache_key=vendor_name)
     except Exception as e:
         log.warning("redis.delete_failed", error=str(e))
 

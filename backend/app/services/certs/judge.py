@@ -122,7 +122,8 @@ def verify(finding: Finding, passages: list[Passage]) -> tuple[str, str] | None:
         log.info(
             "cert_judge.quote_rejected",
             cert=finding.certification,
-            reason="not_in_passage",
+            # a bare name ("SOC 1") is a mention, not a claim
+            reason="too_short" if len(quote) < MIN_QUOTE_CHARS else "not_in_passage",
         )
         return None
     cert = finding.certification

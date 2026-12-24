@@ -9,6 +9,7 @@ Fix 3: Web fallback skipped when 2+ VERIFIED_REGISTRY certs already found.
 
 from app.log import get_logger
 from app.services.certs.web import discover_via_web
+from app.services.companies.identity import VendorIdentity
 from app.services.csa_star_connector import check_csa_star
 from app.services.edgar_pipeline import discover_certifications_from_edgar
 from app.services.fedramp_connector import check_fedramp
@@ -25,9 +26,12 @@ REGULATORY_ONLY = {
     "PCI",                              # keep PCI_DSS cert but filter raw "PCI" mentions
 }
 
-async def discover_certifications(
-    company_name: str, ticker_symbol: str | None = None
-) -> dict:
+async def discover_certifications(vendor: VendorIdentity) -> dict:
+    """
+    EDGAR reads the vendor's own CIK and the web its own domain (ADR 0024);
+    the CSA STAR and FedRAMP registries are searched by its name.
+    """
+    company_name = vendor.name
     tiers: dict = {}
     evidence_list: list = []
     regulatory_disclosures: set = set()
@@ -35,7 +39,7 @@ async def discover_certifications(
 
     # ── 1. SEC EDGAR ──────────────────────────────────────────────────────
     log.info("cert_discovery.source_started", vendor=company_name, source="edgar")
-    edgar_result = await discover_certifications_from_edgar(company_name, ticker_symbol)
+    edgar_result = await discover_certifications_from_edgar(vendor)
     edgar_cik = edgar_result.get("edgar_cik")
     edgar_url = edgar_result.get("edgar_filing_url")
 
@@ -85,7 +89,7 @@ async def discover_certifications(
         log.info("cert_discovery.web_fallback_started", vendor=company_name)
         await asyncio.sleep(5)  # cooldown between EDGAR and web extraction calls
         try:
-            web_result = await discover_via_web(company_name)
+            web_result = await discover_via_web(vendor)
         except Exception as e:  # noqa: BLE001 - registries' results stand without the web
             log.warning("cert_discovery.web_failed", vendor=company_name,
                         error=f"{type(e).__name__}: {e}"[:300])

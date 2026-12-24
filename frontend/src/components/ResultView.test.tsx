@@ -95,3 +95,37 @@ test("missing report shows a note instead of agent evidence", () => {
   );
   expect(screen.getByText(/Per-analysis evidence couldn't be loaded/)).toBeInTheDocument();
 });
+
+test("says which company was evaluated", () => {
+  renderResult(
+    evaluationResult({
+      vendor_identity: {
+        kind: "listed", name: "IBM", company_id: "wd:Q37156", names: ["IBM", "International Business Machines"],
+        country: "US", yahoo_symbol: "IBM", exchange: "New York Stock Exchange", ticker: "IBM",
+        cik: "0000051143", lei: null, domain: "ibm.com",
+      },
+    }),
+  );
+  expect(screen.getByTestId("evaluated-as")).toHaveTextContent(
+    "Evaluated as IBM · New York Stock Exchange: IBM · US · ibm.com",
+  );
+});
+
+test("an unlisted vendor is labelled as evaluated without market data", () => {
+  renderResult(
+    evaluationResult({
+      vendor_identity: {
+        kind: "unlisted", name: "Vanta", company_id: null, names: ["Vanta"], country: null, yahoo_symbol: null,
+        exchange: null, ticker: null, cik: null, lei: null, domain: null,
+      },
+    }),
+  );
+  expect(screen.getByTestId("evaluated-as")).toHaveTextContent(
+    "Evaluated as a company that is not listed: no stock-market or SEC data was used",
+  );
+});
+
+test("results from before the company directory show no identity line", () => {
+  renderResult(evaluationResult());
+  expect(screen.queryByTestId("evaluated-as")).not.toBeInTheDocument();
+});

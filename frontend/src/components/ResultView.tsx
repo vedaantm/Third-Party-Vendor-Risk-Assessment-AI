@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { EvaluationReport, EvaluationResult } from "../api/types";
+import type { EvaluationReport, EvaluationResult, VendorIdentity } from "../api/types";
 import { truncatedAgentsFromRedFlags } from "../lib/agents";
 import AgentEvidence from "./AgentEvidence";
 import AgentWarnings from "./AgentWarnings";
@@ -14,6 +14,19 @@ const DEALBREAKER_TEXT: Record<string, string> = {
   needs_review: "A dealbreaker is only self-reported by the vendor — needs review.",
   hard_reject: "A dealbreaker was triggered with no evidence clearing it.",
 };
+
+/** "Evaluated as …": which company the data was read for (ADR 0024). */
+export function evaluatedAs(v: VendorIdentity): string {
+  if (v.kind === "listed") {
+    const listing = v.exchange && v.ticker ? `${v.exchange}: ${v.ticker}` : "listed";
+    return [`Evaluated as ${v.names[0] ?? v.name}`, listing, v.country].filter(Boolean).join(" · ");
+  }
+  if (v.kind === "registered")
+    return [`Evaluated as ${v.names[0] ?? v.name}`, "registered company, not listed", v.country, v.lei && `LEI ${v.lei}`]
+      .filter(Boolean)
+      .join(" · ");
+  return "Evaluated as a company that is not listed: no stock-market or SEC data was used";
+}
 
 interface Props {
   result: EvaluationResult;
@@ -31,6 +44,12 @@ export default function ResultView({ result, report, reportError }: Props) {
           <p className="text-sm text-slate-500">Evaluation {result.evaluation_id}</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{result.vendor_name}</h1>
           {result.industry && <p className="text-sm text-slate-600">{result.industry}</p>}
+          {result.vendor_identity && (
+            <p className="text-sm text-slate-600" data-testid="evaluated-as">
+              {evaluatedAs(result.vendor_identity)}
+              {result.vendor_identity.domain && ` · ${result.vendor_identity.domain}`}
+            </p>
+          )}
         </div>
         <div className="text-right">
           <RecommendationBadge value={result.recommendation} />

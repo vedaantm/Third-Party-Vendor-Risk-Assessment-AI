@@ -22,9 +22,10 @@ from app.services.certs.judge import judge_chain
 # AGENTS: the specialist agents the pipeline runs, each making
 # REQUESTS_PER_AGENT calls on one model
 __all__ = ["AGENTS", "CERT_JUDGE_REQUESTS", "needs", "refusal", "secure"]
-# Certification checks: at most one judge call for the vendor's web pages
-# and one for its SEC filings (a cache hit makes none)
-CERT_JUDGE_REQUESTS = 2
+# Certification checks: at most two judge calls for the vendor's web pages
+# (its own pages, then search results when too few hold up: ADR 0024) and
+# one for its SEC filings (a cache hit makes none)
+CERT_JUDGE_REQUESTS = 3
 
 
 def needs() -> list[capacity.Need]:

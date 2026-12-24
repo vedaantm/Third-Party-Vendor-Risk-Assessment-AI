@@ -44,6 +44,7 @@ from app.orchestrator.sources import (
     Snapshot,
     SnapshotError,
 )
+from app.services.companies.identity import VendorIdentity
 
 GOLDEN = EVAL_DIR / "golden_dataset.json"
 SNAPSHOTS = EVAL_DIR / "snapshots"
@@ -93,6 +94,23 @@ def pick(cases: dict[str, dict], ids: list[str], every: bool) -> list[dict]:
     return [cases[i] for i in dict.fromkeys(ids)]
 
 
+def vendor_of(case: dict) -> VendorIdentity:
+    """
+    The company the case evaluates, as the golden dataset fixes it (ADR
+    0024): stored whole, so recording and replay need no directory database.
+    """
+    try:
+        vendor = VendorIdentity.from_dict(case["vendor_identity"])
+    except (KeyError, TypeError, ValueError) as e:
+        raise HarnessError(f"{case['id']}: no valid vendor_identity ({e})") from e
+    if vendor.name != case["vendor_name"]:
+        raise HarnessError(
+            f"{case['id']}: vendor_identity is named {vendor.name!r}, "
+            f"the case {case['vendor_name']!r}"
+        )
+    return vendor
+
+
 def snapshot_path(case_id: str, root: Path = SNAPSHOTS) -> Path:
     return root / f"{case_id}.json"
 
@@ -107,6 +125,8 @@ def load_snapshot(case: dict, root: Path = SNAPSHOTS) -> Snapshot:
         problems.append(
             f"vendor {snap.vendor_name!r} (the case says {case['vendor_name']!r})"
         )
+    if snap.identity != vendor_of(case).as_dict():
+        problems.append(f"company {snap.identity.get('company_id')!r}")
     if snap.client_profile != case["client_profile"]:
         problems.append("a different client profile")
     if snap.org_id != EVAL_ORG:
@@ -155,9 +175,11 @@ async def record(
             f"{path} exists: a snapshot is the case's fixed input. "
             "Pass --force to record it again."
         )
+    vendor = vendor_of(case)
     snap = Snapshot(
         case_id=case["id"],
         vendor_name=case["vendor_name"],
+        identity=vendor.as_dict(),
         client_profile=case["client_profile"],
         org_id=EVAL_ORG,
         recorded_at=_now(),
@@ -165,9 +187,7 @@ async def record(
     )
     # No certification cache: what today's code finds, not an older run's result
     source = RecordingSource(live or LiveSource(), snap)
-    await pipeline.collect(
-        source, case["vendor_name"], case["client_profile"], EVAL_ORG
-    )
+    await pipeline.collect(source, vendor, case["client_profile"], EVAL_ORG)
     snap.save(path)
     return path
 
@@ -184,11 +204,11 @@ async def check(cases: list[dict], root: Path = SNAPSHOTS) -> list[str]:
             # The pipeline's questions must all be answered by the snapshot
             await pipeline.collect(
                 ReplaySource(snap),
-                case["vendor_name"],
+                vendor_of(case),
                 case["client_profile"],
                 EVAL_ORG,
             )
-        except SnapshotError as e:
+        except (SnapshotError, HarnessError) as e:
             problems.append(str(e))
     return problems
 
@@ -210,7 +230,7 @@ async def replay(case: dict, *, root: Path = SNAPSHOTS, secure: bool = True) -> 
     snap = load_snapshot(case, root)
     started = time.monotonic()
     collected = await pipeline.collect(
-        ReplaySource(snap), case["vendor_name"], case["client_profile"], EVAL_ORG
+        ReplaySource(snap), vendor_of(case), case["client_profile"], EVAL_ORG
     )
     evaluation_id = f"eval-{case['id']}-{uuid.uuid4().hex[:8]}"
     hold = capacity.Hold(evaluation_id, {})

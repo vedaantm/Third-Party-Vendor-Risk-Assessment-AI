@@ -11,6 +11,7 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+import vendors
 from langchain_core.messages import SystemMessage
 
 from app.agents import base_agent
@@ -465,9 +466,8 @@ def test_scraper_drops_missing_credit_rating(monkeypatch, info_extra):
     from app.services import scraper
     info = {"longName": "Okta, Inc.", "industry": "Software—Application",
             "currentRatio": 1.8, "profitMargins": 0.139, **info_extra}
-    monkeypatch.setattr(scraper, "_find_ticker", lambda name: "OKTA")
     monkeypatch.setattr(scraper, "yf", fake_yfinance(info))
-    data = scraper._scrape_yfinance("Okta")
+    data = scraper._scrape_yfinance(vendors.OKTA)
     assert "credit_rating" not in data
     assert data["current_ratio"] == 1.8 and data["net_margin"] == 13.9
 
@@ -475,9 +475,8 @@ def test_scraper_drops_missing_credit_rating(monkeypatch, info_extra):
 def test_scraper_keeps_real_credit_rating(monkeypatch):
     from app.services import scraper
     info = {"longName": "Okta, Inc.", "creditRating": "BBB+"}
-    monkeypatch.setattr(scraper, "_find_ticker", lambda name: "OKTA")
     monkeypatch.setattr(scraper, "yf", fake_yfinance(info))
-    assert scraper._scrape_yfinance("Okta")["credit_rating"] == "BBB+"
+    assert scraper._scrape_yfinance(vendors.OKTA)["credit_rating"] == "BBB+"
 
 
 def test_financial_agent_without_credit_rating(fake_llm):
