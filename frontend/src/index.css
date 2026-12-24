@@ -2,29 +2,196 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens (ADR 0025), as "R G B" so Tailwind can add opacity.
+ *
+ * Gray steps follow one meaning everywhere:
+ *   100–300  component backgrounds: default, hover, active
+ *   400–600  borders: default, hover, active
+ *   700–800  high-contrast fills (icons, bars), and their hover
+ *   900      secondary text (6.4:1 on white)
+ *   1000     primary text
+ * Each semantic colour uses 100/200 for backgrounds, 400 for borders,
+ * 700 for solid marks and 900/1000 for text; every text pairing meets
+ * WCAG AA (4.5:1). Colour never carries meaning alone: each status also
+ * has words, and usually an icon.
+ */
+@layer base {
+  :root {
+    --background-100: 255 255 255;
+    --background-200: 250 250 250;
+
+    --gray-100: 245 245 246;
+    --gray-200: 237 237 239;
+    --gray-300: 228 228 231;
+    --gray-400: 218 218 221;
+    --gray-500: 196 196 201;
+    --gray-600: 161 161 168;
+    --gray-700: 143 143 150;
+    --gray-800: 125 125 133;
+    --gray-900: 95 95 103;
+    --gray-1000: 24 24 27;
+
+    --blue-100: 240 246 255;
+    --blue-200: 220 234 255;
+    --blue-400: 169 202 255;
+    --blue-700: 47 111 228;
+    --blue-900: 29 91 201;
+    --blue-1000: 13 47 110;
+
+    --green-100: 239 252 244;
+    --green-200: 216 246 227;
+    --green-400: 159 223 183;
+    --green-700: 31 157 85;
+    --green-900: 21 122 65;
+    --green-1000: 12 74 39;
+
+    --amber-100: 255 248 235;
+    --amber-200: 254 237 200;
+    --amber-400: 245 207 122;
+    --amber-700: 229 148 10;
+    --amber-900: 154 82 0;
+    --amber-1000: 90 48 0;
+
+    --red-100: 254 243 242;
+    --red-200: 253 226 224;
+    --red-400: 245 177 173;
+    --red-700: 229 72 77;
+    --red-900: 194 39 47;
+    --red-1000: 107 17 22;
+
+    color-scheme: light;
+  }
+
+  html {
+    font-feature-settings: "ss01" on;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background-100 font-sans text-sm text-gray-1000 antialiased;
+  }
+
+  /* One focus style for every control: visible, keyboard-only. */
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-blue-700;
+  }
+
+  ::selection {
+    @apply bg-blue-200 text-gray-1000;
+  }
+}
+
 @layer components {
+  /* Surfaces */
   .card {
-    @apply rounded-lg border border-slate-200 bg-white p-5 shadow-sm;
-  }
-  .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
-  }
-  .input {
-    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900
-      placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200;
-  }
-  .input-error {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
-  }
-  .btn-primary {
-    @apply inline-flex items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white
-      hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300;
-  }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm
-      font-medium text-slate-700 hover:bg-slate-50;
+    @apply rounded-lg border border-gray-400 bg-background-100 p-6 shadow-surface;
   }
   .section-title {
-    @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply text-base font-semibold tracking-tight text-gray-1000;
+  }
+  .section-description {
+    @apply mt-1 text-sm text-gray-900;
+  }
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight text-gray-1000;
+  }
+  .page-description {
+    @apply mt-1.5 text-sm text-gray-900;
+  }
+
+  /* Forms */
+  .label {
+    @apply mb-1.5 block text-13 font-medium text-gray-900;
+  }
+  .hint {
+    @apply mt-1.5 text-13 text-gray-900;
+  }
+  .field-error {
+    @apply mt-1.5 text-13 font-medium text-red-900;
+  }
+  .input {
+    @apply block h-9 w-full rounded-md border border-gray-400 bg-background-100 px-3 text-sm text-gray-1000
+      transition-colors placeholder:text-gray-800 hover:border-gray-500
+      focus:border-blue-700 focus:outline-none focus:ring-[3px] focus:ring-blue-700/20
+      disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-900;
+  }
+  textarea.input {
+    @apply h-auto py-2 leading-5;
+  }
+  .input-error {
+    @apply border-red-700 hover:border-red-700 focus:border-red-700 focus:ring-red-700/20;
+  }
+
+  /* Buttons: verb + noun labels; one primary action per view */
+  .btn {
+    @apply inline-flex h-9 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md px-4
+      text-sm font-medium transition-colors disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-gray-1000 text-white hover:bg-gray-1000/85
+      disabled:border disabled:border-gray-400 disabled:bg-gray-100 disabled:text-gray-800;
+  }
+  .btn-secondary {
+    @apply btn border border-gray-400 bg-background-100 text-gray-1000 hover:border-gray-500 hover:bg-gray-100
+      disabled:bg-gray-100 disabled:text-gray-800;
+  }
+  .btn-tertiary {
+    @apply btn px-3 text-gray-900 hover:bg-gray-100 hover:text-gray-1000 disabled:text-gray-800;
+  }
+
+  /* After the variants, so its height and padding win over theirs */
+  .btn-sm {
+    @apply h-8 px-3 text-13;
+  }
+
+  .link {
+    @apply font-medium text-gray-1000 underline decoration-gray-500 underline-offset-4 transition-colors
+      hover:decoration-gray-1000;
+  }
+
+  /* Notes: persistent messages, each with a title that names the problem */
+  .note {
+    @apply flex gap-3 rounded-lg border px-4 py-3 text-sm;
+  }
+  .note-icon {
+    @apply mt-0.5 h-4 w-4 shrink-0;
+  }
+  .note-neutral {
+    @apply border-gray-400 bg-background-200 text-gray-1000;
+  }
+  .note-success {
+    @apply border-green-400 bg-green-100 text-green-1000;
+  }
+  .note-warning {
+    @apply border-amber-400 bg-amber-100 text-amber-1000;
+  }
+  .note-error {
+    @apply border-red-400 bg-red-100 text-red-1000;
+  }
+
+  /* Badges: small, subtle labels */
+  .badge {
+    @apply inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium;
+  }
+  .badge-gray {
+    @apply border-gray-400 bg-gray-100 text-gray-1000;
+  }
+  .badge-blue {
+    @apply border-blue-400 bg-blue-100 text-blue-1000;
+  }
+  .badge-green {
+    @apply border-green-400 bg-green-100 text-green-1000;
+  }
+  .badge-amber {
+    @apply border-amber-400 bg-amber-100 text-amber-1000;
+  }
+  .badge-red {
+    @apply border-red-400 bg-red-100 text-red-1000;
+  }
+
+  /* Tables */
+  .table-head {
+    @apply border-b border-gray-400 bg-background-200 text-left text-13 font-medium text-gray-900;
   }
 }

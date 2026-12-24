@@ -14,12 +14,12 @@ export default function WeightsEditor({ weights, onChange, serverError }: Props)
 
   return (
     <fieldset>
-      <legend className="label">Agent weights</legend>
-      <p className="mb-3 text-xs text-slate-500">How much each analysis counts toward the composite. Must add up to 1.00.</p>
+      <legend className="section-title">Agent weights</legend>
+      <p className="section-description mb-4">How much each analysis counts toward the composite. Must add up to 1.00.</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {AGENT_KEYS.map((key) => (
           <div key={key}>
-            <label htmlFor={`weight-${key}`} className="mb-1 block text-xs text-slate-600">
+            <label htmlFor={`weight-${key}`} className="label">
               {AGENT_LABELS[key]}
             </label>
             <input
@@ -38,16 +38,16 @@ export default function WeightsEditor({ weights, onChange, serverError }: Props)
           </div>
         ))}
       </div>
-      <div className="mt-2 flex items-center justify-between text-sm">
-        <span className={check.valid ? "text-slate-600" : "font-medium text-red-700"} data-testid="weights-total">
+      <div className="mt-3 flex items-center justify-between text-sm">
+        <span className={`tabular-nums ${check.valid ? "text-gray-900" : "font-medium text-red-900"}`} data-testid="weights-total">
           Total: {check.total.toFixed(2)}
         </span>
-        <button type="button" className="text-sm text-slate-600 underline-offset-2 hover:underline" onClick={() => onChange(DEFAULT_WEIGHTS)}>
+        <button type="button" className="btn-tertiary btn-sm" onClick={() => onChange(DEFAULT_WEIGHTS)}>
           Reset to defaults
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-700">
+        <p role="alert" className="field-error">
           {error}
         </p>
       )}

@@ -5,6 +5,7 @@ import { UNLISTED, type EvaluateRequest, type Weights } from "../api/types";
 import CompanySearch, { type VendorChoice } from "../components/CompanySearch";
 import ListInput from "../components/ListInput";
 import WeightsEditor from "../components/WeightsEditor";
+import { ErrorIcon } from "../components/Icons";
 import { fieldErrors } from "../lib/validation";
 import { checkWeights, DEFAULT_WEIGHTS } from "../lib/weights";
 
@@ -90,7 +91,7 @@ function toRequest(f: FormState): EvaluateRequest {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-sm text-red-700">{message}</p> : null;
+  return message ? <p className="field-error">{message}</p> : null;
 }
 
 export default function EvaluatePage() {
@@ -137,25 +138,33 @@ export default function EvaluatePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">Evaluate a vendor</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <h1 className="page-title">Evaluate a vendor</h1>
+      <p className="page-description">
         Runs the financial, compliance, operational, reputation and strategic analyses. This usually takes 2–3 minutes.
       </p>
 
-      <form className="mt-6 space-y-6" onSubmit={onSubmit} noValidate>
+      <form className="mt-8 space-y-6" onSubmit={onSubmit} noValidate>
         {otherServerErrors.length > 0 && (
-          <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-            <p className="font-medium">The server rejected the request:</p>
-            <ul className="mt-1 list-disc pl-5">
-              {otherServerErrors.map(([key, msg]) => (
-                <li key={key}>{key === "_form" ? msg : `${key}: ${msg}`}</li>
-              ))}
-            </ul>
+          <div role="alert" className="note note-error">
+            <ErrorIcon className="note-icon text-red-900" />
+            <div className="min-w-0">
+              <p className="font-semibold">The server rejected the request:</p>
+              <ul className="mt-1 list-disc pl-5">
+                {otherServerErrors.map(([key, msg]) => (
+                  <li key={key}>{key === "_form" ? msg : `${key}: ${msg}`}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
 
-        <section className="card space-y-4">
-          <h2 className="section-title">Vendor</h2>
+        <section className="card space-y-5">
+          <div>
+            <h2 className="section-title">Vendor</h2>
+            <p className="section-description">
+              Pick the exact company, so its own financial and filing data is used.
+            </p>
+          </div>
           <CompanySearch
             value={form.vendorName}
             choice={form.vendor}
@@ -176,7 +185,7 @@ export default function EvaluatePage() {
                 inputMode="url"
                 onChange={(e) => set("vendorWebsite", e.target.value)}
               />
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="hint">
                 Its trust and security pages are read for certifications. Without it, they are searched for by name.
               </p>
               <FieldError message={err("vendor_website")} />
@@ -184,8 +193,11 @@ export default function EvaluatePage() {
           )}
         </section>
 
-        <section className="card space-y-4">
-          <h2 className="section-title">Your organisation</h2>
+        <section className="card space-y-5">
+          <div>
+            <h2 className="section-title">Your organisation</h2>
+            <p className="section-description">Used to judge how well the vendor fits this contract.</p>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="company-name" className="label">Company name</label>
@@ -232,7 +244,10 @@ export default function EvaluatePage() {
         </section>
 
         <section className="card space-y-5">
-          <h2 className="section-title">Requirements</h2>
+          <div>
+            <h2 className="section-title">Requirements</h2>
+            <p className="section-description">Optional. Press Enter or Add after each one.</p>
+          </div>
           <ListInput label="Priorities" hint="What matters most in this vendor."
             placeholder="e.g. 24/7 enterprise support" values={form.priorities}
             onChange={(v) => set("priorities", v)} error={err("client_profile.priorities")} />
@@ -248,8 +263,9 @@ export default function EvaluatePage() {
             serverError={errors.weights} />
         </section>
 
-        <div className="flex justify-end">
-          <button type="submit" className="btn-primary" disabled={submitting}>
+        <div className="flex flex-col-reverse items-stretch gap-3 border-t border-gray-400 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-13 text-gray-900">Each finished evaluation is saved to History.</p>
+          <button type="submit" className="btn-primary px-5" disabled={submitting}>
             {submitting ? "Starting…" : "Start evaluation"}
           </button>
         </div>

@@ -26,7 +26,7 @@ export default function ListInput({ label, hint, values, onChange, placeholder, 
       <label htmlFor={inputId} className="label">
         {label}
       </label>
-      {hint && <p className="mb-2 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="-mt-0.5 mb-2 text-13 text-gray-900">{hint}</p>}
       <div className="flex gap-2">
         <input
           id={inputId}
@@ -50,13 +50,13 @@ export default function ListInput({ label, hint, values, onChange, placeholder, 
           {values.map((v) => (
             <li
               key={v}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 py-0.5 pl-3 pr-1 text-sm text-slate-700"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-gray-400 bg-gray-100 pl-3 pr-1 text-13 text-gray-1000"
             >
               {v}
               <button
                 type="button"
                 aria-label={`Remove ${v}`}
-                className="rounded-full px-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-gray-900 hover:bg-gray-300 hover:text-gray-1000"
                 onClick={() => onChange(values.filter((x) => x !== v))}
               >
                 ×
@@ -65,7 +65,7 @@ export default function ListInput({ label, hint, values, onChange, placeholder, 
           ))}
         </ul>
       )}
-      {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
+      {error && <p className="field-error">{error}</p>}
     </div>
   );
 }

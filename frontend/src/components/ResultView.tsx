@@ -39,22 +39,22 @@ export default function ResultView({ result, report, reportError }: Props) {
   const truncated = result.truncated_agents ?? truncatedAgentsFromRedFlags(result.red_flags);
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-slate-500">Evaluation {result.evaluation_id}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{result.vendor_name}</h1>
-          {result.industry && <p className="text-sm text-slate-600">{result.industry}</p>}
+      <div className="flex flex-wrap items-start justify-between gap-6 border-b border-gray-400 pb-6">
+        <div className="min-w-0">
+          <p className="font-mono text-xs text-gray-900">Evaluation {result.evaluation_id}</p>
+          <h1 className="page-title mt-2">{result.vendor_name}</h1>
+          {result.industry && <p className="mt-1 text-sm text-gray-900">{result.industry}</p>}
           {result.vendor_identity && (
-            <p className="text-sm text-slate-600" data-testid="evaluated-as">
+            <p className="mt-1 text-sm text-gray-900" data-testid="evaluated-as">
               {evaluatedAs(result.vendor_identity)}
               {result.vendor_identity.domain && ` · ${result.vendor_identity.domain}`}
             </p>
           )}
         </div>
-        <div className="text-right">
+        <div className="flex flex-col items-start gap-2 sm:items-end">
           <RecommendationBadge value={result.recommendation} />
           {result.dealbreaker_status && (
-            <p className="mt-2 text-xs text-slate-600">{DEALBREAKER_TEXT[result.dealbreaker_status] ?? result.dealbreaker_status}</p>
+            <p className="max-w-xs text-13 text-gray-900 sm:text-right">{DEALBREAKER_TEXT[result.dealbreaker_status] ?? result.dealbreaker_status}</p>
           )}
         </div>
       </div>
@@ -74,7 +74,7 @@ export default function ResultView({ result, report, reportError }: Props) {
         agentScores={result.agent_scores}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <RedFlagList flags={result.red_flags} />
         <CertificationTiers tiers={result.certification_evidence_tiers} regulations={result.regulatory_frameworks_disclosed} />
       </div>
@@ -87,12 +87,12 @@ export default function ResultView({ result, report, reportError }: Props) {
 
       {result.final_explanation && (
         <details className="card">
-          <summary className="cursor-pointer text-sm font-medium text-slate-700">Full summary for the CPO</summary>
-          <pre className="mt-3 whitespace-pre-wrap font-sans text-sm text-slate-700">{result.final_explanation}</pre>
+          <summary className="cursor-pointer section-title">Full summary for the CPO</summary>
+          <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-6 text-gray-1000">{result.final_explanation}</pre>
         </details>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3 border-t border-gray-400 pt-6">
         <Link to="/" className="btn-secondary">New evaluation</Link>
         <Link to={`/evaluations/${result.evaluation_id}/report`} className="btn-secondary">Saved report</Link>
       </div>
