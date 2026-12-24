@@ -2,7 +2,23 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Microsoft"
+        "vendor": {
+          "cik": "0000789019",
+          "company_id": "wd:Q2283",
+          "country": "US",
+          "domain": "microsoft.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "INR2EJN1ERAN0W5ZP974",
+          "name": "Microsoft",
+          "names": [
+            "Microsoft",
+            "microsoft.com",
+            "MICROSOFT CORP"
+          ],
+          "ticker": "MSFT",
+          "yahoo_symbol": "MSFT"
+        }
       },
       "method": "financials",
       "result": {
@@ -51,57 +67,73 @@
             "title": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA - The Hacker News"
           },
           {
-            "date": "Mon, 21 Dec 2026 20:46:23 GMT",
-            "snippet": "Microsoft boss calls out 'ever-increasing tax' created by new AI models  BBC",
-            "source": "BBC",
-            "title": "Microsoft boss calls out 'ever-increasing tax' created by new AI models - BBC"
+            "date": "Wed, 23 Dec 2026 19:45:20 GMT",
+            "snippet": "Microsoft is making one of the biggest changes to the Windows kernel in years  MakeUseOf",
+            "source": "MakeUseOf",
+            "title": "Microsoft is making one of the biggest changes to the Windows kernel in years - MakeUseOf"
           },
           {
-            "date": "Tue, 22 Dec 2026 10:27:00 GMT",
-            "snippet": "Satya Nadella may be right about AI’s cyber crisis. He’s just leaving out Microsoft’s own role in creating the mess  Fortune",
-            "source": "Fortune",
-            "title": "Satya Nadella may be right about AI’s cyber crisis. He’s just leaving out Microsoft’s own role in creating the mess - Fortune"
+            "date": "Wed, 23 Dec 2026 12:01:16 GMT",
+            "snippet": "Where Microsoft Office still runs circles around free alternatives  PCWorld",
+            "source": "PCWorld",
+            "title": "Where Microsoft Office still runs circles around free alternatives - PCWorld"
           },
           {
-            "date": "Tue, 22 Dec 2026 16:10:03 GMT",
-            "snippet": "In an AI-centric work world, what’s next for Microsoft Office?  GeekWire",
-            "source": "GeekWire",
-            "title": "In an AI-centric work world, what’s next for Microsoft Office? - GeekWire"
+            "date": "Thu, 24 Dec 2026 04:11:14 GMT",
+            "snippet": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft  ET Enterprise AI",
+            "source": "ET Enterprise AI",
+            "title": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft - ET Enterprise AI"
           },
           {
-            "date": "Tue, 22 Dec 2026 19:22:00 GMT",
-            "snippet": "Microsoft Resolves Xbox Outage, Citing Server Issue  WSJ",
-            "source": "WSJ",
-            "title": "Microsoft Resolves Xbox Outage, Citing Server Issue - WSJ"
+            "date": "Wed, 23 Dec 2026 18:30:03 GMT",
+            "snippet": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here?  Barchart.com",
+            "source": "Barchart.com",
+            "title": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here? - Barchart.com"
           }
         ]
       }
     },
     {
       "args": {
-        "vendor_name": "Microsoft"
+        "vendor": {
+          "cik": "0000789019",
+          "company_id": "wd:Q2283",
+          "country": "US",
+          "domain": "microsoft.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "INR2EJN1ERAN0W5ZP974",
+          "name": "Microsoft",
+          "names": [
+            "Microsoft",
+            "microsoft.com",
+            "MICROSOFT CORP"
+          ],
+          "ticker": "MSFT",
+          "yahoo_symbol": "MSFT"
+        }
       },
       "method": "certifications",
       "result": {
         "certification_evidence_tiers": {
           "CSA_STAR": "VERIFIED_REGISTRY",
           "FedRAMP": "VERIFIED_REGISTRY",
-          "ISO20000": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
           "ISO27018": "CORROBORATED"
         },
         "certifications_found": [
           "CSA_STAR",
           "FedRAMP",
           "ISO27018",
-          "ISO20000"
+          "ISO27001"
         ],
         "edgar_cik": "0000789019",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
         "evidence": [
           "CSA_STAR — CSA STAR third-party certified (Level 2): Microsoft — services: Azure, Office 365. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
           "FedRAMP — FedRAMP Authorization confirmed: 'Azure Commercial Cloud' (designation: Compliant, impact level: High, authorized: 2019-05-03T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
-          "ISO27018 — \"These include the world's first international code of practice for cloud privacy, ISO/IEC 27018\" [source: https://www.microsoft.com/en-us/trust-center/privacy]",
-          "ISO20000 — \"ISO 20000-1:2011\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-home]"
+          "ISO27018 — \"ISO/IEC 27018\" [source: https://www.microsoft.com/en-us/trust-center/privacy]",
+          "ISO27001 — \"ISO/IEC 27001\" [source: https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001]"
         ],
         "regulatory_frameworks_disclosed": [
           "CCPA",
@@ -129,7 +161,7 @@
           "https://learn.microsoft.com/en-us/microsoft-365-app-certification/docs/certification",
           "https://learn.microsoft.com/en-us/answers/questions/5522218/use-soc2-as-proof-for-a-client",
           "https://learn.microsoft.com/en-us/azure/compliance/",
-          "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-soc-2"
+          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-soc-2"
         ]
       }
     },
@@ -204,9 +236,26 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0000789019",
+    "company_id": "wd:Q2283",
+    "country": "US",
+    "domain": "microsoft.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "INR2EJN1ERAN0W5ZP974",
+    "name": "Microsoft",
+    "names": [
+      "Microsoft",
+      "microsoft.com",
+      "MICROSOFT CORP"
+    ],
+    "ticker": "MSFT",
+    "yahoo_symbol": "MSFT"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:28:53+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:24:25+00:00",
+  "schema": 2,
   "vendor_name": "Microsoft"
 }

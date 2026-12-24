@@ -2,7 +2,25 @@
   "calls": [
     {
       "args": {
-        "vendor_name": "Salesforce"
+        "vendor": {
+          "cik": "0001108524",
+          "company_id": "wd:Q941127",
+          "country": "US",
+          "domain": "salesforce.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "RCGZFPDMRW58VJ54VR07",
+          "name": "Salesforce",
+          "names": [
+            "Salesforce",
+            "SFDC",
+            "Salesforce.com, Inc.",
+            "salesforce.com",
+            "Salesforce, Inc."
+          ],
+          "ticker": "CRM",
+          "yahoo_symbol": "CRM"
+        }
       },
       "method": "financials",
       "result": {
@@ -43,10 +61,10 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 13:07:00 GMT",
-            "snippet": "Salesforce CEO dismissed the ‘SaaSpocalypse.’ Now it’s back  TheStreet",
-            "source": "TheStreet",
-            "title": "Salesforce CEO dismissed the ‘SaaSpocalypse.’ Now it’s back - TheStreet"
+            "date": "Tue, 22 Dec 2026 16:07:00 GMT",
+            "snippet": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back - Yahoo Finance"
           },
           {
             "date": "Tue, 22 Dec 2026 22:39:00 GMT",
@@ -55,16 +73,16 @@
             "title": "Salesforce AI Toll Could Be a Gift to Database Providers - The Information"
           },
           {
-            "date": "Tue, 22 Dec 2026 16:47:02 GMT",
-            "snippet": "Salesforce Is Down by 36% in 5 Years. This Is Getting Ridiculous.  Yahoo Finance",
-            "source": "Yahoo Finance",
-            "title": "Salesforce Is Down by 36% in 5 Years. This Is Getting Ridiculous. - Yahoo Finance"
-          },
-          {
             "date": "Tue, 22 Dec 2026 16:01:18 GMT",
             "snippet": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM)  Seeking Alpha",
             "source": "Seeking Alpha",
             "title": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM) - Seeking Alpha"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 19:12:02 GMT",
+            "snippet": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development  The Detroit News",
+            "source": "The Detroit News",
+            "title": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development - The Detroit News"
           },
           {
             "date": "Tue, 22 Dec 2026 21:54:00 GMT",
@@ -77,7 +95,25 @@
     },
     {
       "args": {
-        "vendor_name": "Salesforce"
+        "vendor": {
+          "cik": "0001108524",
+          "company_id": "wd:Q941127",
+          "country": "US",
+          "domain": "salesforce.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "RCGZFPDMRW58VJ54VR07",
+          "name": "Salesforce",
+          "names": [
+            "Salesforce",
+            "SFDC",
+            "Salesforce.com, Inc.",
+            "salesforce.com",
+            "Salesforce, Inc."
+          ],
+          "ticker": "CRM",
+          "yahoo_symbol": "CRM"
+        }
       },
       "method": "certifications",
       "result": {
@@ -197,9 +233,28 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "bdcb558",
+  "code_version": "e5f826e-dirty",
+  "identity": {
+    "cik": "0001108524",
+    "company_id": "wd:Q941127",
+    "country": "US",
+    "domain": "salesforce.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "RCGZFPDMRW58VJ54VR07",
+    "name": "Salesforce",
+    "names": [
+      "Salesforce",
+      "SFDC",
+      "Salesforce.com, Inc.",
+      "salesforce.com",
+      "Salesforce, Inc."
+    ],
+    "ticker": "CRM",
+    "yahoo_symbol": "CRM"
+  },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-23T05:28:25+00:00",
-  "schema": 1,
+  "recorded_at": "2026-12-24T06:24:20+00:00",
+  "schema": 2,
   "vendor_name": "Salesforce"
 }
