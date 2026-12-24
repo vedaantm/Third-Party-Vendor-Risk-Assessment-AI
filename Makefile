@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -88,6 +88,9 @@ db-app-login: ## Let vendoriq_app sign in with DATABASE_URL's password (run afte
 audit-verify: ## Check every org's audit hash chain (exit 1 if any is broken)
 	cd backend && uv run --locked python -m scripts.verify_audit_chain
 
+companies-refresh: ## Refresh the company directory in the local stack now (ADR 0023; the stack also does it weekly)
+	docker compose run --rm companies-refresh python -m scripts.refresh_companies
+
 db-up: ## Start only the local Postgres container (127.0.0.1:5432)
 	docker compose up -d --wait postgres
 
@@ -123,7 +126,7 @@ LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:543
 
 test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
 test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context, row-level security and decision tests against the local Postgres (needs Docker)
-	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py -q
+	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py tests/test_companies.py -q
 
 up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
 	docker compose up --build

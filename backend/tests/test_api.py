@@ -512,32 +512,7 @@ def test_rows_with_legacy_ids_still_resolve(Session):
     assert call("GET", "/api/v1/evaluations/eval-01234567").status_code == 200
 
 
-# ── /companies/search ─────────────────────────────────────
-
-@pytest.fixture
-def ticker_map(monkeypatch):
-    from app.services import edgar_pipeline
-    data = {"OKTA": {"cik": 1660134, "title": "Okta, Inc."},
-            "BKNG": {"cik": 1075531, "title": "Booking Holdings Inc."}}
-    data.update({f"OK{i}": {"cik": i, "title": f"Brokta Ventures {i}"} for i in range(15)})
-    monkeypatch.setattr(edgar_pipeline, "_load_ticker_cik_map", lambda: data)
-
-
-@pytest.mark.parametrize("q", ["", "o", " o "])
-def test_search_short_query_returns_nothing(ticker_map, q):
-    assert call("GET", "/api/v1/companies/search", params={"q": q}).json() == {"companies": []}
-
-
-def test_search_ranks_prefix_matches_first_caps_at_10_and_pads_cik(ticker_map):
-    companies = call("GET", "/api/v1/companies/search", params={"q": "okta"}).json()["companies"]
-    assert len(companies) == 10
-    assert companies[0] == {"name": "Okta, Inc.", "ticker": "OKTA", "cik": "0001660134"}
-
-
-def test_search_matches_ticker(ticker_map):
-    companies = call("GET", "/api/v1/companies/search", params={"q": "bkng"}).json()["companies"]
-    assert [c["ticker"] for c in companies] == ["BKNG"]
-
+# ── /companies/search: tests/test_companies.py (ADR 0023) ──
 
 # ── /rag/stats ────────────────────────────────────────────
 

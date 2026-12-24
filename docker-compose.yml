@@ -109,6 +109,28 @@ services:
     command: ["sh", "-c", "sleep 60; while true; do python -m scripts.verify_audit_chain; sleep 86400; done"]
     restart: unless-stopped
 
+  # ── Company directory refresh (ADR 0023) ────────────────────────────────────
+  # Downloads Wikidata's and the SEC's company lists into the companies
+  # table soon after start, then weekly. Writes as the tables' owner (the
+  # API may only read the table). A failed refresh keeps the old directory
+  # and logs companies.refresh_failed. In the cloud this becomes a
+  # scheduled task (Phase 7) running the same command.
+  companies-refresh:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    depends_on:
+      backend:
+        condition: service_started   # the backend runs the migrations
+    environment:
+      DATABASE_URL: "${COMPOSE_DATABASE_URL:-postgresql+asyncpg://vendoriq_app:${LOCAL_APP_DB_PASSWORD:-vendoriq-app-local}@postgres:5432/vendoriq}"
+      MIGRATION_DATABASE_URL: "${COMPOSE_MIGRATION_DATABASE_URL:-postgresql+asyncpg://vendoriq:${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}@postgres:5432/vendoriq}"
+      DATABASE_SSL: "${COMPOSE_DATABASE_SSL:-disable}"
+    command: ["sh", "-c", "sleep 30; while true; do python -m scripts.refresh_companies; sleep 604800; done"]
+    restart: unless-stopped
+
   # ── Postgres (local) ────────────────────────────────────────────────────────
   postgres:
     image: pgvector/pgvector:1.0.0-pg16   # Postgres 16 with pgvector (used from Phase 4)

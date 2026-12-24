@@ -47,6 +47,9 @@ RESOURCES = {
     "evaluation_id": "eval-of-org-b",
     "engagement_id": "e0000000-0000-4000-8000-00000000e00b",
     "key_id": "c0000000-0000-4000-8000-00000000c00b",
+    # Public reference data (ADR 0023): no org owns a company, so an unknown
+    # id is a 404 for everyone; test_companies checks both orgs see the same
+    "company_id": "wd:Q0",
 }
 B_MARK = "GlobexOnlyVendor"  # in org B's rows; never in org A's answers
 
