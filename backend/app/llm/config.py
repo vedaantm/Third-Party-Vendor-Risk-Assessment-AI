@@ -1,17 +1,23 @@
 # backend/app/llm/config.py — Groq chat models (was app/config_watsonx.py)
 
 import asyncio
+import json
 import weakref
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
+import groq
 import httpx
+from langchain_core.callbacks import AsyncCallbackManagerForLLMRun
+from langchain_core.messages import BaseMessage
+from langchain_core.outputs import ChatResult
 from langchain_groq import ChatGroq
+from langchain_groq.chat_models import _handle_groq_invalid_request
 
-from app.llm import capacity
+from app.llm import capacity, response_cache
 from app.services.limits import usage_meter
 from app.settings import settings
 
@@ -97,21 +103,86 @@ def using_model(model_id: str) -> Iterator[None]:
         _model.reset(token)
 
 
+class CachingChatGroq(ChatGroq):
+    """
+    ChatGroq that answers from the eval response cache when one is active
+    (llm/response_cache.py, ADR 0026), and is ChatGroq unchanged otherwise.
+
+    The cached path repeats ChatGroq._agenerate's three steps (build the
+    request, send it, convert the response) so the key is the request
+    exactly as sent and a hit is converted by the same code as a live
+    answer. tests/test_response_cache.py runs this path against the
+    installed langchain-groq, so an upgrade that changes those steps fails
+    there rather than in an eval.
+    """
+
+    async def _agenerate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: AsyncCallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        cache = response_cache.active()
+        if cache is None or self.streaming:
+            return await super()._agenerate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+        message_dicts, params = self._create_message_dicts(messages, stop)
+        params = self._filter_gateway_headers({**params, **kwargs})
+        # Through JSON once: what is keyed is exactly what is stored and compared
+        request = json.loads(
+            response_cache.canonical({"messages": message_dicts, "params": params})
+        )
+        key = response_cache.key_of(request)
+
+        entry = cache.lookup(key, request)
+        if entry is not None:
+            if entry.response is None:  # lookup() returns exactly one of the two
+                error = entry.error or {}
+                raise response_cache.CachedModelError(
+                    error.get("message", "json_validate_failed"),
+                    status_code=error.get("status_code", 400),
+                    body=error.get("body"),
+                )
+            result = self._create_chat_result(entry.response, params)
+            for generation in result.generations:
+                # The token meter skips these: a hit spends nothing (limits.py)
+                generation.generation_info = {
+                    **(generation.generation_info or {}),
+                    response_cache.HIT: True,
+                }
+            return result
+        if cache.mode == "only":
+            raise cache.refuse(key, request)
+
+        try:
+            response = await self.async_client.create(messages=message_dicts, **params)
+        except groq.BadRequestError as e:
+            if response_cache.is_output_error(e.status_code, e.body):
+                cache.store(key, request, error={
+                    "status_code": e.status_code, "message": str(e), "body": e.body})
+            _handle_groq_invalid_request(e)
+        stored = response.model_dump(mode="json") if hasattr(response, "model_dump") else response
+        cache.store(key, request, response=stored)
+        return self._create_chat_result(stored, params)
+
+
 def get_llm(
     model_id:    str | None = None,
     temperature: float = 0.0,
     max_tokens:  int   = 1000,
     reasoning_effort: ReasoningEffort | None = None,
-) -> ChatGroq:
+) -> CachingChatGroq:
     """
-    A Groq chat model. gpt-oss models reason before they answer, and that
+    A Groq chat model (CachingChatGroq: plain ChatGroq unless an eval
+    response cache is active). gpt-oss models reason before they answer, and that
     hidden reasoning counts toward max_tokens: reasoning_effort="low" keeps
     it short for calls that only need to produce a formatted answer. Both
     are translated per model (MODEL_PROFILES), so a fallback model in a
     chain gets values it accepts.
     """
     model = model_id or current_model()
-    return ChatGroq(
+    return CachingChatGroq(
         model=model,
         api_key=settings.groq_api_key,
         temperature=temperature,

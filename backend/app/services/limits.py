@@ -41,6 +41,7 @@ from typing import Any
 from langchain_core.callbacks import BaseCallbackHandler
 from redis.exceptions import RedisError
 
+from app.llm import response_cache
 from app.log import get_logger
 from app.settings import settings
 
@@ -223,14 +224,21 @@ _meter: ContextVar[_Meter | None] = ContextVar("vendoriq_llm_meter", default=Non
 def _total_tokens(response: Any) -> int:
     """total_tokens from a LangChain LLMResult, wherever the provider put it."""
     total = 0
+    replayed = False
     for generations in getattr(response, "generations", None) or []:
         for generation in generations:
+            # A replayed eval answer (ADR 0026) spent nothing today
+            if (getattr(generation, "generation_info", None) or {}).get(
+                response_cache.HIT
+            ):
+                replayed = True
+                continue
             usage = getattr(
                 getattr(generation, "message", None), "usage_metadata", None
             )
             if usage and usage.get("total_tokens"):
                 total += int(usage["total_tokens"])
-    if total:
+    if total or replayed:
         return total
     usage = (getattr(response, "llm_output", None) or {}).get("token_usage") or {}
     return int(usage.get("total_tokens") or 0)
