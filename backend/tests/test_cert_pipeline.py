@@ -15,7 +15,6 @@ import vendors
 
 from app.services import (
     compliance_discovery,
-    csa_star_connector,
     edgar_pipeline,
     fedramp_connector,
 )
@@ -25,8 +24,6 @@ from app.services.name_matching import (
     names_match,
     names_overlap,
 )
-from app.settings import settings
-from pydantic import SecretStr
 
 
 class FakeHTTP:
@@ -335,85 +332,6 @@ def test_fedramp_data_loaded_once(monkeypatch):
 
 
 # ══════════════════════════════════════════════════════════
-# CSA STAR
-# ══════════════════════════════════════════════════════════
-
-
-@pytest.mark.parametrize(
-    "vendor, tier",
-    [
-        ("Okta", "VERIFIED_REGISTRY"),  # Level 2
-        ("Palo Alto Networks", "VERIFIED_REGISTRY"),
-        ("Palo Alto Networks, Inc.", "VERIFIED_REGISTRY"),
-        ("Tata Consultancy Services Limited", "VERIFIED_REGISTRY"),
-        ("Infosys", "CORROBORATED"),  # Level 1
-    ],
-)
-def test_csa_star_seed_tiers(vendor, tier):
-    result = csa_star_connector.check_csa_star(vendor)
-    assert result["csa_star_found"] and result["csa_star_tier"] == tier
-    assert "demo dataset" in result["csa_star_evidence"]
-
-
-@pytest.mark.parametrize(
-    "vendor",
-    [
-        "Tata Motors",
-        "Acme Cloud Services",
-        "Boxwood Partners",
-        "Box Hill Logistics",
-        "Zoom Video Labs",
-    ],
-)
-def test_csa_star_seed_no_false_positives(vendor):
-    assert csa_star_connector.check_csa_star(vendor)["csa_star_found"] is False
-
-
-@pytest.fixture
-def csa_live(monkeypatch):
-    monkeypatch.setattr(csa_star_connector, "DEMO_MODE", False)
-    monkeypatch.setattr(csa_star_connector, "_org_cache", None)
-    monkeypatch.setattr(settings, "csa_star_api_key", SecretStr("test-key"))
-
-
-def csa_http(entry_type):
-    return FakeHTTP(
-        {
-            "/organizations/42": response(
-                {"cloud_services": [{"id": 7, "name": "Okta Identity Cloud"}]}
-            ),
-            "/organizations": response(
-                {"organizations": [{"id": 42, "name": "Okta, Inc."}]}
-            ),
-            "/cloud_services/7": response({"registry_entries": [{"type": entry_type}]}),
-        }
-    )
-
-
-@pytest.mark.parametrize(
-    "entry_type, tier",
-    [
-        ("STARCertification", "VERIFIED_REGISTRY"),
-        ("STARAttestation", "VERIFIED_REGISTRY"),
-        ("SelfAssessment", "CORROBORATED"),
-    ],
-)
-def test_csa_star_live_api_tiers(monkeypatch, csa_live, entry_type, tier):
-    monkeypatch.setattr(csa_star_connector.requests, "get", csa_http(entry_type).get)
-    assert csa_star_connector.check_csa_star("Okta")["csa_star_tier"] == tier
-
-
-def test_csa_star_live_without_key_returns_empty(monkeypatch, csa_live):
-    monkeypatch.setattr(settings, "csa_star_api_key", None)
-    assert csa_star_connector.check_csa_star("Okta")["csa_star_found"] is False
-
-
-def test_csa_star_live_unknown_entry_type_returns_empty(monkeypatch, csa_live):
-    monkeypatch.setattr(csa_star_connector.requests, "get", csa_http("Withdrawn").get)
-    assert csa_star_connector.check_csa_star("Okta")["csa_star_found"] is False
-
-
-# ══════════════════════════════════════════════════════════
 # Discovery orchestration (compliance_discovery)
 # ══════════════════════════════════════════════════════════
 
@@ -424,7 +342,12 @@ EMPTY_EDGAR = {
     "edgar_cik": None,
     "edgar_filing_url": None,
 }
-NO_CSA = {"csa_star_found": False, "csa_star_tier": None, "csa_star_evidence": None}
+NO_CSA = {
+    "csa_star_found": False,
+    "csa_star_tier": None,
+    "csa_star_evidence": None,
+    "csa_star_status": "not_listed",
+}
 NO_FEDRAMP = {"fedramp_found": False, "fedramp_tier": None, "fedramp_evidence": None}
 
 
@@ -453,11 +376,15 @@ def discovery(monkeypatch):
         state.web_for = vendor
         return state.web
 
+    async def csa(vendor):
+        state.csa_for = vendor
+        return state.csa
+
     monkeypatch.setattr(
         compliance_discovery, "discover_certifications_from_edgar", edgar
     )
     monkeypatch.setattr(compliance_discovery, "discover_via_web", web)
-    monkeypatch.setattr(compliance_discovery, "check_csa_star", lambda n: state.csa)
+    monkeypatch.setattr(compliance_discovery, "check_csa_star", csa)
     monkeypatch.setattr(compliance_discovery, "check_fedramp", lambda n: state.fedramp)
     monkeypatch.setattr(asyncio, "sleep", no_sleep)
     return state
@@ -535,6 +462,7 @@ def test_csa_and_fedramp_results_are_merged(discovery):
         "csa_star_found": True,
         "csa_star_tier": "CORROBORATED",
         "csa_star_evidence": "L1",
+        "csa_star_status": "current",
     }
     discovery.fedramp = {
         "fedramp_found": True,
@@ -553,6 +481,70 @@ def test_csa_and_fedramp_results_are_merged(discovery):
     assert result["certifications_found"] == list(
         result["certification_evidence_tiers"]
     )
+
+
+def test_the_registry_level_decides_csa_star_over_a_filing(discovery):
+    # A 10-K saying "CSA STAR" does not say Level 2; the registry does
+    discovery.edgar = {**EMPTY_EDGAR, "certifications_found": ["CSA_STAR"]}
+    discovery.csa = {
+        "csa_star_found": True,
+        "csa_star_tier": "CORROBORATED",
+        "csa_star_evidence": "Level 1",
+        "csa_star_status": "current",
+    }
+    result = discover()
+    assert result["certification_evidence_tiers"]["CSA_STAR"] == "CORROBORATED"
+    assert discovery.csa_for is vendors.OKTA  # the identity, not just its name
+
+
+@pytest.mark.parametrize("status", ["not_listed", "lapsed", "unavailable"])
+def test_a_filing_keeps_csa_star_when_the_registry_has_nothing_current(
+    discovery, status
+):
+    discovery.edgar = {**EMPTY_EDGAR, "certifications_found": ["CSA_STAR"]}
+    discovery.csa = {**NO_CSA, "csa_star_status": status}
+    result = discover()
+    assert result["certification_evidence_tiers"] == {"CSA_STAR": "VERIFIED_REGISTRY"}
+
+
+def test_an_unreadable_registry_is_reported(discovery):
+    discovery.csa = {**NO_CSA, "csa_star_status": "unavailable"}
+    assert discover()["sources_unavailable"] == ["CSA STAR Registry"]
+    discovery.csa = dict(NO_CSA)
+    assert discover()["sources_unavailable"] == []
+
+
+def web_found(tiers_and_quotes):
+    return {
+        "certifications_found": list(tiers_and_quotes),
+        "evidence": [f"{c} — {q}" for c, q in tiers_and_quotes.items()],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+    }
+
+
+def test_plain_soc2_goes_when_a_report_type_is_as_well_evidenced(discovery):
+    # Two judge calls (own pages, then search) can each find one of them
+    discovery.web = web_found({"SOC2": "a menu", "SOC2_Type2": "our Type II report"})
+    result = discover()
+    assert result["certification_evidence_tiers"] == {"SOC2_Type2": "CORROBORATED"}
+    assert result["evidence"] == ["SOC2_Type2 — our Type II report"]
+
+
+def test_plain_soc2_stays_when_it_is_better_evidenced(discovery):
+    # A 10-K's "SOC 2" is verified; a web page's "Type II" only corroborated
+    discovery.edgar = {
+        **EMPTY_EDGAR,
+        "certifications_found": ["SOC2"],
+        "evidence": ["SOC2 — 10-K"],
+    }
+    discovery.web = web_found({"SOC2_Type2": "our Type II report"})
+    result = discover()
+    assert result["certification_evidence_tiers"] == {
+        "SOC2": "VERIFIED_REGISTRY",
+        "SOC2_Type2": "CORROBORATED",
+    }
+    assert result["evidence"] == ["SOC2 — 10-K", "SOC2_Type2 — our Type II report"]
 
 
 def test_nothing_found_anywhere(discovery):

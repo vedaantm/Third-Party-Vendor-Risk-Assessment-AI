@@ -16,7 +16,6 @@
     "app/orchestrator/state.py",
     "app/services/cache.py",
     "app/services/compliance_discovery.py",
-    "app/services/csa_star_connector.py",
     "app/services/edgar_pipeline.py",
     "app/services/fedramp_connector.py",
     "app/services/name_matching.py",
@@ -110,10 +109,6 @@
       "F841": 1,
       "S110": 2
     },
-    "app/services/csa_star_connector.py": {
-      "BLE001": 3,
-      "S110": 1
-    },
     "app/services/edgar_pipeline.py": {
       "BLE001": 1
     },
@@ -184,9 +179,6 @@
     "tests/test_cache.py": {
       "I001": 1,
       "UP017": 2
-    },
-    "tests/test_cert_pipeline.py": {
-      "I001": 1
     },
     "tests/test_lint_baseline.py": {
       "FLY002": 1

@@ -58,7 +58,8 @@ had it:
 
 So a hit means: another tenant (or this one) evaluated the vendor in the
 last 7 days and got meaningful results. Results with nothing meaningful
-(e.g. only `CSA_STAR`) aren't cached, so a miss proves nothing.
+(e.g. only `CSA_STAR`), or missing a registry that could not be read
+(ADR 0028), aren't cached, so a miss proves nothing.
 
 **Severity: low.** It reveals interest, never identity or results. For
 widely used vendors (Okta, Microsoft) it says nothing anyone wouldn't
