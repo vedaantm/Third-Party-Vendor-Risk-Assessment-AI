@@ -15,7 +15,11 @@ then accepts a finding only if:
     model cannot invent evidence);
   - the quote itself names that certification (so a quote about SOC 2
     cannot support ISO 27001). "SOC2_Type2" whose quote names no type is
-    kept as "SOC2".
+    kept as "SOC2"; "SOC2" whose quote says "SOC 2 Type II" becomes
+    "SOC2_Type2" (ADR 0028);
+  - the quote is more than a bare name, unless the name is one of a list
+    of them on the vendor's own trust page, as on a badge wall: then the
+    list around it is the evidence (ADR 0028).
 
 No passages, no model call. If the model cannot be reached the result says
 so in "uncertain" and claims nothing.
@@ -39,9 +43,11 @@ from app.services.certs.patterns import (
     Page,
     Passage,
     find_passages,
+    in_cert_list,
     names_cert,
     normalize,
     regulations_named,
+    soc2_type,
 )
 from app.settings import settings
 
@@ -112,30 +118,48 @@ def _prompt(vendor: str, passages: list[Passage]) -> str:
     )
 
 
-def verify(finding: Finding, passages: list[Passage]) -> tuple[str, str] | None:
-    """(certification, quote) when the finding holds up against the page; None otherwise."""
+def verify(
+    finding: Finding, passages: list[Passage], badge_pages: frozenset[str] = frozenset()
+) -> tuple[str, str] | None:
+    """
+    (certification, quote) when the finding holds up against the page; None
+    otherwise. badge_pages are the vendor's own trust pages, where a bare
+    name in a list of them is a badge (ADR 0028).
+    """
     if finding.status != "holds" or not 1 <= finding.passage <= len(passages):
         return None
     passage = passages[finding.passage - 1]
     quote = normalize(finding.quote).strip(" .\"'")
-    if len(quote) < MIN_QUOTE_CHARS or quote.lower() not in passage.text.lower():
-        log.info(
-            "cert_judge.quote_rejected",
-            cert=finding.certification,
-            # a bare name ("SOC 1") is a mention, not a claim
-            reason="too_short" if len(quote) < MIN_QUOTE_CHARS else "not_in_passage",
-        )
+    if not quote or quote.lower() not in passage.text.lower():
+        _rejected(finding.certification, "not_in_passage")
         return None
     cert = finding.certification
     if not names_cert(cert, quote):
         if cert.startswith("SOC2_") and names_cert("SOC2", quote):
             cert = "SOC2"
         else:
-            log.info(
-                "cert_judge.quote_rejected", cert=cert, reason="does_not_name_cert"
-            )
+            _rejected(cert, "does_not_name_cert")
             return None
+    if cert == "SOC2":
+        # The model sometimes answers "SOC2" for "SOC 2 Type II": the quote
+        # it gave says which report it is
+        cert = soc2_type(quote) or cert
+    if len(quote) < MIN_QUOTE_CHARS:
+        # A bare name ("SOC 1") is a mention, not a claim, unless it is one
+        # of a list of names on the vendor's own trust page: its badges
+        # ("soc3 SOC 3"). Anywhere else, a list may be a services menu.
+        listed = (
+            in_cert_list(passage.text, quote) if passage.url in badge_pages else None
+        )
+        if listed is None:
+            _rejected(cert, "too_short")
+            return None
+        quote = listed
     return cert, quote
+
+
+def _rejected(cert: str, reason: str) -> None:
+    log.info("cert_judge.quote_rejected", cert=cert, reason=reason)
 
 
 def judge_chain() -> tuple[str, ...]:
@@ -267,8 +291,13 @@ def empty_result(sources: list[str], uncertain: list[str] | None = None) -> dict
     }
 
 
-async def judge_pages(vendor: str, pages: list[Page]) -> dict:
-    """Certifications the vendor holds according to pages, each with a verified quote."""
+async def judge_pages(
+    vendor: str, pages: list[Page], badge_pages: frozenset[str] = frozenset()
+) -> dict:
+    """
+    Certifications the vendor holds according to pages, each with a verified
+    quote. badge_pages: which of them are the vendor's own trust pages.
+    """
     sources = [p.url for p in pages]
     regulations = sorted(set().union(*(regulations_named(p.text) for p in pages)))
     passages = [passage for page in pages for passage in find_passages(page)]
@@ -297,7 +326,7 @@ async def judge_pages(vendor: str, pages: list[Page]) -> dict:
 
     found: dict[str, str] = {}
     for finding in judgement.findings:
-        verified = verify(finding, chosen)
+        verified = verify(finding, chosen, badge_pages)
         if verified and verified[0] not in found:
             cert, quote = verified
             found[cert] = (

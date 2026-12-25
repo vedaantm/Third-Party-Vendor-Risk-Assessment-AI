@@ -107,22 +107,31 @@ async def _get_redis():
 
 CERT_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60   # 7 days, same as Supabase
 
+# Part of every cert cache key, in Redis and in the database, and bumped
+# whenever cert discovery changes what it finds, so that results from the
+# old logic are never served: v2 stricter registry name matching; v3 trust
+# pages and the quote-checked judge (ADR 0020); v4 the public CSA STAR
+# registry and the most precise SOC 2 type (ADR 0028).
+CERT_CACHE_VERSION = 4
+
+
+def cert_cache_key(vendor_name: str) -> str:
+    """The database key; Redis prefixes it with "cert:"."""
+    return f"v{CERT_CACHE_VERSION}:{vendor_name.lower().strip()}"
+
 
 async def get_cert_cache_redis(vendor_name: str) -> dict | None:
     """
     Try to get cert discovery results from Redis.
     Returns None if not in Redis (caller should check Supabase next).
 
-    Cache key: cert:v3:{vendor_name_normalized}
-    The version prefix invalidates the entire cache when the data format or
-    discovery logic changes (v2: stricter registry name matching; v3: trust
-    pages and the quote-checked judge, ADR 0020).
+    Cache key: cert:v{CERT_CACHE_VERSION}:{vendor_name_normalized}
     """
     client = await _get_redis()
     if not client:
         return None   # Redis down — skip to Supabase
 
-    key = f"cert:v3:{vendor_name.lower().strip()}"
+    key = f"cert:{cert_cache_key(vendor_name)}"
 
     try:
         raw = await client.get(key)
@@ -147,7 +156,7 @@ async def set_cert_cache_redis(vendor_name: str, cert_result: dict) -> None:
     if not client:
         return   # Redis down — Supabase write still happens
 
-    key = f"cert:v3:{vendor_name.lower().strip()}"
+    key = f"cert:{cert_cache_key(vendor_name)}"
 
     try:
         await client.setex(
@@ -170,7 +179,7 @@ async def invalidate_cert_cache(vendor_name: str) -> None:
     if not client:
         return
 
-    key = f"cert:v3:{vendor_name.lower().strip()}"
+    key = f"cert:{cert_cache_key(vendor_name)}"
     try:
         await client.delete(key)
         log.info("cert_cache.redis_cleared", cache_key=vendor_name)

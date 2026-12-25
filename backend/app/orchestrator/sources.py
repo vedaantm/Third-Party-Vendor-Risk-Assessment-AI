@@ -93,15 +93,27 @@ class LiveSource:
         await step("Discovering certifications: EDGAR → FedRAMP → CSA STAR", 20)
         found = await discover_certifications(vendor)
         if self._write_cache is not None:
-            # CSA_STAR alone is what a rate-limited run finds: not worth caching
-            if [c for c in found.get("certifications_found", []) if c != "CSA_STAR"]:
-                await self._write_cache(vendor.cache_key, found)
-            else:
+            # CSA_STAR alone is what a rate-limited run finds, and a registry
+            # that could not be read would stay missing for the cache's week:
+            # neither is worth caching
+            thin = not [
+                c for c in found.get("certifications_found", []) if c != "CSA_STAR"
+            ]
+            if found.get("sources_unavailable"):
+                log.info(
+                    "cert_cache.write_skipped",
+                    vendor=vendor.name,
+                    reason="source_unavailable",
+                    sources=found["sources_unavailable"],
+                )
+            elif thin:
                 log.info(
                     "cert_cache.write_skipped",
                     vendor=vendor.name,
                     reason="thin_results",
                 )
+            else:
+                await self._write_cache(vendor.cache_key, found)
         return found
 
     async def rag_context(

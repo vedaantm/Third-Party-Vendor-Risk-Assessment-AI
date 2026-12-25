@@ -106,6 +106,20 @@ def trust_page_urls(domain: str) -> list[str]:
     return urls
 
 
+def is_trust_page(url: str, domain: str) -> bool:
+    """
+    One of the pages trust_page_urls names for domain (compliance.workday.com,
+    www.vendor.com/trust), however it was reached. A vendor's trust page
+    lists what it holds; a services page that lists "SOC 2 | ISO 27001" may
+    list what it sells.
+    """
+    host = host_of(url)
+    if host in {f"{sub}.{domain}" for sub in TRUST_SUBDOMAINS}:
+        return True
+    path = urllib.parse.urlsplit(url).path.rstrip("/")
+    return host == domain and path in TRUST_PATHS
+
+
 def compliance_links(page: FetchedPage, domain: str) -> list[str]:
     """Links on page, on the vendor's domain, that look like they lead to certifications."""
     found = []
