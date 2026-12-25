@@ -150,7 +150,7 @@
       "F541": 1
     },
     "scripts/run_registry_connectors.py": {
-      "I001": 2
+      "I001": 1
     },
     "tests/conftest.py": {
       "F401": 1
