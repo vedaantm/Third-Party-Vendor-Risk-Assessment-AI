@@ -253,7 +253,7 @@ services:
   # http://localhost:3000 (anonymous admin: local only, never expose it).
   # Explore → Tempo for traces; see docs/adr/0007-tracing.md.
   otel-lgtm:
-    image: grafana/otel-lgtm:0.42.0@sha256:4985d774edb38c05314eb517b929af7464340d8e025e4aff789d395ca74281f1
+    image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2
     profiles: ["observability"]
     ports:
       - "127.0.0.1:3000:3000"   # Grafana
