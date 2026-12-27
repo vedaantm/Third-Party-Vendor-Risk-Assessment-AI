@@ -13,8 +13,8 @@ import httpx
 import pytest
 import vendors
 
+from app.services.certs import fetch, web
 from app.services.certs import search as search_module
-from app.services.certs import web
 from app.services.certs.fetch import FetchedPage
 from app.services.companies.identity import unlisted
 from app.settings import settings
@@ -56,6 +56,7 @@ def env(monkeypatch):
         judged=None,
         judgements=[],
         verdicts=[],  # verdicts: what each judge call verifies, in order
+        badge_pages=[],  # the trust pages each judge call was given
     )
 
     monkeypatch.setattr(web, "company_domain", lambda vendor: state.domain)
@@ -66,7 +67,8 @@ def env(monkeypatch):
 
     monkeypatch.setattr(web, "search", search)
 
-    async def judge_pages(vendor, pages):
+    async def judge_pages(vendor, pages, badge_pages=frozenset()):
+        state.badge_pages.append(badge_pages)
         state.judged = (vendor, [p.url for p in pages])
         state.judgements.append([p.url for p in pages])
         verdict = state.verdicts.pop(0) if state.verdicts else ["judged"]
@@ -410,6 +412,42 @@ def test_a_menu_with_no_search_results_keeps_what_the_judge_verified(env):
     f = FakeFetcher({TRUST: fp(TRUST, RICH)})
     assert discover(f)["certifications_found"] == ["SOC2_Type2"]
     assert len(env.judgements) == 1
+
+
+def test_only_the_vendors_own_trust_pages_may_carry_badges(env):
+    # A badge wall on compliance.vendor.example lists what the vendor holds;
+    # a services page listing the same names may list what it sells
+    services = "https://www.vendor.example/services/security"
+    trust_path = "https://www.vendor.example/trust"
+    f = FakeFetcher(
+        {
+            TRUST: fp(TRUST, RICH, [(services, "Compliance services")]),
+            trust_path: fp(trust_path, RICH),
+            services: fp(services, RICH),
+        }
+    )
+    env.verdicts = [THREE]
+    discover(f)
+    assert env.badge_pages == [frozenset({TRUST, trust_path})]
+
+
+@pytest.mark.parametrize(
+    "url, trust",
+    [
+        ("https://compliance.vendor.example/", True),
+        ("https://trust.vendor.example/documents", True),
+        ("https://www.vendor.example/trust/", True),
+        ("https://vendor.example/security/compliance", True),
+        ("https://www.vendor.example/services/security", False),
+        ("https://www.vendor.example/en-us/trust/compliance.html", False),
+        ("https://trust.other.example/", False),
+        ("https://other.example/trust", False),  # a trust path on someone else's site
+        ("https://blog.vendor.example/compliance", False),
+        ("https://compliance.vendor.example.evil.example/", False),
+    ],
+)
+def test_is_trust_page(url, trust):
+    assert fetch.is_trust_page(url, "vendor.example") is trust
 
 
 def test_merge_results_keeps_each_certifications_first_evidence():

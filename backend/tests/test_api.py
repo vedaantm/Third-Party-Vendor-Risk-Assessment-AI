@@ -27,6 +27,7 @@ from app.api import routes
 from app.orchestrator import pipeline as pipeline_module
 from app.orchestrator import sources
 from app.services import rag_service
+from app.services.cache import cert_cache_key
 from app.services.companies import identity
 from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
@@ -803,7 +804,7 @@ def test_pipeline_runs_on_the_chosen_company_and_says_which(pipeline):
     [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-ibm")
     assert row.vendor_identity == vendors.IBM.as_dict()
     # The certification cache is the company's, whatever name it was typed as
-    assert fetch(pipeline.Session, CertCache, vendor_name="wd:q37156")
+    assert fetch(pipeline.Session, CertCache, vendor_name=cert_cache_key("wd:q37156"))
 
 
 def test_pipeline_binds_job_id_and_vendor_to_every_log_line(pipeline, log_lines):
@@ -843,7 +844,7 @@ def test_pipeline_injects_rag_context_per_agent(pipeline):
 
 
 def test_pipeline_cert_cache_hit_skips_discovery(pipeline):
-    add_rows(pipeline.Session, CertCache(vendor_name="unlisted:okta", cached_at=ts(60), **DISCOVERED))
+    add_rows(pipeline.Session, CertCache(vendor_name=cert_cache_key("unlisted:okta"), cached_at=ts(60), **DISCOVERED))
     pipeline.run()
     assert pipeline.discover_calls == 0
 
@@ -851,14 +852,14 @@ def test_pipeline_cert_cache_hit_skips_discovery(pipeline):
 def test_pipeline_caches_meaningful_discovery(pipeline):
     pipeline.run()
     assert pipeline.discover_calls == 1
-    assert fetch(pipeline.Session, CertCache, vendor_name="unlisted:okta")
+    assert fetch(pipeline.Session, CertCache, vendor_name=cert_cache_key("unlisted:okta"))
 
 
 def test_pipeline_does_not_cache_csa_star_only_results(pipeline):
     pipeline.discovered = {**DISCOVERED, "certifications_found": ["CSA_STAR"],
                            "certification_evidence_tiers": {"CSA_STAR": "CORROBORATED"}}
     pipeline.run()
-    assert fetch(pipeline.Session, CertCache, vendor_name="unlisted:okta") == []
+    assert fetch(pipeline.Session, CertCache, vendor_name=cert_cache_key("unlisted:okta")) == []
 
 
 def test_pipeline_merges_cert_tiers_into_compliance_output(pipeline):

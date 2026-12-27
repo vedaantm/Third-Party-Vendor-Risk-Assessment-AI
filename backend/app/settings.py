@@ -73,7 +73,6 @@ class Settings(BaseSettings):
     cors_allow_origins: str | None = None
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after
     cert_cache_valid_after: str | None = None
-    csa_star_api_key: SecretStr | None = None
     # OpenTelemetry (app/telemetry.py): off unless enabled; the endpoint is
     # an OTLP/HTTP collector, e.g. the grafana/otel-lgtm container.
     otel_enabled: bool = False

@@ -139,6 +139,80 @@ def names_cert(cert: str, text: str) -> bool:
     return bool(pattern and pattern.search(_expand_iso_lists(text)))
 
 
+# A type right beside "SOC 2" ("SOC 2 Type II", "SOC 2 (Type 2)",
+# "soc2-type-2", "Type II SOC 2"), not merely within a few words of it
+_SOC2_TYPE_BESIDE = {
+    cert: re.compile(rf"{_SOC2}{_SEP}\(?{type_}|{type_}{_SEP}{_SOC2}", re.IGNORECASE)
+    for cert, type_ in (("SOC2_Type1", _TYPE1), ("SOC2_Type2", _TYPE2))
+}
+
+
+def soc2_type(text: str) -> str | None:
+    """
+    The SOC 2 report type text names, when it names exactly one and names it
+    right beside "SOC 2". "SOC 2 Type II" is SOC2_Type2; "SOC 2 Type I and
+    Type II", or "SOC 2 Type I, working towards Type II", names both and so
+    neither; "SOC 2 audit, Type II" is too far apart to be sure.
+    """
+    named = [cert for cert in _SOC2_TYPE_BESIDE if names_cert(cert, text)]
+    if len(named) == 1 and _SOC2_TYPE_BESIDE[named[0]].search(text):
+        return named[0]
+    return None
+
+
+# Certification names one after another, as on a trust page's badge wall
+# ("Badges soc1-type-2 SOC 1 Type II soc2-type-2 SOC 2 Type II soc3 SOC 3
+# iso-27001 ISO 27001"): at least LIST_MIN_CERTS of them, each within
+# LIST_MAX_GAP characters of the last. Prose joins names with commas and
+# "and" ("we help customers achieve SOC 1, SOC 2 and ISO 27001"); a badge
+# wall does not, so those end a list, as does the end of a sentence.
+LIST_MIN_CERTS = 3
+LIST_MAX_GAP = 30
+LIST_CONTEXT_CHARS = 120  # of the list either side of a quote, as its evidence
+_LIST_BREAK = re.compile(r"[.!?;](?:\s|$)|[,&]|\b(?:and|or)\b", re.IGNORECASE)
+
+
+def cert_lists(text: str) -> list[tuple[int, int]]:
+    """(start, end) of each list of certification names in text."""
+    runs: list[list[int]] = []
+    for hit in _ANY_CERT.finditer(text):
+        if runs and (
+            hit.start() - runs[-1][1] <= LIST_MAX_GAP
+            and not _LIST_BREAK.search(text, runs[-1][1], hit.start())
+        ):
+            runs[-1][1] = hit.end()
+        else:
+            runs.append([hit.start(), hit.end()])
+    return [
+        (start, end)
+        for start, end in runs
+        if len(certs_named(text[start:end])) >= LIST_MIN_CERTS
+    ]
+
+
+def in_cert_list(text: str, quote: str) -> str | None:
+    """
+    When quote is part of a list of certification names in text, the stretch
+    of that list around it, word for word: a bare name in a list of what a
+    vendor holds is the evidence there is. None when quote is not in a list.
+    """
+    lists = cert_lists(text)
+    lowered, wanted = text.lower(), quote.lower()
+    at = lowered.find(wanted)
+    while wanted and at >= 0:
+        end = at + len(wanted)
+        for start, stop in lists:
+            if at < stop and end > start:
+                window = _snap(
+                    text,
+                    max(start, at - LIST_CONTEXT_CHARS),
+                    min(stop, end + LIST_CONTEXT_CHARS),
+                )
+                return text[window[0] : window[1]].strip()
+        at = lowered.find(wanted, at + 1)
+    return None
+
+
 def regulations_named(text: str) -> set[str]:
     return {name for name, pattern in _REG_RE.items() if pattern.search(text)}
 

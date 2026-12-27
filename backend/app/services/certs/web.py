@@ -31,6 +31,7 @@ from app.services.certs.fetch import (
     Fetcher,
     compliance_links,
     host_of,
+    is_trust_page,
     on_domain,
     trust_page_urls,
 )
@@ -132,6 +133,7 @@ async def discover_via_web(
     log.info("cert_web.domain", vendor=company_name, domain=domain)
     async with fetcher or Fetcher() as f:
         pages: list[FetchedPage] = []
+        badges: frozenset[str] = frozenset()  # the vendor's own trust pages
         if domain:
             pages = await f.fetch_many(trust_page_urls(domain))
             linked = [u for p in pages for u in compliance_links(p, domain)]
@@ -144,6 +146,7 @@ async def discover_via_web(
             pages += await f.fetch_many(linked[:MAX_LINKED_PAGES])
             # Redirected off the vendor's domain (e.g. to a sign-in page)
             pages = [p for p in pages if on_domain(p.url, domain)]
+            badges = frozenset(p.url for p in pages if is_trust_page(p.url, domain))
             log.info(
                 "cert_web.trust_pages",
                 vendor=company_name,
@@ -154,7 +157,9 @@ async def discover_via_web(
             # Named is not shown: a menu ("SOC 1 SOC 2 ISO 27001 ...") names
             # many certifications and proves none. Judge the vendor's pages
             # first, and search as well when too few survive the judge.
-            own = await judge_pages(company_name, [p.page() for p in pages])
+            own = await judge_pages(
+                company_name, [p.page() for p in pages], badge_pages=badges
+            )
             if len(own["certifications_found"]) >= ENOUGH_CERTS:
                 return own
             found = await _search_pages(f, company_name, domain)
@@ -172,7 +177,9 @@ async def discover_via_web(
         pages += await _search_pages(f, company_name, domain)
         if not pages:
             return empty_result([], ["No vendor pages could be fetched"])
-        return await judge_pages(company_name, [p.page() for p in pages])
+        return await judge_pages(
+            company_name, [p.page() for p in pages], badge_pages=badges
+        )
 
 
 def merge_results(first: dict, second: dict) -> dict:

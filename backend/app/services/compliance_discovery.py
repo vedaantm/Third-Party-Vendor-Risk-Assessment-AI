@@ -26,16 +26,39 @@ REGULATORY_ONLY = {
     "PCI",                              # keep PCI_DSS cert but filter raw "PCI" mentions
 }
 
+_TIER_RANK = {"VERIFIED_REGISTRY": 3, "CORROBORATED": 2, "SELF_REPORTED_UNVERIFIABLE": 1}
+
+
+def _drop_plain_soc2(tiers: dict, evidence: list) -> None:
+    """
+    A SOC 2 Type 1 or Type 2 report already says SOC 2, as judge_pages
+    decides within one call; this decides across sources (a filing and the
+    web, or two judge calls). Plain SOC2 stays when it is better evidenced:
+    a 10-K's "SOC 2" is VERIFIED_REGISTRY, a trust page's "Type II" is not.
+    """
+    if "SOC2" not in tiers:
+        return
+    typed = [tiers[t] for t in ("SOC2_Type1", "SOC2_Type2") if t in tiers]
+    plain = _TIER_RANK.get(tiers["SOC2"], 0)
+    if any(_TIER_RANK.get(t, 0) >= plain for t in typed):
+        del tiers["SOC2"]
+        evidence[:] = [e for e in evidence if not e.startswith("SOC2 — ")]
+
+
 async def discover_certifications(vendor: VendorIdentity) -> dict:
     """
     EDGAR reads the vendor's own CIK and the web its own domain (ADR 0024);
-    the CSA STAR and FedRAMP registries are searched by its name.
+    the CSA STAR registry is matched on its names (ADR 0028) and FedRAMP's
+    on its name.
     """
     company_name = vendor.name
     tiers: dict = {}
     evidence_list: list = []
     regulatory_disclosures: set = set()
     sources_used: list = []
+    # Registries that could not be read: their absence from the result is
+    # not evidence, and a result missing them is not worth caching
+    unavailable: list = []
 
     # ── 1. SEC EDGAR ──────────────────────────────────────────────────────
     log.info("cert_discovery.source_started", vendor=company_name, source="edgar")
@@ -55,12 +78,18 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
     )
 
     # ── 2. CSA STAR ───────────────────────────────────────────────────────
+    # The registry's level decides CSA STAR's tier, over a filing that only
+    # names it: "CSA STAR" in a 10-K does not say Level 1 or Level 2, and
+    # VERIFIED_REGISTRY is what lets the compliance agent count Level 2's
+    # audit against ISO 27001 (ADR 0028).
     log.info("cert_discovery.source_started", vendor=company_name, source="csa_star")
-    csa = check_csa_star(company_name)
+    csa = await check_csa_star(vendor)
     if csa["csa_star_found"]:
         tiers["CSA_STAR"] = csa["csa_star_tier"]
         evidence_list.append(f"CSA_STAR — {csa['csa_star_evidence']}")
         sources_used.append("CSA STAR Registry")
+    elif csa["csa_star_status"] == "unavailable":
+        unavailable.append("CSA STAR Registry")
 
     # ── 3. FedRAMP ────────────────────────────────────────────────────────
     log.info("cert_discovery.source_started", vendor=company_name, source="fedramp")
@@ -106,12 +135,14 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
             web_result.get("regulatory_frameworks_disclosed", [])
         )
 
+    _drop_plain_soc2(tiers, evidence_list)
     return {
         "certifications_found": list(tiers.keys()),
         "certification_evidence_tiers": tiers,
         "evidence": evidence_list,
         "regulatory_frameworks_disclosed": sorted(regulatory_disclosures),
         "sources_checked": sources_used,
+        "sources_unavailable": unavailable,
         "edgar_cik": edgar_cik,
         "edgar_filing_url": edgar_url,
     }

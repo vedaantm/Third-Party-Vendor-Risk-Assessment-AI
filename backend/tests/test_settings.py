@@ -78,13 +78,13 @@ def test_env_file_is_used_when_environment_is_empty(clean_env, tmp_path):
 
 
 def test_defaults_and_unrelated_keys_are_ignored(clean_env, tmp_path):
-    env_file = make_env_file(tmp_path, GROQ_API_KEY="g", DATABASE_URL="d", PYTHONPATH=".", SOMETHING_ELSE="x")
+    env_file = make_env_file(tmp_path, GROQ_API_KEY="g", DATABASE_URL="d", PYTHONPATH=".", SOMETHING_ELSE="x",
+                              CSA_STAR_API_KEY="no longer read (ADR 0028)")
     s = Settings(_env_file=env_file)
     assert s.redis_url == "redis://localhost:6379"
     assert s.chroma_path == "./chroma_db"
     assert s.cors_allow_origins is None
     assert s.cert_cache_valid_after is None
-    assert s.csa_star_api_key is None
     assert s.document_storage_dir == "./document_storage"
     assert s.max_upload_bytes == 25 * 1024 * 1024
     assert s.invite_ttl_hours == 7 * 24
@@ -124,12 +124,10 @@ def test_env_file_is_located_relative_to_the_code_not_the_cwd(monkeypatch, tmp_p
 # ── Secrets ───────────────────────────────────────────────
 
 def test_secrets_never_appear_in_repr_or_str(clean_env):
-    s = Settings(_env_file=None, groq_api_key="gsk_live_secret", database_url="postgresql://u:pw@h/db",
-                 csa_star_api_key="csa-secret")
+    s = Settings(_env_file=None, groq_api_key="gsk_live_secret", database_url="postgresql://u:pw@h/db")
     for text in (repr(s), str(s), str(s.model_dump())):
         assert "gsk_live_secret" not in text
         assert "pw@h" not in text
-        assert "csa-secret" not in text
     assert s.groq_api_key.get_secret_value() == "gsk_live_secret"
 
 

@@ -68,6 +68,7 @@ from app.services import companies, evaluation_capacity, limits
 
 # Redis cache layer — gracefully falls back to Supabase if Redis is down
 from app.services.cache import (
+    cert_cache_key,
     get_cert_cache_redis,
     set_cert_cache_redis,
 )
@@ -198,15 +199,12 @@ def _parse_cert_cache_valid_after(raw: str | None) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
-# DEPLOY NOTE — purge the cert cache when deploying a change to cert
-# discovery or registry name matching (e.g. the stricter matching in
-# app/services/name_matching.py, which removed false FedRAMP / CSA STAR /
-# EDGAR matches). Cached results from the old logic are otherwise served
-# for up to CERT_CACHE_TTL_DAYS:
-#   Supabase:  DELETE FROM cert_cache;
-#   Redis:     bump the cert key version in app/services/cache.py (now v2),
-#              or delete keys matching cert:*
-# If a purge isn't possible, set CERT_CACHE_VALID_AFTER to the deploy date.
+# DEPLOY NOTE — a change to cert discovery or registry name matching bumps
+# CERT_CACHE_VERSION in app/services/cache.py: it is part of the key in
+# both tiers, so results from the old logic are never read again. Rows
+# under old keys are left behind; DELETE FROM cert_cache WHERE vendor_name
+# NOT LIKE 'v<N>:%' clears them. CERT_CACHE_VALID_AFTER remains for
+# expiring rows of the current version.
 CERT_CACHE_VALID_AFTER = _parse_cert_cache_valid_after(
     settings.cert_cache_valid_after
 )
@@ -228,7 +226,7 @@ async def _read_cert_cache(cache_key: str, db: AsyncSession) -> dict | None:
         return redis_result
 
     # Tier 2: Try Supabase (persistent fallback)
-    key = cache_key.lower().strip()
+    key = cert_cache_key(cache_key)
     row = await CertCacheRepository(db).get(key)
 
     if not row:
@@ -268,7 +266,7 @@ async def _write_cert_cache(cache_key: str, cert_result: dict, db: AsyncSession)
     await set_cert_cache_redis(cache_key, cert_result)
 
     # Write to Supabase (persistent backup)
-    key = cache_key.lower().strip()
+    key = cert_cache_key(cache_key)
     cache = CertCacheRepository(db)
     row = await cache.get(key)
 

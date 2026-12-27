@@ -1,6 +1,7 @@
 {
   "_metadata": {
-    "version": "1.2",
+    "version": "1.3",
+    "csa_star_levels": "CSA STAR levels and listings as the public CSA STAR Registry gave them on 2026-12-24 (ADR 0028). Version 1.2 took them from a demo list that had Workday and Salesforce at Level 2, Accenture at Level 1, and Infosys and Wipro listed.",
     "created": "2026-07-30",
     "description": "Ground truth dataset for VendorRisk evaluation accuracy testing. Each case represents a vendor evaluation with manually assigned correct recommendation. Used for: (1) accuracy metric computation, (2) RAGAS faithfulness evaluation, (3) CI/CD regression gate.",
     "vendor_identity": "The company each case evaluates, fixed as the user would pick it in the form (ADR 0024); case-011 is an unlisted vendor whose website the user gave.",
@@ -45,14 +46,14 @@
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [70, 88],
-      "expected_certs": ["ISO27001", "SOC2_Type2", "SOC1", "CSA_STAR"],
+      "expected_certs": ["ISO27001", "SOC2_Type2", "SOC1"],
       "expected_cert_tier": "VERIFIED_REGISTRY",
       "expected_sanctions_clear": true,
       "manual_notes": "Infosys 20-F (SEC filing 2026-06-15) explicitly states ISO 27001:2022 certification and SOC 1 and SOC 2 attestation under SSAE 18/ISAE 3402. These are VERIFIED_REGISTRY tier — legally attested. Should score compliance highly. REVIEW because confidence typically below 95% threshold without complete cert set.",
-      "ground_truth_compliance": "Infosys is certified against ISO 27001:2022 (attested in 20-F SEC filing). SOC 1 and SOC 2 attested under SSAE 18 and ISAE 3402. CSA STAR Level 1 (self-assessment on record). OFAC clear. Evidence tier: ISO27001 and SOC certs are VERIFIED_REGISTRY from SEC filing.",
+      "ground_truth_compliance": "Infosys is certified against ISO 27001:2022 (attested in 20-F SEC filing). SOC 1 and SOC 2 attested under SSAE 18 and ISAE 3402. CSA STAR: not on the CSA STAR Registry (checked 2026-12-24). OFAC clear. Evidence tier: ISO27001 and SOC certs are VERIFIED_REGISTRY from SEC filing.",
       "ground_truth_financial": "Revenue growth 6.6% below 8% benchmark — minor concern. Net margin 16.4% above 12% benchmark. Interest coverage 96.87x excellent. D/E 0.0983 excellent. Credit rating A. Overall financially healthy despite slightly below-benchmark growth.",
       "ragas_question": "Evaluate the compliance posture of Infosys for a Financial Services procurement with SOC2_Type2 as a dealbreaker requirement.",
-      "ragas_ground_truth": "Infosys holds ISO27001:2022 certification and SOC1/SOC2 attestation, both confirmed in SEC 20-F filing (VERIFIED_REGISTRY tier). CSA STAR Level 1 on record. OFAC clear. SOC2 dealbreaker requirement is satisfied with VERIFIED_REGISTRY evidence. Recommend REVIEW pending confidence threshold check."
+      "ragas_ground_truth": "Infosys holds ISO27001:2022 certification and SOC1/SOC2 attestation, both confirmed in SEC 20-F filing (VERIFIED_REGISTRY tier). Not on the CSA STAR Registry. OFAC clear. SOC2 dealbreaker requirement is satisfied with VERIFIED_REGISTRY evidence. Recommend REVIEW pending confidence threshold check."
     },
     {
       "id": "case-003",
@@ -64,11 +65,11 @@
       "expected_certs": ["FedRAMP", "CSA_STAR", "SOC1", "SOC2_Type2", "SOC3", "ISO27001", "ISO27017", "ISO27018", "ISO27701", "ISO42001"],
       "expected_cert_tier": "CORROBORATED",
       "expected_sanctions_clear": true,
-      "manual_notes": "Workday has extensive cert coverage found via web search (compliance.workday.com, trust pages). FedRAMP and CSA_STAR are VERIFIED_REGISTRY. SOC and ISO certs are CORROBORATED from official Workday pages. Excellent cert breadth. REVIEW because web-sourced certs (not EDGAR-verified) keep confidence below 95%.",
-      "ground_truth_compliance": "Workday holds FedRAMP Moderate authorization (Workday Government Cloud, 2022), CSA STAR Level 2, SOC1 Type II, SOC2 Type II, SOC3, ISO27001, ISO27017, ISO27018, ISO27701, ISO42001. OFAC clear. FedRAMP and CSA STAR are VERIFIED_REGISTRY. All others CORROBORATED from workday.com compliance pages.",
+      "manual_notes": "Workday has extensive cert coverage found via web search (compliance.workday.com, trust pages). FedRAMP is VERIFIED_REGISTRY; CSA_STAR is Level 1 on the registry (CORROBORATED). SOC and ISO certs are CORROBORATED from official Workday pages. Excellent cert breadth. REVIEW because web-sourced certs (not EDGAR-verified) keep confidence below 95%.",
+      "ground_truth_compliance": "Workday holds FedRAMP Moderate authorization (Workday Government Cloud, 2022), CSA STAR Level 1 (self-assessment), SOC1 Type II, SOC2 Type II, SOC3, ISO27001, ISO27017, ISO27018, ISO27701, ISO42001. OFAC clear. FedRAMP is VERIFIED_REGISTRY; CSA STAR Level 1 is CORROBORATED. All others CORROBORATED from workday.com compliance pages.",
       "ground_truth_financial": "Workday is a public company (WDAY). Strong SaaS financial profile with consistent revenue growth. No significant financial concerns.",
       "ragas_question": "Evaluate the compliance certification posture of Workday for a Financial Services procurement.",
-      "ragas_ground_truth": "Workday demonstrates exceptional compliance breadth with 10 certifications including FedRAMP Moderate (VERIFIED), CSA STAR Level 2 (VERIFIED), and 8 SOC/ISO certifications (CORROBORATED). OFAC clear. Recommend REVIEW for human sign-off given corroborated (not EDGAR-verified) primary certs."
+      "ragas_ground_truth": "Workday demonstrates exceptional compliance breadth with 10 certifications including FedRAMP Moderate (VERIFIED), CSA STAR Level 1 (CORROBORATED), and 8 SOC/ISO certifications (CORROBORATED). OFAC clear. Recommend REVIEW for human sign-off given corroborated (not EDGAR-verified) primary certs."
     },
     {
       "id": "case-004",
@@ -96,11 +97,11 @@
       "expected_certs": ["CSA_STAR", "FedRAMP", "ISO27001", "SOC1", "SOC2_Type2", "SOC3", "PCI_DSS", "ISO27017", "ISO27018", "ISO27701"],
       "expected_cert_tier": "CORROBORATED",
       "expected_sanctions_clear": true,
-      "manual_notes": "Salesforce has extensive compliance coverage but web-sourced. CSA STAR and FedRAMP are VERIFIED_REGISTRY. The remaining 9 certs are CORROBORATED from compliance.salesforce.com. REVIEW because EDGAR extraction did not find cert mentions in their 10-K (not in cert-dense sections).",
-      "ground_truth_compliance": "Salesforce holds CSA STAR Level 2 (VERIFIED), FedRAMP Moderate (VERIFIED), plus ISO27001, SOC1, SOC2, SOC3, PCI_DSS, ISO27017, ISO27018, ISO27701 (CORROBORATED via compliance.salesforce.com). OFAC clear. Excellent compliance breadth.",
+      "manual_notes": "Salesforce has extensive compliance coverage but web-sourced. FedRAMP is VERIFIED_REGISTRY; CSA STAR is Level 1 on the registry (CORROBORATED). The remaining 9 certs are CORROBORATED from compliance.salesforce.com. REVIEW because EDGAR extraction did not find cert mentions in their 10-K (not in cert-dense sections).",
+      "ground_truth_compliance": "Salesforce holds CSA STAR Level 1 (self-assessment, CORROBORATED), FedRAMP Moderate (VERIFIED), plus ISO27001, SOC1, SOC2, SOC3, PCI_DSS, ISO27017, ISO27018, ISO27701 (CORROBORATED via compliance.salesforce.com). OFAC clear. Excellent compliance breadth.",
       "ground_truth_financial": "Salesforce is a large-cap enterprise SaaS with strong revenue and margin profile. Credit rating A.",
       "ragas_question": "Evaluate the compliance posture of Salesforce as a CRM vendor for Financial Services procurement.",
-      "ragas_ground_truth": "Salesforce holds 11 certifications including FedRAMP Moderate and CSA STAR Level 2 (both VERIFIED_REGISTRY) plus 9 additional certs at CORROBORATED tier. OFAC clear. Strong compliance breadth suitable for Financial Services procurement. Recommend REVIEW pending human sign-off."
+      "ragas_ground_truth": "Salesforce holds 11 certifications including FedRAMP Moderate (VERIFIED_REGISTRY), CSA STAR Level 1 (CORROBORATED) plus 9 additional certs at CORROBORATED tier. OFAC clear. Strong compliance breadth suitable for Financial Services procurement. Recommend REVIEW pending human sign-off."
     },
     {
       "id": "case-006",
@@ -128,11 +129,11 @@
       "expected_certs": ["ISO27001", "ISO27701", "CSA_STAR", "FedRAMP"],
       "expected_cert_tier": "VERIFIED_REGISTRY",
       "expected_sanctions_clear": true,
-      "manual_notes": "Accenture 10-K mentions ISO27001 and ISO27701 explicitly — VERIFIED_REGISTRY tier from EDGAR. CSA STAR L1 (CORROBORATED) and FedRAMP (VERIFIED). Strong. REVIEW because confidence typically 94% — just below 95% threshold.",
-      "ground_truth_compliance": "Accenture holds ISO27001 and ISO27701 (VERIFIED_REGISTRY from 10-K SEC filing), FedRAMP (VERIFIED from marketplace), CSA STAR Level 1 (CORROBORATED). OFAC clear. High-quality evidence for core IT Services certs.",
+      "manual_notes": "Accenture 10-K mentions ISO27001 and ISO27701 explicitly — VERIFIED_REGISTRY tier from EDGAR. CSA STAR L2 (VERIFIED) and FedRAMP (VERIFIED). Strong. REVIEW because confidence typically 94% — just below 95% threshold.",
+      "ground_truth_compliance": "Accenture holds ISO27001 and ISO27701 (VERIFIED_REGISTRY from 10-K SEC filing), FedRAMP (VERIFIED from marketplace), CSA STAR Level 2 (STAR Certification, VERIFIED). OFAC clear. High-quality evidence for core IT Services certs.",
       "ground_truth_financial": "Accenture is a large global IT services firm with strong consistent revenue and margins.",
       "ragas_question": "Evaluate the compliance posture of Accenture for IT outsourcing procurement in Financial Services.",
-      "ragas_ground_truth": "Accenture holds ISO27001 and ISO27701 certified (VERIFIED_REGISTRY from SEC 10-K), FedRAMP authorized (VERIFIED), and CSA STAR Level 1 (CORROBORATED). Strong compliance posture with highest-quality evidence for core IT Services certifications. Recommend REVIEW."
+      "ragas_ground_truth": "Accenture holds ISO27001 and ISO27701 certified (VERIFIED_REGISTRY from SEC 10-K), FedRAMP authorized (VERIFIED), and CSA STAR Level 2 (VERIFIED). Strong compliance posture with highest-quality evidence for core IT Services certifications. Recommend REVIEW."
     },
     {
       "id": "case-008",
@@ -173,14 +174,14 @@
       "industry": "IT Services",
       "expected_recommendation": "REVIEW",
       "expected_composite_score_range": [78, 90],
-      "expected_certs": ["CSA_STAR", "ISO27001", "ISO27701", "ISO9001"],
+      "expected_certs": ["ISO27001", "ISO27701", "ISO9001"],
       "expected_cert_tier": "CORROBORATED",
       "expected_sanctions_clear": true,
-      "manual_notes": "Wipro 20-F found via EDGAR. Cert mentions in filing but EDGAR extraction limited. Web fallback finds ISO27001, ISO27701, ISO9001, ISO27018 via wipro.com PDFs. CSA STAR Level 1 CORROBORATED. No FedRAMP. REVIEW appropriate.",
-      "ground_truth_compliance": "Wipro holds CSA STAR Level 1 (CORROBORATED), ISO27001, ISO27701, ISO9001 (CORROBORATED via wipro.com PDF documentation). No FedRAMP. OFAC clear. Solid but non-government-grade compliance profile for an Indian IT services firm.",
+      "manual_notes": "Wipro 20-F found via EDGAR. Cert mentions in filing but EDGAR extraction limited. Web fallback finds ISO27001, ISO27701, ISO9001, ISO27018 via wipro.com PDFs. CSA STAR: not on the CSA STAR Registry (checked 2026-12-24). No FedRAMP. REVIEW appropriate.",
+      "ground_truth_compliance": "Wipro holds ISO27001, ISO27701, ISO9001 (CORROBORATED via wipro.com PDF documentation). No FedRAMP. OFAC clear. Solid but non-government-grade compliance profile for an Indian IT services firm. CSA STAR: not on the CSA STAR Registry (checked 2026-12-24).",
       "ground_truth_financial": "Wipro is a large Indian IT services company listed on NYSE as ADR. Stable financial profile with international operations.",
       "ragas_question": "Evaluate the compliance posture of Wipro for IT outsourcing procurement.",
-      "ragas_ground_truth": "Wipro holds CSA STAR Level 1, ISO27001, ISO27701, ISO9001 all at CORROBORATED tier from official Wipro documentation. No FedRAMP. OFAC clear. Adequate IT Services compliance posture. Recommend REVIEW with documentation request."
+      "ragas_ground_truth": "Wipro holds ISO27001, ISO27701, ISO9001 all at CORROBORATED tier from official Wipro documentation. No FedRAMP. OFAC clear. Adequate IT Services compliance posture. Recommend REVIEW with documentation request."
     },
     {
       "id": "case-011",
@@ -192,7 +193,7 @@
       "expected_certs": [],
       "expected_cert_tier": "SELF_REPORTED_UNVERIFIABLE",
       "expected_sanctions_clear": true,
-      "manual_notes": "Vanta is a private GRC SaaS company. No EDGAR listing. No FedRAMP. No CSA STAR in seed. Web fallback gets to vanta.com but rate limits typically prevent extraction. Known that Vanta holds SOC2 (they literally certify others for SOC2) but no registry evidence. Low composite expected due to thin cert evidence. REVIEW correct.",
+      "manual_notes": "Vanta is a private GRC SaaS company. No EDGAR listing. No FedRAMP. Its one CSA STAR Level 1 listing is deprecated (lapsed). Web fallback gets to vanta.com but rate limits typically prevent extraction. Known that Vanta holds SOC2 (they literally certify others for SOC2) but no registry evidence. Low composite expected due to thin cert evidence. REVIEW correct.",
       "ground_truth_compliance": "Vanta is a private compliance automation company. Holds SOC2 (confirmed by public knowledge — they are a SOC2 certification platform) but no VERIFIED_REGISTRY evidence available. OFAC clear. Classic case where self-report is the only available evidence tier.",
       "ground_truth_financial": "Vanta is a private company. No financial data available via yfinance. Revenue and growth unknown to the system.",
       "ragas_question": "Evaluate the compliance posture of Vanta as a GRC SaaS vendor for compliance automation procurement.",
@@ -208,8 +209,8 @@
       "expected_certs": ["CSA_STAR", "FedRAMP"],
       "expected_cert_tier": "VERIFIED_REGISTRY",
       "expected_sanctions_clear": true,
-      "manual_notes": "SAP SE is a German company filing 20-F with the SEC. CIK resolves correctly. EDGAR extraction sometimes rate-limited. CSA STAR Level 2 VERIFIED (SAP Cloud Platform). FedRAMP VERIFIED (SAP NS2). REVIEW appropriate given cert evidence comes from registries not EDGAR.",
-      "ground_truth_compliance": "SAP SE holds CSA STAR Level 2 (SAP Cloud Platform, VERIFIED) and FedRAMP Moderate (SAP NS2 Cloud, VERIFIED). OFAC clear. European company with strong data protection posture. ISO27001 likely held but not captured in standard extraction.",
+      "manual_notes": "SAP SE is a German company filing 20-F with the SEC. CIK resolves correctly. EDGAR extraction sometimes rate-limited. CSA STAR Level 2 VERIFIED (STAR Certification, e.g. SAP Ariba). FedRAMP VERIFIED (SAP NS2). REVIEW appropriate given cert evidence comes from registries not EDGAR.",
+      "ground_truth_compliance": "SAP SE holds CSA STAR Level 2 (STAR Certification, e.g. SAP Ariba, VERIFIED) and FedRAMP Moderate (SAP NS2 Cloud, VERIFIED). OFAC clear. European company with strong data protection posture. ISO27001 likely held but not captured in standard extraction.",
       "ground_truth_financial": "SAP SE is a large-cap German enterprise software company listed on NYSE. Strong stable financials.",
       "ragas_question": "Evaluate the compliance posture of SAP SE for enterprise software procurement.",
       "ragas_ground_truth": "SAP SE holds CSA STAR Level 2 and FedRAMP Moderate (both VERIFIED_REGISTRY). OFAC clear. European data protection compliance expected. Good compliance posture for enterprise software. Recommend REVIEW."

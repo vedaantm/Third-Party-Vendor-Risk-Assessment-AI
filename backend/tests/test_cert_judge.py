@@ -183,6 +183,76 @@ def test_verify(item, expected):
     assert verify(Finding.model_validate(item), PASSAGE) == expected
 
 
+BADGE_WALL = [
+    Passage(
+        "https://compliance.example/",
+        "Badges soc1-type-2 SOC 1 Type II soc2-type-2 SOC 2 Type II soc3 SOC 3 "
+        "iso-27001 ISO 27001 csa CSA sig SIG CSA STAR 1. We help customers achieve "
+        "ISO 9001. Our SOC 2 Type II report is available.",
+        frozenset({"SOC1", "SOC2", "SOC2_Type2", "SOC3", "ISO27001", "CSA_STAR"}),
+    )
+]
+
+
+@pytest.mark.parametrize(
+    "item, expected",
+    [
+        # The model answered "SOC2"; its own quote says Type II
+        (
+            finding("SOC2", "soc2-type-2 SOC 2 Type II"),
+            ("SOC2_Type2", "soc2-type-2 SOC 2 Type II"),
+        ),
+        (
+            finding("SOC2", "Our SOC 2 Type II report is available"),
+            ("SOC2_Type2", "Our SOC 2 Type II report is available"),
+        ),
+        # A badge too short to be evidence alone: the list around it is
+        (
+            finding("SOC3", "soc3 SOC 3"),
+            (
+                "SOC3",
+                (
+                    "soc1-type-2 SOC 1 Type II soc2-type-2 SOC 2 Type II soc3 SOC 3 "
+                    "iso-27001 ISO 27001 csa CSA sig SIG CSA STAR"
+                ),
+            ),
+        ),
+        # A short quote in prose is still only a mention
+        (finding("ISO9001", "ISO 9001"), None),
+    ],
+)
+def test_verify_precision_and_badge_walls(item, expected):
+    trust_page = frozenset({BADGE_WALL[0].url})
+    assert verify(Finding.model_validate(item), BADGE_WALL, trust_page) == expected
+
+
+def test_a_badge_counts_only_on_the_vendors_own_trust_page():
+    # The same list on any other page may be a services menu
+    badge = Finding.model_validate(finding("SOC3", "soc3 SOC 3"))
+    assert verify(badge, BADGE_WALL) is None
+    assert verify(badge, BADGE_WALL, frozenset({"https://other.example/"})) is None
+
+
+def test_a_short_soc2_in_a_badge_list_keeps_its_plain_name():
+    # The type comes from the model's own quote, not from the list's other badges
+    passage = [
+        Passage("u", "Badges SOC 1 SOC 2 SOC 3 ISO 27001 SOC 2 Type II", frozenset())
+    ]
+    soc2 = Finding.model_validate(finding("SOC2", "SOC 2"))
+    cert, quote = verify(soc2, passage, frozenset({"u"}))
+    assert cert == "SOC2" and "SOC 3" in quote
+
+
+def test_judge_pages_reads_badges_on_the_trust_pages_it_is_given(fake):
+    page = Page(BADGE_WALL[0].url, BADGE_WALL[0].text)
+    answer = {"findings": [finding("SOC3", "soc3 SOC 3")]}
+    fake(answer, answer)
+    assert run([page])["certifications_found"] == []
+    found = asyncio.run(judge_pages("Northwind", [page], frozenset({page.url})))
+    assert found["certifications_found"] == ["SOC3"]
+    assert found["evidence"][0].startswith('SOC3 — "soc1-type-2 SOC 1 Type II')
+
+
 def test_plain_soc2_is_dropped_when_a_report_type_is_known(fake):
     page = Page("u", "We hold SOC 2 attestation. Our SOC 2 Type II report covers 2026.")
     fake(

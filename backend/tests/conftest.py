@@ -65,7 +65,6 @@ TEST_ENV = {
     "CHROMA_PATH": _TEST_CHROMA,
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
     "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
-    "CSA_STAR_API_KEY": "",
     "MIGRATION_DATABASE_URL": "",  # blank → unset: Alembic uses DATABASE_URL
     "DATABASE_SSL": "require",  # the production default
     "LOG_LEVEL": "WARNING",  # quiet test output

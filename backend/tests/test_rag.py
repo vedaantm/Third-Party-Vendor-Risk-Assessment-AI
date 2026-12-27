@@ -479,7 +479,9 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     cert_row = _cert_cache_dump(Session)
     redis_dump = _redis_dump(shared_redis)
     # The SQL copy was written, under the company's key (ADR 0024)
-    assert '"vendor_name": "unlisted:okta"' in cert_row
+    from app.services.cache import cert_cache_key
+
+    assert f'"vendor_name": "{cert_cache_key("unlisted:okta")}"' in cert_row
     assert redis_dump != "{}"  # and the Redis copy
     for field, value in test_api.DISCOVERED.items():
         assert json.dumps(value) in cert_row, field
