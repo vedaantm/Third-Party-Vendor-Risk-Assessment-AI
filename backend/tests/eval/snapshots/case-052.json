@@ -1,0 +1,217 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001738177",
+          "company_id": "wd:Q84564030",
+          "country": null,
+          "domain": "cambiumnetworks.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Cambium Networks",
+          "names": [
+            "Cambium Networks",
+            "Cambium Networks Corp"
+          ],
+          "ticker": "CMBM",
+          "yahoo_symbol": "CMBM"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Cambium Networks",
+        "industry": "Telecommunications",
+        "years_in_operation": 15
+      }
+    },
+    {
+      "args": {
+        "industry": "Telecommunications",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Telecommunications",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Sep 2026 07:00:00 GMT",
+            "snippet": "Airspan swoops in to rescue Cambium Networks  Light Reading",
+            "source": "Light Reading",
+            "title": "Airspan swoops in to rescue Cambium Networks - Light Reading"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 15:17:26 GMT",
+            "snippet": "Cambium Networks Corporation Market Cap – OTC:CMBMF  TradingView",
+            "source": "TradingView",
+            "title": "Cambium Networks Corporation Market Cap – OTC:CMBMF - TradingView"
+          },
+          {
+            "date": "Tue, 22 Sep 2026 07:00:00 GMT",
+            "snippet": "Airspan acquires multiple Cambium Networks product lines  Channel Dive",
+            "source": "Channel Dive",
+            "title": "Airspan acquires multiple Cambium Networks product lines - Channel Dive"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 08:00:00 GMT",
+            "snippet": "Cambium Networks Appoints Sakid Ahmed as Chief Operating Officer  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Cambium Networks Appoints Sakid Ahmed as Chief Operating Officer - Yahoo Finance"
+          },
+          {
+            "date": "Wed, 16 Sep 2026 07:00:00 GMT",
+            "snippet": "UK broadband firm Cambium Networks enters administration  Data Center Dynamics",
+            "source": "Data Center Dynamics",
+            "title": "UK broadband firm Cambium Networks enters administration - Data Center Dynamics"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001738177",
+          "company_id": "wd:Q84564030",
+          "country": null,
+          "domain": "cambiumnetworks.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Cambium Networks",
+          "names": [
+            "Cambium Networks",
+            "Cambium Networks Corp"
+          ],
+          "ticker": "CMBM",
+          "yahoo_symbol": "CMBM"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "SOC2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC2"
+        ],
+        "edgar_cik": "0001738177",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1738177/000119312526201759/cmbmf-20251231.htm",
+        "evidence": [
+          "SOC2 — \"cnMaestro has achieved SOC 2 certification\" [source: https://www.cambiumnetworks.com/support/security/soc-2/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.cambiumnetworks.com/support/security/",
+          "https://www.cambiumnetworks.com/support/compliance/",
+          "https://www.cambiumnetworks.com/support/security/soc-2/",
+          "https://www.cambiumnetworks.com/ukca-dofc/"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cambium Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-052",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001738177",
+    "company_id": "wd:Q84564030",
+    "country": null,
+    "domain": "cambiumnetworks.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "Cambium Networks",
+    "names": [
+      "Cambium Networks",
+      "Cambium Networks Corp"
+    ],
+    "ticker": "CMBM",
+    "yahoo_symbol": "CMBM"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:13:11+00:00",
+  "schema": 2,
+  "vendor_name": "Cambium Networks"
+}

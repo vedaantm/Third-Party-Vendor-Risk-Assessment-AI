@@ -1,0 +1,248 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001018724",
+          "company_id": "wd:Q3884",
+          "country": "US",
+          "domain": "amazon.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "ZXTILKJKG63JELOEG630",
+          "name": "Amazon",
+          "names": [
+            "Amazon",
+            "Amazon.com, Inc.",
+            "AMAZON COM INC"
+          ],
+          "ticker": "AMZN",
+          "yahoo_symbol": "AMZN"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Amazon.com, Inc.",
+        "current_ratio": 0.989,
+        "debt_equity_ratio": 0.4968,
+        "ebitda": 183719002112,
+        "gross_margin": 51.37,
+        "industry": "Internet Retail",
+        "interest_coverage": 43.79,
+        "net_margin": 16.9,
+        "quick_ratio": 0.793,
+        "revenue_growth": 12.1
+      }
+    },
+    {
+      "args": {
+        "industry": "Internet Retail",
+        "vendor_name": "Amazon"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Internet Retail",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sun, 27 Dec 2026 08:30:00 GMT",
+            "snippet": "Amazon’s After-Christmas Sale Has Hidden Prime Member-Only Deals on Stanley, Columbia, and More—Up to 55% Off  Real SimpleI found the 20 best after-Christmas deals from Amazon’s holiday sale  CNNPrime Members Get Exclusive Access to Amazon’s Best End-of-year Deals—Up to 83% Off  Travel + Leisure",
+            "source": "Real Simple",
+            "title": "Amazon’s After-Christmas Sale Has Hidden Prime Member-Only Deals on Stanley, Columbia, and More—Up to 55% Off - Real Simple"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 18:00:25 GMT",
+            "snippet": "The Chaos of Amazon Is Staring Right at Us  The New York Times",
+            "source": "The New York Times",
+            "title": "The Chaos of Amazon Is Staring Right at Us - The New York Times"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 17:51:49 GMT",
+            "snippet": "No Need for a New TV to Watch HBO’s Harry Potter Series, Amazon Fire TV Cube Is Back at 50% Off  Kotaku",
+            "source": "Kotaku",
+            "title": "No Need for a New TV to Watch HBO’s Harry Potter Series, Amazon Fire TV Cube Is Back at 50% Off - Kotaku"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 16:18:01 GMT",
+            "snippet": "Beyond Nvidia and Amazon: 3 AI Stocks I'd Love to Buy in 2027.  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Beyond Nvidia and Amazon: 3 AI Stocks I'd Love to Buy in 2027. - The Motley Fool"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 02:47:00 GMT",
+            "snippet": "Jeff Bezos Paid $10,000 for His Amazon Founder’s Stock. MacKenzie Scott Left Their Divorce With $38 Billion of It, Untaxed. The Same IRS Rule Leaves a 69-Year-Old Who Took 2,000 Shares in Hers With a $100,000 Tax Bill  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Jeff Bezos Paid $10,000 for His Amazon Founder’s Stock. MacKenzie Scott Left Their Divorce With $38 Billion of It, Untaxed. The Same IRS Rule Leaves a 69-Year-Old Who Took 2,000 Shares in Hers With a $100,000 Tax Bill - Yahoo Finance"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001018724",
+          "company_id": "wd:Q3884",
+          "country": "US",
+          "domain": "amazon.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "ZXTILKJKG63JELOEG630",
+          "name": "Amazon",
+          "names": [
+            "Amazon",
+            "Amazon.com, Inc.",
+            "AMAZON COM INC"
+          ],
+          "ticker": "AMZN",
+          "yahoo_symbol": "AMZN"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001"
+        ],
+        "edgar_cik": "0001018724",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Amazon Web Services (AWS)' (Amazon), created or renewed on April 20, 2026. Source: https://cloudsecurityalliance.org/star/registry/amazon/services/amazon-web-services",
+          "FedRAMP — FedRAMP Authorization confirmed: 'AWS GovCloud' (designation: Compliant, impact level: High, authorized: 2016-06-21T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"AWS has certification for compliance with ISO/IEC 27001:2022, 27017:2015, 27018:2019, 27701:2019, 22301:2019, 20000-1:2018, 9001:2015, and CSA STAR CCM v4.0\" [source: https://aws.amazon.com/compliance/iso-certified/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://midway-auth.amazon.com/login?next=%2FSSO%2Fredirect%3Fclient_id%3Dhttps%253A%252F%252Fidp.federate.amazon.com%26redirect_uri%3Dhttps%253A%252F%252Fidp.federate.amazon.com%252Fapi%252Fv1%252Fintermediate%26response_type%3Did_token%26scope%3Dopenid%26nonce%3DP261227200024829IAD21PW7SCEDVGQ%26state%3Dus-east-1_P261227200024829IAD21PW7SCEDVGQ_be6d6e2b-3a58-4457-b152-665ef24ed182%26federate_client_id%3Dprivacy-center-prod&require_digital_identity=false",
+          "https://midway-auth.amazon.com/login?next=%2FSSO%2Fredirect%3Fredirect_uri%3Dhttps%253A%252F%252Fsecurity.amazon.com%252F%26client_id%3Dhttps%253A%252F%252Fsecurity.amazon.com%253A443%26scope%3Dopenid%26sentry_handler_version%3Dmidwaygateway%26response_mode%3Dquery%26state%3Daeagatewaystateparam%252F%26response_type%3Did_token%26nonce%3D7ba97d8902b4176d5c984ac0653331cfe208a5c7ae95b4c3b7490983fb580acc&require_digital_identity=false",
+          "https://www.amazon.com:443/gp/help/customer/display.html/?nodeId=GRFTMVHP4HXMESSP",
+          "https://aws.amazon.com/compliance/iso-certified/",
+          "https://aws.amazon.com/compliance/iso-27001-faqs/",
+          "https://aws.amazon.com/compliance/programs/",
+          "https://aws.amazon.com/compliance/soc-faqs/",
+          "https://aws.amazon.com/marketplace/pp/prodview-l4apxsc4ctrao",
+          "https://aws.amazon.com/marketplace/pp/prodview-3y6h7mlu4vjx2"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Internet Retail",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Amazon"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Internet Retail):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Internet Retail):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Internet Retail",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Amazon"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Internet Retail):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Internet Retail):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Internet Retail",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Amazon"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Internet Retail):\nLogistics & Supply Chain industry benchmarks:\nFinancial: Capital intensive sector.\nOn-time delivery rate should exceed 95% for top-tier vendors.\nISO 9001 and ISO 14001 commonly held. ISO 45001 for safety-critical.\nOperational resilience critical — BCP and disaster recovery required.\nGeographic coverage and last-mile capability are key differentiators.\nRed flags: Delivery rate below 90%, no BCP documentation, key-person dependency.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Internet Retail",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Amazon"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Internet Retail):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Internet Retail",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Amazon"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Internet Retail):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Internet Retail):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-015",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001018724",
+    "company_id": "wd:Q3884",
+    "country": "US",
+    "domain": "amazon.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "ZXTILKJKG63JELOEG630",
+    "name": "Amazon",
+    "names": [
+      "Amazon",
+      "Amazon.com, Inc.",
+      "AMAZON COM INC"
+    ],
+    "ticker": "AMZN",
+    "yahoo_symbol": "AMZN"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:00:14+00:00",
+  "schema": 2,
+  "vendor_name": "Amazon"
+}

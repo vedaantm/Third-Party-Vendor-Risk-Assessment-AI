@@ -1,0 +1,245 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001262039",
+          "company_id": "wd:Q2749364",
+          "country": "US",
+          "domain": "fortinet.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300O0QJWDBAS0QX03",
+          "name": "Fortinet",
+          "names": [
+            "Fortinet",
+            "FTNT",
+            "Fortinet Inc.",
+            "Fortinet, Inc.",
+            "ftn"
+          ],
+          "ticker": "FTNT",
+          "yahoo_symbol": "FTNT"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Fortinet, Inc.",
+        "current_ratio": 1.397,
+        "debt_equity_ratio": 0.2495,
+        "ebitda": 2753799936,
+        "gross_margin": 79.75,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 114.54,
+        "net_margin": 28.96,
+        "quick_ratio": 1.23,
+        "revenue_growth": 20.5,
+        "years_in_operation": 26
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Fortinet"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sun, 27 Dec 2026 16:09:23 GMT",
+            "snippet": "Fortinet (FTNT) Could Be 61% Above Fair Value As FortiAgent Draws Attention  Simply Wall St",
+            "source": "Simply Wall St",
+            "title": "Fortinet (FTNT) Could Be 61% Above Fair Value As FortiAgent Draws Attention - Simply Wall St"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 13:13:00 GMT",
+            "snippet": "Palo Alto, Okta and Fortinet Stocks Are All on Pace for Their Best Years Ever  24/7 Wall St.",
+            "source": "24/7 Wall St.",
+            "title": "Palo Alto, Okta and Fortinet Stocks Are All on Pace for Their Best Years Ever - 24/7 Wall St."
+          },
+          {
+            "date": "Wed, 23 Dec 2026 04:00:52 GMT",
+            "snippet": "Fortinet FortiGate FG-30G Review A Lower Cost Firewall  ServeTheHome",
+            "source": "ServeTheHome",
+            "title": "Fortinet FortiGate FG-30G Review A Lower Cost Firewall - ServeTheHome"
+          },
+          {
+            "date": "Thu, 10 Dec 2026 08:00:00 GMT",
+            "snippet": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation  The Hacker News",
+            "source": "The Hacker News",
+            "title": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation - The Hacker News"
+          },
+          {
+            "date": "Mon, 07 Dec 2026 08:00:00 GMT",
+            "snippet": "Report: $130 Billion Public Company Dropped Out Of Google Search Over Tech Issue?  Search Engine Roundtable",
+            "source": "Search Engine Roundtable",
+            "title": "Report: $130 Billion Public Company Dropped Out Of Google Search Over Tech Issue? - Search Engine Roundtable"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001262039",
+          "company_id": "wd:Q2749364",
+          "country": "US",
+          "domain": "fortinet.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300O0QJWDBAS0QX03",
+          "name": "Fortinet",
+          "names": [
+            "Fortinet",
+            "FTNT",
+            "Fortinet Inc.",
+            "Fortinet, Inc.",
+            "ftn"
+          ],
+          "ticker": "FTNT",
+          "yahoo_symbol": "FTNT"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "ISO14001": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "ISO14001",
+          "CSA_STAR"
+        ],
+        "edgar_cik": "0001262039",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm",
+        "evidence": [
+          "ISO14001 — \"maintained the ISO 14001 certification we obtained in 2023\" [source: https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm]",
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.1.0 for 'FortiCloud' (Fortinet), created or renewed on July 27, 2026. Source: https://cloudsecurityalliance.org/star/registry/fortinet/services/forticloud"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm",
+          "CSA STAR Registry"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fortinet"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fortinet"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fortinet"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fortinet"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fortinet"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-060",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Agency",
+    "contract_value": 1500000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "no FedRAMP authorization",
+      "active OFAC sanctions"
+    ],
+    "industry": "Government",
+    "nice_to_have": [
+      "CSA STAR Level 2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "low"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001262039",
+    "company_id": "wd:Q2749364",
+    "country": "US",
+    "domain": "fortinet.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300O0QJWDBAS0QX03",
+    "name": "Fortinet",
+    "names": [
+      "Fortinet",
+      "FTNT",
+      "Fortinet Inc.",
+      "Fortinet, Inc.",
+      "ftn"
+    ],
+    "ticker": "FTNT",
+    "yahoo_symbol": "FTNT"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:15:15+00:00",
+  "schema": 2,
+  "vendor_name": "Fortinet"
+}

@@ -1,0 +1,209 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "brex.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Brex",
+          "names": [
+            "Brex"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "years_in_operation": "Wikipedia"
+        },
+        "years_in_operation": 9
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "Brex"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 08 Dec 2026 08:00:00 GMT",
+            "snippet": "Brex acquires Seattle AI startup Logic to build agents for finance teams  GeekWire",
+            "source": "GeekWire",
+            "title": "Brex acquires Seattle AI startup Logic to build agents for finance teams - GeekWire"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 08:00:00 GMT",
+            "snippet": "How Brex is testing Daybreak to speed up security reviews  OpenAI",
+            "source": "OpenAI",
+            "title": "How Brex is testing Daybreak to speed up security reviews - OpenAI"
+          },
+          {
+            "date": "Thu, 17 Dec 2026 22:01:16 GMT",
+            "snippet": "Brex card rewards: Redemption options and the exclusive business perk most miss  The Points Guy",
+            "source": "The Points Guy",
+            "title": "Brex card rewards: Redemption options and the exclusive business perk most miss - The Points Guy"
+          },
+          {
+            "date": "Mon, 07 Dec 2026 08:00:00 GMT",
+            "snippet": "Next holiday season, most Americans will be using AI agents to help with their shopping, CEOs predict  Fortune",
+            "source": "Fortune",
+            "title": "Next holiday season, most Americans will be using AI agents to help with their shopping, CEOs predict - Fortune"
+          },
+          {
+            "date": "Thu, 17 Dec 2026 21:57:19 GMT",
+            "snippet": "Inside Brex’s plan to make AI agents trustworthy  American Banker",
+            "source": "American Banker",
+            "title": "Inside Brex’s plan to make AI agents trustworthy - American Banker"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "brex.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Brex",
+          "names": [
+            "Brex"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "PCI_DSS": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC1",
+          "SOC2_Type2",
+          "PCI_DSS"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "SOC1 — \"In addition to being SOC 1 Type II, SOC 2 Type II, and PCI-DSS compliant, Brex also fulfills requirements from FINRA, IT General Controls, NY Department of Financial Services, and more\" [source: https://www.brex.com/trust]",
+          "SOC2_Type2 — \"In addition to being SOC 1 Type II, SOC 2 Type II, and PCI-DSS compliant, Brex also fulfills requirements from FINRA, IT General Controls, NY Department of Financial Services, and more\" [source: https://www.brex.com/trust]",
+          "PCI_DSS — \"In addition to being SOC 1 Type II, SOC 2 Type II, and PCI-DSS compliant, Brex also fulfills requirements from FINRA, IT General Controls, NY Department of Financial Services, and more\" [source: https://www.brex.com/trust]"
+        ],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [
+          "https://www.brex.com/trust"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Brex"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Brex"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Brex"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Brex"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Brex"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-098",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "brex.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Brex",
+    "names": [
+      "Brex"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:27:20+00:00",
+  "schema": 2,
+  "vendor_name": "Brex"
+}

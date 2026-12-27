@@ -1,0 +1,237 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000898293",
+          "company_id": "wd:Q2171646",
+          "country": "US",
+          "domain": "jabil.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "5493000CGCQY2OQU7669",
+          "name": "Jabil",
+          "names": [
+            "Jabil",
+            "Jabil Circuit",
+            "JABIL INC"
+          ],
+          "ticker": "JBL",
+          "yahoo_symbol": "JBL"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Jabil Inc.",
+        "current_ratio": 0.985,
+        "debt_equity_ratio": 3.131,
+        "ebitda": 2790000128,
+        "gross_margin": 9.09,
+        "industry": "Manufacturing",
+        "interest_coverage": 8.78,
+        "net_margin": 3.24,
+        "quick_ratio": 0.414,
+        "revenue_growth": 51.1,
+        "years_in_operation": 60
+      }
+    },
+    {
+      "args": {
+        "industry": "Manufacturing",
+        "vendor_name": "Jabil"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Manufacturing",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "DELLOSA, Redendo Cain [SDGT] (SDN #10850)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 12:10:02 GMT",
+            "snippet": "Should Jabil (JBL) Investors Back Lower Special Meeting Thresholds?  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Should Jabil (JBL) Investors Back Lower Special Meeting Thresholds? - Yahoo Finance"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 19:06:00 GMT",
+            "snippet": "Jabil Inc (JBL) Stock Price, Quote, News & History  Benzinga",
+            "source": "Benzinga",
+            "title": "Jabil Inc (JBL) Stock Price, Quote, News & History - Benzinga"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 08:40:22 GMT",
+            "snippet": "Jabil: The Next Leg Of Earnings Growth Looks Compelling  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Jabil: The Next Leg Of Earnings Growth Looks Compelling - Seeking Alpha"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 18:08:13 GMT",
+            "snippet": "Why Jabil (JBL) Is Getting Attention Today  Simply Wall St",
+            "source": "Simply Wall St",
+            "title": "Why Jabil (JBL) Is Getting Attention Today - Simply Wall St"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 13:45:00 GMT",
+            "snippet": "Why Jabil (JBL) is a Top Growth Stock for the Long-Term  Nasdaq",
+            "source": "Nasdaq",
+            "title": "Why Jabil (JBL) is a Top Growth Stock for the Long-Term - Nasdaq"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000898293",
+          "company_id": "wd:Q2171646",
+          "country": "US",
+          "domain": "jabil.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "5493000CGCQY2OQU7669",
+          "name": "Jabil",
+          "names": [
+            "Jabil",
+            "Jabil Circuit",
+            "JABIL INC"
+          ],
+          "ticker": "JBL",
+          "yahoo_symbol": "JBL"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO14001": "VERIFIED_REGISTRY",
+          "ISO9001": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "ISO9001",
+          "ISO14001"
+        ],
+        "edgar_cik": "0000898293",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/898293/000162828026067038/jbl-20260831.htm",
+        "evidence": [
+          "ISO9001 — \"ISO certified to ISO 9001:2008 standards\" [source: https://www.sec.gov/Archives/edgar/data/898293/000162828026067038/jbl-20260831.htm]",
+          "ISO14001 — \"certified to ISO-14001:2004 environmental standards\" [source: https://www.sec.gov/Archives/edgar/data/898293/000162828026067038/jbl-20260831.htm]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/898293/000162828026067038/jbl-20260831.htm"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Jabil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Jabil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Jabil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Jabil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Jabil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    }
+  ],
+  "case_id": "case-071",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0000898293",
+    "company_id": "wd:Q2171646",
+    "country": "US",
+    "domain": "jabil.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "5493000CGCQY2OQU7669",
+    "name": "Jabil",
+    "names": [
+      "Jabil",
+      "Jabil Circuit",
+      "JABIL INC"
+    ],
+    "ticker": "JBL",
+    "yahoo_symbol": "JBL"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:19:47+00:00",
+  "schema": 2,
+  "vendor_name": "Jabil"
+}

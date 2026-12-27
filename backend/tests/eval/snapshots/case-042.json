@@ -1,0 +1,200 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Cytrox",
+          "names": [
+            "Cytrox"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "industry": "Government",
+        "years_in_operation": 9
+      }
+    },
+    {
+      "args": {
+        "industry": "Government",
+        "vendor_name": "Cytrox"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Government",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "CYTROX AD [CYBER2] (SDN #48067)",
+          "CYTROX HOLDINGS ZARTKORUEN MUKODO RESZVENYTARSASAG [CYBER2] (SDN #48069)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Sun, 13 Sep 2026 07:00:00 GMT",
+            "snippet": "Greece's Achilles Shield faces fresh scrutiny over Israeli supplier's spyware ties  Türkiye Today",
+            "source": "Türkiye Today",
+            "title": "Greece's Achilles Shield faces fresh scrutiny over Israeli supplier's spyware ties - Türkiye Today"
+          },
+          {
+            "date": "Mon, 26 Oct 2026 07:00:00 GMT",
+            "snippet": "Inside Israel’s spyware network in North Macedonia  نون بوست",
+            "source": "نون بوست",
+            "title": "Inside Israel’s spyware network in North Macedonia - نون بوست"
+          },
+          {
+            "date": "Thu, 21 Dec 2023 08:00:00 GMT",
+            "snippet": "Intellexa and Cytrox: From fixer-upper to Intel Agency-grade spyware  Cisco Talos Blog",
+            "source": "Cisco Talos Blog",
+            "title": "Intellexa and Cytrox: From fixer-upper to Intel Agency-grade spyware - Cisco Talos Blog"
+          },
+          {
+            "date": "Thu, 15 Oct 2026 07:00:00 GMT",
+            "snippet": "‘Black van’ businessmen held roles in same company, records show  Philenews",
+            "source": "Philenews",
+            "title": "‘Black van’ businessmen held roles in same company, records show - Philenews"
+          },
+          {
+            "date": "Thu, 19 May 2022 07:00:00 GMT",
+            "snippet": "Spyware Vendors Target Android With Zero-Day Exploits  WIRED",
+            "source": "WIRED",
+            "title": "Spyware Vendors Target Android With Zero-Day Exploits - WIRED"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Cytrox",
+          "names": [
+            "Cytrox"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cytrox"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cytrox"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cytrox"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cytrox"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cytrox"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-042",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": null,
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Cytrox",
+    "names": [
+      "Cytrox"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:11:22+00:00",
+  "schema": 2,
+  "vendor_name": "Cytrox"
+}

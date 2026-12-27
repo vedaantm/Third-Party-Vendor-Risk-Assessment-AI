@@ -1,0 +1,198 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Intellexa",
+          "names": [
+            "Intellexa"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "years_in_operation": "Wikipedia"
+        },
+        "years_in_operation": 9
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "Intellexa"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "INTELLEXA S.A. [CYBER2] (SDN #48059) — exact name match, but the name is too short or generic to confirm",
+          "INTELLEXA LIMITED [CYBER2] (SDN #48064) — exact name match, but the name is too short or generic to confirm"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "The Spyware Supply Chain: behind Intellexa’s zero-day arsenal  Amnesty International Security Lab",
+            "source": "Amnesty International Security Lab",
+            "title": "The Spyware Supply Chain: behind Intellexa’s zero-day arsenal - Amnesty International Security Lab"
+          },
+          {
+            "date": "Fri, 11 Dec 2026 08:00:00 GMT",
+            "snippet": "Intellexa founder says Greek intelligence service purchased his company's spyware  Reuters",
+            "source": "Reuters",
+            "title": "Intellexa founder says Greek intelligence service purchased his company's spyware - Reuters"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:44:07 GMT",
+            "snippet": "Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder  tovima.com",
+            "source": "tovima.com",
+            "title": "Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder - tovima.com"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "Hidden Exploits  Lighthouse Reports",
+            "source": "Lighthouse Reports",
+            "title": "Hidden Exploits - Lighthouse Reports"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 09:41:00 GMT",
+            "snippet": "Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens  Reuters Connect",
+            "source": "Reuters Connect",
+            "title": "Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens - Reuters Connect"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Intellexa",
+          "names": [
+            "Intellexa"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Intellexa"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Intellexa"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Intellexa"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Intellexa"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Intellexa"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-041",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": null,
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Intellexa",
+    "names": [
+      "Intellexa"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:11:13+00:00",
+  "schema": 2,
+  "vendor_name": "Intellexa"
+}

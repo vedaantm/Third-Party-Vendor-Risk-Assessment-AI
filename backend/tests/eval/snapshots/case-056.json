@@ -1,0 +1,249 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001404655",
+          "company_id": "wd:Q5926631",
+          "country": "US",
+          "domain": "hubspot.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "529900BLNVEW0MVKJB37",
+          "name": "HubSpot",
+          "names": [
+            "HubSpot",
+            "HubSpot Inc",
+            "hubspot.com",
+            "HUBSPOT INC"
+          ],
+          "ticker": "HUBS",
+          "yahoo_symbol": "HUBS"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "HubSpot, Inc.",
+        "current_ratio": 1.338,
+        "debt_equity_ratio": 0.1376,
+        "ebitda": 221558000,
+        "gross_margin": 83.02,
+        "industry": "Software",
+        "interest_coverage": 80.3,
+        "net_margin": 5.95,
+        "quick_ratio": 1.07,
+        "revenue_growth": 17.1,
+        "years_in_operation": 20
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "HubSpot"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 20:51:09 GMT",
+            "snippet": "HubSpot Charges $10 a Meeting. Ours Cost $514. And 10K Took 1,600 Hours to Build: The Agents #020  saastr.com",
+            "source": "saastr.com",
+            "title": "HubSpot Charges $10 a Meeting. Ours Cost $514. And 10K Took 1,600 Hours to Build: The Agents #020 - saastr.com"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 15:30:38 GMT",
+            "snippet": "How Much Further Could HubSpot Stock Fall?  Trefis",
+            "source": "Trefis",
+            "title": "How Much Further Could HubSpot Stock Fall? - Trefis"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 18:17:00 GMT",
+            "snippet": "HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip?  24/7 Wall St.",
+            "source": "24/7 Wall St.",
+            "title": "HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip? - 24/7 Wall St."
+          },
+          {
+            "date": "Wed, 23 Dec 2026 18:17:51 GMT",
+            "snippet": "HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip?  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip? - Yahoo Finance"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 11:00:50 GMT",
+            "snippet": "HubSpot (NYSE:HUBS): Affordable Growth With a Reasonable Valuation  ChartMill",
+            "source": "ChartMill",
+            "title": "HubSpot (NYSE:HUBS): Affordable Growth With a Reasonable Valuation - ChartMill"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001404655",
+          "company_id": "wd:Q5926631",
+          "country": "US",
+          "domain": "hubspot.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "529900BLNVEW0MVKJB37",
+          "name": "HubSpot",
+          "names": [
+            "HubSpot",
+            "HubSpot Inc",
+            "hubspot.com",
+            "HUBSPOT INC"
+          ],
+          "ticker": "HUBS",
+          "yahoo_symbol": "HUBS"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC1",
+          "SOC2_Type2",
+          "SOC3"
+        ],
+        "edgar_cik": "0001404655",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1404655/000119312526046646/hubs-20251231.htm",
+        "evidence": [
+          "SOC1 — \"soc1-type-2 SOC 1 Type II\" [source: https://trust.hubspot.com/]",
+          "SOC2_Type2 — \"soc2-type-2 SOC 2 Type II\" [source: https://trust.hubspot.com/]",
+          "SOC3 — \"soc1-type-2 SOC 1 Type II soc2-type-2 SOC 2 Type II soc3 SOC 3\" [source: https://trust.hubspot.com/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://trust.hubspot.com/",
+          "https://legal.hubspot.com/security",
+          "https://trust.hubspot.com/d/hub-spot-certificate-of-liability-insurance/GKG6ZZ",
+          "https://trust.hubspot.com/?itemUid=f4951085-df2e-4fac-9d43-60b796478b2e&source=click",
+          "https://academy.hubspot.com",
+          "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "HubSpot"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "HubSpot"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "HubSpot"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "HubSpot"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "HubSpot"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-056",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Agency",
+    "contract_value": 1500000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "no FedRAMP authorization",
+      "active OFAC sanctions"
+    ],
+    "industry": "Government",
+    "nice_to_have": [
+      "CSA STAR Level 2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "low"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001404655",
+    "company_id": "wd:Q5926631",
+    "country": "US",
+    "domain": "hubspot.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "529900BLNVEW0MVKJB37",
+    "name": "HubSpot",
+    "names": [
+      "HubSpot",
+      "HubSpot Inc",
+      "hubspot.com",
+      "HUBSPOT INC"
+    ],
+    "ticker": "HUBS",
+    "yahoo_symbol": "HUBS"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:14:04+00:00",
+  "schema": 2,
+  "vendor_name": "HubSpot"
+}

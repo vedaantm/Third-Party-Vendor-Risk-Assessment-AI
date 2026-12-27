@@ -1,0 +1,209 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q329347",
+          "country": "RU",
+          "domain": "lukoil.com",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "549300LCJ1UJXHYBWI24",
+          "name": "Lukoil",
+          "names": [
+            "Lukoil",
+            "Lukoil OAO",
+            "PJSC LUKOIL"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "industry": "IT Services",
+        "years_in_operation": 35
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Lukoil"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "LUKOIL OAO [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #17248) — exact name match, but the name is too short or generic to confirm",
+          "LIMITED LIABILITY COMPANY LUKOIL PERM [RUSSIA-EO14024] (SDN #53647)",
+          "LUKOIL AIK A LIMITED LIABILITY COMPANY [RUSSIA-EO14024] (SDN #53648)",
+          "LUKOIL KALININGRADMORNEFT [RUSSIA-EO14024] (SDN #53649)",
+          "LUKOIL WEST SIBERIA LIMITED [RUSSIA-EO14024] (SDN #53650)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Mon, 21 Dec 2026 21:05:27 GMT",
+            "snippet": "Citi confirms sale of frozen Russian shares including Lukoil after US approvals  Reuters",
+            "source": "Reuters",
+            "title": "Citi confirms sale of frozen Russian shares including Lukoil after US approvals - Reuters"
+          },
+          {
+            "date": "Thu, 03 Dec 2026 08:00:00 GMT",
+            "snippet": "Plot twist: How Europeans can rewrite the Lukoil saga’s ending  European Council on Foreign Relations",
+            "source": "European Council on Foreign Relations",
+            "title": "Plot twist: How Europeans can rewrite the Lukoil saga’s ending - European Council on Foreign Relations"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 21:05:05 GMT",
+            "snippet": "Citi confirms sale of frozen Russian shares including Lukoil after US approvals  Euronext Markets: Real-time Stock Market Data | live",
+            "source": "Euronext Markets: Real-time Stock Market Data | live",
+            "title": "Citi confirms sale of frozen Russian shares including Lukoil after US approvals - Euronext Markets: Real-time Stock Market Data | live"
+          },
+          {
+            "date": "Wed, 25 Nov 2026 08:00:00 GMT",
+            "snippet": "The U.S. Government’s Deal to Buy Lukoil’s Assets, Explained  CSIS | Center for Strategic and International Studies",
+            "source": "CSIS | Center for Strategic and International Studies",
+            "title": "The U.S. Government’s Deal to Buy Lukoil’s Assets, Explained - CSIS | Center for Strategic and International Studies"
+          },
+          {
+            "date": "Thu, 03 Dec 2026 08:00:00 GMT",
+            "snippet": "US-backed deal for assets of Russia's Lukoil may produce billions but take a year, officials tell AP  AP News",
+            "source": "AP News",
+            "title": "US-backed deal for assets of Russia's Lukoil may produce billions but take a year, officials tell AP - AP News"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q329347",
+          "country": "RU",
+          "domain": "lukoil.com",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "549300LCJ1UJXHYBWI24",
+          "name": "Lukoil",
+          "names": [
+            "Lukoil",
+            "Lukoil OAO",
+            "PJSC LUKOIL"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Lukoil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Lukoil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Lukoil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Lukoil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Lukoil"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-037",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": "wd:Q329347",
+    "country": "RU",
+    "domain": "lukoil.com",
+    "exchange": null,
+    "kind": "listed",
+    "lei": "549300LCJ1UJXHYBWI24",
+    "name": "Lukoil",
+    "names": [
+      "Lukoil",
+      "Lukoil OAO",
+      "PJSC LUKOIL"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:10:33+00:00",
+  "schema": 2,
+  "vendor_name": "Lukoil"
+}

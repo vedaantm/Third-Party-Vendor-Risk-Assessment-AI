@@ -75,7 +75,9 @@ def submissions(name, forms):
     }
 
 
-def test_resolve_cik_reads_the_vendors_own_cik_and_its_latest_annual_filing(monkeypatch):
+def test_resolve_cik_reads_the_vendors_own_cik_and_its_latest_annual_filing(
+    monkeypatch,
+):
     http = FakeHTTP(
         {
             "CIK0001660134.json": response(
@@ -116,7 +118,9 @@ def test_resolve_cik_accepts_20f(monkeypatch):
     assert edgar_pipeline._resolve_cik(infosys)[2]["form"] == "20-F"
 
 
-def test_an_acronym_vendor_matches_its_registered_name_through_its_other_names(monkeypatch):
+def test_an_acronym_vendor_matches_its_registered_name_through_its_other_names(
+    monkeypatch,
+):
     # "IBM" shares no word with "INTERNATIONAL BUSINESS MACHINES CORP": the
     # old name check rejected IBM's own filing
     http = FakeHTTP(
@@ -164,7 +168,9 @@ def test_no_annual_filing_returns_cik_only(monkeypatch):
         {"CIK0001660134.json": response(submissions("Okta, Inc.", [("8-K", "x")]))}
     )
     monkeypatch.setattr(edgar_pipeline.requests, "get", http.get)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
+    result = asyncio.run(
+        edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA)
+    )
     assert result["edgar_cik"] == "0001660134"
     assert result["certifications_found"] == [] and result["edgar_filing_url"] is None
 
@@ -218,7 +224,9 @@ def test_edgar_filing_goes_to_the_judge(monkeypatch):
         }
 
     monkeypatch.setattr(edgar_pipeline, "judge_pages", fake_judge)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
+    result = asyncio.run(
+        edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA)
+    )
     assert result["certifications_found"] == ["ISO27001"]
     assert set(result["regulatory_frameworks_disclosed"]) == {"GDPR", "SOX"}
     assert result["edgar_filing_url"].endswith("/doc0.htm")
@@ -242,7 +250,9 @@ def test_filing_without_compliance_terms_skips_llm(monkeypatch):
         raise AssertionError("LLM should not be called")
 
     monkeypatch.setattr(edgar_pipeline, "judge_pages", must_not_run)
-    result = asyncio.run(edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA))
+    result = asyncio.run(
+        edgar_pipeline.discover_certifications_from_edgar(vendors.OKTA)
+    )
     assert result["certifications_found"] == [] and len(result["sources_checked"]) == 1
 
 
@@ -659,14 +669,31 @@ def test_live_fedramp_authorized_vendors(monkeypatch, vendor):
 
 
 def test_web_failure_keeps_the_registry_results(discovery, monkeypatch):
-    discovery.fedramp = {"fedramp_found": True, "fedramp_tier": "VERIFIED_REGISTRY",
-                         "fedramp_evidence": "authorized"}
+    discovery.fedramp = {
+        "fedramp_found": True,
+        "fedramp_tier": "VERIFIED_REGISTRY",
+        "fedramp_evidence": "authorized",
+    }
 
     async def broken_web(vendor):
         raise RuntimeError("parser exploded")
+
     monkeypatch.setattr(compliance_discovery, "discover_via_web", broken_web)
     result = discover()
     assert result["certification_evidence_tiers"] == {"FedRAMP": "VERIFIED_REGISTRY"}
+    # ... but the web was not checked, so the result is not complete
+    assert result["sources_unavailable"] == ["Web search"]
+
+
+def test_a_web_search_no_engine_answered_is_reported(discovery):
+    discovery.web = web_found({"SOC2_Type2": "our Type II report"}) | {
+        "search_unavailable": True
+    }
+    result = discover()
+    assert result["certifications_found"] == ["SOC2_Type2"]  # what was proven stands
+    assert result["sources_unavailable"] == ["Web search"]
+    discovery.web = web_found({"SOC2_Type2": "our Type II report"})
+    assert discover()["sources_unavailable"] == []
 
 
 def test_edgar_and_the_web_are_given_the_vendors_identity(discovery):

@@ -66,28 +66,28 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 07:30:00 GMT",
-            "snippet": "Entering into Exclusive Negotiations with Pigment Shareholders: SAP to Acquire Pigment to Deliver Autonomous Enterprise Planning  PR Newswire",
-            "source": "PR Newswire",
-            "title": "Entering into Exclusive Negotiations with Pigment Shareholders: SAP to Acquire Pigment to Deliver Autonomous Enterprise Planning - PR Newswire"
-          },
-          {
-            "date": "Tue, 22 Dec 2026 12:16:00 GMT",
-            "snippet": "SAP in Exclusive Talks to Buy French Excel Challenger Pigment  Bloomberg.com",
-            "source": "Bloomberg.com",
-            "title": "SAP in Exclusive Talks to Buy French Excel Challenger Pigment - Bloomberg.com"
-          },
-          {
-            "date": "Tue, 22 Dec 2026 11:26:30 GMT",
-            "snippet": "SAP targets French AI start-up in biggest deal for 8 years  Financial Times",
-            "source": "Financial Times",
-            "title": "SAP targets French AI start-up in biggest deal for 8 years - Financial Times"
-          },
-          {
             "date": "Fri, 27 Nov 2026 08:00:00 GMT",
             "snippet": "SAP Weighs Cutting at Least 10,000 Positions in AI Restructuring  Bloomberg.com",
             "source": "Bloomberg.com",
             "title": "SAP Weighs Cutting at Least 10,000 Positions in AI Restructuring - Bloomberg.com"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 11:01:47 GMT",
+            "snippet": "SAP stock: Exclusive Pigment talks sharpen its AI planning strategy  AD HOC NEWS",
+            "source": "AD HOC NEWS",
+            "title": "SAP stock: Exclusive Pigment talks sharpen its AI planning strategy - AD HOC NEWS"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 07:31:27 GMT",
+            "snippet": "SAP to Acquire Pigment  SAP News Center",
+            "source": "SAP News Center",
+            "title": "SAP to Acquire Pigment - SAP News Center"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 14:46:36 GMT",
+            "snippet": "SAP SE (SAP) Options Chain - Yahoo Finance  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "SAP SE (SAP) Options Chain - Yahoo Finance - Yahoo! Finance Canada"
           },
           {
             "date": "Wed, 23 Dec 2026 20:32:30 GMT",
@@ -150,13 +150,13 @@
         "evidence": [
           "SOC1 — \"Offer service organization control (SOC) reports such as SOC 1 Type II/ISAE 3402 and SOC 2 Type II/ISAE 3000 for our cloud services, issued by external internationally accredited auditors\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
           "SOC2_Type2 — \"Offer service organization control (SOC) reports such as SOC 1 Type II/ISAE 3402 and SOC 2 Type II/ISAE 3000 for our cloud services, issued by external internationally accredited auditors\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO42001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO9001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO27001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO27017 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO27018 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "ISO22301 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
-          "CSA_STAR — CSA STAR third-party certified (Level 2): SAP — services: SAP Cloud Platform. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "ISO42001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "ISO9001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "ISO27001 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "ISO27017 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "ISO27018 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "ISO22301 — \"Publish certificates attesting to our compliance with international standards such as ISO 42001, ISO 9001, ISO 27001, ISO 27017, ISO 27018, ISO 22301, and BS 10012\" [source: https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm]",
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'SAP Ariba and SAP Business Network' (SAP), created or renewed on July 01, 2026. Source: https://cloudsecurityalliance.org/star/registry/sap/services/sap-ariba",
           "FedRAMP — FedRAMP Authorization confirmed: 'SAP NS2 Cloud Intelligent Enterprise' (designation: Compliant, impact level: Moderate, authorized: 2021-04-01T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
         ],
         "regulatory_frameworks_disclosed": [
@@ -167,7 +167,8 @@
           "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm",
           "CSA STAR Registry",
           "FedRAMP Marketplace"
-        ]
+        ],
+        "sources_unavailable": []
       }
     },
     {
@@ -241,7 +242,7 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "e5f826e-dirty",
+  "code_version": "ff658ed",
   "identity": {
     "cik": "0001000184",
     "company_id": "wd:Q552581",
@@ -261,7 +262,7 @@
     "yahoo_symbol": "SAP.DE"
   },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-24T06:29:40+00:00",
+  "recorded_at": "2026-12-27T20:40:08+00:00",
   "schema": 2,
   "vendor_name": "SAP SE"
 }

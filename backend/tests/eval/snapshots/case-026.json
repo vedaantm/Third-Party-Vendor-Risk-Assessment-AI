@@ -1,0 +1,283 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001327567",
+          "company_id": "wd:Q7128508",
+          "country": "US",
+          "domain": "paloaltonetworks.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300QXR2YVZV231H43",
+          "name": "Palo Alto Networks",
+          "names": [
+            "Palo Alto Networks",
+            "PAN",
+            "PANW",
+            "Palo Alto Networks, Inc.",
+            "Palo Alto Software",
+            "paloaltonetworks.com",
+            "Palo Alto Networks Inc"
+          ],
+          "ticker": "PANW",
+          "yahoo_symbol": "PANW"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Palo Alto Networks, Inc.",
+        "current_ratio": 0.656,
+        "debt_equity_ratio": 0.0946,
+        "ebitda": 1624999936,
+        "gross_margin": 68.96,
+        "industry": "Software - Infrastructure",
+        "net_margin": 3.65,
+        "quick_ratio": 0.502,
+        "revenue_growth": 39.2,
+        "years_in_operation": 21
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Fri, 25 Dec 2026 10:37:00 GMT",
+            "snippet": "Nikesh Arora bought the dip. Nine months later, his $10 million bet on Palo Alto is worth $34 million  CTech",
+            "source": "CTech",
+            "title": "Nikesh Arora bought the dip. Nine months later, his $10 million bet on Palo Alto is worth $34 million - CTech"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 20:46:38 GMT",
+            "snippet": "Palo Alto Stock is Soaring. Here’s How High It Can Go in 2027  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Palo Alto Stock is Soaring. Here’s How High It Can Go in 2027 - Yahoo Finance"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 14:11:01 GMT",
+            "snippet": "Prediction: Palo Alto Networks Will Be Worth More Than Palantir by the End of 2027  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Prediction: Palo Alto Networks Will Be Worth More Than Palantir by the End of 2027 - The Motley Fool"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 12:32:00 GMT",
+            "snippet": "Palo Alto Stock Closes Above $500 for the First Time, Up 172% in 2026. Buy or Sell?  24/7 Wall St.",
+            "source": "24/7 Wall St.",
+            "title": "Palo Alto Stock Closes Above $500 for the First Time, Up 172% in 2026. Buy or Sell? - 24/7 Wall St."
+          },
+          {
+            "date": "Sun, 27 Dec 2026 15:23:24 GMT",
+            "snippet": "Palo Alto Networks to acquire Israeli cybersecurity startup Terra Security  The Jerusalem Post",
+            "source": "The Jerusalem Post",
+            "title": "Palo Alto Networks to acquire Israeli cybersecurity startup Terra Security - The Jerusalem Post"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001327567",
+          "company_id": "wd:Q7128508",
+          "country": "US",
+          "domain": "paloaltonetworks.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300QXR2YVZV231H43",
+          "name": "Palo Alto Networks",
+          "names": [
+            "Palo Alto Networks",
+            "PAN",
+            "PANW",
+            "Palo Alto Networks, Inc.",
+            "Palo Alto Software",
+            "paloaltonetworks.com",
+            "Palo Alto Networks Inc"
+          ],
+          "ticker": "PANW",
+          "yahoo_symbol": "PANW"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "ISO42001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "SOC2_Type2",
+          "SOC3",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "ISO27701",
+          "ISO42001",
+          "PCI_DSS"
+        ],
+        "edgar_cik": "0001327567",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Palo Alto Networks' (Palo Alto Networks), created or renewed on September 24, 2024. Source: https://cloudsecurityalliance.org/star/registry/palo-alto-networks/services/palo-alto-networks",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Palo Alto Networks Government Cloud Services' (designation: Compliant, impact level: Moderate, authorized: 2020-10-09T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "SOC2_Type2 — \"soc2-type-2 SOC 2 Type II\" [source: https://trust.paloaltonetworks.com/]",
+          "SOC3 — \"soc2-type-2 SOC 2 Type II soc3 SOC 3\" [source: https://trust.paloaltonetworks.com/]",
+          "ISO27001 — \"iso-27001-2022 ISO 27001:2022\" [source: https://trust.paloaltonetworks.com/]",
+          "ISO27017 — \"iso-27017 ISO 27017\" [source: https://trust.paloaltonetworks.com/]",
+          "ISO27018 — \"iso-27018-2019 ISO 27018:2019\" [source: https://trust.paloaltonetworks.com/]",
+          "ISO27701 — \"iso-27701 ISO 27701\" [source: https://trust.paloaltonetworks.com/]",
+          "ISO42001 — \"iso-42001 ISO 42001\" [source: https://trust.paloaltonetworks.com/]",
+          "PCI_DSS — \"pci-dss PCI:DSS\" [source: https://trust.paloaltonetworks.com/]",
+          "FedRAMP — \"FedRAMP Authorized across network, cloud and security operations\" [source: https://trust.paloaltonetworks.com/]",
+          "CSA_STAR — \"soc2-type-2 c5 hipaa soc3 pci iso iso-27001-2022 iso-42001 iso-27701 iso 27032:2023 iso-27018-2019 iso-27017 iso-22301-2019 CSA STAR\" [source: https://trust.paloaltonetworks.com/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://trust.paloaltonetworks.com/",
+          "https://security.paloaltonetworks.com/",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center/certifications",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center/privacy",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center/ai",
+          "https://www.paloaltonetworks.com/security-for/government/fedramp",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center/security",
+          "https://www.paloaltonetworks.com/legal-notices/trust-center/regulatory-compliance"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Palo Alto Networks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-026",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001327567",
+    "company_id": "wd:Q7128508",
+    "country": "US",
+    "domain": "paloaltonetworks.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300QXR2YVZV231H43",
+    "name": "Palo Alto Networks",
+    "names": [
+      "Palo Alto Networks",
+      "PAN",
+      "PANW",
+      "Palo Alto Networks, Inc.",
+      "Palo Alto Software",
+      "paloaltonetworks.com",
+      "Palo Alto Networks Inc"
+    ],
+    "ticker": "PANW",
+    "yahoo_symbol": "PANW"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:07:17+00:00",
+  "schema": 2,
+  "vendor_name": "Palo Alto Networks"
+}

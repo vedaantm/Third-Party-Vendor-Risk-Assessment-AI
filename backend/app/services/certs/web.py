@@ -37,7 +37,7 @@ from app.services.certs.fetch import (
 )
 from app.services.certs.judge import empty_result, judge_pages
 from app.services.certs.patterns import certs_named
-from app.services.certs.search import search
+from app.services.certs.search import SearchUnavailable, search
 from app.services.companies.directory import host
 from app.services.companies.identity import VendorIdentity
 from app.services.name_matching import core_tokens
@@ -105,17 +105,23 @@ def _search_filter(company_name: str, domain: str | None):
 
 
 async def _search_pages(
-    fetcher: Fetcher, company_name: str, domain: str | None
+    fetcher: Fetcher, company_name: str, domain: str | None, down: list[str]
 ) -> list[FetchedPage]:
+    """The pages search finds; a query no engine could answer goes in down."""
     queries = [f"{company_name} trust center SOC 2 ISO 27001 certifications"]
     if domain:
         queries.insert(0, f"site:{domain} SOC 2 ISO 27001 compliance certifications")
     keep = _search_filter(company_name, domain)
     urls: list[str] = []
     for query in queries:
+        try:
+            found = await search(query)
+        except SearchUnavailable as e:
+            down.append(str(e))
+            continue
         urls += [
             u
-            for u in await search(query)
+            for u in found
             if keep(u)
             and not is_editorial(u)
             and u not in urls
@@ -127,6 +133,22 @@ async def _search_pages(
 
 async def discover_via_web(
     vendor: VendorIdentity, fetcher: Fetcher | None = None
+) -> dict:
+    """
+    What the vendor's pages prove. search_unavailable is set when a search
+    was needed and no engine answered: the result may then miss what the
+    search would have found, and must not pass for complete.
+    """
+    down: list[str] = []
+    result = await _discover(vendor, fetcher, down)
+    if down:
+        log.warning("cert_web.search_unavailable", vendor=vendor.name, reason=down[0])
+        result = {**result, "search_unavailable": True}
+    return result
+
+
+async def _discover(
+    vendor: VendorIdentity, fetcher: Fetcher | None, down: list[str]
 ) -> dict:
     company_name = vendor.name
     domain = await asyncio.to_thread(company_domain, vendor)
@@ -162,7 +184,7 @@ async def discover_via_web(
             )
             if len(own["certifications_found"]) >= ENOUGH_CERTS:
                 return own
-            found = await _search_pages(f, company_name, domain)
+            found = await _search_pages(f, company_name, domain, down)
             if not found:
                 return own
             log.info(
@@ -174,7 +196,7 @@ async def discover_via_web(
             return merge_results(
                 own, await judge_pages(company_name, [p.page() for p in found])
             )
-        pages += await _search_pages(f, company_name, domain)
+        pages += await _search_pages(f, company_name, domain, down)
         if not pages:
             return empty_result([], ["No vendor pages could be fetched"])
         return await judge_pages(

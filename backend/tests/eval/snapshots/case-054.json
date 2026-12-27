@@ -1,0 +1,220 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001019034",
+          "company_id": "sec:0001019034",
+          "country": null,
+          "domain": "bio-key.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "BIO KEY INTERNATIONAL INC",
+          "names": [
+            "BIO KEY INTERNATIONAL INC"
+          ],
+          "ticker": "BKYI",
+          "yahoo_symbol": "BKYI"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "BIO-key International, Inc.",
+        "current_ratio": 2.468,
+        "debt_equity_ratio": 0.0223,
+        "ebitda": -2931306,
+        "gross_margin": 84.36,
+        "industry": "Security & Protection Services",
+        "interest_coverage": 116.47,
+        "net_margin": -89.82,
+        "quick_ratio": 2.139,
+        "revenue_growth": -4.3
+      }
+    },
+    {
+      "args": {
+        "industry": "Security & Protection Services",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Security & Protection Services",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "BIO CORPORATION [BALKANS] (SDN #7658)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 18:00:01 GMT",
+            "snippet": "BIO-key International, Inc. (BKYI) Stock Price, News, Quote & History  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "BIO-key International, Inc. (BKYI) Stock Price, News, Quote & History - Yahoo! Finance Canada"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 18:00:01 GMT",
+            "snippet": "BIO-key International, Inc. (BKYI) stock price, news, quote and history  Yahoo Finance UK",
+            "source": "Yahoo Finance UK",
+            "title": "BIO-key International, Inc. (BKYI) stock price, news, quote and history - Yahoo Finance UK"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 00:03:05 GMT",
+            "snippet": "BIO-key International, Inc. Market Cap – NASDAQ:BKYI  TradingView",
+            "source": "TradingView",
+            "title": "BIO-key International, Inc. Market Cap – NASDAQ:BKYI - TradingView"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 23:17:56 GMT",
+            "snippet": "Bio-key International Stock Price Forecast. Should You Buy BKYI?  StockInvest.us",
+            "source": "StockInvest.us",
+            "title": "Bio-key International Stock Price Forecast. Should You Buy BKYI? - StockInvest.us"
+          },
+          {
+            "date": "Tue, 13 Oct 2026 07:00:00 GMT",
+            "snippet": "Why Is BIO-key International Stock Surging Tuesday?  Benzinga",
+            "source": "Benzinga",
+            "title": "Why Is BIO-key International Stock Surging Tuesday? - Benzinga"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001019034",
+          "company_id": "sec:0001019034",
+          "country": null,
+          "domain": "bio-key.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "BIO KEY INTERNATIONAL INC",
+          "names": [
+            "BIO KEY INTERNATIONAL INC"
+          ],
+          "ticker": "BKYI",
+          "yahoo_symbol": "BKYI"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001019034",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1019034/000143774926020446/bkyi20251231c_10k.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Security & Protection Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Security & Protection Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Security & Protection Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Security & Protection Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Security & Protection Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Security & Protection Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Security & Protection Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Security & Protection Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Security & Protection Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Security & Protection Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Security & Protection Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "BIO KEY INTERNATIONAL INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Security & Protection Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Security & Protection Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-054",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001019034",
+    "company_id": "sec:0001019034",
+    "country": null,
+    "domain": "bio-key.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "BIO KEY INTERNATIONAL INC",
+    "names": [
+      "BIO KEY INTERNATIONAL INC"
+    ],
+    "ticker": "BKYI",
+    "yahoo_symbol": "BKYI"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:13:34+00:00",
+  "schema": 2,
+  "vendor_name": "BIO KEY INTERNATIONAL INC"
+}

@@ -1,0 +1,217 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q1549389",
+          "country": "RU",
+          "domain": "vtb.com",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "253400V1H6ART1UQ0N98",
+          "name": "VTB Bank",
+          "names": [
+            "VTB Bank",
+            "BANK VTB OAO",
+            "BANK VTB, OPEN JOINT-STOCK COMPANY",
+            "JSC VTB BANK",
+            "VTB",
+            "VTB BANK, OPEN JOINT-STOCK COMPANY",
+            "VTB Bank OAO"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "industry": "Financial Services",
+        "years_in_operation": 36
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": false,
+        "ofac_matches": [
+          "VTB BANK PUBLIC JOINT STOCK COMPANY [UKRAINE-EO13662] [IRAN-EO13902] [RUSSIA-EO14024] (SDN #17013)"
+        ],
+        "ofac_status": "match",
+        "recent_news": [
+          {
+            "date": "Sat, 26 Dec 2026 12:39:50 GMT",
+            "snippet": "VTB raises $4.58B to buy into Wildberries' banking arm  Dealroom",
+            "source": "Dealroom",
+            "title": "VTB raises $4.58B to buy into Wildberries' banking arm - Dealroom"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 16:10:13 GMT",
+            "snippet": "Russia's VTB Bank raises $4.58 billion in additional share issue  www.marketscreener.com",
+            "source": "www.marketscreener.com",
+            "title": "Russia's VTB Bank raises $4.58 billion in additional share issue - www.marketscreener.com"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 16:01:53 GMT",
+            "snippet": "Russia's VTB Bank raises $4.58 billion in additional share issue  TradingView",
+            "source": "TradingView",
+            "title": "Russia's VTB Bank raises $4.58 billion in additional share issue - TradingView"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 12:27:01 GMT",
+            "snippet": "Ukraine unit of Russia’s VTB Bank goes bankrupt  IntelliNews",
+            "source": "IntelliNews",
+            "title": "Ukraine unit of Russia’s VTB Bank goes bankrupt - IntelliNews"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 09:40:07 GMT",
+            "snippet": "Mir Business Bank’s role in Iran-Russia trade should be elevated: CBI governor  Tehran Times",
+            "source": "Tehran Times",
+            "title": "Mir Business Bank’s role in Iran-Russia trade should be elevated: CBI governor - Tehran Times"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q1549389",
+          "country": "RU",
+          "domain": "vtb.com",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "253400V1H6ART1UQ0N98",
+          "name": "VTB Bank",
+          "names": [
+            "VTB Bank",
+            "BANK VTB OAO",
+            "BANK VTB, OPEN JOINT-STOCK COMPANY",
+            "JSC VTB BANK",
+            "VTB",
+            "VTB BANK, OPEN JOINT-STOCK COMPANY",
+            "VTB Bank OAO"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "VTB Bank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-033",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": "wd:Q1549389",
+    "country": "RU",
+    "domain": "vtb.com",
+    "exchange": null,
+    "kind": "listed",
+    "lei": "253400V1H6ART1UQ0N98",
+    "name": "VTB Bank",
+    "names": [
+      "VTB Bank",
+      "BANK VTB OAO",
+      "BANK VTB, OPEN JOINT-STOCK COMPANY",
+      "JSC VTB BANK",
+      "VTB",
+      "VTB BANK, OPEN JOINT-STOCK COMPANY",
+      "VTB Bank OAO"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:09:38+00:00",
+  "schema": 2,
+  "vendor_name": "VTB Bank"
+}

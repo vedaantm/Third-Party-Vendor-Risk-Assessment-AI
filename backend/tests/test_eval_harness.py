@@ -324,6 +324,105 @@ def test_record_keeps_an_existing_snapshot_unless_forced(tmp_path):
     run(harness.record(CASE, root=tmp_path, live=FakeLive(), force=True))
 
 
+class GapLive(FakeLive):
+    """FakeLive with one source that could not be read."""
+
+    def __init__(self, gap):
+        super().__init__()
+        self.gap = gap
+
+    async def compliance(self, vendor_name, industry):
+        data = await super().compliance(vendor_name, industry)
+        if self.gap == "ofac":
+            data.update(ofac_status="unavailable", ofac_clear=None)
+        return data
+
+    async def certifications(self, vendor, step):
+        data = await super().certifications(vendor, step)
+        if self.gap == "judge":
+            from app.services.certs.judge import UNCHECKED
+
+            data["uncertain"] = [UNCHECKED]
+        if self.gap == "csa":
+            data["sources_unavailable"] = ["CSA STAR registry"]
+        return data
+
+
+@pytest.mark.parametrize(
+    "gap, reason",
+    [
+        ("judge", "the certification judge was unavailable"),
+        ("csa", "CSA STAR registry was unavailable"),
+        ("ofac", "the OFAC SDN list could not be loaded"),
+    ],
+)
+def test_a_recording_with_an_unread_source_is_not_saved(tmp_path, gap, reason):
+    """That input would be frozen into every later eval of the case."""
+    with pytest.raises(harness.IncompleteRecording, match=reason):
+        run(harness.record(CASE, root=tmp_path, live=GapLive(gap)))
+    assert not (tmp_path / "case-x.json").exists()
+
+
+def test_record_stops_when_the_judge_cannot_be_covered(tmp_path):
+    import time
+
+    from app.llm import capacity
+    from app.services.certs.judge import judge_chain
+
+    for model in judge_chain():
+        capacity._local[model] = capacity.Observation(100, 0, time.time())
+    try:
+        with pytest.raises(harness.NotEnoughCapacity):
+            run(harness.record(CASE, root=tmp_path, live=FakeLive()))
+    finally:
+        for model in judge_chain():
+            capacity._local.pop(model, None)
+    assert not (tmp_path / "case-x.json").exists()
+
+
+def _record_cli(monkeypatch, tmp_path, outcomes):
+    """harness record --all over cases a, b, c; outcomes says what recording each does."""
+    cases = {i: {**CASE, "id": i} for i in ("a", "b", "c")}
+    tried = []
+
+    async def fake_record(case, force=False):
+        tried.append(case["id"])
+        outcome = outcomes.get(case["id"])
+        if outcome:
+            raise outcome
+        return tmp_path / f"{case['id']}.json"
+
+    monkeypatch.setattr(harness, "load_cases", lambda: cases)
+    monkeypatch.setattr(harness, "record", fake_record)
+    monkeypatch.setattr(harness, "snapshot_path", lambda i: tmp_path / f"{i}.json")
+    return tried
+
+
+def test_record_missing_skips_cases_that_have_a_snapshot(monkeypatch, tmp_path):
+    tried = _record_cli(monkeypatch, tmp_path, {})
+    (tmp_path / "b.json").write_text("{}")
+    assert harness.main(["record", "--all", "--missing"]) == 0
+    assert tried == ["a", "c"]
+
+
+def test_record_stops_for_capacity_and_says_try_later(monkeypatch, tmp_path):
+    tried = _record_cli(
+        monkeypatch, tmp_path, {"b": harness.NotEnoughCapacity("later", 60)}
+    )
+    assert harness.main(["record", "--all"]) == harness.EXIT_RETRY_LATER
+    assert tried == ["a", "b"]  # c is not tried: the account is out
+
+
+def test_record_goes_on_past_an_incomplete_case_and_fails_at_the_end(
+    monkeypatch, tmp_path
+):
+    tried = _record_cli(
+        monkeypatch, tmp_path, {"a": harness.IncompleteRecording("a not saved")}
+    )
+    assert harness.main(["record", "--all"]) == 1
+    assert tried == ["a", "b", "c"]
+
+
 @pytest.mark.parametrize(
     "change, problem",
     [
@@ -403,7 +502,10 @@ def test_every_golden_case_names_the_company_it_evaluates():
         vendor = harness.vendor_of(case)  # a valid identity, named as the case is
         assert vendor.kind in ("listed", "unlisted"), case["id"]
         if vendor.kind == "listed":
-            assert vendor.yahoo_symbol and vendor.domain, case["id"]
+            assert vendor.domain, case["id"]
+            # A listing with no quote (Moscow Exchange) must say so, not slip in.
+            no_quote = "no-market-data" in case.get("tags", [])
+            assert bool(vendor.yahoo_symbol) is not no_quote, case["id"]
 
 
 def test_a_case_whose_identity_is_named_otherwise_is_refused():

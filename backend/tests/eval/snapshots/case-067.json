@@ -1,0 +1,214 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001463972",
+          "company_id": "wd:Q7943726",
+          "country": "US",
+          "domain": "vuzix.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Vuzix",
+          "names": [
+            "Vuzix",
+            "Vuzix Corp"
+          ],
+          "ticker": "VUZI",
+          "yahoo_symbol": "VUZI"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Vuzix Corporation",
+        "current_ratio": 3.259,
+        "debt_equity_ratio": 0.0253,
+        "ebitda": -29500060,
+        "gross_margin": -20.55,
+        "industry": "Consumer Electronics",
+        "quick_ratio": 2.395,
+        "revenue_growth": -38.5
+      }
+    },
+    {
+      "args": {
+        "industry": "Consumer Electronics",
+        "vendor_name": "Vuzix"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Consumer Electronics",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 22:26:11 GMT",
+            "snippet": "Vuzix Stock Price Forecast. Should You Buy VUZI?  StockInvest.us",
+            "source": "StockInvest.us",
+            "title": "Vuzix Stock Price Forecast. Should You Buy VUZI? - StockInvest.us"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 09:49:29 GMT",
+            "snippet": "3 Things to Know About Vuzix's Q3  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "3 Things to Know About Vuzix's Q3 - The Motley Fool"
+          },
+          {
+            "date": "Thu, 12 Nov 2026 08:00:00 GMT",
+            "snippet": "Vuzix Q3 Earnings Call Highlights  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Vuzix Q3 Earnings Call Highlights - Yahoo Finance"
+          },
+          {
+            "date": "Thu, 17 Dec 2026 08:00:00 GMT",
+            "snippet": "Vuzix advancing U.S.-made waveguide technology for next-generation military helmet-mounted displays  Defense and Munitions",
+            "source": "Defense and Munitions",
+            "title": "Vuzix advancing U.S.-made waveguide technology for next-generation military helmet-mounted displays - Defense and Munitions"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 08:00:00 GMT",
+            "snippet": "Vuzix Secures Approximately $900,000 in Additional Defense Orders, Bringing Defense Backlog to $3.6 Million  Nasdaq",
+            "source": "Nasdaq",
+            "title": "Vuzix Secures Approximately $900,000 in Additional Defense Orders, Bringing Defense Backlog to $3.6 Million - Nasdaq"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001463972",
+          "company_id": "wd:Q7943726",
+          "country": "US",
+          "domain": "vuzix.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Vuzix",
+          "names": [
+            "Vuzix",
+            "Vuzix Corp"
+          ],
+          "ticker": "VUZI",
+          "yahoo_symbol": "VUZI"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001463972",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1463972/000110465926027163/vuzi-20251231x10k.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Consumer Electronics",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vuzix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Consumer Electronics):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Consumer Electronics):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Consumer Electronics",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vuzix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Consumer Electronics):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Consumer Electronics):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Consumer Electronics",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vuzix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Consumer Electronics):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Consumer Electronics",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vuzix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Consumer Electronics):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Consumer Electronics",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Vuzix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Consumer Electronics):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Consumer Electronics):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-067",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001463972",
+    "company_id": "wd:Q7943726",
+    "country": "US",
+    "domain": "vuzix.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "Vuzix",
+    "names": [
+      "Vuzix",
+      "Vuzix Corp"
+    ],
+    "ticker": "VUZI",
+    "yahoo_symbol": "VUZI"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:18:24+00:00",
+  "schema": 2,
+  "vendor_name": "Vuzix"
+}

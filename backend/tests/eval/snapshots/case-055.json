@@ -1,0 +1,252 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001650372",
+          "company_id": "wd:Q757307",
+          "country": "AU",
+          "domain": "atlassian.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300AGBII4MWBVJY22",
+          "name": "Atlassian",
+          "names": [
+            "Atlassian",
+            "Atlassian. Pty Ltd",
+            "atlassian.com",
+            "Atlassian Corp"
+          ],
+          "ticker": "TEAM",
+          "yahoo_symbol": "TEAM"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Atlassian Corporation",
+        "current_ratio": 0.724,
+        "debt_equity_ratio": 1.3473,
+        "ebitda": 681152000,
+        "gross_margin": 85.83,
+        "industry": "Software",
+        "interest_coverage": 1.45,
+        "net_margin": 1.28,
+        "quick_ratio": 0.646,
+        "revenue_growth": 23.7,
+        "years_in_operation": 24
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "Atlassian"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 05 Nov 2026 08:00:00 GMT",
+            "snippet": "Our Q1 FY27 letter to shareholders  Atlassian",
+            "source": "Atlassian",
+            "title": "Our Q1 FY27 letter to shareholders - Atlassian"
+          },
+          {
+            "date": "Tue, 06 Oct 2026 07:00:00 GMT",
+            "snippet": "Atlassian MCP brings more of your work within reach of any AI agent  Atlassian",
+            "source": "Atlassian",
+            "title": "Atlassian MCP brings more of your work within reach of any AI agent - Atlassian"
+          },
+          {
+            "date": "Tue, 20 Oct 2026 07:00:00 GMT",
+            "snippet": "AI is making developers faster. It’s also exposing what’s broken in software delivery  Atlassian",
+            "source": "Atlassian",
+            "title": "AI is making developers faster. It’s also exposing what’s broken in software delivery - Atlassian"
+          },
+          {
+            "date": "Tue, 06 Oct 2026 07:00:00 GMT",
+            "snippet": "The Atlassian platform is for multiplayer human-agent work  Atlassian",
+            "source": "Atlassian",
+            "title": "The Atlassian platform is for multiplayer human-agent work - Atlassian"
+          },
+          {
+            "date": "Fri, 13 Nov 2026 08:00:00 GMT",
+            "snippet": "Meet Code Reviewer, now available with Jira  Atlassian",
+            "source": "Atlassian",
+            "title": "Meet Code Reviewer, now available with Jira - Atlassian"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001650372",
+          "company_id": "wd:Q757307",
+          "country": "AU",
+          "domain": "atlassian.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300AGBII4MWBVJY22",
+          "name": "Atlassian",
+          "names": [
+            "Atlassian",
+            "Atlassian. Pty Ltd",
+            "atlassian.com",
+            "Atlassian Corp"
+          ],
+          "ticker": "TEAM",
+          "yahoo_symbol": "TEAM"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED"
+        },
+        "certifications_found": [
+          "FedRAMP",
+          "CSA_STAR",
+          "ISO27001",
+          "PCI_DSS"
+        ],
+        "edgar_cik": "0001650372",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/team-20260630.htm",
+        "evidence": [
+          "FedRAMP — \"meeting FedRAMP® Moderate compliance standards\" [source: https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/team-20260630.htm]",
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.0.3 for 'Atlassian' (Atlassian), created or renewed on December 21, 2026. Source: https://cloudsecurityalliance.org/star/registry/atlassian/services/atlassian",
+          "FedRAMP — \"FedRAMP Compliant solutions for the public sector\" [source: https://www.atlassian.com/trust]",
+          "ISO27001 — \"ISO 27001 logo\" [source: https://www.atlassian.com/trust/data-protection]",
+          "PCI_DSS — \"PCI DSS Compliant logo\" [source: https://www.atlassian.com/trust/data-protection]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/team-20260630.htm",
+          "CSA STAR Registry",
+          "https://www.atlassian.com/trust",
+          "https://www.atlassian.com/trust/data-protection",
+          "https://community.atlassian.com/learning"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Atlassian"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Atlassian"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Atlassian"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Atlassian"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Atlassian"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-055",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Agency",
+    "contract_value": 1500000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "no FedRAMP authorization",
+      "active OFAC sanctions"
+    ],
+    "industry": "Government",
+    "nice_to_have": [
+      "CSA STAR Level 2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "low"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001650372",
+    "company_id": "wd:Q757307",
+    "country": "AU",
+    "domain": "atlassian.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300AGBII4MWBVJY22",
+    "name": "Atlassian",
+    "names": [
+      "Atlassian",
+      "Atlassian. Pty Ltd",
+      "atlassian.com",
+      "Atlassian Corp"
+    ],
+    "ticker": "TEAM",
+    "yahoo_symbol": "TEAM"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:13:46+00:00",
+  "schema": 2,
+  "vendor_name": "Atlassian"
+}

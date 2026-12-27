@@ -80,8 +80,8 @@ EVAL_SEARXNG ?= http://127.0.0.1:8888
 EVAL = cd backend && PYTHONPATH=. uv run --locked python tests/eval/harness.py
 EVAL_CASES = $(if $(ALL),--all,$(CASES))
 
-eval-record: ## Record golden cases' input once (live collectors): CASES=... or ALL=1
-	cd backend && SEARXNG_URL=$(EVAL_SEARXNG) PYTHONPATH=. uv run --locked python tests/eval/harness.py record $(EVAL_CASES) $(if $(FORCE),--force)
+eval-record: ## Record golden cases' input once (live collectors): CASES=... or ALL=1; MISSING=1 resumes
+	cd backend && SEARXNG_URL=$(EVAL_SEARXNG) PYTHONPATH=. uv run --locked python tests/eval/harness.py record $(EVAL_CASES) $(if $(FORCE),--force) $(if $(MISSING),--missing)
 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)
@@ -95,7 +95,7 @@ EVAL_LATEST = $(lastword $(sort $(wildcard backend/tests/eval/runs/*/)))
 eval-metrics: ## Score replay runs (RUN=folder(s), default newest); BASE=folder(s) to compare
 	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/metrics.py \
-	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE)))
+	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE))) $(if $(REVIEWED),--reviewed-only)
 
 prompts-lock: ## Lock new prompt files (ADR 0029); a released prompt is never changed
 	cd backend && PYTHONPATH=. uv run --locked python scripts/prompts_lock.py

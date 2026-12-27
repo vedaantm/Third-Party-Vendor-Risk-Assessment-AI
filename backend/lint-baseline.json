@@ -37,7 +37,6 @@
     "tests/test_agents.py",
     "tests/test_api.py",
     "tests/test_cache.py",
-    "tests/test_cert_pipeline.py",
     "tests/test_logging.py",
     "tests/test_meta_agent.py",
     "tests/test_migrations.py",

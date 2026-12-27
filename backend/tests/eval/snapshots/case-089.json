@@ -1,0 +1,235 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000013222",
+          "company_id": "wd:Q893221",
+          "country": "US",
+          "domain": "boozallen.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Booz Allen Hamilton",
+          "names": [
+            "Booz Allen Hamilton",
+            "BOOZ ALLEN HAMILTON INC. (McLean, VA)",
+            "Booz Allen",
+            "Booz Allen Hamilton Inc.",
+            "Unutulmadı. Whitney."
+          ],
+          "ticker": "BAH",
+          "yahoo_symbol": "BAH"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Booz Allen Hamilton Holding Corporation",
+        "current_ratio": 1.435,
+        "debt_equity_ratio": 3.7846,
+        "ebitda": 1227000064,
+        "gross_margin": 22.58,
+        "industry": "IT Services",
+        "interest_coverage": 5.14,
+        "net_margin": 7.14,
+        "quick_ratio": 1.334,
+        "revenue_growth": -3.9,
+        "years_in_operation": 112
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 04:27:02 GMT",
+            "snippet": "Booz Allen Hamilton awarded $29M Air Force Life Cycle Management Center Combat Effectiveness, Survivability, and Vulnerability Support task  OrangeSlices AI",
+            "source": "OrangeSlices AI",
+            "title": "Booz Allen Hamilton awarded $29M Air Force Life Cycle Management Center Combat Effectiveness, Survivability, and Vulnerability Support task - OrangeSlices AI"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 18:48:14 GMT",
+            "snippet": "Why Booz Allen Hamilton (BAH) is a Top Momentum Stock for the Long-Term  NewsBreak: Local News & Alerts",
+            "source": "NewsBreak: Local News & Alerts",
+            "title": "Why Booz Allen Hamilton (BAH) is a Top Momentum Stock for the Long-Term - NewsBreak: Local News & Alerts"
+          },
+          {
+            "date": "Fri, 11 Dec 2026 08:00:00 GMT",
+            "snippet": "Booz Allen Is Building a Coding Agent You Can Talk To  WSJ",
+            "source": "WSJ",
+            "title": "Booz Allen Is Building a Coding Agent You Can Talk To - WSJ"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 17:05:03 GMT",
+            "snippet": "Booz Allen Adds Avōq to Federal Lobbying Roster  Legis1",
+            "source": "Legis1",
+            "title": "Booz Allen Adds Avōq to Federal Lobbying Roster - Legis1"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 13:29:58 GMT",
+            "snippet": "Booz Allen Hamilton Holding Corporation Class A Market Cap – BX:BAH  TradingView",
+            "source": "TradingView",
+            "title": "Booz Allen Hamilton Holding Corporation Class A Market Cap – BX:BAH - TradingView"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000013222",
+          "company_id": "wd:Q893221",
+          "country": "US",
+          "domain": "boozallen.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Booz Allen Hamilton",
+          "names": [
+            "Booz Allen Hamilton",
+            "BOOZ ALLEN HAMILTON INC. (McLean, VA)",
+            "Booz Allen",
+            "Booz Allen Hamilton Inc.",
+            "Unutulmadı. Whitney."
+          ],
+          "ticker": "BAH",
+          "yahoo_symbol": "BAH"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "FedRAMP": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "FedRAMP"
+        ],
+        "edgar_cik": "0000013222",
+        "edgar_filing_url": null,
+        "evidence": [
+          "FedRAMP — FedRAMP Authorization confirmed: 'Supply Chain Master Catalog powered by ProdigoMarketplace' (designation: Compliant, impact level: LI-SaaS, authorized: 2020-10-01T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
+        ],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [
+          "FedRAMP Marketplace"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Booz Allen Hamilton"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-089",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "84939b6",
+  "identity": {
+    "cik": "0000013222",
+    "company_id": "wd:Q893221",
+    "country": "US",
+    "domain": "boozallen.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": null,
+    "name": "Booz Allen Hamilton",
+    "names": [
+      "Booz Allen Hamilton",
+      "BOOZ ALLEN HAMILTON INC. (McLean, VA)",
+      "Booz Allen",
+      "Booz Allen Hamilton Inc.",
+      "Unutulmadı. Whitney."
+    ],
+    "ticker": "BAH",
+    "yahoo_symbol": "BAH"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:50:45+00:00",
+  "schema": 2,
+  "vendor_name": "Booz Allen Hamilton"
+}

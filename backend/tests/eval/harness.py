@@ -11,7 +11,15 @@ record  runs the real collectors (yfinance, EDGAR, OFAC, the web, the
         certification judge, Chroma) for a case, with no certification
         cache, and saves every call and its answer in
         tests/eval/snapshots/<case>.json. An existing snapshot is kept
-        unless --force: a snapshot is the case's fixed input.
+        unless --force: a snapshot is the case's fixed input. --missing
+        records only the cases with no snapshot yet, so a long recording
+        resumes where it stopped.
+
+        It secures the certification judge's requests first, and stops
+        when the account cannot cover the next case (exit 75: try again
+        later). A case whose sources were not all read (the judge, the
+        CSA STAR registry or the OFAC list unavailable) is not saved:
+        that input would be frozen into every later eval.
 check   needs no network and no model.
 replay  feeds a snapshot through the production pipeline (collect, then
         assess) with the real agents. It spends about 10 requests of the
@@ -179,9 +187,32 @@ def _now() -> str:
 # ─── record ───────────────────────────────────────────────────────────────────
 
 
+def incomplete(collected: pipeline.Collected) -> list[str]:
+    """Why a recording is not a fair input: [] when every source was read."""
+    from app.services.certs.judge import UNCHECKED
+
+    reasons = []
+    certs = collected.certifications or {}
+    if UNCHECKED in (certs.get("uncertain") or []):
+        reasons.append("the certification judge was unavailable")
+    for source in certs.get("sources_unavailable") or []:
+        reasons.append(f"{source} was unavailable")
+    if (collected.compliance_data or {}).get("ofac_status") == "unavailable":
+        reasons.append("the OFAC SDN list could not be loaded")
+    return reasons
+
+
 async def record(
-    case: dict, *, force: bool = False, root: Path = SNAPSHOTS, live: Any = None
+    case: dict,
+    *,
+    force: bool = False,
+    root: Path = SNAPSHOTS,
+    live: Any = None,
+    secure: bool = True,
 ) -> Path:
+    from app.llm import capacity
+    from app.services import evaluation_capacity
+
     path = snapshot_path(case["id"], root)
     if path.exists() and not force:
         raise HarnessError(
@@ -189,6 +220,14 @@ async def record(
             "Pass --force to record it again."
         )
     vendor = vendor_of(case)
+    hold = capacity.Hold(f"record-{case['id']}", {})
+    if secure:
+        # Only the certification judge asks a model while collecting
+        judge_need = evaluation_capacity.needs()[1]
+        plan = await capacity.secure([judge_need], hold_id=f"record-{case['id']}")
+        if not plan.ok:
+            raise NotEnoughCapacity(evaluation_capacity.refusal(plan), plan.retry_after)
+        hold = plan.hold
     snap = Snapshot(
         case_id=case["id"],
         vendor_name=case["vendor_name"],
@@ -200,7 +239,15 @@ async def record(
     )
     # No certification cache: what today's code finds, not an older run's result
     source = RecordingSource(live or LiveSource(), snap)
-    await pipeline.collect(source, vendor, case["client_profile"], EVAL_ORG)
+    async with capacity.holding(hold):
+        collected = await pipeline.collect(
+            source, vendor, case["client_profile"], EVAL_ORG
+        )
+    reasons = incomplete(collected)
+    if reasons:
+        raise IncompleteRecording(
+            f"{case['id']} not saved: {'; '.join(reasons)}. Record it again later."
+        )
     snap.save(path)
     return path
 
@@ -233,6 +280,10 @@ class NotEnoughCapacity(Exception):
     def __init__(self, detail: str, retry_after: int):
         super().__init__(detail)
         self.retry_after = retry_after
+
+
+class IncompleteRecording(Exception):
+    """A source could not be read while recording, so the snapshot was not saved."""
 
 
 class CacheMisses(Exception):
@@ -358,6 +409,11 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument(
                 "--force", action="store_true", help="replace existing snapshots"
             )
+            p.add_argument(
+                "--missing",
+                action="store_true",
+                help="only cases with no snapshot yet (resume a long recording)",
+            )
         if name == "replay":
             p.add_argument(
                 "--out", type=Path, help="run folder (default: tests/eval/runs/<time>)"
@@ -388,10 +444,21 @@ def main(argv: list[str] | None = None) -> int:
 
 async def _run(args: argparse.Namespace, chosen: list[dict]) -> int:
     if args.command == "record":
+        if args.missing:
+            chosen = [c for c in chosen if not snapshot_path(c["id"]).exists()]
+            print(f"{len(chosen)} case(s) have no snapshot yet", flush=True)
+        failed = 0
         for case in chosen:
             print(f"recording {case['id']} ({case['vendor_name']}) ...", flush=True)
-            print(f"  wrote {await record(case, force=args.force)}")
-        return 0
+            try:
+                print(f"  wrote {await record(case, force=args.force)}")
+            except NotEnoughCapacity as e:
+                print(f"stopped: {e}", file=sys.stderr)
+                return EXIT_RETRY_LATER
+            except IncompleteRecording as e:
+                print(f"error: {e}", file=sys.stderr)
+                failed += 1
+        return 1 if failed else 0
 
     if args.command == "check":
         problems = await check(chosen)

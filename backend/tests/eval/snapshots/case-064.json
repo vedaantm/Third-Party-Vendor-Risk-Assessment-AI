@@ -1,0 +1,239 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001086222",
+          "company_id": "wd:Q415598",
+          "country": "US",
+          "domain": "akamai.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "OC1LZNN2LF5WTJ5RIL89",
+          "name": "Akamai Technologies",
+          "names": [
+            "Akamai Technologies",
+            "Akamai",
+            "AKAMAI TECHNOLOGIES INC"
+          ],
+          "ticker": "AKAM",
+          "yahoo_symbol": "AKAM"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Akamai Technologies, Inc.",
+        "current_ratio": 2.128,
+        "debt_equity_ratio": 1.8351,
+        "ebitda": 1034856000,
+        "gross_margin": 56.39,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 20.58,
+        "net_margin": 8.84,
+        "quick_ratio": 1.982,
+        "revenue_growth": 6.4,
+        "years_in_operation": 28
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 22:21:27 GMT",
+            "snippet": "Is Akamai Technologies Stock Outperforming the S&P 500?  Webull",
+            "source": "Webull",
+            "title": "Is Akamai Technologies Stock Outperforming the S&P 500? - Webull"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 10:17:12 GMT",
+            "snippet": "Is Akamai Technologies Stock Outperforming the S&P 500?  Barchart.com",
+            "source": "Barchart.com",
+            "title": "Is Akamai Technologies Stock Outperforming the S&P 500? - Barchart.com"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 13:38:14 GMT",
+            "snippet": "DA Davidson maintains Akamai Technologies at Buy, raises price target to $150 from $125  TradingView",
+            "source": "TradingView",
+            "title": "DA Davidson maintains Akamai Technologies at Buy, raises price target to $150 from $125 - TradingView"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 08:00:00 GMT",
+            "snippet": "Akamai Technologies, Inc. (AKAM) Options Chain - Yahoo Finance  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "Akamai Technologies, Inc. (AKAM) Options Chain - Yahoo Finance - Yahoo! Finance Canada"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 02:37:51 GMT",
+            "snippet": "Akamai Technologies (AKAM) Share Price Today, Live Chart and News  TechGraph",
+            "source": "TechGraph",
+            "title": "Akamai Technologies (AKAM) Share Price Today, Live Chart and News - TechGraph"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001086222",
+          "company_id": "wd:Q415598",
+          "country": "US",
+          "domain": "akamai.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "OC1LZNN2LF5WTJ5RIL89",
+          "name": "Akamai Technologies",
+          "names": [
+            "Akamai Technologies",
+            "Akamai",
+            "AKAMAI TECHNOLOGIES INC"
+          ],
+          "ticker": "AKAM",
+          "yahoo_symbol": "AKAM"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO27001": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC2_Type2",
+          "ISO27001",
+          "ISO27018"
+        ],
+        "edgar_cik": "0001086222",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1086222/000108622226000022/akam-20251231.htm",
+        "evidence": [
+          "SOC2_Type2 — \"as part of the Identity Cloud 's SOC2 Type II audit for all five Trust Principles\" [source: https://techdocs.akamai.com/identity-cloud/docs/gdpr-compliance]",
+          "ISO27001 — \"certified as compliant with ISO 27001 and 27018 standards\" [source: https://techdocs.akamai.com/identity-cloud/docs/gdpr-compliance]",
+          "ISO27018 — \"certified as compliant with ISO 27001 and 27018 standards\" [source: https://techdocs.akamai.com/identity-cloud/docs/gdpr-compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://techdocs.akamai.com/identity-cloud/docs/gdpr-compliance"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Akamai Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-064",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Agency",
+    "contract_value": 1500000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "no FedRAMP authorization",
+      "active OFAC sanctions"
+    ],
+    "industry": "Government",
+    "nice_to_have": [
+      "CSA STAR Level 2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "low"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001086222",
+    "company_id": "wd:Q415598",
+    "country": "US",
+    "domain": "akamai.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "OC1LZNN2LF5WTJ5RIL89",
+    "name": "Akamai Technologies",
+    "names": [
+      "Akamai Technologies",
+      "Akamai",
+      "AKAMAI TECHNOLOGIES INC"
+    ],
+    "ticker": "AKAM",
+    "yahoo_symbol": "AKAM"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:16:46+00:00",
+  "schema": 2,
+  "vendor_name": "Akamai Technologies"
+}

@@ -39,22 +39,10 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Wed, 23 Dec 2026 11:53:39 GMT",
-            "snippet": "Vanta Lays Off 16% of Staff to Eliminate Overlapping Roles  BankInfoSecurity",
-            "source": "BankInfoSecurity",
-            "title": "Vanta Lays Off 16% of Staff to Eliminate Overlapping Roles - BankInfoSecurity"
-          },
-          {
-            "date": "Wed, 23 Dec 2026 15:52:34 GMT",
-            "snippet": "Vanta looks to bounce back in Blue Norther Stakes  Daily Racing Form",
-            "source": "Daily Racing Form",
-            "title": "Vanta looks to bounce back in Blue Norther Stakes - Daily Racing Form"
-          },
-          {
-            "date": "Mon, 21 Dec 2026 15:37:01 GMT",
-            "snippet": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes  Paulick Report",
-            "source": "Paulick Report",
-            "title": "Vanta Looks To Avenge Breeders’ Cup Defeat In Blue Norther Stakes - Paulick Report"
+            "date": "Sun, 27 Dec 2026 04:18:29 GMT",
+            "snippet": "Fowler Industries Vanta 9 - For Sale, Used - Excellent Condition  Guns.com",
+            "source": "Guns.com",
+            "title": "Fowler Industries Vanta 9 - For Sale, Used - Excellent Condition - Guns.com"
           },
           {
             "date": "Tue, 15 Dec 2026 08:00:00 GMT",
@@ -63,10 +51,22 @@
             "title": "Vanta lays off 16% of staff, CEO says company got more sluggish as it grew - TechCrunch"
           },
           {
-            "date": "Tue, 08 Dec 2026 15:47:08 GMT",
+            "date": "Wed, 09 Dec 2026 11:51:20 GMT",
             "snippet": "Vanta hits $400M ARR, adding $100M in seven months  Dealroom",
             "source": "Dealroom",
             "title": "Vanta hits $400M ARR, adding $100M in seven months - Dealroom"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 14:21:44 GMT",
+            "snippet": "Malanchi Vanta  FloWrestling",
+            "source": "FloWrestling",
+            "title": "Malanchi Vanta - FloWrestling"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:52:34 GMT",
+            "snippet": "Vanta looks to bounce back in Blue Norther Stakes  Daily Racing Form",
+            "source": "Daily Racing Form",
+            "title": "Vanta looks to bounce back in Blue Norther Stakes - Daily Racing Form"
           }
         ]
       }
@@ -92,21 +92,24 @@
       "method": "certifications",
       "result": {
         "certification_evidence_tiers": {
-          "ISO22301": "CORROBORATED",
           "ISO27001": "CORROBORATED",
+          "ISO42001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
           "SOC2_Type2": "CORROBORATED"
         },
         "certifications_found": [
           "SOC2_Type2",
           "ISO27001",
-          "ISO22301"
+          "ISO42001",
+          "PCI_DSS"
         ],
         "edgar_cik": null,
         "edgar_filing_url": null,
         "evidence": [
-          "SOC2_Type2 — \"Vanta maintains a SOC 2 Type II attestation and an ISO 27001 compliance certification\" [source: https://www.vanta.com/company/security]",
-          "ISO27001 — \"Vanta maintains a SOC 2 Type II attestation and an ISO 27001 compliance certification\" [source: https://www.vanta.com/company/security]",
-          "ISO22301 — \"Vanta ISO 22301 dashboard showing evidence completion at 65%\" [source: https://www.vanta.com/products/automated-compliance]"
+          "SOC2_Type2 — \"SOC 2 Type 2 Compliance Badge for Vanta\" [source: https://www.vanta.com/lp/demo-1k?utm_campaign=1k_offer&utm_source=founder-podcast&utm_medium=podcast]",
+          "ISO27001 — \"ISO 27001 Compliance Badge for Vanta\" [source: https://www.vanta.com/lp/demo-1k?utm_campaign=1k_offer&utm_source=founder-podcast&utm_medium=podcast]",
+          "ISO42001 — \"ISO 42001 badge\" [source: https://www.vanta.com/lp/demo-1k?utm_campaign=1k_offer&utm_source=founder-podcast&utm_medium=podcast]",
+          "PCI_DSS — \"Vanta maintains compliance with HIPAA badge GDPR badge CCPA badge PCIDSS badge\" [source: https://www.vanta.com/company/security]"
         ],
         "regulatory_frameworks_disclosed": [
           "CCPA",
@@ -125,7 +128,8 @@
           "https://www.vanta.com/products/ai",
           "https://www.vanta.com/solutions/startup",
           "https://www.vanta.com/solutions/mid-market"
-        ]
+        ],
+        "sources_unavailable": []
       }
     },
     {
@@ -199,7 +203,7 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "e5f826e-dirty",
+  "code_version": "ff658ed",
   "identity": {
     "cik": null,
     "company_id": null,
@@ -216,7 +220,7 @@
     "yahoo_symbol": null
   },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-24T06:28:29+00:00",
+  "recorded_at": "2026-12-27T20:39:56+00:00",
   "schema": 2,
   "vendor_name": "Vanta"
 }

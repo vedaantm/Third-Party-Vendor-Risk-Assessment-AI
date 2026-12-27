@@ -123,6 +123,7 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
             log.warning("cert_discovery.web_failed", vendor=company_name,
                         error=f"{type(e).__name__}: {e}"[:300])
             web_result = {}
+            unavailable.append("Web search")
 
         if web_result.get("certifications_found"):
             for cert in web_result["certifications_found"]:
@@ -134,6 +135,9 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
         regulatory_disclosures.update(
             web_result.get("regulatory_frameworks_disclosed", [])
         )
+        if web_result.get("search_unavailable"):
+            # Not "nothing found": the search never answered (ADR 0030)
+            unavailable.append("Web search")
 
     _drop_plain_soc2(tiers, evidence_list)
     return {

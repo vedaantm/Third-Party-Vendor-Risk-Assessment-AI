@@ -1,0 +1,262 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000796343",
+          "company_id": "wd:Q11463",
+          "country": "US",
+          "domain": "adobe.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "FU4LY2G4933NH2E1CP29",
+          "name": "Adobe",
+          "names": [
+            "Adobe",
+            "ADBE",
+            "ADOBE INC. (San Jose, CA)",
+            "Adobe Systems",
+            "Adobe Systems Software(Beijing)Co.,Ltd.",
+            "Adobe Systems, Inc.",
+            "adobe.com",
+            "ADOBE INC."
+          ],
+          "ticker": "ADBE",
+          "yahoo_symbol": "ADBE"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Adobe Inc.",
+        "current_ratio": 0.801,
+        "debt_equity_ratio": 0.538,
+        "ebitda": 10204000256,
+        "gross_margin": 88.91,
+        "industry": "Software",
+        "interest_coverage": 34.21,
+        "net_margin": 27.37,
+        "quick_ratio": 0.668,
+        "revenue_growth": 10.8
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "Adobe"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sat, 26 Dec 2026 15:30:01 GMT",
+            "snippet": "Adobe spent the year upsetting creatives... but finally I think they've got it right  Creative Bloq",
+            "source": "Creative Bloq",
+            "title": "Adobe spent the year upsetting creatives... but finally I think they've got it right - Creative Bloq"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 14:30:07 GMT",
+            "snippet": "Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound?  Benzinga",
+            "source": "Benzinga",
+            "title": "Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound? - Benzinga"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 10:10:00 GMT",
+            "snippet": "Could this free software finally break Adobe’s grip on photographers? Meet Greycard  Digital Camera World",
+            "source": "Digital Camera World",
+            "title": "Could this free software finally break Adobe’s grip on photographers? Meet Greycard - Digital Camera World"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 19:28:30 GMT",
+            "snippet": "Adobe’s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features  No Film School",
+            "source": "No Film School",
+            "title": "Adobe’s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features - No Film School"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 12:51:41 GMT",
+            "snippet": "Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE)  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE) - Seeking Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000796343",
+          "company_id": "wd:Q11463",
+          "country": "US",
+          "domain": "adobe.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "FU4LY2G4933NH2E1CP29",
+          "name": "Adobe",
+          "names": [
+            "Adobe",
+            "ADBE",
+            "ADOBE INC. (San Jose, CA)",
+            "Adobe Systems",
+            "Adobe Systems Software(Beijing)Co.,Ltd.",
+            "Adobe Systems, Inc.",
+            "adobe.com",
+            "ADOBE INC."
+          ],
+          "ticker": "ADBE",
+          "yahoo_symbol": "ADBE"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "SOC2_Type2",
+          "ISO27001",
+          "PCI_DSS"
+        ],
+        "edgar_cik": "0000796343",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Adobe Creative Cloud for enterprise' (Adobe), created or renewed on December 02, 2025. Source: https://cloudsecurityalliance.org/star/registry/adobe/services/adobe-creative-cloud-for-enterprise",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Adobe Acrobat Sign for Government' (designation: Compliant, impact level: Moderate, authorized: 2022-03-09T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "SOC2_Type2 — \"SOC 2 Type II : Independent audits validate Adobe's controls for security, availability, and confidentiality\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]",
+          "ISO27001 — \"ISO/IEC 27001 : Adobe's Information Security Management System (ISMS) is certified under this globally recognized standard\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]",
+          "PCI_DSS — \"PCI DSS : Adobe Commerce infrastructure is PCI DSS compliant, ensuring secure handling of payment data\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance",
+          "https://blog.adobe.com/en/publish/2016/12/06/soc-2-availability-across-clouds",
+          "https://experienceleague.adobe.com/en/docs/commerce-operations/security-and-compliance/shared-responsibility"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adobe"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adobe"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adobe"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adobe"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adobe"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-013",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0000796343",
+    "company_id": "wd:Q11463",
+    "country": "US",
+    "domain": "adobe.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "FU4LY2G4933NH2E1CP29",
+    "name": "Adobe",
+    "names": [
+      "Adobe",
+      "ADBE",
+      "ADOBE INC. (San Jose, CA)",
+      "Adobe Systems",
+      "Adobe Systems Software(Beijing)Co.,Ltd.",
+      "Adobe Systems, Inc.",
+      "adobe.com",
+      "ADOBE INC."
+    ],
+    "ticker": "ADBE",
+    "yahoo_symbol": "ADBE"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T19:59:04+00:00",
+  "schema": 2,
+  "vendor_name": "Adobe"
+}

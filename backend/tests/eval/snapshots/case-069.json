@@ -1,0 +1,275 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001372612",
+          "company_id": "wd:Q4951483",
+          "country": "US",
+          "domain": "box.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300KQUCPD8687YS68",
+          "name": "Box",
+          "names": [
+            "Box",
+            "Box Inc.",
+            "Box, Inc.",
+            "box.com",
+            "BOX INC"
+          ],
+          "ticker": "BOX",
+          "yahoo_symbol": "BOX"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Box, Inc.",
+        "current_ratio": 1.132,
+        "debt_equity_ratio": 3.6554,
+        "ebitda": 145143008,
+        "gross_margin": 79.44,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 10.23,
+        "net_margin": 11.78,
+        "quick_ratio": 0.997,
+        "revenue_growth": 10.6
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Box"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "RED BOX ENERGY SERVICES PTE LTD [RUSSIA-EO14024] (SDN #48803)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Sun, 27 Dec 2026 16:15:00 GMT",
+            "snippet": "Box Office: 'Doomsday' Leads Near Record Christmas Weekend  Deadline'Avengers: Doomsday' pummels competition at N. America box office  YahooChristmas Box Office: ‘Avengers: Doomsday’ Remains No. 1 as ‘Jumanji 3’ Powers to $25.8 Million Opening Day  Variety",
+            "source": "Deadline",
+            "title": "Box Office: 'Doomsday' Leads Near Record Christmas Weekend - Deadline"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 20:10:13 GMT",
+            "snippet": "Phoenix Suns vs Dallas Mavericks Dec 26, 2026 Box Scores  NBA.com",
+            "source": "NBA.com",
+            "title": "Phoenix Suns vs Dallas Mavericks Dec 26, 2026 Box Scores - NBA.com"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 08:20:00 GMT",
+            "snippet": "Blue Box Season 3 Anime Announced  Crunchyroll",
+            "source": "Crunchyroll",
+            "title": "Blue Box Season 3 Anime Announced - Crunchyroll"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 12:44:25 GMT",
+            "snippet": "King Worldwide Box Office: Shah Rukh Khan Surpasses Lifetime Total Of Aamir Khan, & Salman Khan’s Last Theatrical Releases!  IMDb",
+            "source": "IMDb",
+            "title": "King Worldwide Box Office: Shah Rukh Khan Surpasses Lifetime Total Of Aamir Khan, & Salman Khan’s Last Theatrical Releases! - IMDb"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 19:56:42 GMT",
+            "snippet": "Shah Rukh Khan’s New Action Thriller Hits Box Office Low After Back-To-Back Comeback Movies  ScreenRant",
+            "source": "ScreenRant",
+            "title": "Shah Rukh Khan’s New Action Thriller Hits Box Office Low After Back-To-Back Comeback Movies - ScreenRant"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001372612",
+          "company_id": "wd:Q4951483",
+          "country": "US",
+          "domain": "box.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300KQUCPD8687YS68",
+          "name": "Box",
+          "names": [
+            "Box",
+            "Box Inc.",
+            "Box, Inc.",
+            "box.com",
+            "BOX INC"
+          ],
+          "ticker": "BOX",
+          "yahoo_symbol": "BOX"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "ISO27701",
+          "SOC1",
+          "SOC2_Type2",
+          "SOC3",
+          "PCI_DSS"
+        ],
+        "edgar_cik": "0001372612",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1372612/000119312526098466/box-20260131.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.1.0 for 'Box' (Box), created or renewed on June 04, 2026. Source: https://cloudsecurityalliance.org/star/registry/box/services/box",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Box Enterprise Cloud Content Collaboration Platform' (designation: Compliant, impact level: Moderate, authorized: 2019-09-12T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"iso-27001 ISO 27001\" [source: https://trust.box.com/]",
+          "ISO27017 — \"iso-27017 ISO 27017\" [source: https://trust.box.com/]",
+          "ISO27018 — \"iso-27018 ISO 27018\" [source: https://trust.box.com/]",
+          "ISO27701 — \"iso-27701 ISO 27701\" [source: https://trust.box.com/]",
+          "SOC1 — \"soc1-type-2 SOC 1 Type II\" [source: https://trust.box.com/]",
+          "SOC2_Type2 — \"soc2-type-2 SOC 2 Type II\" [source: https://trust.box.com/]",
+          "SOC3 — \"Type II soc2-type-2 SOC 2 Type II soc3 SOC 3 c5 C5 fedramp-d FedRAMP\" [source: https://trust.box.com/]",
+          "FedRAMP — \"For Box's Class D (High) Authorization, refer to Box's FedRAMP Marketplace listing\" [source: https://trust.box.com/]",
+          "PCI_DSS — \"pci-dss PCI:DSS\" [source: https://trust.box.com/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://trust.box.com/",
+          "https://www.box.com/trust",
+          "https://www.box.com/security-compliance",
+          "https://app.box.com/login?redirect_url=https%3A%2F%2Fapp.box.com%2Fv%2Fcertifications",
+          "https://www.box.com/fedramp",
+          "https://www.box.com/privacyineurope"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Box"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Box"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Box"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Box"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Box"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-069",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001372612",
+    "company_id": "wd:Q4951483",
+    "country": "US",
+    "domain": "box.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "549300KQUCPD8687YS68",
+    "name": "Box",
+    "names": [
+      "Box",
+      "Box Inc.",
+      "Box, Inc.",
+      "box.com",
+      "BOX INC"
+    ],
+    "ticker": "BOX",
+    "yahoo_symbol": "BOX"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:18:54+00:00",
+  "schema": 2,
+  "vendor_name": "Box"
+}
