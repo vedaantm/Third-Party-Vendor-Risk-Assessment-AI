@@ -10,3 +10,6 @@ backend/.audit-requirements.txt
 
 # eval harness run output (tests/eval/harness.py replay)
 backend/tests/eval/runs/
+# Filled labelling sheets are personal until a PR applies them
+backend/tests/eval/labelling/review.csv
+backend/tests/eval/labelling/*-filled.csv

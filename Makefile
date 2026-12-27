@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval-smoke eval-record eval-check eval-replay eval-metrics migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval-smoke eval-record eval-check eval-replay eval-metrics label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -96,6 +96,21 @@ eval-metrics: ## Score replay runs (RUN=folder(s), default newest); BASE=folder(
 	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/metrics.py \
 	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE))) $(if $(REVIEWED),--reviewed-only)
+
+LABEL = cd backend && PYTHONPATH=. uv run --locked python tests/eval/labelling.py
+LABEL_SHEET = $(if $(SHEET),$(abspath $(SHEET)),$(error give SHEET=path/to/filled.csv))
+
+label-packet: ## Blind packet + answer sheet for a second labeller (backend/tests/eval/labelling/)
+	$(LABEL) packet
+
+label-agreement: ## Cohen's kappa: SHEET=filled answers.csv vs the dataset (AGAINST=another sheet)
+	$(LABEL) agreement $(LABEL_SHEET) $(if $(AGAINST),--against $(abspath $(AGAINST)))
+
+label-review: ## Your review sheet for every draft label (backend/tests/eval/labelling/review.csv)
+	$(LABEL) review
+
+label-apply: ## Mark the labels SHEET=filled review.csv agrees with as reviewed
+	$(LABEL) apply $(LABEL_SHEET)
 
 prompts-lock: ## Lock new prompt files (ADR 0029); a released prompt is never changed
 	cd backend && PYTHONPATH=. uv run --locked python scripts/prompts_lock.py
