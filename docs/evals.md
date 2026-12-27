@@ -56,10 +56,48 @@ or `default_client_profile`) and the right answer.
 still drafts. `make eval-metrics REVIEWED=1` scores reviewed labels only.
 Quote numbers as final only from a reviewed run.
 
-To review a case: open each `label_basis` source, check that it still
-says what the line says, apply the rubric, then set `label_status` to
-`reviewed`. If the label is wrong, fix the label and its basis in the
-same change and note why in the PR.
+To review the labels:
+
+```sh
+make label-review                                           # backend/tests/eval/labelling/review.csv
+# fill verdict (agree or disagree) for the cases you checked
+make label-apply SHEET=backend/tests/eval/labelling/review.csv
+```
+
+For each case, open its evidence's sources, check they still say what
+the lines say, and apply the rubric. `label-apply` marks every case you
+agree with as `reviewed`, changing only that line. A case you disagree
+with stays a draft: fix its label and `label_basis` by hand, and say why
+in the PR. The sheet is refused if a label changed after it was written.
+
+### Second labeller: agreement
+
+One person's labels can be consistently wrong without anyone noticing.
+A second person labels 20 cases blind, and Cohen's kappa measures how far
+the two agree beyond chance (ADR 0032).
+
+1. `make label-packet` writes `backend/tests/eval/labelling/packet.md`
+   (the rubric and each case's evidence, no label, no tags) and
+   `answers.csv`. Both are committed, so you can send them as they are. The
+   20 cases are a fixed sample: about a third of each decision, spread
+   over what the cases test, in a shuffled order.
+2. The labeller fills `label` (APPROVE, REVIEW or REJECT) and, where
+   unsure, `note`. They work alone and do not open the dataset.
+3. Save the filled sheet as `backend/tests/eval/labelling/<name>-filled.csv`,
+   then run `make label-agreement SHEET=backend/tests/eval/labelling/<name>-filled.csv`.
+   Use `AGAINST=` to compare two filled sheets instead of a sheet and the
+   dataset.
+
+The report gives kappa with its 95% interval, the confusion matrix and
+every disagreement with both notes. Read kappa as Landis and Koch do:
+0.61 to 0.80 is substantial, above 0.80 almost perfect. Over 20 cases the
+interval is wide (often ±0.2), so report it with the point.
+
+Each disagreement is a place where the rubric can be read two ways. Settle
+the case, then rewrite that rule in `label_criteria` and here, so the next
+labeller cannot misread it. Aim for kappa of at least 0.8 before calling
+the labels final. Below 0.6, the rubric needs rewriting before more cases
+are labelled.
 
 ### Rubric v2
 
@@ -162,7 +200,6 @@ are measured once those cases are recorded.
 
 ## Still to come (Phase 2)
 
-- Item 4: second-labeller agreement (Cohen's kappa).
 - Item 6: faithfulness judge.
 - Item 9: the smoke set, the PR comment and the nightly run. `make
   eval-smoke` fails until then, so prompt changes stay blocked as
