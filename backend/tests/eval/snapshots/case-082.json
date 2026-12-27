@@ -1,0 +1,220 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001633917",
+          "company_id": "wd:Q135683211",
+          "country": "US",
+          "domain": "paypal.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "5493005X2GO78EFZ3E94",
+          "name": "PayPal Holdings",
+          "names": [
+            "PayPal Holdings",
+            "PayPal Holdings, Inc."
+          ],
+          "ticker": "PYPL",
+          "yahoo_symbol": "PYPL"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "PayPal Holdings, Inc.",
+        "current_ratio": 1.264,
+        "debt_equity_ratio": 0.7315,
+        "ebitda": 6520999936,
+        "gross_margin": 40.55,
+        "industry": "IT Services",
+        "interest_coverage": 15.27,
+        "net_margin": 13.78,
+        "quick_ratio": 0.232,
+        "revenue_growth": 2.0,
+        "years_in_operation": 26
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 13:00:04 GMT",
+            "snippet": "Investors Heavily Search PayPal Holdings, Inc. (PYPL): Here is What You Need to Know  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Investors Heavily Search PayPal Holdings, Inc. (PYPL): Here is What You Need to Know - Yahoo Finance"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 17:30:06 GMT",
+            "snippet": "PayPal (PYPL) Stock Looks Like A Bargain Despite Its 70% Slump  Webull",
+            "source": "Webull",
+            "title": "PayPal (PYPL) Stock Looks Like A Bargain Despite Its 70% Slump - Webull"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 21:00:01 GMT",
+            "snippet": "PayPal Holdings, Inc. Common Stock (PYPL) Stock Price and Data  Business Insider",
+            "source": "Business Insider",
+            "title": "PayPal Holdings, Inc. Common Stock (PYPL) Stock Price and Data - Business Insider"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 19:02:00 GMT",
+            "snippet": "PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargain?  24/7 Wall St.",
+            "source": "24/7 Wall St.",
+            "title": "PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargain? - 24/7 Wall St."
+          },
+          {
+            "date": "Thu, 24 Dec 2026 03:30:00 GMT",
+            "snippet": "CME vs. PayPal: Which Stock Is a Better Buy for 2027?  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "CME vs. PayPal: Which Stock Is a Better Buy for 2027? - The Motley Fool"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001633917",
+          "company_id": "wd:Q135683211",
+          "country": "US",
+          "domain": "paypal.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "5493005X2GO78EFZ3E94",
+          "name": "PayPal Holdings",
+          "names": [
+            "PayPal Holdings",
+            "PayPal Holdings, Inc."
+          ],
+          "ticker": "PYPL",
+          "yahoo_symbol": "PYPL"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001633917",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391726000024/pypl-20251231.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "PayPal Holdings"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-082",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "84939b6",
+  "identity": {
+    "cik": "0001633917",
+    "company_id": "wd:Q135683211",
+    "country": "US",
+    "domain": "paypal.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "5493005X2GO78EFZ3E94",
+    "name": "PayPal Holdings",
+    "names": [
+      "PayPal Holdings",
+      "PayPal Holdings, Inc."
+    ],
+    "ticker": "PYPL",
+    "yahoo_symbol": "PYPL"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:46:56+00:00",
+  "schema": 2,
+  "vendor_name": "PayPal Holdings"
+}

@@ -61,34 +61,34 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 17:31:00 GMT",
-            "snippet": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA  The Hacker News",
-            "source": "The Hacker News",
-            "title": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA - The Hacker News"
+            "date": "Sat, 26 Dec 2026 22:09:51 GMT",
+            "snippet": "Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper  Windows Central",
+            "source": "Windows Central",
+            "title": "Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper - Windows Central"
           },
           {
-            "date": "Wed, 23 Dec 2026 19:45:20 GMT",
-            "snippet": "Microsoft is making one of the biggest changes to the Windows kernel in years  MakeUseOf",
+            "date": "Sat, 26 Dec 2026 12:31:16 GMT",
+            "snippet": "Check your printer before Microsoft phases out its Windows driver  MakeUseOf",
             "source": "MakeUseOf",
-            "title": "Microsoft is making one of the biggest changes to the Windows kernel in years - MakeUseOf"
+            "title": "Check your printer before Microsoft phases out its Windows driver - MakeUseOf"
           },
           {
-            "date": "Wed, 23 Dec 2026 12:01:16 GMT",
-            "snippet": "Where Microsoft Office still runs circles around free alternatives  PCWorld",
-            "source": "PCWorld",
-            "title": "Where Microsoft Office still runs circles around free alternatives - PCWorld"
+            "date": "Sat, 26 Dec 2026 20:00:00 GMT",
+            "snippet": "Microsoft Edge has a built-in feature that can read your articles out loud  Engadget",
+            "source": "Engadget",
+            "title": "Microsoft Edge has a built-in feature that can read your articles out loud - Engadget"
           },
           {
-            "date": "Thu, 24 Dec 2026 04:11:14 GMT",
-            "snippet": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft  ET Enterprise AI",
-            "source": "ET Enterprise AI",
-            "title": "AI cuts cost of cyberattacks, allows hackers to target multiple institutions for just $30: Microsoft - ET Enterprise AI"
+            "date": "Sun, 27 Dec 2026 14:28:00 GMT",
+            "snippet": "Former Microsoft tester recalls the bugs that kept Windows printing on hold  The Register",
+            "source": "The Register",
+            "title": "Former Microsoft tester recalls the bugs that kept Windows printing on hold - The Register"
           },
           {
-            "date": "Wed, 23 Dec 2026 18:30:03 GMT",
-            "snippet": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here?  Barchart.com",
-            "source": "Barchart.com",
-            "title": "Unusual Put Option Activity in Microsoft Ahead of Earnings Next Month - Is MSFT Too Cheap Here? - Barchart.com"
+            "date": "Sat, 26 Dec 2026 21:05:00 GMT",
+            "snippet": "'As AI advances, are we breaking more things than we’re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back  Yahoo Tech",
+            "source": "Yahoo Tech",
+            "title": "'As AI advances, are we breaking more things than we’re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back - Yahoo Tech"
           }
         ]
       }
@@ -119,24 +119,39 @@
           "CSA_STAR": "VERIFIED_REGISTRY",
           "FedRAMP": "VERIFIED_REGISTRY",
           "ISO27001": "CORROBORATED",
-          "ISO27018": "CORROBORATED"
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
         },
         "certifications_found": [
           "CSA_STAR",
           "FedRAMP",
           "ISO27018",
-          "ISO27001"
+          "ISO27001",
+          "ISO27017",
+          "ISO27701",
+          "SOC1",
+          "SOC3",
+          "SOC2_Type2"
         ],
         "edgar_cik": "0000789019",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
         "evidence": [
-          "CSA_STAR — CSA STAR third-party certified (Level 2): Microsoft — services: Azure, Office 365. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Microsoft Azure' (Microsoft), created or renewed on November 10, 2026. Source: https://cloudsecurityalliance.org/star/registry/microsoft/services/microsoft-azure",
           "FedRAMP — FedRAMP Authorization confirmed: 'Azure Commercial Cloud' (designation: Compliant, impact level: High, authorized: 2019-05-03T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
-          "ISO27018 — \"ISO/IEC 27018\" [source: https://www.microsoft.com/en-us/trust-center/privacy]",
-          "ISO27001 — \"ISO/IEC 27001\" [source: https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001]"
+          "ISO27018 — \"These include the world's first international code of practice for cloud privacy, ISO/IEC 27018\" [source: https://www.microsoft.com/en-us/trust-center/privacy]",
+          "ISO27001 — \"Office 365-Global and Germany ISO 27001: Information Security Management Standards Certificate\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]",
+          "ISO27017 — \"Office 365 - ISO 27001, 27017, 27018, 27701 Statement of Applicability (2024)\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]",
+          "ISO27701 — \"Office 365 - ISO 27001, 27017, 27018, 27701 Statement of Applicability (2024)\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]",
+          "SOC1 — \"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]",
+          "SOC3 — \"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]",
+          "FedRAMP — \"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]",
+          "SOC2_Type2 — \"SOC 2 Type 2 √ √ √ √ -- √ √ -- √\" [source: https://download.microsoft.com/download/E/1/9/E1977163-7A86-4812-AC18-C03ADC958AAF/Microsoft_Dynamics_365_Cloud_Service_Compliance_Datasheet.pdf]"
         ],
         "regulatory_frameworks_disclosed": [
-          "CCPA",
           "FCPA",
           "GDPR",
           "HIPAA",
@@ -156,13 +171,14 @@
           "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/sfi-progress-report-july-2026",
           "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/patterns-and-practices",
           "https://www.microsoft.com/en-us/trust-center/privacy",
+          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001",
           "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001",
-          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-home",
-          "https://learn.microsoft.com/en-us/microsoft-365-app-certification/docs/certification",
-          "https://learn.microsoft.com/en-us/answers/questions/5522218/use-soc2-as-proof-for-a-client",
-          "https://learn.microsoft.com/en-us/azure/compliance/",
-          "https://learn.microsoft.com/en-us/compliance/regulatory/offering-soc-2"
-        ]
+          "https://servicetrust.microsoft.com/viewpage/ISOIEC",
+          "https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/",
+          "https://www.microsoft.com/en-us/trust-center/compliance/compliance-overview",
+          "https://download.microsoft.com/download/E/1/9/E1977163-7A86-4812-AC18-C03ADC958AAF/Microsoft_Dynamics_365_Cloud_Service_Compliance_Datasheet.pdf"
+        ],
+        "sources_unavailable": []
       }
     },
     {
@@ -236,7 +252,7 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "e5f826e-dirty",
+  "code_version": "84939b6",
   "identity": {
     "cik": "0000789019",
     "company_id": "wd:Q2283",
@@ -255,7 +271,7 @@
     "yahoo_symbol": "MSFT"
   },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-24T06:24:25+00:00",
+  "recorded_at": "2026-12-27T20:54:53+00:00",
   "schema": 2,
   "vendor_name": "Microsoft"
 }

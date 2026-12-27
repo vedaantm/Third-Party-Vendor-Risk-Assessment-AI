@@ -1,0 +1,232 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q52825",
+          "country": "CH",
+          "domain": "global.abb",
+          "exchange": "SIX Swiss Exchange",
+          "kind": "listed",
+          "lei": "5493000LKVGOO9PELI61",
+          "name": "ABB Group",
+          "names": [
+            "ABB Group",
+            "ABB",
+            "ABB AS",
+            "ABB Ltd",
+            "ASEA Brown Boveri",
+            "Asea Brown Boveri"
+          ],
+          "ticker": "ABBN",
+          "yahoo_symbol": "ABBN.SW"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "ABB Ltd",
+        "current_ratio": 1.427,
+        "debt_equity_ratio": 0.508,
+        "ebitda": 7369999872,
+        "gross_margin": 40.12,
+        "industry": "Electrical Equipment & Parts",
+        "interest_coverage": 73.31,
+        "net_margin": 13.55,
+        "quick_ratio": 0.81,
+        "revenue_growth": 14.3,
+        "years_in_operation": 38
+      }
+    },
+    {
+      "args": {
+        "industry": "Electrical Equipment & Parts",
+        "vendor_name": "ABB Group"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Electrical Equipment & Parts",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 21:00:00 GMT",
+            "snippet": "ABB Ltd (ABBNY) Stock Price, News, Quote & History  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "ABB Ltd (ABBNY) Stock Price, News, Quote & History - Yahoo! Finance Canada"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 10:00:03 GMT",
+            "snippet": "ABB Ltd: ABB share buybacks - December 17, 2026 - December 23, 2026  TradingView",
+            "source": "TradingView",
+            "title": "ABB Ltd: ABB share buybacks - December 17, 2026 - December 23, 2026 - TradingView"
+          },
+          {
+            "date": "Sat, 07 Nov 2026 08:00:00 GMT",
+            "snippet": "SoftBank, ABB Consider China Carve-Out to Salvage Robotics Deal  Bloomberg.com",
+            "source": "Bloomberg.com",
+            "title": "SoftBank, ABB Consider China Carve-Out to Salvage Robotics Deal - Bloomberg.com"
+          },
+          {
+            "date": "Thu, 05 Nov 2026 08:00:00 GMT",
+            "snippet": "China blocks SoftBank’s $5.4 billion ABB robot unit takeover  The Japan Times",
+            "source": "The Japan Times",
+            "title": "China blocks SoftBank’s $5.4 billion ABB robot unit takeover - The Japan Times"
+          },
+          {
+            "date": "Tue, 20 Oct 2026 07:00:00 GMT",
+            "snippet": "AI worries weigh on ABB shares despite record orders  Reuters",
+            "source": "Reuters",
+            "title": "AI worries weigh on ABB shares despite record orders - Reuters"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q52825",
+          "country": "CH",
+          "domain": "global.abb",
+          "exchange": "SIX Swiss Exchange",
+          "kind": "listed",
+          "lei": "5493000LKVGOO9PELI61",
+          "name": "ABB Group",
+          "names": [
+            "ABB Group",
+            "ABB",
+            "ABB AS",
+            "ABB Ltd",
+            "ASEA Brown Boveri",
+            "Asea Brown Boveri"
+          ],
+          "ticker": "ABBN",
+          "yahoo_symbol": "ABBN.SW"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "GDPR"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Electrical Equipment & Parts",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "ABB Group"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Electrical Equipment & Parts):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Electrical Equipment & Parts):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Electrical Equipment & Parts",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "ABB Group"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Electrical Equipment & Parts):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Electrical Equipment & Parts):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Electrical Equipment & Parts",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "ABB Group"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Electrical Equipment & Parts):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Electrical Equipment & Parts",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "ABB Group"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Electrical Equipment & Parts):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Electrical Equipment & Parts",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "ABB Group"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Electrical Equipment & Parts):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Electrical Equipment & Parts):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    }
+  ],
+  "case_id": "case-081",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "84939b6",
+  "identity": {
+    "cik": null,
+    "company_id": "wd:Q52825",
+    "country": "CH",
+    "domain": "global.abb",
+    "exchange": "SIX Swiss Exchange",
+    "kind": "listed",
+    "lei": "5493000LKVGOO9PELI61",
+    "name": "ABB Group",
+    "names": [
+      "ABB Group",
+      "ABB",
+      "ABB AS",
+      "ABB Ltd",
+      "ASEA Brown Boveri",
+      "Asea Brown Boveri"
+    ],
+    "ticker": "ABBN",
+    "yahoo_symbol": "ABBN.SW"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:46:27+00:00",
+  "schema": 2,
+  "vendor_name": "ABB Group"
+}

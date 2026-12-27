@@ -1,0 +1,271 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000773840",
+          "company_id": "wd:Q898208",
+          "country": "US",
+          "domain": "honeywell.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "ISRPG12PN4EIEOEMW547",
+          "name": "Honeywell",
+          "names": [
+            "Honeywell",
+            "HONEYWELL INTERNATIONAL INC. (Charlotte, NC)",
+            "Honeywell International",
+            "Honeywell International, Inc.",
+            "Minneapolis Heat Regulator Company",
+            "Minneapolis-Honeywell Regulator Company",
+            "HONEYWELL INTERNATIONAL INC"
+          ],
+          "ticker": "HON",
+          "yahoo_symbol": "HON"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Honeywell International Inc.",
+        "current_ratio": 0.96,
+        "debt_equity_ratio": 0.761,
+        "ebitda": 9018000384,
+        "gross_margin": 37.21,
+        "industry": "Conglomerates",
+        "interest_coverage": 5.07,
+        "net_margin": 18.68,
+        "quick_ratio": 0.756,
+        "revenue_growth": 1.3,
+        "years_in_operation": 120
+      }
+    },
+    {
+      "args": {
+        "industry": "Conglomerates",
+        "vendor_name": "Honeywell"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Conglomerates",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 18:00:01 GMT",
+            "snippet": "Honeywell Aerospace Inc. (HONA) stock price, news, quote and history  Yahoo Finance Singapore",
+            "source": "Yahoo Finance Singapore",
+            "title": "Honeywell Aerospace Inc. (HONA) stock price, news, quote and history - Yahoo Finance Singapore"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 02:51:03 GMT",
+            "snippet": "Minneapolis stands against Honeywell weapons manufacturing  Fight Back! News",
+            "source": "Fight Back! News",
+            "title": "Minneapolis stands against Honeywell weapons manufacturing - Fight Back! News"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 19:01:57 GMT",
+            "snippet": "AGIG taps Honeywell for Humber renewable fuels plant  Oil & Gas Journal",
+            "source": "Oil & Gas Journal",
+            "title": "AGIG taps Honeywell for Humber renewable fuels plant - Oil & Gas Journal"
+          },
+          {
+            "date": "Wed, 09 Dec 2026 08:00:00 GMT",
+            "snippet": "IonQ & Honeywell Aerospace Advance Quantum Navigation  IonQ",
+            "source": "IonQ",
+            "title": "IonQ & Honeywell Aerospace Advance Quantum Navigation - IonQ"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 17:23:20 GMT",
+            "snippet": "Honeywell to support UK biomass-to-renewable fuel project  Engineering.com®",
+            "source": "Engineering.com®",
+            "title": "Honeywell to support UK biomass-to-renewable fuel project - Engineering.com®"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000773840",
+          "company_id": "wd:Q898208",
+          "country": "US",
+          "domain": "honeywell.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "ISRPG12PN4EIEOEMW547",
+          "name": "Honeywell",
+          "names": [
+            "Honeywell",
+            "HONEYWELL INTERNATIONAL INC. (Charlotte, NC)",
+            "Honeywell International",
+            "Honeywell International, Inc.",
+            "Minneapolis Heat Regulator Company",
+            "Minneapolis-Honeywell Regulator Company",
+            "HONEYWELL INTERNATIONAL INC"
+          ],
+          "ticker": "HON",
+          "yahoo_symbol": "HON"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "ISO14001": "CORROBORATED",
+          "ISO20000": "CORROBORATED",
+          "ISO27001": "VERIFIED_REGISTRY",
+          "ISO9001": "CORROBORATED",
+          "SOC2_Type1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "ISO27001",
+          "ISO9001",
+          "ISO14001",
+          "ISO20000",
+          "SOC2_Type2",
+          "CSA_STAR",
+          "SOC2_Type1"
+        ],
+        "edgar_cik": "0000773840",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/773840/000077384026000013/hon-20251231.htm",
+        "evidence": [
+          "ISO27001 — \"we subject our information security management system to third-party assessment and certification against recognized industry standards such as ISO 27001\" [source: https://www.sec.gov/Archives/edgar/data/773840/000077384026000013/hon-20251231.htm]",
+          "ISO9001 — \"Honeywell Power meets ISO 9001 criteria\" [source: https://buildings.honeywell.com/us/en/support/legal/certifications]",
+          "ISO14001 — \"ISO 14001:2015, which means we have achieved the goals of our environmental policy, delivering value for the environment, our organization and our customers\" [source: https://buildings.honeywell.com/us/en/support/legal/certifications]",
+          "ISO27001 — \"Honeywell International Inc. Multiple Systems/Products and Sites across Strategic Business Units ISO/IEC 27001:2022\" [source: https://www.honeywell.com/us/en/company/trust]",
+          "ISO20000 — \"Honeywell International Inc. Managed Security Services (Houston, TX) ISO/IEC 20000-1:2018\" [source: https://www.honeywell.com/us/en/company/trust]",
+          "SOC2_Type2 — \"Honeywell Forge for Utilities SOC2 Type II\" [source: https://www.honeywell.com/us/en/company/trust]",
+          "CSA_STAR — \"Honeywell Forge Performance+ (Platform) CSA Star Level I\" [source: https://www.honeywell.com/us/en/company/trust]",
+          "SOC2_Type1 — \"Honeywell Forge Visitor and Contractor Management (formerly Sine) SOC2 Type I\" [source: https://www.honeywell.com/us/en/company/trust]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/773840/000077384026000013/hon-20251231.htm",
+          "https://buildings.honeywell.com/us/en/brands/our-brands/security",
+          "https://buildings.honeywell.com/us/en/brands/our-brands/security/support-and-resources/certifications-and-accreditations",
+          "https://buildings.honeywell.com/us/en/support/legal/certifications",
+          "https://www.honeywell.com/us/en/company/trust",
+          "https://www.honeywell.com/us/en/process-automation-technology/solutions/trackwise/commitment-to-compliance",
+          "https://automation.honeywell.com/us/en/support/productivity-solutions/quality-program-environmental-compliance",
+          "https://www.honeywell.com/us/en/legal/certifications",
+          "https://www.honeywell.com/content/dam/honeywellbt/en/documents/downloads/hon-corp-trust-center-honeywell-iso-27001-certificate-award-8-13-2025.pdf"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Conglomerates",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Honeywell"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Conglomerates):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Conglomerates):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Conglomerates",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Honeywell"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Conglomerates):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Conglomerates):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Conglomerates",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Honeywell"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Conglomerates):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Conglomerates",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Honeywell"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Conglomerates):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Conglomerates",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Honeywell"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Conglomerates):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Conglomerates):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-078",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "84939b6",
+  "identity": {
+    "cik": "0000773840",
+    "company_id": "wd:Q898208",
+    "country": "US",
+    "domain": "honeywell.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "ISRPG12PN4EIEOEMW547",
+    "name": "Honeywell",
+    "names": [
+      "Honeywell",
+      "HONEYWELL INTERNATIONAL INC. (Charlotte, NC)",
+      "Honeywell International",
+      "Honeywell International, Inc.",
+      "Minneapolis Heat Regulator Company",
+      "Minneapolis-Honeywell Regulator Company",
+      "HONEYWELL INTERNATIONAL INC"
+    ],
+    "ticker": "HON",
+    "yahoo_symbol": "HON"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:44:23+00:00",
+  "schema": 2,
+  "vendor_name": "Honeywell"
+}
