@@ -61,34 +61,34 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Wed, 23 Dec 2026 20:30:01 GMT",
-            "snippet": "Adobe vs. Okta: Which Stock Is a Better Buy for 2027?  The Motley Fool",
-            "source": "The Motley Fool",
-            "title": "Adobe vs. Okta: Which Stock Is a Better Buy for 2027? - The Motley Fool"
+            "date": "Sun, 27 Dec 2026 13:17:00 GMT",
+            "snippet": "5 Interesting Learnings from Okta at $3.3 Billion in Revenue: Stock Up 167%, 109% NRR, and AI Is Driving Upgrades Before It Drives AI Revenue  saastr.com",
+            "source": "saastr.com",
+            "title": "5 Interesting Learnings from Okta at $3.3 Billion in Revenue: Stock Up 167%, 109% NRR, and AI Is Driving Upgrades Before It Drives AI Revenue - saastr.com"
           },
           {
-            "date": "Wed, 23 Dec 2026 15:09:12 GMT",
-            "snippet": "Okta (OKTA) Stock Could Be 19% Overvalued Despite Post Quantum Security Push  Yahoo Finance",
-            "source": "Yahoo Finance",
-            "title": "Okta (OKTA) Stock Could Be 19% Overvalued Despite Post Quantum Security Push - Yahoo Finance"
-          },
-          {
-            "date": "Wed, 23 Dec 2026 07:58:24 GMT",
-            "snippet": "Okta Stock Rides A 7-Day Winning Streak To A 16% Gain  Trefis",
-            "source": "Trefis",
-            "title": "Okta Stock Rides A 7-Day Winning Streak To A 16% Gain - Trefis"
-          },
-          {
-            "date": "Wed, 23 Dec 2026 16:00:00 GMT",
-            "snippet": "Noteworthy ETF Inflows: BUG, OKTA, S, AKAM  Nasdaq",
+            "date": "Sat, 26 Dec 2026 13:55:00 GMT",
+            "snippet": "Okta vs. Palantir Technologies: Which Infrastructure Software Stock Is a Better Buy for 2027?  Nasdaq",
             "source": "Nasdaq",
-            "title": "Noteworthy ETF Inflows: BUG, OKTA, S, AKAM - Nasdaq"
+            "title": "Okta vs. Palantir Technologies: Which Infrastructure Software Stock Is a Better Buy for 2027? - Nasdaq"
           },
           {
-            "date": "Wed, 23 Dec 2026 22:12:09 GMT",
-            "snippet": "Okta Insider Sold Shares Worth $2,300,274, According to a Recent SEC Filing  www.marketscreener.com",
-            "source": "www.marketscreener.com",
-            "title": "Okta Insider Sold Shares Worth $2,300,274, According to a Recent SEC Filing - www.marketscreener.com"
+            "date": "Wed, 23 Dec 2026 01:38:01 GMT",
+            "snippet": "What Have Okta Shareholders Had To Sit Through?  Trefis",
+            "source": "Trefis",
+            "title": "What Have Okta Shareholders Had To Sit Through? - Trefis"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 11:29:48 GMT",
+            "snippet": "Paddy Srinivasan joins Okta board of directors  The American Bazaar",
+            "source": "The American Bazaar",
+            "title": "Paddy Srinivasan joins Okta board of directors - The American Bazaar"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 02:15:24 GMT",
+            "snippet": "Okta Pricing vs Entra ID, Auth0: $6 vs $7 Seats [2026]  shattered.io",
+            "source": "shattered.io",
+            "title": "Okta Pricing vs Entra ID, Auth0: $6 vs $7 Seats [2026] - shattered.io"
           }
         ]
       }
@@ -134,11 +134,12 @@
         "edgar_cik": "0001660134",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm",
         "evidence": [
-          "SOC2_Type2 — \"SOC 2 Type II Attestations\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "CSA_STAR — \"CSA Star Level 2 Certification\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "ISO27001 — \"ISO/IEC 27001:2022\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "ISO27018 — \"ISO/IEC 27018:2019\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
-          "CSA_STAR — CSA STAR third-party certified (Level 2): Okta — services: Okta Identity Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "SOC2_Type2 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "CSA_STAR — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "ISO27001 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification, ISO/IEC 27001:2022\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "ISO27018 — \"A number of our Okta Platform product offerings have attained multiple certifications, including SOC 2 Type II Attestations, CSA Star Level 2 Certification, ISO/IEC 27001:2022, ISO/IEC 9 27017:2015, ISO/IEC 27018:2019\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "FedRAMP — \"Certain Okta Platform offerings maintain multiple agency Federal Risk and Authorization Management Program (\"FedRAMP\") Authorities to Operate\" [source: https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm]",
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Okta Inc.' (Okta Inc.), created or renewed on August 04, 2026. Source: https://cloudsecurityalliance.org/star/registry/okta-inc/services/oktainc",
           "FedRAMP — FedRAMP Authorization confirmed: 'Okta IDaaS Government High Cloud (GHC)' (designation: Compliant, impact level: High, authorized: 2023-09-19T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
         ],
         "regulatory_frameworks_disclosed": [
@@ -149,7 +150,8 @@
           "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm",
           "CSA STAR Registry",
           "FedRAMP Marketplace"
-        ]
+        ],
+        "sources_unavailable": []
       }
     },
     {
@@ -223,7 +225,7 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "e5f826e-dirty",
+  "code_version": "ff658ed",
   "identity": {
     "cik": "0001660134",
     "company_id": "wd:Q55627388",
@@ -244,7 +246,7 @@
     "yahoo_symbol": "OKTA"
   },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-24T06:24:17+00:00",
+  "recorded_at": "2026-12-27T20:37:21+00:00",
   "schema": 2,
   "vendor_name": "Okta"
 }

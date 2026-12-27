@@ -371,14 +371,74 @@ def test_without_searxng_ddgs_is_used(monkeypatch):
     assert asyncio.run(search_module.search("q")) == ["https://ddg.example/?q"]
 
 
-def test_every_engine_failing_gives_no_results(monkeypatch):
+def test_every_engine_failing_is_not_an_empty_answer(monkeypatch):
     monkeypatch.setattr(settings, "searxng_url", None)
 
     def boom(q):
         raise RuntimeError("ddgs blocked")
 
     monkeypatch.setattr(search_module, "_ddgs", boom)
-    assert asyncio.run(search_module.search("q")) == []
+    with pytest.raises(search_module.SearchUnavailable, match="RuntimeError"):
+        asyncio.run(search_module.search("q"))
+
+
+def searx_answers(monkeypatch, body, ddgs):
+    monkeypatch.setattr(settings, "searxng_url", "http://searxng:8080")
+    monkeypatch.setattr(
+        search_module,
+        "_transport",
+        httpx.MockTransport(lambda r: httpx.Response(200, json=body)),
+    )
+    monkeypatch.setattr(search_module, "_ddgs", ddgs)
+    return asyncio.run(search_module.search("q"))
+
+
+BLOCKED = [["duckduckgo", "CAPTCHA"], ["google cse", "too many requests"]]
+
+
+def test_searxng_with_every_engine_blocked_falls_back_to_ddgs(monkeypatch):
+    # What SearXNG answers when its engines are rate-limited: 200, no results
+    body = {"results": [], "unresponsive_engines": BLOCKED}
+    got = searx_answers(monkeypatch, body, lambda q: ["https://ddg.example/"])
+    assert got == ["https://ddg.example/"]
+
+
+def test_searxng_blocked_and_ddgs_failing_is_unavailable(monkeypatch):
+    def boom(q):
+        raise RuntimeError("ratelimit")
+
+    body = {"results": [], "unresponsive_engines": BLOCKED}
+    with pytest.raises(search_module.SearchUnavailable):
+        searx_answers(monkeypatch, body, boom)
+
+
+def test_searxng_finding_nothing_is_an_answer(monkeypatch):
+    def no_ddgs(q):
+        pytest.fail("DDGS should not run")
+
+    assert searx_answers(monkeypatch, {"results": []}, no_ddgs) == []
+    # Some engines blocked, but another answered: its results stand
+    body = {"results": [{"url": "https://a.example/"}], "unresponsive_engines": BLOCKED}
+    assert searx_answers(monkeypatch, body, no_ddgs) == ["https://a.example/"]
+
+
+def test_a_search_no_engine_answered_marks_the_result_unavailable(env, monkeypatch):
+    async def down(query):
+        env.searches.append(query)
+        raise search_module.SearchUnavailable("SearXNG engines did not answer")
+
+    monkeypatch.setattr(web, "search", down)
+    env.verdicts = [["SOC2_Type2"]]
+    result = discover(FakeFetcher({TRUST: fp(TRUST, "We hold SOC 2 Type II.")}))
+    assert len(env.searches) == 2  # every query was tried
+    assert result["certifications_found"] == ["SOC2_Type2"]  # the trust page stands
+    assert result["search_unavailable"] is True
+
+
+def test_a_search_that_answered_leaves_the_result_complete(env):
+    env.verdicts = [["SOC2_Type2"]]
+    result = discover(FakeFetcher({TRUST: fp(TRUST, "We hold SOC 2 Type II.")}))
+    assert env.searches and "search_unavailable" not in result
 
 
 def test_ddgs_keeps_only_http_links(monkeypatch):

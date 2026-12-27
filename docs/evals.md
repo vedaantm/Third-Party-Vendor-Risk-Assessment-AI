@@ -109,6 +109,9 @@ the free tier). `make eval-record ALL=1 MISSING=1` records the cases that
 have no snapshot yet, stops cleanly when the judge's daily quota would
 run out, and exits 75: run it again the next day. A case whose sources
 did not all answer is not saved; recording it again later fills it in.
+That includes the web search: when the search engines block requests
+(a CAPTCHA, "too many requests"), the case is reported as not saved, so
+wait and run the same command again.
 
 ## Metrics
 

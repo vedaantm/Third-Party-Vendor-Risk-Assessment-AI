@@ -88,8 +88,21 @@ quota of 100 a day per model. `make eval-record ALL=1 MISSING=1` records
 only cases without a snapshot, secures the judge's capacity before each
 case, and stops with exit 75 when the quota would run out. A case whose
 sources did not all answer (judge unchecked, a registry unavailable, the
-SDN list unloaded) is not saved, so a snapshot never freezes an outage
-into the ground truth.
+SDN list unloaded, the web search unanswered) is not saved, so a snapshot
+never freezes an outage into the ground truth.
+
+A web search no engine answered is reported as unavailable, not as
+"nothing found". When SearXNG's engines are blocked it still answers 200,
+with no results and the blocked engines in `unresponsive_engines`. On
+2026-12-27 that happened part-way through recording: DuckDuckGo asked
+for a CAPTCHA and Google answered "too many requests", and 22 cases were
+recorded with no search results (Microsoft, IBM and CrowdStrike lost
+their ISO 27001 and SOC 2 evidence). Search now raises
+`SearchUnavailable` when every engine fails, web discovery marks its
+result `search_unavailable`, and certification discovery lists "Web
+search" in `sources_unavailable`. That also keeps such a result out of
+the week-long certification cache in production. Those 22 recordings
+were discarded and are recorded again once search answers.
 
 ### 6. FedRAMP evidence comes from the live marketplace, not the 18F list
 

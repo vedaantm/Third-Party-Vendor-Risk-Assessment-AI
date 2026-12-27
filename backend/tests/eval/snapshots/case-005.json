@@ -61,34 +61,34 @@
         "ofac_status": "clear",
         "recent_news": [
           {
-            "date": "Tue, 22 Dec 2026 16:07:00 GMT",
-            "snippet": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back  Yahoo Finance",
+            "date": "Thu, 24 Dec 2026 16:06:13 GMT",
+            "snippet": "Salesforce (CRM) Raises Full-Year Revenue Forecast Driven by AI Business Outperformance  Yahoo Finance",
             "source": "Yahoo Finance",
-            "title": "Salesforce CEO dismissed the 'SaaSpocalypse.' Now it's back - Yahoo Finance"
+            "title": "Salesforce (CRM) Raises Full-Year Revenue Forecast Driven by AI Business Outperformance - Yahoo Finance"
           },
           {
-            "date": "Tue, 22 Dec 2026 22:39:00 GMT",
-            "snippet": "Salesforce AI Toll Could Be a Gift to Database Providers  The Information",
-            "source": "The Information",
-            "title": "Salesforce AI Toll Could Be a Gift to Database Providers - The Information"
+            "date": "Sat, 26 Dec 2026 14:30:07 GMT",
+            "snippet": "Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound?  Benzinga",
+            "source": "Benzinga",
+            "title": "Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound? - Benzinga"
           },
           {
-            "date": "Tue, 22 Dec 2026 16:01:18 GMT",
-            "snippet": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM)  Seeking Alpha",
-            "source": "Seeking Alpha",
-            "title": "Salesforce: A Christmas Present For Claude (Rating Downgrade) (CRM) - Seeking Alpha"
+            "date": "Thu, 24 Dec 2026 12:41:31 GMT",
+            "snippet": "Salesforce (CRM): Soros Bought Near $229, and the Stock Is Now Near $154  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Salesforce (CRM): Soros Bought Near $229, and the Stock Is Now Near $154 - Yahoo Finance"
           },
           {
-            "date": "Wed, 23 Dec 2026 19:12:02 GMT",
-            "snippet": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development  The Detroit News",
-            "source": "The Detroit News",
-            "title": "Copado Establishes a Governed Path to Production for AI-Powered Salesforce Development - The Detroit News"
+            "date": "Sat, 26 Dec 2026 17:00:02 GMT",
+            "snippet": "AI Is Both Salesforce’s Biggest Opportunity and Its Biggest Threat. Is CRM Stock a Buy?  Barchart.com",
+            "source": "Barchart.com",
+            "title": "AI Is Both Salesforce’s Biggest Opportunity and Its Biggest Threat. Is CRM Stock a Buy? - Barchart.com"
           },
           {
-            "date": "Tue, 22 Dec 2026 21:54:00 GMT",
-            "snippet": "Salesforce CPQ Migration: What Enterprises Should Assess Before Making a Change  USA Today",
-            "source": "USA Today",
-            "title": "Salesforce CPQ Migration: What Enterprises Should Assess Before Making a Change - USA Today"
+            "date": "Tue, 22 Dec 2026 13:07:00 GMT",
+            "snippet": "Salesforce CEO dismissed the ‘SaaSpocalypse.’ Now it’s back  TheStreet",
+            "source": "TheStreet",
+            "title": "Salesforce CEO dismissed the ‘SaaSpocalypse.’ Now it’s back - TheStreet"
           }
         ]
       }
@@ -118,7 +118,7 @@
       "method": "certifications",
       "result": {
         "certification_evidence_tiers": {
-          "CSA_STAR": "VERIFIED_REGISTRY",
+          "CSA_STAR": "CORROBORATED",
           "FedRAMP": "VERIFIED_REGISTRY",
           "ISO27001": "VERIFIED_REGISTRY",
           "ISO27017": "VERIFIED_REGISTRY",
@@ -147,7 +147,7 @@
           "ISO27017 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
           "ISO27018 — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
           "CSA_STAR — \"We also hold various security-related industry certifications and attestations that have been validated by external auditors, including SOC 1, SOC 2, SOC 3, ISO 27001, 27017 and 27018, CSA STAR and others\" [source: https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm]",
-          "CSA_STAR — CSA STAR third-party certified (Level 2): Salesforce — services: Salesforce CRM. Source: cloudsecurityalliance.org/star/registry [demo dataset — architecture ready for live API]",
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.1.0 for 'Salesforce.com, Inc.' (Salesforce.com, Inc.), created or renewed on August 11, 2026. Source: https://cloudsecurityalliance.org/star/registry/salesforce-com-inc/services/salesforce-com-inc",
           "FedRAMP — FedRAMP Authorization confirmed: 'Salesforce Government Cloud' (designation: Compliant, impact level: Moderate, authorized: 2020-11-02T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
         ],
         "regulatory_frameworks_disclosed": [
@@ -159,7 +159,8 @@
           "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
           "CSA STAR Registry",
           "FedRAMP Marketplace"
-        ]
+        ],
+        "sources_unavailable": []
       }
     },
     {
@@ -233,7 +234,7 @@
     ],
     "risk_appetite": "medium"
   },
-  "code_version": "e5f826e-dirty",
+  "code_version": "ff658ed",
   "identity": {
     "cik": "0001108524",
     "company_id": "wd:Q941127",
@@ -254,7 +255,7 @@
     "yahoo_symbol": "CRM"
   },
   "org_id": "e0000000-0000-4000-8000-00000000e7a1",
-  "recorded_at": "2026-12-24T06:24:20+00:00",
+  "recorded_at": "2026-12-27T20:37:43+00:00",
   "schema": 2,
   "vendor_name": "Salesforce"
 }
