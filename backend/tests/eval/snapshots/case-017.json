@@ -1,0 +1,251 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000858877",
+          "company_id": "wd:Q173395",
+          "country": "US",
+          "domain": "cisco.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300LKFJ962MZ46593",
+          "name": "Cisco",
+          "names": [
+            "Cisco",
+            "Cisco Systems",
+            "cisco.com",
+            "CISCO SYSTEMS, INC."
+          ],
+          "ticker": "CSCO",
+          "yahoo_symbol": "CSCO"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Cisco Systems, Inc.",
+        "current_ratio": 0.961,
+        "debt_equity_ratio": 0.6097,
+        "ebitda": 20699000832,
+        "gross_margin": 64.07,
+        "industry": "Telecommunications",
+        "interest_coverage": 11.89,
+        "net_margin": 22.34,
+        "quick_ratio": 0.692,
+        "revenue_growth": 24.4,
+        "years_in_operation": 42
+      }
+    },
+    {
+      "args": {
+        "industry": "Telecommunications",
+        "vendor_name": "Cisco"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Telecommunications",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 23:00:00 GMT",
+            "snippet": "Quote of the day by Cisco president Jeetendra Patel: \"70% of our portfolio will be 100% written with AI\"  Yahoo Tech",
+            "source": "Yahoo Tech",
+            "title": "Quote of the day by Cisco president Jeetendra Patel: \"70% of our portfolio will be 100% written with AI\" - Yahoo Tech"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 08:00:00 GMT",
+            "snippet": "James R. Meyer Obituary Dec 24, 2026  Cisco Funeral Home",
+            "source": "Cisco Funeral Home",
+            "title": "James R. Meyer Obituary Dec 24, 2026 - Cisco Funeral Home"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 17:03:00 GMT",
+            "snippet": "Cisco’s Next Big Move Could Catch Wall Street Off Guard  24/7 Wall St.",
+            "source": "24/7 Wall St.",
+            "title": "Cisco’s Next Big Move Could Catch Wall Street Off Guard - 24/7 Wall St."
+          },
+          {
+            "date": "Thu, 24 Dec 2026 23:49:00 GMT",
+            "snippet": "Cisco, Amazon Lead 7 Newcomers To IBD Growth Stock Watchlists  Investor's Business Daily",
+            "source": "Investor's Business Daily",
+            "title": "Cisco, Amazon Lead 7 Newcomers To IBD Growth Stock Watchlists - Investor's Business Daily"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 23:00:00 GMT",
+            "snippet": "Quote of the day by Cisco president Jeetendra Patel: '70% of our portfolio will be 100% written with AI' — projecting the decline of manual software development  TechRadar",
+            "source": "TechRadar",
+            "title": "Quote of the day by Cisco president Jeetendra Patel: '70% of our portfolio will be 100% written with AI' — projecting the decline of manual software development - TechRadar"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000858877",
+          "company_id": "wd:Q173395",
+          "country": "US",
+          "domain": "cisco.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300LKFJ962MZ46593",
+          "name": "Cisco",
+          "names": [
+            "Cisco",
+            "Cisco Systems",
+            "cisco.com",
+            "CISCO SYSTEMS, INC."
+          ],
+          "ticker": "CSCO",
+          "yahoo_symbol": "CSCO"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0000858877",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Cisco Secure Access' (Cisco Systems, Inc.), created or renewed on November 11, 2025. Source: https://cloudsecurityalliance.org/star/registry/cisco-systems/services/cisco-secure-access",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Cisco Cloudlock for Government' (designation: Compliant, impact level: Moderate, authorized: 2017-11-14T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"Trust Packages include: SOC2/ISO 27001 Certification\" [source: https://trustportal.cisco.com/c/r/ctp/home.html]",
+          "FedRAMP — \"Audit Reports (SOC, FedRAMP, ISO, C5)\" [source: https://trustportal.cisco.com/c/r/ctp/home.html]",
+          "SOC2_Type2 — \"our recent certification for ISO 27001 and attestation for SOC 2 Type 2 compliance are shining examples\" [source: https://blogs.cisco.com/industries/securing-catalyst-center-protecting-your-network-and-your-data]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://security.cisco.com/",
+          "https://trustportal.cisco.com/c/r/ctp/home.html",
+          "https://blogs.cisco.com/industries/securing-catalyst-center-protecting-your-network-and-your-data",
+          "https://community.cisco.com/t5/collaboration-applications/soc-2-type-ii-report-and-other-security-certifications/td-p/3510887",
+          "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2022/m05/cisco-releases-cloud-controls-framework-making-security-certification-more-accessible.html"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cisco"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cisco"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cisco"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cisco"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Telecommunications",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Cisco"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Telecommunications):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Telecommunications):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-017",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0000858877",
+    "company_id": "wd:Q173395",
+    "country": "US",
+    "domain": "cisco.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300LKFJ962MZ46593",
+    "name": "Cisco",
+    "names": [
+      "Cisco",
+      "Cisco Systems",
+      "cisco.com",
+      "CISCO SYSTEMS, INC."
+    ],
+    "ticker": "CSCO",
+    "yahoo_symbol": "CSCO"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:01:35+00:00",
+  "schema": 2,
+  "vendor_name": "Cisco"
+}

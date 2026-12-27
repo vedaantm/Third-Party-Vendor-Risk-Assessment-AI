@@ -1,0 +1,209 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001523101",
+          "company_id": "wd:Q205012",
+          "country": "RU",
+          "domain": "sberbank.ru",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "549300WE6TAF5EEWQS81",
+          "name": "Sberbank",
+          "names": [
+            "Sberbank",
+            "PJSC Sberbank",
+            "Sberbank of Russia"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)",
+          "years_in_operation": "Wikipedia"
+        },
+        "industry": "IT Services",
+        "years_in_operation": 35
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Sberbank"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #17018)",
+          "LIMITED LIABILITY COMPANY SBERBANK CAPITAL [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18669)",
+          "LIMITED LIABILITY COMPANY SBERBANK INVESTMENTS [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18708)",
+          "JOINT STOCK COMPANY SBERBANK LEASING [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18709)",
+          "OPEN JOINT STOCK COMPANY BPS-SBERBANK [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18714)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Fri, 25 Dec 2026 12:30:00 GMT",
+            "snippet": "Russia’s largest bank opens bitcoin and ether trading to all clients  CoinDesk",
+            "source": "CoinDesk",
+            "title": "Russia’s largest bank opens bitcoin and ether trading to all clients - CoinDesk"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 12:30:00 GMT",
+            "snippet": "Russia's Sberbank Opens Bitcoin Trading in Its Banking App  Bitbo",
+            "source": "Bitbo",
+            "title": "Russia's Sberbank Opens Bitcoin Trading in Its Banking App - Bitbo"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 17:06:00 GMT",
+            "snippet": "Russia’s Sberbank Launches Bitcoin, Ether Trading in Banking App  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Russia’s Sberbank Launches Bitcoin, Ether Trading in Banking App - Yahoo Finance"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 10:57:00 GMT",
+            "snippet": "Russia’s Sberbank Launches Bitcoin and Ethereum Trading in Its Banking App  Coinpedia",
+            "source": "Coinpedia",
+            "title": "Russia’s Sberbank Launches Bitcoin and Ethereum Trading in Its Banking App - Coinpedia"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 08:48:58 GMT",
+            "snippet": "Sberbank opens crypto buying to every customer in its app, with a 300,000-ruble cap  99Bitcoins",
+            "source": "99Bitcoins",
+            "title": "Sberbank opens crypto buying to every customer in its app, with a 300,000-ruble cap - 99Bitcoins"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001523101",
+          "company_id": "wd:Q205012",
+          "country": "RU",
+          "domain": "sberbank.ru",
+          "exchange": null,
+          "kind": "listed",
+          "lei": "549300WE6TAF5EEWQS81",
+          "name": "Sberbank",
+          "names": [
+            "Sberbank",
+            "PJSC Sberbank",
+            "Sberbank of Russia"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001523101",
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Sberbank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Sberbank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Sberbank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Sberbank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Sberbank"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-032",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001523101",
+    "company_id": "wd:Q205012",
+    "country": "RU",
+    "domain": "sberbank.ru",
+    "exchange": null,
+    "kind": "listed",
+    "lei": "549300WE6TAF5EEWQS81",
+    "name": "Sberbank",
+    "names": [
+      "Sberbank",
+      "PJSC Sberbank",
+      "Sberbank of Russia"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:09:28+00:00",
+  "schema": 2,
+  "vendor_name": "Sberbank"
+}

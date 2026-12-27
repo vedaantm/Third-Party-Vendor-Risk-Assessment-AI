@@ -1,0 +1,242 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001477449",
+          "company_id": "wd:Q20715093",
+          "country": "US",
+          "domain": "teladoc.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300I2PVFBC9MFAC61",
+          "name": "Teladoc",
+          "names": [
+            "Teladoc",
+            "Teladoc Medical Services",
+            "Teladoc, Inc.",
+            "Teladoc Health, Inc."
+          ],
+          "ticker": "TDOC",
+          "yahoo_symbol": "TDOC"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Teladoc Health, Inc.",
+        "current_ratio": 0.866,
+        "debt_equity_ratio": 0.7995,
+        "ebitda": 85543000,
+        "gross_margin": 68.57,
+        "industry": "Healthcare",
+        "interest_coverage": 10.95,
+        "net_margin": -6.27,
+        "quick_ratio": 0.771,
+        "revenue_growth": -3.4,
+        "years_in_operation": 24
+      }
+    },
+    {
+      "args": {
+        "industry": "Healthcare",
+        "vendor_name": "Teladoc"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Healthcare",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 21 Dec 2026 16:27:00 GMT",
+            "snippet": "Here's Why Investors Should Retain Teladoc Health Stock for Now  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Here's Why Investors Should Retain Teladoc Health Stock for Now - Yahoo Finance"
+          },
+          {
+            "date": "Wed, 07 Oct 2026 07:00:00 GMT",
+            "snippet": "Teladoc Health unveils new AI capabilities within Solo platform for hospitals  Fierce Healthcare",
+            "source": "Fierce Healthcare",
+            "title": "Teladoc Health unveils new AI capabilities within Solo platform for hospitals - Fierce Healthcare"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 20:20:41 GMT",
+            "snippet": "Teladoc Health, Inc. Market Cap – NYSE:TDOC  TradingView",
+            "source": "TradingView",
+            "title": "Teladoc Health, Inc. Market Cap – NYSE:TDOC - TradingView"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 19:12:22 GMT",
+            "snippet": "Teladoc Health climbs 6%, extending five-day gains (TDOC)  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Teladoc Health climbs 6%, extending five-day gains (TDOC) - Seeking Alpha"
+          },
+          {
+            "date": "Wed, 08 Jul 2026 07:00:00 GMT",
+            "snippet": "TELADOC HEALTH NAMED THE PREFERRED VIRTUAL CARE PROVIDER OF THE NBPA  National Basketball Players Association",
+            "source": "National Basketball Players Association",
+            "title": "TELADOC HEALTH NAMED THE PREFERRED VIRTUAL CARE PROVIDER OF THE NBPA - National Basketball Players Association"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001477449",
+          "company_id": "wd:Q20715093",
+          "country": "US",
+          "domain": "teladoc.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": "549300I2PVFBC9MFAC61",
+          "name": "Teladoc",
+          "names": [
+            "Teladoc",
+            "Teladoc Medical Services",
+            "Teladoc, Inc.",
+            "Teladoc Health, Inc."
+          ],
+          "ticker": "TDOC",
+          "yahoo_symbol": "TDOC"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO13485": "VERIFIED_REGISTRY",
+          "ISO27001": "VERIFIED_REGISTRY",
+          "ISO9001": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "ISO9001",
+          "ISO13485",
+          "ISO27001"
+        ],
+        "edgar_cik": "0001477449",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1477449/000147744926000012/tdoc-20251231.htm",
+        "evidence": [
+          "ISO9001 — \"Within our U.S. Integrated Care segment, we have ISO 9001 certification for key processes, as well as ISO 13485 and ISO 27001 certifications for our proprietary devices\" [source: https://www.sec.gov/Archives/edgar/data/1477449/000147744926000012/tdoc-20251231.htm]",
+          "ISO13485 — \"Within our U.S. Integrated Care segment, we have ISO 9001 certification for key processes, as well as ISO 13485 and ISO 27001 certifications for our proprietary devices\" [source: https://www.sec.gov/Archives/edgar/data/1477449/000147744926000012/tdoc-20251231.htm]",
+          "ISO27001 — \"Within our U.S. Integrated Care segment, we have ISO 9001 certification for key processes, as well as ISO 13485 and ISO 27001 certifications for our proprietary devices\" [source: https://www.sec.gov/Archives/edgar/data/1477449/000147744926000012/tdoc-20251231.htm]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1477449/000147744926000012/tdoc-20251231.htm"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Teladoc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Teladoc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Teladoc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Teladoc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Teladoc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-075",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001477449",
+    "company_id": "wd:Q20715093",
+    "country": "US",
+    "domain": "teladoc.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": "549300I2PVFBC9MFAC61",
+    "name": "Teladoc",
+    "names": [
+      "Teladoc",
+      "Teladoc Medical Services",
+      "Teladoc, Inc.",
+      "Teladoc Health, Inc."
+    ],
+    "ticker": "TDOC",
+    "yahoo_symbol": "TDOC"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:20:37+00:00",
+  "schema": 2,
+  "vendor_name": "Teladoc"
+}

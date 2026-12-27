@@ -1,0 +1,261 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001618732",
+          "company_id": "wd:Q16959629",
+          "country": "US",
+          "domain": "nutanix.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300X7J6E8TKVIXW09",
+          "name": "Nutanix",
+          "names": [
+            "Nutanix",
+            "Nutanix, Inc."
+          ],
+          "ticker": "NTNX",
+          "yahoo_symbol": "NTNX"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Nutanix, Inc.",
+        "current_ratio": 1.452,
+        "debt_equity_ratio": 1.8914,
+        "ebitda": 464540000,
+        "gross_margin": 87.1,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 28.3,
+        "net_margin": 53.75,
+        "quick_ratio": 1.335,
+        "revenue_growth": 15.2,
+        "years_in_operation": 17
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Nutanix"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 15:30:07 GMT",
+            "snippet": "Nutanix (NTNX) Up 8.9% Since Last Earnings Report: Can It Continue?  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Nutanix (NTNX) Up 8.9% Since Last Earnings Report: Can It Continue? - Yahoo Finance"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 10:32:40 GMT",
+            "snippet": "Red Hat, BrainGu & Nutanix Secure Spots on $820M Army Virtualization IDIQ  GovCon Wire",
+            "source": "GovCon Wire",
+            "title": "Red Hat, BrainGu & Nutanix Secure Spots on $820M Army Virtualization IDIQ - GovCon Wire"
+          },
+          {
+            "date": "Fri, 04 Dec 2026 08:00:00 GMT",
+            "snippet": "Nutanix goes low with its own not-a-cloud server virtualization offering  The Register",
+            "source": "The Register",
+            "title": "Nutanix goes low with its own not-a-cloud server virtualization offering - The Register"
+          },
+          {
+            "date": "Mon, 21 Dec 2026 12:45:18 GMT",
+            "snippet": "Actiphy Announces ActiveImage Protector Support For Nutanix AHV  AFP.com",
+            "source": "AFP.com",
+            "title": "Actiphy Announces ActiveImage Protector Support For Nutanix AHV - AFP.com"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 14:00:00 GMT",
+            "snippet": "The 10 Biggest Tech Company Layoffs Of 2026  crn.com",
+            "source": "crn.com",
+            "title": "The 10 Biggest Tech Company Layoffs Of 2026 - crn.com"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001618732",
+          "company_id": "wd:Q16959629",
+          "country": "US",
+          "domain": "nutanix.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300X7J6E8TKVIXW09",
+          "name": "Nutanix",
+          "names": [
+            "Nutanix",
+            "Nutanix, Inc."
+          ],
+          "ticker": "NTNX",
+          "yahoo_symbol": "NTNX"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO22301": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO27701": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "ISO27701",
+          "ISO22301",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0001618732",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1618732/000119312526394793/ntnx-20260731.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Nutanix Central' (Nutanix, Inc.), created or renewed on June 26, 2026. Source: https://cloudsecurityalliance.org/star/registry/nutanix-inc/services/nutanix-cloud-platform-ncp-nutanix-central",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Nutanix Government Cloud Services' (designation: Compliant, impact level: Moderate, authorized: 2020-03-19T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"ISO/IEC 27001:2022 Requirements for information security management systems\" [source: https://www.nutanix.com/trust/compliance-and-certifications]",
+          "ISO27017 — \"ISO/IEC 27017:2015 Code of practice for information security controls based on ISO/IEC 27002 for cloud services\" [source: https://www.nutanix.com/trust/compliance-and-certifications]",
+          "ISO27018 — \"ISO/IEC 27018:2019 Code of practice for protection of personally identifiable information (PII) in public clouds acting as PII processors\" [source: https://www.nutanix.com/trust/compliance-and-certifications]",
+          "ISO27701 — \"ISO/IEC 27701:2019 Extension to ISO/IEC 27001 and ISO/IEC 27002 for privacy information management\" [source: https://www.nutanix.com/trust/compliance-and-certifications]",
+          "ISO22301 — \"ISO 22301:2019 Security and resilience - Business continuity management systems\" [source: https://www.nutanix.com/trust/compliance-and-certifications]",
+          "SOC2_Type2 — \"SOC 2 Type 2\" [source: https://www.nutanix.com/trust/compliance-and-certifications]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.nutanix.com/trust",
+          "https://www.nutanix.com/products/security",
+          "https://www.nutanix.com/support-services/training-certification/certifications",
+          "https://www.nutanix.com/support-services/training-certification/training",
+          "https://www.nutanix.com/trust/compliance-and-certifications",
+          "https://www.nutanix.com/trust/why-nutanix-decided-to-get-iso-28000-certification",
+          "https://www.nutanix.com/products/flow",
+          "https://www.nutanix.com/support-services/training-certification/certifications?utm_medium=redirect"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Nutanix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Nutanix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Nutanix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Nutanix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Nutanix"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-025",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001618732",
+    "company_id": "wd:Q16959629",
+    "country": "US",
+    "domain": "nutanix.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300X7J6E8TKVIXW09",
+    "name": "Nutanix",
+    "names": [
+      "Nutanix",
+      "Nutanix, Inc."
+    ],
+    "ticker": "NTNX",
+    "yahoo_symbol": "NTNX"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:06:03+00:00",
+  "schema": 2,
+  "vendor_name": "Nutanix"
+}

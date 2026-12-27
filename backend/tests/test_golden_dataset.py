@@ -101,6 +101,10 @@ def test_the_government_buyer_is_a_full_client_profile_with_the_fedramp_dealbrea
     for c in gov:
         assert set(c["client_profile"]) == set(default)
         assert "no FedRAMP authorization" in c["client_profile"]["dealbreakers"]
+        # The dealbreaker decides REJECT exactly when no certified offering exists.
+        certified = any("is FedRAMP Certified" in line for line in c["label_basis"])
+        assert certified is not ("no-fedramp" in c["tags"]), c["id"]
+        assert (c["expected_recommendation"] == "REJECT") is not certified, c["id"]
 
 
 def test_the_scaffold_fields_are_on_every_case():

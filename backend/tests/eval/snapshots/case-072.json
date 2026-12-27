@@ -1,0 +1,232 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001613103",
+          "company_id": "wd:Q642189",
+          "country": "IE",
+          "domain": "medtronic.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Medtronic plc",
+          "names": [
+            "Medtronic plc",
+            "MDT",
+            "Medtronic",
+            "Medtronic - MITG",
+            "Medtronic Inc"
+          ],
+          "ticker": "MDT",
+          "yahoo_symbol": "MDT"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Medtronic plc",
+        "current_ratio": 2.041,
+        "debt_equity_ratio": 0.5762,
+        "ebitda": 10279999488,
+        "gross_margin": 65.02,
+        "industry": "Healthcare",
+        "interest_coverage": 9.58,
+        "net_margin": 17.55,
+        "quick_ratio": 1.269,
+        "revenue_growth": 4.5,
+        "years_in_operation": 77
+      }
+    },
+    {
+      "args": {
+        "industry": "Healthcare",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Healthcare",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 15:30:00 GMT",
+            "snippet": "Why Is Medtronic (MDT) Down 2.8% Since Last Earnings Report?  Nasdaq",
+            "source": "Nasdaq",
+            "title": "Why Is Medtronic (MDT) Down 2.8% Since Last Earnings Report? - Nasdaq"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 16:25:01 GMT",
+            "snippet": "Medtronic PLC (2M6.HA) Seasonal Returns Chart - Yahoo Finance  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "Medtronic PLC (2M6.HA) Seasonal Returns Chart - Yahoo Finance - Yahoo! Finance Canada"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:02:40 GMT",
+            "snippet": "Medtronic PLC (MDT)'s True Worth: A Complete Analysis of Its Market Value  GuruFocus",
+            "source": "GuruFocus",
+            "title": "Medtronic PLC (MDT)'s True Worth: A Complete Analysis of Its Market Value - GuruFocus"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 16:47:57 GMT",
+            "snippet": "Medtronic plc. Market Cap – NYSE:MDT  TradingView",
+            "source": "TradingView",
+            "title": "Medtronic plc. Market Cap – NYSE:MDT - TradingView"
+          },
+          {
+            "date": "Thu, 10 Dec 2026 08:00:00 GMT",
+            "snippet": "Medtronic plc (MDT) Analyst/Investor Day Transcript  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Medtronic plc (MDT) Analyst/Investor Day Transcript - Seeking Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001613103",
+          "company_id": "wd:Q642189",
+          "country": "IE",
+          "domain": "medtronic.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Medtronic plc",
+          "names": [
+            "Medtronic plc",
+            "MDT",
+            "Medtronic",
+            "Medtronic - MITG",
+            "Medtronic Inc"
+          ],
+          "ticker": "MDT",
+          "yahoo_symbol": "MDT"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001613103",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/mdt-20260424.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Medtronic plc"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-072",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001613103",
+    "company_id": "wd:Q642189",
+    "country": "IE",
+    "domain": "medtronic.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": null,
+    "name": "Medtronic plc",
+    "names": [
+      "Medtronic plc",
+      "MDT",
+      "Medtronic",
+      "Medtronic - MITG",
+      "Medtronic Inc"
+    ],
+    "ticker": "MDT",
+    "yahoo_symbol": "MDT"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:20:01+00:00",
+  "schema": 2,
+  "vendor_name": "Medtronic plc"
+}

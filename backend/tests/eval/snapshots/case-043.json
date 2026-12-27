@@ -1,0 +1,197 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Funnull Technology",
+          "names": [
+            "Funnull Technology"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Government"
+      }
+    },
+    {
+      "args": {
+        "industry": "Government",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Government",
+        "ofac_clear": false,
+        "ofac_matches": [
+          "FUNNULL TECHNOLOGY INC [CYBER3] (SDN #53953)"
+        ],
+        "ofac_status": "match",
+        "recent_news": [
+          {
+            "date": "Mon, 02 Mar 2026 08:00:00 GMT",
+            "snippet": "Funnull Resurfaces: Exposing RingH23 Arsenal and MacCMS Supply Chain Attacks  奇安信X 实验室",
+            "source": "奇安信X 实验室",
+            "title": "Funnull Resurfaces: Exposing RingH23 Arsenal and MacCMS Supply Chain Attacks - 奇安信X 实验室"
+          },
+          {
+            "date": "Thu, 29 May 2025 07:00:00 GMT",
+            "snippet": "OFAC Sanctions Philippines Entity Including Crypto Addresses For Facilitating Pig Butchering  TRM Labs",
+            "source": "TRM Labs",
+            "title": "OFAC Sanctions Philippines Entity Including Crypto Addresses For Facilitating Pig Butchering - TRM Labs"
+          },
+          {
+            "date": "Thu, 29 May 2025 07:00:00 GMT",
+            "snippet": "U.S. Sanctions Cloud Provider ‘Funnull’ as Top Source of ‘Pig Butchering’ Scams  Krebs on Security",
+            "source": "Krebs on Security",
+            "title": "U.S. Sanctions Cloud Provider ‘Funnull’ as Top Source of ‘Pig Butchering’ Scams - Krebs on Security"
+          },
+          {
+            "date": "Tue, 14 Apr 2026 07:00:00 GMT",
+            "snippet": "Major Scam Network Triad Nexus Adapts Operations to Avoid U.S. Scrutiny  Security Boulevard",
+            "source": "Security Boulevard",
+            "title": "Major Scam Network Triad Nexus Adapts Operations to Avoid U.S. Scrutiny - Security Boulevard"
+          },
+          {
+            "date": "Thu, 29 May 2025 07:00:00 GMT",
+            "snippet": "US sanctions Philippines digital infrastructure provider linked to virtual currency scams  Reuters",
+            "source": "Reuters",
+            "title": "US sanctions Philippines digital infrastructure provider linked to virtual currency scams - Reuters"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Funnull Technology",
+          "names": [
+            "Funnull Technology"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Government",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Funnull Technology"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Government):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Government):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-043",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": null,
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Funnull Technology",
+    "names": [
+      "Funnull Technology"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:11:31+00:00",
+  "schema": 2,
+  "vendor_name": "Funnull Technology"
+}

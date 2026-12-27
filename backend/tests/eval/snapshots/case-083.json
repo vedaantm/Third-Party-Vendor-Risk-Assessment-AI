@@ -1,0 +1,243 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001788707",
+          "company_id": "wd:Q4686934",
+          "country": null,
+          "domain": "adyen.com",
+          "exchange": "Euronext Amsterdam",
+          "kind": "listed",
+          "lei": "724500973ODKK3IFQ447",
+          "name": "Adyen",
+          "names": [
+            "Adyen",
+            "Adyen N.V.",
+            "Adyen N.V./ADR"
+          ],
+          "ticker": "ADYEN",
+          "yahoo_symbol": "ADYEN.AS"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "currency": "Yahoo Finance / yfinance",
+          "currency_note": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Adyen N.V.",
+        "currency": "EUR",
+        "currency_note": "Financial figures in EUR, not USD",
+        "current_ratio": 1.648,
+        "debt_equity_ratio": 0.0693,
+        "ebitda": 1290572032,
+        "gross_margin": 68.54,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 71.76,
+        "net_margin": 43.55,
+        "quick_ratio": 1.565,
+        "revenue_growth": 18.9,
+        "years_in_operation": 20
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Adyen"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 13:50:57 GMT",
+            "snippet": "Adyen: How I'd Value The Company For 2027-2028  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Adyen: How I'd Value The Company For 2027-2028 - Seeking Alpha"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 07:46:07 GMT",
+            "snippet": "Half Year 2026 Adyen NV Earnings Call Transcript  GuruFocus",
+            "source": "GuruFocus",
+            "title": "Half Year 2026 Adyen NV Earnings Call Transcript - GuruFocus"
+          },
+          {
+            "date": "Tue, 24 Nov 2026 08:00:00 GMT",
+            "snippet": "Adyen co-founder to step down  Payments Dive",
+            "source": "Payments Dive",
+            "title": "Adyen co-founder to step down - Payments Dive"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 08:00:00 GMT",
+            "snippet": "Adyen NV edges higher amid renewed takeover speculation  TradingView",
+            "source": "TradingView",
+            "title": "Adyen NV edges higher amid renewed takeover speculation - TradingView"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 08:00:00 GMT",
+            "snippet": "Adyen is fintech’s answer to the luxury ‘dupe’ trend  Financial Times",
+            "source": "Financial Times",
+            "title": "Adyen is fintech’s answer to the luxury ‘dupe’ trend - Financial Times"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001788707",
+          "company_id": "wd:Q4686934",
+          "country": null,
+          "domain": "adyen.com",
+          "exchange": "Euronext Amsterdam",
+          "kind": "listed",
+          "lei": "724500973ODKK3IFQ447",
+          "name": "Adyen",
+          "names": [
+            "Adyen",
+            "Adyen N.V.",
+            "Adyen N.V./ADR"
+          ],
+          "ticker": "ADYEN",
+          "yahoo_symbol": "ADYEN.AS"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO27001": "CORROBORATED",
+          "PCI_DSS": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC1",
+          "SOC2_Type2",
+          "ISO27001",
+          "PCI_DSS"
+        ],
+        "edgar_cik": "0001788707",
+        "edgar_filing_url": null,
+        "evidence": [
+          "SOC1 — \"ISAE 3402 / SOC 1 report October 2025 to September 2026\" [source: https://trust.adyen.com/]",
+          "SOC2_Type2 — \"soc2-type-2 SOC 2 Type II\" [source: https://trust.adyen.com/]",
+          "ISO27001 — \"Adyen ISO 27001 Certificate - 2024 through 2027\" [source: https://trust.adyen.com/]",
+          "PCI_DSS — \"New PCI-DSS AOC published\" [source: https://trust.adyen.com/]"
+        ],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [
+          "https://trust.adyen.com/",
+          "https://docs.adyen.com/development-resources/pci-dss-compliance-guide"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adyen"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adyen"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adyen"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adyen"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Adyen"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-083",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001788707",
+    "company_id": "wd:Q4686934",
+    "country": null,
+    "domain": "adyen.com",
+    "exchange": "Euronext Amsterdam",
+    "kind": "listed",
+    "lei": "724500973ODKK3IFQ447",
+    "name": "Adyen",
+    "names": [
+      "Adyen",
+      "Adyen N.V.",
+      "Adyen N.V./ADR"
+    ],
+    "ticker": "ADYEN",
+    "yahoo_symbol": "ADYEN.AS"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:23:17+00:00",
+  "schema": 2,
+  "vendor_name": "Adyen"
+}

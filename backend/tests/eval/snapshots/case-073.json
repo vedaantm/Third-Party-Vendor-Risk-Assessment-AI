@@ -1,0 +1,243 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001932393",
+          "company_id": "wd:Q1152374",
+          "country": "US",
+          "domain": "gehealthcare.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "VRA3J77FZVM3XWZYY091",
+          "name": "GE HealthCare",
+          "names": [
+            "GE HealthCare",
+            "GE Medical Systems",
+            "GE HealthCare Technologies Inc."
+          ],
+          "ticker": "GEHC",
+          "yahoo_symbol": "GEHC"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "GE HealthCare Technologies Inc.",
+        "current_ratio": 1.304,
+        "debt_equity_ratio": 0.8771,
+        "ebitda": 3596999936,
+        "gross_margin": 39.28,
+        "industry": "Healthcare",
+        "interest_coverage": 7.29,
+        "net_margin": 9.95,
+        "quick_ratio": 0.881,
+        "revenue_growth": 7.2,
+        "years_in_operation": 32
+      }
+    },
+    {
+      "args": {
+        "industry": "Healthcare",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Healthcare",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 30 Nov 2026 08:00:00 GMT",
+            "snippet": "GE HealthCare expands leadership in deep learning solutions to accelerate magnetic resonance imaging technology  GE Healthcare",
+            "source": "GE Healthcare",
+            "title": "GE HealthCare expands leadership in deep learning solutions to accelerate magnetic resonance imaging technology - GE Healthcare"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 09:43:20 GMT",
+            "snippet": "Intel-GE Healthcare Alliance Hands National PR Account To Revive  Provoke Media",
+            "source": "Provoke Media",
+            "title": "Intel-GE Healthcare Alliance Hands National PR Account To Revive - Provoke Media"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 07:14:38 GMT",
+            "snippet": "Ashish Mansukhani Appointed as CFO – US & Canada at GE HealthCare  https://hrtoday.in/",
+            "source": "https://hrtoday.in/",
+            "title": "Ashish Mansukhani Appointed as CFO – US & Canada at GE HealthCare - https://hrtoday.in/"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 10:47:21 GMT",
+            "snippet": "FDA clears GE HealthCare’s anaesthesia delivery system  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "FDA clears GE HealthCare’s anaesthesia delivery system - Yahoo Finance"
+          },
+          {
+            "date": "Fri, 18 Dec 2026 08:00:00 GMT",
+            "snippet": "GE HealthCare names CEO of MR and women’s health  MedTech Dive",
+            "source": "MedTech Dive",
+            "title": "GE HealthCare names CEO of MR and women’s health - MedTech Dive"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001932393",
+          "company_id": "wd:Q1152374",
+          "country": "US",
+          "domain": "gehealthcare.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "VRA3J77FZVM3XWZYY091",
+          "name": "GE HealthCare",
+          "names": [
+            "GE HealthCare",
+            "GE Medical Systems",
+            "GE HealthCare Technologies Inc."
+          ],
+          "ticker": "GEHC",
+          "yahoo_symbol": "GEHC"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO27001": "CORROBORATED",
+          "ISO27701": "CORROBORATED"
+        },
+        "certifications_found": [
+          "ISO27001",
+          "ISO27701"
+        ],
+        "edgar_cik": "0001932393",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000007/gehc-20251231.htm",
+        "evidence": [
+          "ISO27001 — \"Our ISO security certificate is updated to standard ISO 27001:2022\" [source: https://www.gehealthcare.com/en/about/sustainability/safe-and-secure-products]",
+          "ISO27701 — \"We maintain ISO certification to the privacy standard ISO 27701:2019\" [source: https://www.gehealthcare.com/en/about/sustainability/safe-and-secure-products]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.gehealthcare.com/en-us/productsecurity/products",
+          "https://www.gehealthcare.com/en/about/sustainability/safe-and-secure-products",
+          "https://www.gehealthcare.com/en-us/products/maternal-infant-care/careintellect-for-perinatal",
+          "https://careers.gehealthcare.com/global/en/job/GEVGHLGLOBALR4049564EXTERNALENGLOBAL/Staff-Product-Security-Engineer",
+          "https://careers.gehealthcare.com/global/en/job/GEVGHLGLOBALR4051340EXTERNALENGLOBAL/Staff-Cyber-Security-Engineer",
+          "https://careers.gehealthcare.com/de/de/job/GEVGHLGLOBALR4051340EXTERNALDEDE/Staff-Cyber-Security-Engineer"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "GE HealthCare"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-073",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001932393",
+    "company_id": "wd:Q1152374",
+    "country": "US",
+    "domain": "gehealthcare.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "VRA3J77FZVM3XWZYY091",
+    "name": "GE HealthCare",
+    "names": [
+      "GE HealthCare",
+      "GE Medical Systems",
+      "GE HealthCare Technologies Inc."
+    ],
+    "ticker": "GEHC",
+    "yahoo_symbol": "GEHC"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:20:10+00:00",
+  "schema": 2,
+  "vendor_name": "GE HealthCare"
+}

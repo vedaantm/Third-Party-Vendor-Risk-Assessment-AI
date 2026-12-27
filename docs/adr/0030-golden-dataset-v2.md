@@ -21,17 +21,22 @@ the research.
 
 88 new cases, each picked for a reason (`tags`):
 
-- **REJECT (31):** 14 entities on the OFAC SDN list (Russian banks and
+- **REJECT (28):** 14 entities on the OFAC SDN list (Russian banks and
   oil companies, spyware makers, sanctioned hosts and exchanges); 9
   listed companies whose latest 10-K states an unresolved going-concern
-  doubt; 8 vendors with no FedRAMP Authorization, evaluated for a
+  doubt; 5 vendors with no FedRAMP authorization, evaluated for a
   government buyer whose dealbreaker is "no FedRAMP authorization".
-- **APPROVE (7 new, 8 in all):** every vendor found, among the 25 that
-  are both FedRAMP Authorized and CSA STAR Level 2 current, whose
-  financials meet every threshold.
-- **REVIEW (50 new):** the near misses for each rule: one financial
+- **APPROVE (7 new, 8 in all):** every vendor whose financials meet
+  every threshold among those that are both FedRAMP Certified and CSA
+  STAR Level 2 current: 25 providers found through the 18F list and 13
+  more certified since, of which none qualify (Abbott 9.75% and Trend
+  Micro 10.57% net margin, Rubrik loss-making, Confluent no financials,
+  Red Hat part of IBM, Andesite AI private).
+- **REVIEW (53 new):** the near misses for each rule: one financial
   threshold missed; private companies with strong certifications; OFAC
-  name-alikes; FedRAMP held under a name the app does not match; loss-making
+  name-alikes; FedRAMP held under a name the app does not match, or
+  granted since 2023 (Atlassian, GitLab, Rapid7, for the government
+  buyer); loss-making
   but no going-concern doubt; two listed companies sharing the name Tata
   Motors; and sound vendors across healthcare, manufacturing, fintech,
   IT services and SaaS.
@@ -56,8 +61,9 @@ checked against written criteria. Each new case's `label_basis` lists the
 rule applied and one line per source, with the source and the date it
 was read:
 
-- the raw FedRAMP dataset, searched under every name the company uses,
-  not only through the app's check;
+- the live FedRAMP Marketplace (`fedramp.gov/marketplace/products.json`),
+  searched by every name the company uses in the provider, the offering
+  and the description, not only through the app's check (section 6);
 - the CSA STAR registry entry, with its level;
 - the SDN entry number and programs, from the raw `sdn.csv`;
 - the 10-K accession number for going-concern statements;
@@ -85,11 +91,29 @@ sources did not all answer (judge unchecked, a registry unavailable, the
 SDN list unloaded) is not saved, so a snapshot never freezes an outage
 into the ground truth.
 
+### 6. FedRAMP evidence comes from the live marketplace, not the 18F list
+
+The app's FedRAMP connector, and the first draft of these labels, read
+`18F/fedramp-data`. Its file is regenerated (stamped 2026-12-14) but its
+newest authorization is from 2023-09-19: offerings authorized since then
+are missing. Three draft REJECTs were wrong because of it: Atlassian
+(Government Cloud, 2025-03-14), GitLab (Dedicated for Government,
+2025-05-15) and Rapid7 (InsightGovCloud, 2025-07-11) are FedRAMP
+Certified, so for the government buyer they are REVIEW, not REJECT.
+Nutanix, listed in the 18F file, is not in the live marketplace.
+
+The labels now cite the marketplace's own feed,
+`https://www.fedramp.gov/marketplace/products.json` (843 offerings,
+580 FedRAMP Certified, updated 2026-12-27). The connector still reads
+the 18F list; moving it to the live feed is a separate change, and the
+`fedramp-recent` cases measure it.
+
 ## Consequences
 
 - Both gates the 12 cases could not measure are measured once the new
   cases are recorded.
-- The set exposes known gaps, on purpose: the FedRAMP check misses
+- The set exposes known gaps, on purpose: the FedRAMP connector reads
+  a list that stopped in 2023 (section 6); it also misses
   Zoom, Akamai, Tenable and Google's Authorization for Alphabet; the
   OFAC screen gives `possible_match` instead of `match` for most SDN
   entities whose official name differs, and false alarms on Alphabet,

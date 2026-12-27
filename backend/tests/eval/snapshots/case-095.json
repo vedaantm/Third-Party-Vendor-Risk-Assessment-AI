@@ -1,0 +1,219 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "rippling.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Rippling",
+          "names": [
+            "Rippling"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {}
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "Rippling"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 22 Dec 2026 06:43:51 GMT",
+            "snippet": "What Is Rippling? HR and Payroll Software, Prices and App  Digital Boom",
+            "source": "Digital Boom",
+            "title": "What Is Rippling? HR and Payroll Software, Prices and App - Digital Boom"
+          },
+          {
+            "date": "Wed, 04 Nov 2026 08:00:00 GMT",
+            "snippet": "DOJ Seeks Documents in Rippling, Deel Spy Case  The Information",
+            "source": "The Information",
+            "title": "DOJ Seeks Documents in Rippling, Deel Spy Case - The Information"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "The ‘stunning’ failure of a stroke-prevention drug is rippling across several biopharma stocks  MarketWatch",
+            "source": "MarketWatch",
+            "title": "The ‘stunning’ failure of a stroke-prevention drug is rippling across several biopharma stocks - MarketWatch"
+          },
+          {
+            "date": "Fri, 18 Dec 2026 19:23:53 GMT",
+            "snippet": "Rippling Finds a 21-Fold Gap Between Average and Median AI Card Spending  Unite.AI",
+            "source": "Unite.AI",
+            "title": "Rippling Finds a 21-Fold Gap Between Average and Median AI Card Spending - Unite.AI"
+          },
+          {
+            "date": "Tue, 08 Dec 2026 08:00:00 GMT",
+            "snippet": "Rippling River Resort holds annual grooming trail fundraiser  Upper Michigan's Source",
+            "source": "Upper Michigan's Source",
+            "title": "Rippling River Resort holds annual grooming trail fundraiser - Upper Michigan's Source"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "rippling.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Rippling",
+          "names": [
+            "Rippling"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC2_Type2",
+          "SOC3",
+          "ISO27001",
+          "ISO27018",
+          "CSA_STAR"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "SOC2_Type2 — \"SOC 2 Type ll Rippling's SOC 2 Type 2 report covers the trust services categories of Security, Confidentiality, and Availability, and is audited annually\" [source: https://www.rippling.com/trust/security]",
+          "SOC3 — \"SOC 3 Rippling's SOC 3 report is a publicly available version of our SOC 2 that covers the same trust services criteria\" [source: https://www.rippling.com/trust/security]",
+          "ISO27001 — \"ISO 27001 Certified Rippling's ISO 27001 certification demonstrates our commitment to operating a mature security program\" [source: https://www.rippling.com/trust/security]",
+          "ISO27018 — \"badge ISO 27018 1 Document\" [source: https://trust.rippling.com/]",
+          "CSA_STAR — \"CSA STAR Level 2 Rippling has achieved CSA STAR Level 2 certification, demonstrating independent third-party validation of its security controls against the Cloud Security Alliance (CSA) Cloud Controls Matrix (CCM)\" [source: https://www.rippling.com/trust/security]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA"
+        ],
+        "sources_checked": [
+          "https://trust.rippling.com/",
+          "https://www.rippling.com/trust/security",
+          "https://www.rippling.com/trust/compliance",
+          "https://www.rippling.com/trust/privacy"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Rippling"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Rippling"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Rippling"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Rippling"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Rippling"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-095",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "rippling.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Rippling",
+    "names": [
+      "Rippling"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:26:26+00:00",
+  "schema": 2,
+  "vendor_name": "Rippling"
+}

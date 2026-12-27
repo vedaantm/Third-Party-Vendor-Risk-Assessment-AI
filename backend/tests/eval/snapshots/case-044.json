@@ -1,0 +1,197 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Zservers",
+          "names": [
+            "Zservers"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Cybersecurity"
+      }
+    },
+    {
+      "args": {
+        "industry": "Cybersecurity",
+        "vendor_name": "Zservers"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Cybersecurity",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "ZSERVERS [CYBER3] (SDN #52830) — exact name match, but the name is too short or generic to confirm"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Tue, 11 Feb 2025 08:00:00 GMT",
+            "snippet": "US, UK and Australia Target Zservers and LockBit Affiliates  TRM Labs",
+            "source": "TRM Labs",
+            "title": "US, UK and Australia Target Zservers and LockBit Affiliates - TRM Labs"
+          },
+          {
+            "date": "Thu, 24 Sep 2026 00:13:30 GMT",
+            "snippet": "Blockchain Bites: Australia sanctions Zservers in coordinated ransomware sanctions, Australia passes sweeping Scam Prevention Act, HK Giants join forces on HK dollar-backed stablecoin  Legal 500",
+            "source": "Legal 500",
+            "title": "Blockchain Bites: Australia sanctions Zservers in coordinated ransomware sanctions, Australia passes sweeping Scam Prevention Act, HK Giants join forces on HK dollar-backed stablecoin - Legal 500"
+          },
+          {
+            "date": "Tue, 11 Feb 2025 08:00:00 GMT",
+            "snippet": "Russian bulletproof hosting service Zservers sanctioned by US for LockBit coordination  The Record from Recorded Future News",
+            "source": "The Record from Recorded Future News",
+            "title": "Russian bulletproof hosting service Zservers sanctioned by US for LockBit coordination - The Record from Recorded Future News"
+          },
+          {
+            "date": "Mon, 17 Feb 2025 08:00:00 GMT",
+            "snippet": "127 Servers of Bulletproof Hosting Service Zservers Seized by Dutch Police  SecurityWeek",
+            "source": "SecurityWeek",
+            "title": "127 Servers of Bulletproof Hosting Service Zservers Seized by Dutch Police - SecurityWeek"
+          },
+          {
+            "date": "Mon, 17 Feb 2025 08:00:00 GMT",
+            "snippet": "Dutch Police shut down bulletproof hosting provider Zservers and seized 127 servers  Security Affairs",
+            "source": "Security Affairs",
+            "title": "Dutch Police shut down bulletproof hosting provider Zservers and seized 127 servers - Security Affairs"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Zservers",
+          "names": [
+            "Zservers"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Zservers"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Zservers"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Zservers"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Zservers"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Zservers"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-044",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": null,
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Zservers",
+    "names": [
+      "Zservers"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:11:39+00:00",
+  "schema": 2,
+  "vendor_name": "Zservers"
+}

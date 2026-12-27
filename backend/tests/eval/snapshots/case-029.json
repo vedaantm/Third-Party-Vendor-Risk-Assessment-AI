@@ -1,0 +1,226 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "boomi.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Boomi",
+          "names": [
+            "Boomi"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Healthcare"
+      }
+    },
+    {
+      "args": {
+        "industry": "Healthcare",
+        "vendor_name": "Boomi"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Healthcare",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 30 Nov 2026 08:00:00 GMT",
+            "snippet": "Boomi Company Growth, Stability & Outlook 2026  Built In",
+            "source": "Built In",
+            "title": "Boomi Company Growth, Stability & Outlook 2026 - Built In"
+          },
+          {
+            "date": "Tue, 01 Sep 2026 07:00:00 GMT",
+            "snippet": "How Boomi Scribe streamlines documentation using AWS | Amazon Web Services  Amazon Web Services",
+            "source": "Amazon Web Services",
+            "title": "How Boomi Scribe streamlines documentation using AWS | Amazon Web Services - Amazon Web Services"
+          },
+          {
+            "date": "Thu, 03 Dec 2026 08:00:00 GMT",
+            "snippet": "Boomi Number of Employees 2026 | Employee Count & Headcount Data  Revelio Labs",
+            "source": "Revelio Labs",
+            "title": "Boomi Number of Employees 2026 | Employee Count & Headcount Data - Revelio Labs"
+          },
+          {
+            "date": "Mon, 30 Nov 2026 17:09:41 GMT",
+            "snippet": "Boomi launches Boomi Autopilot, aims for autonomous integration  Constellation Research",
+            "source": "Constellation Research",
+            "title": "Boomi launches Boomi Autopilot, aims for autonomous integration - Constellation Research"
+          },
+          {
+            "date": "Mon, 30 Nov 2026 08:00:00 GMT",
+            "snippet": "Boomi Autopilot Sets a New Standard with Industry-First Autonomous Integration  AFP.com",
+            "source": "AFP.com",
+            "title": "Boomi Autopilot Sets a New Standard with Industry-First Autonomous Integration - AFP.com"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "boomi.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Boomi",
+          "names": [
+            "Boomi"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "ISO27001": "CORROBORATED",
+          "SOC1": "CORROBORATED",
+          "SOC2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "SOC1",
+          "SOC2",
+          "ISO27001"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Attestation v4.0 for 'Boomi Enterprise Platform' (Boomi, LP), created or renewed on January 21, 2026. Source: https://cloudsecurityalliance.org/star/registry/boomi-lp/services/boomi-enterprise-platform",
+          "FedRAMP — FedRAMP Authorization confirmed: 'AtomSphere' (designation: Compliant, impact level: Moderate, authorized: 2022-07-27T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "FedRAMP — \"FedRAMP Authorized iPaaS vendor\" [source: https://boomi.com/compliance/]",
+          "SOC1 — \"Boomi Enterprise Platform services Boomi Integration, Boomi Data Hub, Boomi B2B/EDI Management, and Boomi API Management are SOC1 & SOC2 Compliant\" [source: https://boomi.com/compliance/]",
+          "SOC2 — \"Boomi Enterprise Platform services Boomi Integration, Boomi Data Hub, Boomi B2B/EDI Management, and Boomi API Management are SOC1 & SOC2 Compliant\" [source: https://boomi.com/compliance/]",
+          "ISO27001 — \"Boomi has achieved certification for compliance with ISO/IEC 27001:2022, 27701:2019, 27017, 27018, and 42001:2023\" [source: https://boomi.com/compliance/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://status.boomi.com/",
+          "https://boomi.com/compliance/",
+          "https://boomi.com/wp-content/uploads/boomi-gdpr-compliance-statement.pdf",
+          "https://boomi.com/services/training/"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Boomi"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Boomi"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Boomi"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Boomi"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Boomi"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-029",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "boomi.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Boomi",
+    "names": [
+      "Boomi"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:08:04+00:00",
+  "schema": 2,
+  "vendor_name": "Boomi"
+}

@@ -1,0 +1,222 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001437283",
+          "company_id": "sec:0001437283",
+          "country": null,
+          "domain": "regopayments.com",
+          "exchange": "OTC Markets",
+          "kind": "listed",
+          "lei": null,
+          "name": "REGO PAYMENT ARCHITECTURES, INC.",
+          "names": [
+            "REGO PAYMENT ARCHITECTURES, INC."
+          ],
+          "ticker": "RPMT",
+          "yahoo_symbol": "RPMT"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Rego Payment Architectures, Inc.",
+        "current_ratio": 0.003,
+        "ebitda": -7210583,
+        "gross_margin": 100.0,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 7.44,
+        "quick_ratio": 0.002
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sat, 26 Dec 2026 07:37:12 GMT",
+            "snippet": "Rego Payment Architectures, Inc. Market Cap – OTC:RPMT  TradingView",
+            "source": "TradingView",
+            "title": "Rego Payment Architectures, Inc. Market Cap – OTC:RPMT - TradingView"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "Rego Payment Architectures, Inc. Appoints Dennis A. Suskind, Former General Partner of Goldman Sachs, to Board of Advisors  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Rego Payment Architectures, Inc. Appoints Dennis A. Suskind, Former General Partner of Goldman Sachs, to Board of Advisors - Yahoo Finance"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "Rego Payment Architectures Appoints Former Goldman Sachs Partner Dennis A. Suskind to Board  FF News",
+            "source": "FF News",
+            "title": "Rego Payment Architectures Appoints Former Goldman Sachs Partner Dennis A. Suskind to Board - FF News"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 17:58:04 GMT",
+            "snippet": "Rego Payment Architectures Appoints Former Goldman Sachs Partner Dennis Suskind to Advisory Board  citybiz",
+            "source": "citybiz",
+            "title": "Rego Payment Architectures Appoints Former Goldman Sachs Partner Dennis Suskind to Advisory Board - citybiz"
+          },
+          {
+            "date": "Fri, 29 May 2026 07:00:00 GMT",
+            "snippet": "REGO Introduces Flexible Family Wallet Implementation Models for Financial Institutions  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "REGO Introduces Flexible Family Wallet Implementation Models for Financial Institutions - Yahoo Finance"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001437283",
+          "company_id": "sec:0001437283",
+          "country": null,
+          "domain": "regopayments.com",
+          "exchange": "OTC Markets",
+          "kind": "listed",
+          "lei": null,
+          "name": "REGO PAYMENT ARCHITECTURES, INC.",
+          "names": [
+            "REGO PAYMENT ARCHITECTURES, INC."
+          ],
+          "ticker": "RPMT",
+          "yahoo_symbol": "RPMT"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "SOC2_Type1": "VERIFIED_REGISTRY",
+          "SOC2_Type2": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "SOC2_Type1",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0001437283",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1437283/000121465926004112/rpmt-20251231.htm",
+        "evidence": [
+          "SOC2_Type1 — \"Passed both SOC 2 Type I and SOC 2 Type II audits\" [source: https://www.sec.gov/Archives/edgar/data/1437283/000121465926004112/rpmt-20251231.htm]",
+          "SOC2_Type2 — \"Passed both SOC 2 Type I and SOC 2 Type II audits\" [source: https://www.sec.gov/Archives/edgar/data/1437283/000121465926004112/rpmt-20251231.htm]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1437283/000121465926004112/rpmt-20251231.htm"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-053",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001437283",
+    "company_id": "sec:0001437283",
+    "country": null,
+    "domain": "regopayments.com",
+    "exchange": "OTC Markets",
+    "kind": "listed",
+    "lei": null,
+    "name": "REGO PAYMENT ARCHITECTURES, INC.",
+    "names": [
+      "REGO PAYMENT ARCHITECTURES, INC."
+    ],
+    "ticker": "RPMT",
+    "yahoo_symbol": "RPMT"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:13:23+00:00",
+  "schema": 2,
+  "vendor_name": "REGO PAYMENT ARCHITECTURES, INC."
+}

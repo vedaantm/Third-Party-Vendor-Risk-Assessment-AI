@@ -1,0 +1,230 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001534154",
+          "company_id": "sec:0001534154",
+          "country": null,
+          "domain": "authid.ai",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "authID Inc.",
+          "names": [
+            "authID Inc."
+          ],
+          "ticker": "AUID",
+          "yahoo_symbol": "AUID"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance"
+        },
+        "company_name": "authID Inc.",
+        "current_ratio": 0.27,
+        "ebitda": -15821299,
+        "gross_margin": 100.0,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 1156.41,
+        "quick_ratio": 0.178
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "authID Inc."
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Thu, 10 Dec 2026 08:00:00 GMT",
+            "snippet": "authID Inc. Announces Closing of Registered Offering  Nasdaq",
+            "source": "Nasdaq",
+            "title": "authID Inc. Announces Closing of Registered Offering - Nasdaq"
+          },
+          {
+            "date": "Tue, 22 Dec 2026 17:13:13 GMT",
+            "snippet": "authID Inc. Market Cap – NASDAQ:AUID  TradingView",
+            "source": "TradingView",
+            "title": "authID Inc. Market Cap – NASDAQ:AUID - TradingView"
+          },
+          {
+            "date": "Thu, 10 Dec 2026 06:56:16 GMT",
+            "snippet": "authID Inc (AUID: NASDAQ) Stock Price & News - Google Finance  Google",
+            "source": "Google",
+            "title": "authID Inc (AUID: NASDAQ) Stock Price & News - Google Finance - Google"
+          },
+          {
+            "date": "Fri, 11 Dec 2026 08:00:00 GMT",
+            "snippet": "AuthID Inc. Announces $1.6 Million Registered Direct Offering of Common Stock  Moomoo",
+            "source": "Moomoo",
+            "title": "AuthID Inc. Announces $1.6 Million Registered Direct Offering of Common Stock - Moomoo"
+          },
+          {
+            "date": "Sat, 05 Dec 2026 15:02:50 GMT",
+            "snippet": "authID Inc. Stock Grades | AUID  Barron's",
+            "source": "Barron's",
+            "title": "authID Inc. Stock Grades | AUID - Barron's"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001534154",
+          "company_id": "sec:0001534154",
+          "country": null,
+          "domain": "authid.ai",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "authID Inc.",
+          "names": [
+            "authID Inc."
+          ],
+          "ticker": "AUID",
+          "yahoo_symbol": "AUID"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "ISO27001": "VERIFIED_REGISTRY",
+          "SOC2_Type2": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "ISO27001",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0001534154",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1534154/000121390026037459/ea0275977-10k_authid.htm",
+        "evidence": [
+          "ISO27001 — \"independently reviewed and audited annually for conformity and effectiveness under ISO/IEC 27001\" [source: https://www.sec.gov/Archives/edgar/data/1534154/000121390026037459/ea0275977-10k_authid.htm]",
+          "SOC2_Type2 — \"In 2025, we also undertook an independent audit report on our System and Organization Controls 2 (\"SOC2 Type 2\")\" [source: https://www.sec.gov/Archives/edgar/data/1534154/000121390026037459/ea0275977-10k_authid.htm]",
+          "ISO27001 — \"authID - ISO 27001 Certified\" [source: https://authid.ai/authid-use-cases/compliance-kyc/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1534154/000121390026037459/ea0275977-10k_authid.htm",
+          "https://authid.ai/authid-use-cases/compliance-kyc/",
+          "https://authid.ai/",
+          "https://authid.ai/developer-overview/",
+          "https://authid.ai/website-privacy-policy/",
+          "https://authid.ai/press-releases/",
+          "https://authid.ai/authid-case-study/american-board-of-radiology-authid-case-study/"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "authID Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "authID Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "authID Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "authID Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "authID Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-049",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001534154",
+    "company_id": "sec:0001534154",
+    "country": null,
+    "domain": "authid.ai",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "authID Inc.",
+    "names": [
+      "authID Inc."
+    ],
+    "ticker": "AUID",
+    "yahoo_symbol": "AUID"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:12:33+00:00",
+  "schema": 2,
+  "vendor_name": "authID Inc."
+}

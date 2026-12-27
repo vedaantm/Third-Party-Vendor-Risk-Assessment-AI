@@ -40,8 +40,8 @@ or `default_client_profile`) and the right answer.
 | Decision | Cases | What they test |
 |---|---|---|
 | APPROVE | 8 | The rare vendor that meets every condition, including one whose FedRAMP Authorization is a subsidiary's (Alphabet, through Google) |
-| REJECT | 31 | 14 sanctioned entities; 9 vendors whose annual report doubts they will survive; 8 vendors without FedRAMP for a government buyer |
-| REVIEW | 61 | Near misses for each rule: one financial threshold missed, private companies, an OFAC name-alike, a FedRAMP Authorization under another name, loss-making but not in doubt, a shared company name, and sound vendors across six industries |
+| REJECT | 28 | 14 sanctioned entities; 9 vendors whose annual report doubts they will survive; 5 vendors without FedRAMP for a government buyer |
+| REVIEW | 64 | Near misses for each rule: one financial threshold missed, private companies, an OFAC name-alike, a FedRAMP authorization under another name or granted since 2023, loss-making but not in doubt, a shared company name, and sound vendors across six industries |
 
 ### Labels: draft and reviewed
 
@@ -71,16 +71,20 @@ REJECT is checked first, then APPROVE; REVIEW otherwise.
    `alt.csv`), not only the app's screen: the official name often
    differs from the trading name.
 2. A dealbreaker in the client profile is triggered and no evidence
-   clears it. For "no FedRAMP authorization", search the raw FedRAMP
-   dataset under every name the company uses.
+   clears it. For "no FedRAMP authorization", search the live FedRAMP
+   Marketplace (`https://www.fedramp.gov/marketplace/products.json`) by
+   every name the company uses, in the provider, the offering and the
+   description. Do not use the 18F `fedramp-data` repository: its data
+   stopped at authorizations from September 2023.
 3. The latest audited annual report states substantial doubt about the
    vendor's ability to continue as a going concern, and does not say the
    doubt is alleviated.
 
 **APPROVE** when all of these hold:
 
-1. A Compliant (Authorized) FedRAMP offering, held by the vendor or by a
-   subsidiary that runs the service the buyer uses (Google counts for
+1. An offering listed as FedRAMP Certified (the marketplace's status for
+   an authorized offering), held by the vendor or by a subsidiary that
+   runs the service the buyer uses (Google counts for
    Alphabet; a separate government arm such as SAP NS2 does not count
    for SAP).
 2. CSA STAR Level 2 current on the registry. A Level 1 self-assessment
@@ -150,7 +154,7 @@ make eval-metrics RUN="$(ls -d backend/tests/eval/runs/*/ | tail -5)"
 
 A gate that cannot be measured is listed as **not measured** under the
 table: a passing gate there means "not tested". Version 2.0 of the
-dataset has 31 REJECT cases, 14 of them sanctioned vendors, so both gates
+dataset has 28 REJECT cases, 14 of them sanctioned vendors, so both gates
 are measured once those cases are recorded.
 
 ## Still to come (Phase 2)

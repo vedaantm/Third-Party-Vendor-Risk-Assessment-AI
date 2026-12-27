@@ -1,0 +1,217 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000736012",
+          "company_id": "sec:0000736012",
+          "country": null,
+          "domain": "intrusion.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "INTRUSION INC",
+          "names": [
+            "INTRUSION INC"
+          ],
+          "ticker": "INTZ",
+          "yahoo_symbol": "INTZ"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance"
+        },
+        "company_name": "Intrusion Inc.",
+        "current_ratio": 0.284,
+        "debt_equity_ratio": 2.4182,
+        "ebitda": -10044000,
+        "gross_margin": 64.63,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": 110.84,
+        "net_margin": -182.7,
+        "quick_ratio": 0.211,
+        "revenue_growth": 36.3
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Fri, 25 Dec 2026 13:39:38 GMT",
+            "snippet": "Intrusion's Q3: 3 Takeaways on Growth and Cash  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Intrusion's Q3: 3 Takeaways on Growth and Cash - Yahoo Finance"
+          },
+          {
+            "date": "Sat, 05 Dec 2026 16:14:51 GMT",
+            "snippet": "INTRUSION Inc Lobbyists, 2026  OpenSecrets",
+            "source": "OpenSecrets",
+            "title": "INTRUSION Inc Lobbyists, 2026 - OpenSecrets"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 08:29:11 GMT",
+            "snippet": "Intrusion Inc. Market Cap – NASDAQ:INTZ  TradingView",
+            "source": "TradingView",
+            "title": "Intrusion Inc. Market Cap – NASDAQ:INTZ - TradingView"
+          },
+          {
+            "date": "Mon, 14 Dec 2026 08:00:00 GMT",
+            "snippet": "INTZ: Intrusion Inc Latest Stock Price, Analysis, News and Trading Ideas  Stocktwits",
+            "source": "Stocktwits",
+            "title": "INTZ: Intrusion Inc Latest Stock Price, Analysis, News and Trading Ideas - Stocktwits"
+          },
+          {
+            "date": "Sat, 12 Dec 2026 03:35:44 GMT",
+            "snippet": "Intrusion Inc (INTZ: NASDAQ) Stock Price & News - Google Finance  Google",
+            "source": "Google",
+            "title": "Intrusion Inc (INTZ: NASDAQ) Stock Price & News - Google Finance - Google"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0000736012",
+          "company_id": "sec:0000736012",
+          "country": null,
+          "domain": "intrusion.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "INTRUSION INC",
+          "names": [
+            "INTRUSION INC"
+          ],
+          "ticker": "INTZ",
+          "yahoo_symbol": "INTZ"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0000736012",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/736012/000168316826002196/intz_i10k-123125.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "INTRUSION INC"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-048",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0000736012",
+    "company_id": "sec:0000736012",
+    "country": null,
+    "domain": "intrusion.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "INTRUSION INC",
+    "names": [
+      "INTRUSION INC"
+    ],
+    "ticker": "INTZ",
+    "yahoo_symbol": "INTZ"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:12:24+00:00",
+  "schema": 2,
+  "vendor_name": "INTRUSION INC"
+}

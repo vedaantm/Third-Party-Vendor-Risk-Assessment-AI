@@ -1,0 +1,197 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Positive Technologies",
+          "names": [
+            "Positive Technologies"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Cybersecurity"
+      }
+    },
+    {
+      "args": {
+        "industry": "Cybersecurity",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Cybersecurity",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "AKTSIONERNOE OBSHCHESTVO POZITIV TEKNOLODZHIZ [NPWMD] [CYBER2] [CAATSA - RUSSIA] [RUSSIA-EO14024] (SDN #31455)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Thu, 17 Dec 2026 08:00:00 GMT",
+            "snippet": "Positive Technologies positioned as a Leader in the SPARK Matrix™: Exposure Management, 2026 by QKS Group  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Positive Technologies positioned as a Leader in the SPARK Matrix™: Exposure Management, 2026 by QKS Group - Yahoo Finance"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 16:28:26 GMT",
+            "snippet": "Transline Technologies IPO: Operating Cash Flow Turns Positive in June Quarter, Setting the Stage for a...  The Hans India",
+            "source": "The Hans India",
+            "title": "Transline Technologies IPO: Operating Cash Flow Turns Positive in June Quarter, Setting the Stage for a... - The Hans India"
+          },
+          {
+            "date": "Mon, 08 Jun 2026 07:00:00 GMT",
+            "snippet": "New Linux Foundation Report Finds AI is Driving Positive Tech Hiring Trends in Europe Amid Growing Security and Skills Gaps  Linux Foundation",
+            "source": "Linux Foundation",
+            "title": "New Linux Foundation Report Finds AI is Driving Positive Tech Hiring Trends in Europe Amid Growing Security and Skills Gaps - Linux Foundation"
+          },
+          {
+            "date": "Wed, 25 Nov 2026 08:00:00 GMT",
+            "snippet": "Positive Technologies positioned as a Leader in the SPARK Matrix™: Web Application Firewall (WAF), Q4 2026 by QKS Group  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Positive Technologies positioned as a Leader in the SPARK Matrix™: Web Application Firewall (WAF), Q4 2026 by QKS Group - Yahoo Finance"
+          },
+          {
+            "date": "Sun, 06 Dec 2026 08:00:00 GMT",
+            "snippet": "TIR (@tir1)  Substack",
+            "source": "Substack",
+            "title": "TIR (@tir1) - Substack"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": null,
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Positive Technologies",
+          "names": [
+            "Positive Technologies"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Cybersecurity",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Positive Technologies"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Cybersecurity):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-038",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": null,
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Positive Technologies",
+    "names": [
+      "Positive Technologies"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:10:45+00:00",
+  "schema": 2,
+  "vendor_name": "Positive Technologies"
+}

@@ -1,0 +1,214 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "databricks.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Databricks",
+          "names": [
+            "Databricks"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "years_in_operation": "Wikipedia"
+        },
+        "years_in_operation": 13
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Services",
+        "vendor_name": "Databricks"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 16 Dec 2026 08:00:00 GMT",
+            "snippet": "Databricks Surpasses $8 Billion Revenue Run-Rate, Growing >70% Year-Over-Year  Databricks",
+            "source": "Databricks",
+            "title": "Databricks Surpasses $8 Billion Revenue Run-Rate, Growing >70% Year-Over-Year - Databricks"
+          },
+          {
+            "date": "Mon, 07 Dec 2026 08:00:00 GMT",
+            "snippet": "Why Hasn't Databricks Gone Public? Investors Could Value It at $232 Billion Anyway  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Why Hasn't Databricks Gone Public? Investors Could Value It at $232 Billion Anyway - Yahoo Finance"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 13:01:03 GMT",
+            "snippet": "Exclusive | Databricks Hits $236 Billion Valuation With New Investment  WSJ",
+            "source": "WSJ",
+            "title": "Exclusive | Databricks Hits $236 Billion Valuation With New Investment - WSJ"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 08:00:00 GMT",
+            "snippet": "Databricks' valuation soars to $236 billion as investors chase AI growth  Reuters",
+            "source": "Reuters",
+            "title": "Databricks' valuation soars to $236 billion as investors chase AI growth - Reuters"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 17:53:08 GMT",
+            "snippet": "The Context Layer for Enterprise AI: Our Investment in Databricks  Summit Partners",
+            "source": "Summit Partners",
+            "title": "The Context Layer for Enterprise AI: Our Investment in Databricks - Summit Partners"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "databricks.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "Databricks",
+          "names": [
+            "Databricks"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "FedRAMP": "VERIFIED_REGISTRY",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "FedRAMP",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "FedRAMP — FedRAMP Authorization confirmed: 'Databricks' (designation: Compliant, impact level: Moderate, authorized: 2022-06-30T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "SOC2_Type2 — \"You can also reach out to your Databricks account team for copies of our Enterprise Security Guide and SOC 2 Type II report\" [source: https://www.databricks.com/trust/compliance?itm_source=www&itm_category=home&itm_page=home&itm_offer=compliance]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA"
+        ],
+        "sources_checked": [
+          "FedRAMP Marketplace",
+          "https://www.databricks.com/trust",
+          "https://security.databricks.com/login",
+          "https://compliance.databricks.com/login",
+          "https://www.databricks.com/trust/compliance?itm_source=www&itm_category=home&itm_page=home&itm_offer=compliance"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Databricks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Databricks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Databricks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Databricks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Databricks"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Services):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Services):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-099",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "databricks.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "Databricks",
+    "names": [
+      "Databricks"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:27:33+00:00",
+  "schema": 2,
+  "vendor_name": "Databricks"
+}

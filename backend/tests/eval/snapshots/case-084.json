@@ -1,0 +1,240 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001679788",
+          "company_id": "wd:Q16972754",
+          "country": "US",
+          "domain": "coinbase.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Coinbase",
+          "names": [
+            "Coinbase",
+            "Coinbase Global",
+            "Coinbase, Inc. (Oakland, CA)",
+            "Coinbase Global, Inc."
+          ],
+          "ticker": "COIN",
+          "yahoo_symbol": "COIN"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Coinbase Global, Inc.",
+        "current_ratio": 2.425,
+        "debt_equity_ratio": 0.494,
+        "ebitda": 271502016,
+        "gross_margin": 85.32,
+        "industry": "Financial Data & Stock Exchanges",
+        "interest_coverage": 18.82,
+        "net_margin": -12.89,
+        "quick_ratio": 1.262,
+        "revenue_growth": -34.2,
+        "years_in_operation": 14
+      }
+    },
+    {
+      "args": {
+        "industry": "Financial Data & Stock Exchanges",
+        "vendor_name": "Coinbase"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Financial Data & Stock Exchanges",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sat, 26 Dec 2026 23:24:42 GMT",
+            "snippet": "Coinbase says hackers exploited bug to steal corporate cash  ReutersCoinbase Hit as Hackers Take ‘Small Amount’ of Corporate Cash  Yahoo FinanceHackers exploit Coinbase platform bug to steal 'small amount' of corporate cash, exchange says  Fox BusinessCoinbase exploited for more than $80 million through deposit-processing bug  CoinDeskCoinbase’s Christmas Hack “Could Be Costly.” Circle Has 31% of USDC Riding on Coinbase  TIKR.comCoinbase Confirms Hack of Corporate Funds  The InformationCoinbase hit by Christmas Day hack via deposit bug  Investing.comHackers Exploit Coinbase Deposit Processing Bug to Steal Corporate Funds  The Hacker NewsCoinbase suffers $85 million Christmas Day exploit as crypto thefts approach $9 billion in 2026  CryptoSlate",
+            "source": "Reuters",
+            "title": "Coinbase says hackers exploited bug to steal corporate cash - Reuters"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 18:31:00 GMT",
+            "snippet": "Nvidia, Anthropic, MSTR, Coinbase, Generac, and More Stocks That Explain Today’s Market  Barron's",
+            "source": "Barron's",
+            "title": "Nvidia, Anthropic, MSTR, Coinbase, Generac, and More Stocks That Explain Today’s Market - Barron's"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 17:38:39 GMT",
+            "snippet": "Coinbase confirms exploit  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Coinbase confirms exploit - Yahoo Finance"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 18:53:34 GMT",
+            "snippet": "Highest temperature in Washington DC on Dec 27, 2026?  Coinbase",
+            "source": "Coinbase",
+            "title": "Highest temperature in Washington DC on Dec 27, 2026? - Coinbase"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 15:30:05 GMT",
+            "snippet": "Robinhood, Coinbase, DraftKings Chase $61B Polymarket, Kalshi Rivalry  Benzinga",
+            "source": "Benzinga",
+            "title": "Robinhood, Coinbase, DraftKings Chase $61B Polymarket, Kalshi Rivalry - Benzinga"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001679788",
+          "company_id": "wd:Q16972754",
+          "country": "US",
+          "domain": "coinbase.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Coinbase",
+          "names": [
+            "Coinbase",
+            "Coinbase Global",
+            "Coinbase, Inc. (Oakland, CA)",
+            "Coinbase Global, Inc."
+          ],
+          "ticker": "COIN",
+          "yahoo_symbol": "COIN"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "SOC1": "CORROBORATED",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "SOC1",
+          "SOC2_Type2"
+        ],
+        "edgar_cik": "0001679788",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+        "evidence": [
+          "SOC1 — \"SOC Certified Including SOC1 Type II and SOC 2 Type II certified\" [source: https://www.coinbase.com/security]",
+          "SOC2_Type2 — \"SOC Certified Including SOC1 Type II and SOC 2 Type II certified\" [source: https://www.coinbase.com/security]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.coinbase.com/security",
+          "https://www.coinbase.com/compliance"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Financial Data & Stock Exchanges",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Coinbase"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Data & Stock Exchanges):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Data & Stock Exchanges):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Financial Data & Stock Exchanges",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Coinbase"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Data & Stock Exchanges):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Data & Stock Exchanges):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Financial Data & Stock Exchanges",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Coinbase"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Data & Stock Exchanges):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Financial Data & Stock Exchanges",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Coinbase"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Data & Stock Exchanges):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Financial Data & Stock Exchanges",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Coinbase"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Financial Data & Stock Exchanges):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Financial Data & Stock Exchanges):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-084",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001679788",
+    "company_id": "wd:Q16972754",
+    "country": "US",
+    "domain": "coinbase.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "Coinbase",
+    "names": [
+      "Coinbase",
+      "Coinbase Global",
+      "Coinbase, Inc. (Oakland, CA)",
+      "Coinbase Global, Inc."
+    ],
+    "ticker": "COIN",
+    "yahoo_symbol": "COIN"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:23:29+00:00",
+  "schema": 2,
+  "vendor_name": "Coinbase"
+}

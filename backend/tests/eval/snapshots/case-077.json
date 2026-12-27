@@ -1,0 +1,287 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q81230",
+          "country": "DE",
+          "domain": "siemens.com",
+          "exchange": "Frankfurt Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Siemens",
+          "names": [
+            "Siemens",
+            "SAG",
+            "SIEMENS AG",
+            "Siemens & Halske",
+            "Siemens AG",
+            "Siemens Aktiengesellschaft",
+            "Siemens Aktiengesellschaft (Munich)"
+          ],
+          "ticker": "SIE",
+          "yahoo_symbol": "SIE.DE"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "currency": "Yahoo Finance / yfinance",
+          "currency_note": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Siemens Aktiengesellschaft",
+        "currency": "EUR",
+        "currency_note": "Financial figures in EUR, not USD",
+        "current_ratio": 1.448,
+        "debt_equity_ratio": 0.6178,
+        "ebitda": 13525000192,
+        "gross_margin": 39.57,
+        "industry": "Manufacturing",
+        "interest_coverage": 8.85,
+        "net_margin": 10.18,
+        "quick_ratio": 0.909,
+        "revenue_growth": 10.5,
+        "years_in_operation": 179
+      }
+    },
+    {
+      "args": {
+        "industry": "Manufacturing",
+        "vendor_name": "Siemens"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Manufacturing",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sun, 27 Dec 2026 14:19:00 GMT",
+            "snippet": "Electric when it can be, diesel when it must be: Siemens’ big hybrid locomotive  Electrek",
+            "source": "Electrek",
+            "title": "Electric when it can be, diesel when it must be: Siemens’ big hybrid locomotive - Electrek"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 22:53:30 GMT",
+            "snippet": "Siemens Energy CEO Sees Data Center Boom Lasting on Power Needs  EnergyNow.com",
+            "source": "EnergyNow.com",
+            "title": "Siemens Energy CEO Sees Data Center Boom Lasting on Power Needs - EnergyNow.com"
+          },
+          {
+            "date": "Thu, 10 Dec 2026 08:00:00 GMT",
+            "snippet": "Siemens and Siemens Healthineers conclude spin-off agreement  Siemens Healthineers",
+            "source": "Siemens Healthineers",
+            "title": "Siemens and Siemens Healthineers conclude spin-off agreement - Siemens Healthineers"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 23:01:00 GMT",
+            "snippet": "Siemens Targets Chipmakers’ Homegrown Verification Burden with Breker Deal  EE Times",
+            "source": "EE Times",
+            "title": "Siemens Targets Chipmakers’ Homegrown Verification Burden with Breker Deal - EE Times"
+          },
+          {
+            "date": "Wed, 09 Dec 2026 08:00:00 GMT",
+            "snippet": "Introducing Designcenter Solid Edge 2027 | Dec. 9, 11:00 EST  Siemens",
+            "source": "Siemens",
+            "title": "Introducing Designcenter Solid Edge 2027 | Dec. 9, 11:00 EST - Siemens"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": "wd:Q81230",
+          "country": "DE",
+          "domain": "siemens.com",
+          "exchange": "Frankfurt Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Siemens",
+          "names": [
+            "Siemens",
+            "SAG",
+            "SIEMENS AG",
+            "Siemens & Halske",
+            "Siemens AG",
+            "Siemens Aktiengesellschaft",
+            "Siemens Aktiengesellschaft (Munich)"
+          ],
+          "ticker": "SIE",
+          "yahoo_symbol": "SIE.DE"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "FedRAMP": "CORROBORATED",
+          "ISO14001": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
+          "ISO27017": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO45001": "CORROBORATED",
+          "ISO9001": "CORROBORATED",
+          "SOC2": "CORROBORATED",
+          "SOC3": "CORROBORATED"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP",
+          "ISO27001",
+          "ISO27017",
+          "ISO27018",
+          "SOC2",
+          "SOC3",
+          "ISO9001",
+          "ISO14001",
+          "ISO45001"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.0.3 for 'Electrification X' (Siemens AG), created or renewed on September 22, 2026. Source: https://cloudsecurityalliance.org/star/registry/siemens-ag/services/electrification-x",
+          "FedRAMP — FedRAMP authorization in progress: 'Mendix Cloud for Government' (stage: In Process). Not yet fully authorized — shows real intent and independent readiness validation, but authorization is not complete. Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "ISO27001 — \"Here you will see the link to our ISO 27001 certificates\" [source: https://blogs.sw.siemens.com/electronic-systems-design/2022/09/29/iso-27001-and-soc-2-compliance-why-should-they-matter-to-pcb-designers/]",
+          "ISO27017 — \"Moreover, you will also see our certificates pertaining to ISO 27017 (cloud security) and ISO 27018 (data privacy)\" [source: https://blogs.sw.siemens.com/electronic-systems-design/2022/09/29/iso-27001-and-soc-2-compliance-why-should-they-matter-to-pcb-designers/]",
+          "ISO27018 — \"Moreover, you will also see our certificates pertaining to ISO 27017 (cloud security) and ISO 27018 (data privacy)\" [source: https://blogs.sw.siemens.com/electronic-systems-design/2022/09/29/iso-27001-and-soc-2-compliance-why-should-they-matter-to-pcb-designers/]",
+          "SOC2 — \"SISW's SOC 2® Reports are certified attestations intended to provide detailed information and assurance to our customers\" [source: https://www.siemens.com/en-us/company/software-trust-center/cybersecurity-governance/]",
+          "SOC3 — \"SOC 3® Trust Services Report for Services Organizations provides criteria for general use reporting\" [source: https://www.siemens.com/en-us/company/software-trust-center/cybersecurity-governance/]",
+          "ISO9001 — \"SISW maintains an ISO 9001-certified Quality Management System (QMS) designed to embed security controls in the Secure Development Lifecycle (SDLC) of SISW products\" [source: https://www.siemens.com/en-us/company/software-trust-center/cybersecurity-governance/]",
+          "ISO14001 — \"Environment Management EN ISO 14001 2027-12-26 Siemens Industry Software\" [source: https://www.siemens.com/en-us/system-certificates/di-sw/]",
+          "ISO45001 — \"Occupational Health and Safety Management EN ISO 45001 2026-06-26 Siemens Industry Software Ltd UK Multisite Amtivo\" [source: https://www.siemens.com/en-us/system-certificates/di-sw/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "GDPR"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.siemens.com/en-us/products/building-security/",
+          "https://www.siemens.com/en-us/company/compliance/",
+          "https://www.siemens.com/en-us/company/compliance/collective-action/",
+          "https://www.siemens.com/en-us/company/compliance/eu-digital-services-act/",
+          "https://www.siemens.com/en-us/company/compliance/export-control/",
+          "https://www.siemens.com/en-us/company/compliance/data-privacy/",
+          "https://blogs.sw.siemens.com/electronic-systems-design/2022/09/29/iso-27001-and-soc-2-compliance-why-should-they-matter-to-pcb-designers/",
+          "https://www.siemens.com/en-us/company/software-trust-center/cybersecurity-governance/",
+          "https://blog.siemens.com/2024/11/expert-insights-siemens-commitment-to-security-with-newly-achieved-iso-iec-27001-certification-for-building-x/",
+          "https://www.siemens.com/en-us/company/software-trust-center/cybersecurity-faq/",
+          "https://www.siemens-healthineers.com/en-us/digital-health-solutions/teamplay-performance-management-suites",
+          "https://www.siemens.com/en-us/system-certificates/di-sw/"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Siemens"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Siemens"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Siemens"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Siemens"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Siemens"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    }
+  ],
+  "case_id": "case-077",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": "wd:Q81230",
+    "country": "DE",
+    "domain": "siemens.com",
+    "exchange": "Frankfurt Stock Exchange",
+    "kind": "listed",
+    "lei": null,
+    "name": "Siemens",
+    "names": [
+      "Siemens",
+      "SAG",
+      "SIEMENS AG",
+      "Siemens & Halske",
+      "Siemens AG",
+      "Siemens Aktiengesellschaft",
+      "Siemens Aktiengesellschaft (Munich)"
+    ],
+    "ticker": "SIE",
+    "yahoo_symbol": "SIE.DE"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:21:05+00:00",
+  "schema": 2,
+  "vendor_name": "Siemens"
+}

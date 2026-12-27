@@ -1,0 +1,252 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001107843",
+          "company_id": "wd:Q7268802",
+          "country": "US",
+          "domain": "qualys.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300EMBXYOW9W1XA17",
+          "name": "Qualys",
+          "names": [
+            "Qualys",
+            "Qualys Inc",
+            "Qualys, Inc.",
+            "QUALYS, INC."
+          ],
+          "ticker": "QLYS",
+          "yahoo_symbol": "QLYS"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Qualys, Inc.",
+        "current_ratio": 1.526,
+        "debt_equity_ratio": 0.0792,
+        "ebitda": 261196000,
+        "gross_margin": 83.34,
+        "industry": "Software - Infrastructure",
+        "interest_coverage": NaN,
+        "net_margin": 29.59,
+        "quick_ratio": 1.413,
+        "revenue_growth": 10.7,
+        "years_in_operation": 27
+      }
+    },
+    {
+      "args": {
+        "industry": "Software - Infrastructure",
+        "vendor_name": "Qualys"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software - Infrastructure",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Mon, 21 Dec 2026 06:03:44 GMT",
+            "snippet": "PHP December 2026 Security Release: Root Cause Analysis and Qualys Detection  Qualys",
+            "source": "Qualys",
+            "title": "PHP December 2026 Security Release: Root Cause Analysis and Qualys Detection - Qualys"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 03:41:25 GMT",
+            "snippet": "Qualys, Inc. (QLYS) Stock Forecasts  Yahoo! Finance Canada",
+            "source": "Yahoo! Finance Canada",
+            "title": "Qualys, Inc. (QLYS) Stock Forecasts - Yahoo! Finance Canada"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 10:51:59 GMT",
+            "snippet": "Qualys, Inc. Market Cap – BX:3L7A  TradingView",
+            "source": "TradingView",
+            "title": "Qualys, Inc. Market Cap – BX:3L7A - TradingView"
+          },
+          {
+            "date": "Wed, 16 Dec 2026 08:00:00 GMT",
+            "snippet": "December 2026 Patch Tuesday: 10 Toxic Combinations to Watch Out For  Qualys",
+            "source": "Qualys",
+            "title": "December 2026 Patch Tuesday: 10 Toxic Combinations to Watch Out For - Qualys"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 12:20:36 GMT",
+            "snippet": "Qualys, Inc. (QLYS) stock price, news, quote and history  Yahoo Finance Australia",
+            "source": "Yahoo Finance Australia",
+            "title": "Qualys, Inc. (QLYS) stock price, news, quote and history - Yahoo Finance Australia"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001107843",
+          "company_id": "wd:Q7268802",
+          "country": "US",
+          "domain": "qualys.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300EMBXYOW9W1XA17",
+          "name": "Qualys",
+          "names": [
+            "Qualys",
+            "Qualys Inc",
+            "Qualys, Inc.",
+            "QUALYS, INC."
+          ],
+          "ticker": "QLYS",
+          "yahoo_symbol": "QLYS"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP"
+        ],
+        "edgar_cik": "0001107843",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Qualys, Inc' (Qualys, Inc), created or renewed on March 02, 2026. Source: https://cloudsecurityalliance.org/star/registry/qualys-inc/services/qualys-inc",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Qualys Cloud Platform' (designation: Compliant, impact level: Moderate, authorized: 2023-06-06T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)",
+          "FedRAMP — \"The ONLY FedRamp High Certified platform to detect, prioritize, and remediate\" [source: https://www.qualys.com/]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace",
+          "https://www.qualys.com/",
+          "https://success.qualys.com/support/s/standards",
+          "https://www.qualys.com/solutions/compliance",
+          "https://www.qualys.com/solutions/pci-compliance",
+          "https://www.qualys.com/cisa-bod",
+          "https://www.qualys.com/apps/policy-audit",
+          "https://www.qualys.com/fundamentals/cybersecurity-audit-compliance",
+          "https://blog.qualys.com/product-tech/2024/11/14/best-practices-for-cloud-compliance",
+          "https://blog.qualys.com/product-tech/2026/07/20/top-compliance-audit-software-tools",
+          "https://www.qualys.com/training"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Qualys"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Qualys"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Qualys"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Qualys"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nFinancial Services industry benchmarks:\nHigher regulatory scrutiny than most sectors.\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\nPCI-DSS required for any payment processing vendor.\nRevenue concentration above 30% in one client is high risk.\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software - Infrastructure",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Qualys"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software - Infrastructure):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-019",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001107843",
+    "company_id": "wd:Q7268802",
+    "country": "US",
+    "domain": "qualys.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300EMBXYOW9W1XA17",
+    "name": "Qualys",
+    "names": [
+      "Qualys",
+      "Qualys Inc",
+      "Qualys, Inc.",
+      "QUALYS, INC."
+    ],
+    "ticker": "QLYS",
+    "yahoo_symbol": "QLYS"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:02:40+00:00",
+  "schema": 2,
+  "vendor_name": "Qualys"
+}

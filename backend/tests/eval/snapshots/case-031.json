@@ -1,0 +1,207 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "iboss.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "iboss",
+          "names": [
+            "iboss"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "industry": "search-based classification (private company)"
+        },
+        "industry": "Healthcare"
+      }
+    },
+    {
+      "args": {
+        "industry": "Healthcare",
+        "vendor_name": "iboss"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Healthcare",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Tue, 08 Dec 2026 16:00:00 GMT",
+            "snippet": "iboss Brings Post-Quantum Cryptography (PQC) to Every Connection  PR Newswire",
+            "source": "PR Newswire",
+            "title": "iboss Brings Post-Quantum Cryptography (PQC) to Every Connection - PR Newswire"
+          },
+          {
+            "date": "Fri, 04 Dec 2026 08:00:00 GMT",
+            "snippet": "iboss Appoints Allan Camhi as Vice President, Americas Sales  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "iboss Appoints Allan Camhi as Vice President, Americas Sales - Yahoo Finance"
+          },
+          {
+            "date": "Wed, 29 Jul 2026 07:00:00 GMT",
+            "snippet": "REVIEW: “iBoss” at Great Barrington Public Theater  Berkshire on Stage",
+            "source": "Berkshire on Stage",
+            "title": "REVIEW: “iBoss” at Great Barrington Public Theater - Berkshire on Stage"
+          },
+          {
+            "date": "Fri, 31 Jul 2026 07:00:00 GMT",
+            "snippet": "REVIEW:‘iBoss’ showcases 'some of the finest, most accomplished acting of the summer'  Berkshire Eagle",
+            "source": "Berkshire Eagle",
+            "title": "REVIEW:‘iBoss’ showcases 'some of the finest, most accomplished acting of the summer' - Berkshire Eagle"
+          },
+          {
+            "date": "Thu, 30 Jul 2026 07:00:00 GMT",
+            "snippet": "THEATER REVIEW: Great Barrington Public Theater's production of 'iBoss' plays at St. James Place through Aug. 9  The Berkshire Edge",
+            "source": "The Berkshire Edge",
+            "title": "THEATER REVIEW: Great Barrington Public Theater's production of 'iBoss' plays at St. James Place through Aug. 9 - The Berkshire Edge"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": null,
+          "company_id": null,
+          "country": null,
+          "domain": "iboss.com",
+          "exchange": null,
+          "kind": "unlisted",
+          "lei": null,
+          "name": "iboss",
+          "names": [
+            "iboss"
+          ],
+          "ticker": null,
+          "yahoo_symbol": null
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY",
+          "FedRAMP": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP"
+        ],
+        "edgar_cik": null,
+        "edgar_filing_url": null,
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'iboss Cloud Platform' (iboss, Inc.), created or renewed on November 24, 2025. Source: https://cloudsecurityalliance.org/star/registry/iboss-inc/services/iboss",
+          "FedRAMP — FedRAMP Authorization confirmed: 'iboss Government Cloud Platform (IGCP)' (designation: Compliant, impact level: Moderate, authorized: 2022-08-17T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
+        ],
+        "regulatory_frameworks_disclosed": [],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "iboss"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "iboss"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "iboss"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "iboss"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Healthcare",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "iboss"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Healthcare):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Healthcare):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-031",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": null,
+    "company_id": null,
+    "country": null,
+    "domain": "iboss.com",
+    "exchange": null,
+    "kind": "unlisted",
+    "lei": null,
+    "name": "iboss",
+    "names": [
+      "iboss"
+    ],
+    "ticker": null,
+    "yahoo_symbol": null
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:09:15+00:00",
+  "schema": 2,
+  "vendor_name": "iboss"
+}

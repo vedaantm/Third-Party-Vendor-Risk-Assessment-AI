@@ -1,0 +1,235 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001561550",
+          "company_id": "wd:Q16248637",
+          "country": "US",
+          "domain": "datadoghq.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300F6JNO0KRPO1K63",
+          "name": "Datadog",
+          "names": [
+            "Datadog",
+            "Datadog, Inc."
+          ],
+          "ticker": "DDOG",
+          "yahoo_symbol": "DDOG"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Datadog, Inc.",
+        "current_ratio": 3.508,
+        "debt_equity_ratio": 0.2772,
+        "ebitda": 170272992,
+        "gross_margin": 79.61,
+        "industry": "Software",
+        "interest_coverage": 12.49,
+        "net_margin": 6.12,
+        "quick_ratio": 3.393,
+        "revenue_growth": 35.2,
+        "years_in_operation": 16
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "Datadog"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Sun, 27 Dec 2026 07:02:25 GMT",
+            "snippet": "Dubai Chamber Partners With Datadog to Support Tech Startups  CairoScene",
+            "source": "CairoScene",
+            "title": "Dubai Chamber Partners With Datadog to Support Tech Startups - CairoScene"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 20:50:00 GMT",
+            "snippet": "Datadog vs. Snowflake: Which Technology Stock Is a Better Buy for 2027?  Nasdaq",
+            "source": "Nasdaq",
+            "title": "Datadog vs. Snowflake: Which Technology Stock Is a Better Buy for 2027? - Nasdaq"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 22:10:16 GMT",
+            "snippet": "Is Datadog (DDOG) Still Cheap As It Joins The Russell Top 200?  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Is Datadog (DDOG) Still Cheap As It Joins The Russell Top 200? - Yahoo Finance"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 20:08:05 GMT",
+            "snippet": "Datadog vs. Docusign: Which Tech Company Is Having a Better Revenue Trend?  Webull",
+            "source": "Webull",
+            "title": "Datadog vs. Docusign: Which Tech Company Is Having a Better Revenue Trend? - Webull"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 09:17:29 GMT",
+            "snippet": "Dubai Chamber of Digital Economy Teams Up With Datadog to Give Startups a Free Year of Pro  Arageek",
+            "source": "Arageek",
+            "title": "Dubai Chamber of Digital Economy Teams Up With Datadog to Give Startups a Free Year of Pro - Arageek"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001561550",
+          "company_id": "wd:Q16248637",
+          "country": "US",
+          "domain": "datadoghq.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "549300F6JNO0KRPO1K63",
+          "name": "Datadog",
+          "names": [
+            "Datadog",
+            "Datadog, Inc."
+          ],
+          "ticker": "DDOG",
+          "yahoo_symbol": "DDOG"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "FedRAMP": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "CSA_STAR",
+          "FedRAMP"
+        ],
+        "edgar_cik": "0001561550",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1561550/000162828026008819/ddog-20251231.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 1 (self-assessment): CAIQ Self-assessment v4.1.0 for 'Datadog' (Datadog), created or renewed on March 06, 2026. Source: https://cloudsecurityalliance.org/star/registry/datadog/services/datadog",
+          "FedRAMP — FedRAMP Authorization confirmed: 'Datadog' (designation: Compliant, impact level: LI-SaaS, authorized: 2020-05-05T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry",
+          "FedRAMP Marketplace"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Datadog"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Datadog"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Datadog"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Datadog"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Datadog"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-093",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001561550",
+    "company_id": "wd:Q16248637",
+    "country": "US",
+    "domain": "datadoghq.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "549300F6JNO0KRPO1K63",
+    "name": "Datadog",
+    "names": [
+      "Datadog",
+      "Datadog, Inc."
+    ],
+    "ticker": "DDOG",
+    "yahoo_symbol": "DDOG"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:26:04+00:00",
+  "schema": 2,
+  "vendor_name": "Datadog"
+}

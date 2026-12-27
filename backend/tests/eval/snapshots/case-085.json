@@ -1,0 +1,236 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001136893",
+          "company_id": "wd:Q1411295",
+          "country": "US",
+          "domain": "fisglobal.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Fidelity National Information Services",
+          "names": [
+            "Fidelity National Information Services",
+            "FIS",
+            "Fidelity Information Services",
+            "PayNet Payments Network - FIS Global",
+            "PayNet Payments Network, LLC (Jacksonville, FL)",
+            "Fidelity National Information Services, Inc."
+          ],
+          "ticker": "FIS",
+          "yahoo_symbol": "FIS"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Fidelity National Information Services, Inc.",
+        "current_ratio": 0.546,
+        "debt_equity_ratio": 1.2843,
+        "ebitda": 3703000064,
+        "gross_margin": 35.73,
+        "industry": "IT Services",
+        "interest_coverage": 4.01,
+        "net_margin": 26.77,
+        "quick_ratio": 0.393,
+        "revenue_growth": 27.1,
+        "years_in_operation": 58
+      }
+    },
+    {
+      "args": {
+        "industry": "IT Services",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "IT Services",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 19:00:02 GMT",
+            "snippet": "3 Things That Stood Out in Fidelity National Information Services' Earnings Report  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "3 Things That Stood Out in Fidelity National Information Services' Earnings Report - The Motley Fool"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:14:02 GMT",
+            "snippet": "Jim Cramer Would Sell Fidelity National Information Services on One Condition  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Jim Cramer Would Sell Fidelity National Information Services on One Condition - Yahoo Finance"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 22:14:05 GMT",
+            "snippet": "Fidelity National Information Services, Inc. (FIS) Stock Price and Data  Business Insider",
+            "source": "Business Insider",
+            "title": "Fidelity National Information Services, Inc. (FIS) Stock Price and Data - Business Insider"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 22:14:00 GMT",
+            "snippet": "Fidelity National Information Services Inc. stock underperforms Thursday when compared to competitors despite daily gains  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Fidelity National Information Services Inc. stock underperforms Thursday when compared to competitors despite daily gains - MarketWatch"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 14:34:45 GMT",
+            "snippet": "Insider Stock Buying Reaches US$1.05m On Fidelity National Information Services  Moomoo",
+            "source": "Moomoo",
+            "title": "Insider Stock Buying Reaches US$1.05m On Fidelity National Information Services - Moomoo"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001136893",
+          "company_id": "wd:Q1411295",
+          "country": "US",
+          "domain": "fisglobal.com",
+          "exchange": "New York Stock Exchange",
+          "kind": "listed",
+          "lei": null,
+          "name": "Fidelity National Information Services",
+          "names": [
+            "Fidelity National Information Services",
+            "FIS",
+            "Fidelity Information Services",
+            "PayNet Payments Network - FIS Global",
+            "PayNet Payments Network, LLC (Jacksonville, FL)",
+            "Fidelity National Information Services, Inc."
+          ],
+          "ticker": "FIS",
+          "yahoo_symbol": "FIS"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {},
+        "certifications_found": [],
+        "edgar_cik": "0001136893",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1136893/000113689326000013/fis-20251231.htm",
+        "evidence": [],
+        "regulatory_frameworks_disclosed": [
+          "CCPA",
+          "FCPA",
+          "GDPR",
+          "HIPAA",
+          "SOX"
+        ],
+        "sources_checked": [],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "IT Services",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Fidelity National Information Services"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (IT Services):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (IT Services):\nIT Services compliance requirements:\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\nISO 27701: preferred if vendor processes personal data at scale.\nCSA STAR: cloud-specific certification, important for SaaS vendors.\nPenetration testing reports: request last 12-month report.\nData processing agreement (DPA) must be signed before contract.\nIncident response plan: required, test annually.\n=================================================="
+    }
+  ],
+  "case_id": "case-085",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001136893",
+    "company_id": "wd:Q1411295",
+    "country": "US",
+    "domain": "fisglobal.com",
+    "exchange": "New York Stock Exchange",
+    "kind": "listed",
+    "lei": null,
+    "name": "Fidelity National Information Services",
+    "names": [
+      "Fidelity National Information Services",
+      "FIS",
+      "Fidelity Information Services",
+      "PayNet Payments Network - FIS Global",
+      "PayNet Payments Network, LLC (Jacksonville, FL)",
+      "Fidelity National Information Services, Inc."
+    ],
+    "ticker": "FIS",
+    "yahoo_symbol": "FIS"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:23:40+00:00",
+  "schema": 2,
+  "vendor_name": "Fidelity National Information Services"
+}

@@ -1,0 +1,260 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001069183",
+          "company_id": "wd:Q690604",
+          "country": "US",
+          "domain": "axon.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Axon Enterprise",
+          "names": [
+            "Axon Enterprise",
+            "Axon Enterprise, Inc.",
+            "TASER",
+            "TASER International Incorporated",
+            "TASER International, Inc.",
+            "Taser International",
+            "AXON ENTERPRISE, INC."
+          ],
+          "ticker": "AXON",
+          "yahoo_symbol": "AXON"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Axon Enterprise, Inc.",
+        "current_ratio": 3.001,
+        "debt_equity_ratio": 0.7941,
+        "ebitda": 175544000,
+        "gross_margin": 57.26,
+        "industry": "Manufacturing",
+        "interest_coverage": 1.2,
+        "net_margin": 7.56,
+        "quick_ratio": 2.355,
+        "revenue_growth": 27.9,
+        "years_in_operation": 33
+      }
+    },
+    {
+      "args": {
+        "industry": "Manufacturing",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Manufacturing",
+        "ofac_clear": true,
+        "ofac_matches": [],
+        "ofac_status": "clear",
+        "recent_news": [
+          {
+            "date": "Wed, 23 Dec 2026 16:35:53 GMT",
+            "snippet": "Axon Enterprise Inc (TCS: ETR) Stock Price & News  Google",
+            "source": "Google",
+            "title": "Axon Enterprise Inc (TCS: ETR) Stock Price & News - Google"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 15:25:09 GMT",
+            "snippet": "Axon Enterprise vs. Monday.com: Which Stock Is a Better Buy for 2027?  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Axon Enterprise vs. Monday.com: Which Stock Is a Better Buy for 2027? - The Motley Fool"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 21:30:00 GMT",
+            "snippet": "Axon Enterprise Inc. stock outperforms competitors on strong trading day  MarketWatch",
+            "source": "MarketWatch",
+            "title": "Axon Enterprise Inc. stock outperforms competitors on strong trading day - MarketWatch"
+          },
+          {
+            "date": "Wed, 23 Dec 2026 21:12:47 GMT",
+            "snippet": "Arista Networks vs. Axon Enterprise: Which Company Is Enjoying the Better Revenue Trend?  Webull",
+            "source": "Webull",
+            "title": "Arista Networks vs. Axon Enterprise: Which Company Is Enjoying the Better Revenue Trend? - Webull"
+          },
+          {
+            "date": "Thu, 24 Dec 2026 16:50:26 GMT",
+            "snippet": "Axon Enterprise climbs 6% as shares rebound from recent slide  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Axon Enterprise climbs 6% as shares rebound from recent slide - Seeking Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001069183",
+          "company_id": "wd:Q690604",
+          "country": "US",
+          "domain": "axon.com",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": null,
+          "name": "Axon Enterprise",
+          "names": [
+            "Axon Enterprise",
+            "Axon Enterprise, Inc.",
+            "TASER",
+            "TASER International Incorporated",
+            "TASER International, Inc.",
+            "Taser International",
+            "AXON ENTERPRISE, INC."
+          ],
+          "ticker": "AXON",
+          "yahoo_symbol": "AXON"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "CORROBORATED",
+          "ISO27001": "CORROBORATED",
+          "ISO27018": "CORROBORATED",
+          "ISO9001": "VERIFIED_REGISTRY",
+          "SOC2_Type2": "CORROBORATED"
+        },
+        "certifications_found": [
+          "ISO9001",
+          "ISO27001",
+          "ISO27018",
+          "SOC2_Type2",
+          "CSA_STAR"
+        ],
+        "edgar_cik": "0001069183",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1069183/000162828026011360/axon-20251231.htm",
+        "evidence": [
+          "ISO9001 — \"We have continued to maintain both our ISO 9001 and our ISO 9001:2015 certifications\" [source: https://www.sec.gov/Archives/edgar/data/1069183/000162828026011360/axon-20251231.htm]",
+          "ISO27001 — \"ISO/IEC 27001 for information security management\" [source: https://www.axon.com/uk/products/draft-one]",
+          "ISO27018 — \"ISO/IEC 27018 for cloud privacy\" [source: https://www.axon.com/uk/products/draft-one]",
+          "SOC2_Type2 — \"SOC 2 Type 2 for service organisation controls\" [source: https://www.axon.com/uk/products/draft-one]",
+          "CSA_STAR — \"CSA STAR Level 2 for cloud security assurance\" [source: https://www.axon.com/uk/products/draft-one]"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "SOX"
+        ],
+        "sources_checked": [
+          "https://www.sec.gov/Archives/edgar/data/1069183/000162828026011360/axon-20251231.htm",
+          "https://www.axon.com/legal/compliance-documentation",
+          "https://vault.axon.com/usva/axon/YooJeg7PQ0exGxHmRMl4iQ/2BtqzFmJNEOwEc0-CBz90w/Original/TASER%20Pulse%202%20Compliance%20Declaration%20of%20Conformity%20EN_US.pdf",
+          "https://www.axon.com/uk/products/draft-one",
+          "https://investor.axon.com/sec-filings?year=2026&cat=3",
+          "https://my.axon.com/s/evidence-upload-xt?language=en_US"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Manufacturing",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Axon Enterprise"
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Manufacturing):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Manufacturing):\nManufacturing compliance requirements:\nISO 9001: quality management, widely held in sector.\nISO 14001: environmental management, increasingly required.\nISO 45001: occupational health and safety.\nExport control: ITAR/EAR compliance if defense-related components.\nModern slavery statement required if vendor has UK/California operations.\nProduct liability insurance minimum $5M recommended.\nSupply chain audit rights clause in contract recommended.\n=================================================="
+    }
+  ],
+  "case_id": "case-020",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001069183",
+    "company_id": "wd:Q690604",
+    "country": "US",
+    "domain": "axon.com",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": null,
+    "name": "Axon Enterprise",
+    "names": [
+      "Axon Enterprise",
+      "Axon Enterprise, Inc.",
+      "TASER",
+      "TASER International Incorporated",
+      "TASER International, Inc.",
+      "Taser International",
+      "AXON ENTERPRISE, INC."
+    ],
+    "ticker": "AXON",
+    "yahoo_symbol": "AXON"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:03:14+00:00",
+  "schema": 2,
+  "vendor_name": "Axon Enterprise"
+}

@@ -1,0 +1,246 @@
+{
+  "calls": [
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001652044",
+          "company_id": "wd:Q20800404",
+          "country": "US",
+          "domain": "abc.xyz",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "5493006MHB84DD0ZWV18",
+          "name": "Alphabet Inc.",
+          "names": [
+            "Alphabet Inc.",
+            "Alphabet",
+            "Alphabet Inc",
+            "Alphabet Incorporated",
+            "Alphabet company",
+            "Alphabet, Inc",
+            "Google holding"
+          ],
+          "ticker": "GOOG",
+          "yahoo_symbol": "GOOG"
+        }
+      },
+      "method": "financials",
+      "result": {
+        "_sources": {
+          "company_name": "Yahoo Finance / yfinance",
+          "current_ratio": "Yahoo Finance / yfinance",
+          "debt_equity_ratio": "Yahoo Finance / yfinance",
+          "ebitda": "Yahoo Finance / yfinance",
+          "gross_margin": "Yahoo Finance / yfinance",
+          "industry": "Yahoo Finance / yfinance",
+          "interest_coverage": "Yahoo Finance / yfinance",
+          "net_margin": "Yahoo Finance / yfinance",
+          "quick_ratio": "Yahoo Finance / yfinance",
+          "revenue_growth": "Yahoo Finance / yfinance",
+          "years_in_operation": "Wikipedia"
+        },
+        "company_name": "Alphabet Inc.",
+        "current_ratio": 2.786,
+        "debt_equity_ratio": 0.2219,
+        "ebitda": 185515999232,
+        "gross_margin": 60.86,
+        "industry": "Software",
+        "interest_coverage": 216.8,
+        "net_margin": 50.03,
+        "quick_ratio": 2.512,
+        "revenue_growth": 24.7,
+        "years_in_operation": 11
+      }
+    },
+    {
+      "args": {
+        "industry": "Software",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "compliance",
+      "result": {
+        "industry": "Software",
+        "ofac_clear": null,
+        "ofac_matches": [
+          "ALPHABET INTERNATIONAL DMCC [IRAN-EO13846] (SDN #28605)"
+        ],
+        "ofac_status": "possible_match",
+        "recent_news": [
+          {
+            "date": "Thu, 24 Dec 2026 15:33:05 GMT",
+            "snippet": "Alphabet: Heads I Win, Tails I Win (NASDAQ:GOOGL)  Seeking Alpha",
+            "source": "Seeking Alpha",
+            "title": "Alphabet: Heads I Win, Tails I Win (NASDAQ:GOOGL) - Seeking Alpha"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 05:24:02 GMT",
+            "snippet": "Alphabet Stock Is Down About 27% From Its Record. Here's Where I Think It Will Be in 3 Years.  The Motley Fool",
+            "source": "The Motley Fool",
+            "title": "Alphabet Stock Is Down About 27% From Its Record. Here's Where I Think It Will Be in 3 Years. - The Motley Fool"
+          },
+          {
+            "date": "Sun, 27 Dec 2026 10:00:00 GMT",
+            "snippet": "Alphabet Looks Like a Bargain—and You Can Buy It for 20% Less Than Berkshire Did  Barron's",
+            "source": "Barron's",
+            "title": "Alphabet Looks Like a Bargain—and You Can Buy It for 20% Less Than Berkshire Did - Barron's"
+          },
+          {
+            "date": "Fri, 25 Dec 2026 10:12:39 GMT",
+            "snippet": "Alphabet’s TPU Chips “Could Be the New AWS.” That’s Bad News for Nvidia’s Pricing Power  Yahoo Finance",
+            "source": "Yahoo Finance",
+            "title": "Alphabet’s TPU Chips “Could Be the New AWS.” That’s Bad News for Nvidia’s Pricing Power - Yahoo Finance"
+          },
+          {
+            "date": "Sat, 26 Dec 2026 16:30:03 GMT",
+            "snippet": "Alphabet Could End 2026 in Red. Here’s What GOOGL Stock Investors Can Expect in 2027.  Barchart.com",
+            "source": "Barchart.com",
+            "title": "Alphabet Could End 2026 in Red. Here’s What GOOGL Stock Investors Can Expect in 2027. - Barchart.com"
+          }
+        ]
+      }
+    },
+    {
+      "args": {
+        "vendor": {
+          "cik": "0001652044",
+          "company_id": "wd:Q20800404",
+          "country": "US",
+          "domain": "abc.xyz",
+          "exchange": "Nasdaq",
+          "kind": "listed",
+          "lei": "5493006MHB84DD0ZWV18",
+          "name": "Alphabet Inc.",
+          "names": [
+            "Alphabet Inc.",
+            "Alphabet",
+            "Alphabet Inc",
+            "Alphabet Incorporated",
+            "Alphabet company",
+            "Alphabet, Inc",
+            "Google holding"
+          ],
+          "ticker": "GOOG",
+          "yahoo_symbol": "GOOG"
+        }
+      },
+      "method": "certifications",
+      "result": {
+        "certification_evidence_tiers": {
+          "CSA_STAR": "VERIFIED_REGISTRY"
+        },
+        "certifications_found": [
+          "CSA_STAR"
+        ],
+        "edgar_cik": "0001652044",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+        "evidence": [
+          "CSA_STAR — CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Google Cloud Platform' (Google), created or renewed on September 21, 2025. Source: https://cloudsecurityalliance.org/star/registry/google/services/google-cloud"
+        ],
+        "regulatory_frameworks_disclosed": [
+          "FCPA",
+          "SOX"
+        ],
+        "sources_checked": [
+          "CSA STAR Registry"
+        ],
+        "sources_unavailable": []
+      }
+    },
+    {
+      "args": {
+        "domain": "financial",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "compliance",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "operational",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "reputation",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nIT Services & Software industry benchmarks:\nFinancial: Typical current ratio 1.8-2.5.\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\nInterest coverage ratio should exceed 5x for investment grade.\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\n=================================================="
+    },
+    {
+      "args": {
+        "domain": "strategic",
+        "industry": "Software",
+        "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+        "vendor_name": "Alphabet Inc."
+      },
+      "method": "rag_context",
+      "result": "\n\n==================================================\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\n==================================================\nINDUSTRY BENCHMARKS (Software):\nManufacturing industry benchmarks:\nFinancial: Current ratio 1.4-2.0.\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\nGross margin typically 25-40%. Interest coverage should exceed 3x.\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\nSupply chain risk elevated — operational resilience critical.\n\nCOMPLIANCE REQUIREMENTS (Software):\nUniversal compliance requirements (all industries):\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\nRequired certifications depend on the vendor's industry; there is no single\ncertification required of every vendor.\nGDPR and CCPA are regulations, not certifications: vendors handling personal\ndata must comply with them, and they are never \"missing certifications\".\nAnti-bribery policy (FCPA compliance) required for international vendors.\nUBO declaration required under FinCEN Beneficial Ownership Rule.\nBusiness registration verified via state Secretary of State database.\nCredit rating below BB- is a financial red flag across all sectors.\n=================================================="
+    }
+  ],
+  "case_id": "case-014",
+  "client_profile": {
+    "company_name": "VendorIQ Eval Buyer",
+    "contract_value": 2000000,
+    "contract_years": 3,
+    "dealbreakers": [
+      "active OFAC sanctions"
+    ],
+    "industry": "Financial Services",
+    "nice_to_have": [
+      "SOC2_Type2",
+      "ISO27001"
+    ],
+    "priorities": [
+      "data security",
+      "regulatory compliance",
+      "service reliability"
+    ],
+    "risk_appetite": "medium"
+  },
+  "code_version": "e76ddd3",
+  "identity": {
+    "cik": "0001652044",
+    "company_id": "wd:Q20800404",
+    "country": "US",
+    "domain": "abc.xyz",
+    "exchange": "Nasdaq",
+    "kind": "listed",
+    "lei": "5493006MHB84DD0ZWV18",
+    "name": "Alphabet Inc.",
+    "names": [
+      "Alphabet Inc.",
+      "Alphabet",
+      "Alphabet Inc",
+      "Alphabet Incorporated",
+      "Alphabet company",
+      "Alphabet, Inc",
+      "Google holding"
+    ],
+    "ticker": "GOOG",
+    "yahoo_symbol": "GOOG"
+  },
+  "org_id": "e0000000-0000-4000-8000-00000000e7a1",
+  "recorded_at": "2026-12-27T20:00:02+00:00",
+  "schema": 2,
+  "vendor_name": "Alphabet Inc."
+}
