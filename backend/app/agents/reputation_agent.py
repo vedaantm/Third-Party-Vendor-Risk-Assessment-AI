@@ -41,13 +41,7 @@ class ReputationAgent(BaseAgent):
 
 
 async def run_reputation_agent(state: VendorRiskState) -> dict:
-    # Pass news into reputation_data from compliance_data
-    compliance = state.get("compliance_output") or {}
-    rep_data   = state.get("reputation_data", {})
-    rep_data["recent_news"] = state.get(
-        "compliance_data", {}
-    ).get("recent_news", [])
-    state["reputation_data"] = rep_data
-
+    # The vendor's news is in reputation_data already: the pipeline puts it
+    # there with the rest of the agent's input (pipeline._state)
     agent = ReputationAgent()
     return await agent.run(state)

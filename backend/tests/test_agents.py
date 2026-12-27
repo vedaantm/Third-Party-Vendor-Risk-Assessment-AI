@@ -10,6 +10,7 @@ without calling Groq. Live tests call Groq for real.
 import hashlib
 import json
 import asyncio
+import copy
 from types import SimpleNamespace
 
 import pytest
@@ -441,19 +442,28 @@ def test_strategic_prompt_lists_client_priorities_dealbreakers_and_contract(fake
     assert "$5,000,000 over 3 years" in prompt
 
 
-def test_reputation_agent_pulls_news_from_compliance_data(fake_llm):
+def test_reputation_prompt_lists_its_news(fake_llm):
     state = make_state()
+    state["reputation_data"]["recent_news"] = state["compliance_data"]["recent_news"]
     asyncio.run(run_reputation_agent(state))
     prompt = fake_llm.scoring_messages[1].content
     assert "- [Reuters] TestCo wins NASA contract | Multi-year deal" in prompt
-    assert state["reputation_data"]["recent_news"] == state["compliance_data"]["recent_news"]
 
 
 def test_reputation_prompt_without_news_says_so(fake_llm):
     state = make_state()
-    state["compliance_data"]["recent_news"] = []
+    state["reputation_data"]["recent_news"] = []
     asyncio.run(run_reputation_agent(state))
     assert "No news articles found." in fake_llm.scoring_messages[1].content
+
+
+def test_reputation_agent_does_not_change_its_input(fake_llm):
+    # Its input is built in one place (pipeline._state), so the
+    # faithfulness judge can rebuild it exactly (ADR 0033)
+    state = make_state()
+    before = copy.deepcopy(state)
+    asyncio.run(run_reputation_agent(state))
+    assert state["reputation_data"] == before["reputation_data"]
 
 
 def test_financial_prompt_includes_only_key_numeric_fields(fake_llm):
@@ -568,6 +578,9 @@ def test_each_agent_sends_exactly_the_recorded_request(fake_llm, key):
     state = make_state()
     if ofac:
         state["compliance_data"]["ofac_status"] = ofac
+    # pipeline._state adds the news last, where the reputation agent used to
+    # while running: the same request, so the same hash
+    state["reputation_data"]["recent_news"] = state["compliance_data"]["recent_news"]
     run_agent = {c[0]: c[1] for c in AGENT_CASES}[name]
     asyncio.run(run_agent(state))
     assert _request_sha256(fake_llm.calls) == REQUEST_SHA256[key]

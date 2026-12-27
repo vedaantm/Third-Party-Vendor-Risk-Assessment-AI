@@ -23,6 +23,45 @@ ANALYSIS_PROMPT = load_prompt("agent_analysis", 1)
 SCORING_PROMPT  = load_prompt("agent_scoring", 1)
 
 
+
+def analysis_prompt(domain_data_key: str, vendor_name: str, domain_data: dict) -> str:
+    """
+    Step 1's request: everything the agent is shown about the vendor. A pure
+    function of its input, so the faithfulness judge (tests/eval/
+    faithfulness.py, ADR 0033) checks the analysis against exactly the text
+    the agent read.
+    """
+    # Extract sources if present
+    sources = domain_data.get("_sources", {})
+    sources_text = ""
+    if sources:
+        sources_text = "\n\nDATA SOURCES (cite these in your reasoning):\n"
+        sources_text += "\n".join(
+            f"  - {field}: {source}"
+            for field, source in sources.items()
+            if not field.startswith("_")
+        )
+
+    # Also include certification sources if present
+    cert_sources = domain_data.get("certifications_sources", {})
+    if cert_sources:
+        sources_text += "\n\nCERTIFICATION SOURCES:\n"
+        sources_text += "\n".join(
+            f"  - {cert}: verified at {url}"
+            for cert, url in cert_sources.items()
+        )
+
+    return ANALYSIS_PROMPT.render(
+        vendor_name=vendor_name,
+        domain=domain_data_key.replace("_data", "").upper(),
+        data=json.dumps(
+            {k: v for k, v in domain_data.items()
+             if not k.startswith("_") and k != "certifications_sources"},
+            indent=2,
+        ),
+        sources=sources_text,
+    )
+
 class BaseAgent(ABC):
 
     # The agent's system prompt, and its Step 2 prompt (a template)
@@ -104,36 +143,7 @@ class BaseAgent(ABC):
         return result
 
     async def _get_reasoning(self, vendor_name: str, domain_data: dict) -> str:
-        # Extract sources if present
-        sources = domain_data.get("_sources", {})
-        sources_text = ""
-        if sources:
-            sources_text = "\n\nDATA SOURCES (cite these in your reasoning):\n"
-            sources_text += "\n".join(
-                f"  - {field}: {source}"
-                for field, source in sources.items()
-                if not field.startswith("_")
-            )
-
-        # Also include certification sources if present
-        cert_sources = domain_data.get("certifications_sources", {})
-        if cert_sources:
-            sources_text += "\n\nCERTIFICATION SOURCES:\n"
-            sources_text += "\n".join(
-                f"  - {cert}: verified at {url}"
-                for cert, url in cert_sources.items()
-            )
-
-        reasoning_prompt = ANALYSIS_PROMPT.render(
-            vendor_name=vendor_name,
-            domain=self.domain_data_key.replace("_data", "").upper(),
-            data=json.dumps(
-                {k: v for k, v in domain_data.items()
-                 if not k.startswith("_") and k != "certifications_sources"},
-                indent=2,
-            ),
-            sources=sources_text,
-        )
+        reasoning_prompt = analysis_prompt(self.domain_data_key, vendor_name, domain_data)
         messages = [HumanMessage(content=reasoning_prompt)]
         response = await self.reasoning_llm.ainvoke(messages)
         if not _text(response):

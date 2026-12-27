@@ -84,7 +84,6 @@
     },
     "app/agents/reputation_agent.py": {
       "F401": 1,
-      "F841": 1,
       "I001": 1
     },
     "app/api/routes.py": {
