@@ -1,0 +1,6 @@
+{
+  "clear": "CLEAR — no match on the OFAC SDN list.",
+  "match": "MATCH — vendor name exactly matches an OFAC SDN entry. Apply the OFAC automatic override.",
+  "possible_match": "POSSIBLE MATCH — vendor name overlaps OFAC SDN entries, or exactly matches one but is too short or generic to confirm on name alone; not confirmed. Do NOT apply the automatic override. Add a red flag that manual sanctions screening is required.",
+  "unavailable": "NOT COMPLETED — the SDN list could not be checked. Do NOT apply the automatic override and do NOT treat the vendor as clear. Add a red flag that manual sanctions screening is required."
+}

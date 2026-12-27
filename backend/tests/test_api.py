@@ -432,6 +432,28 @@ def test_report_includes_agent_breakdown_and_not_run(Session):
     assert body["weights_used"] == {"financial": 0.3}
 
 
+def test_evaluation_and_report_say_which_prompts_and_models_produced_them(Session):
+    outputs = {"financial": {"score": 80, "confidence": 0.9, "explanation": "ok",
+                             "reasoning": "r", "evidence": [], "red_flags": [],
+                             "model": "openai/gpt-oss-120b",
+                             "prompts": ["financial_system.v1", "agent_analysis.v1"]}}
+    add_rows(Session, evaluation("eval-p", 1, agent_outputs=outputs,
+                                 prompt_hash="ab" * 32, model_id="openai/gpt-oss-120b"))
+    summary = call("GET", "/api/v1/evaluations/eval-p").json()
+    assert (summary["prompt_hash"], summary["model_id"]) == ("ab" * 32, "openai/gpt-oss-120b")
+    report = call("GET", "/api/v1/evaluations/eval-p/report").json()
+    assert (report["prompt_hash"], report["model_id"]) == ("ab" * 32, "openai/gpt-oss-120b")
+    financial = report["agent_breakdown"]["financial"]
+    assert financial["model"] == "openai/gpt-oss-120b"
+    assert financial["prompts"] == ["financial_system.v1", "agent_analysis.v1"]
+
+
+def test_an_evaluation_from_before_provenance_shows_none(Session):
+    add_rows(Session, evaluation("eval-old-p", 1))
+    summary = call("GET", "/api/v1/evaluations/eval-old-p").json()
+    assert summary["prompt_hash"] is None and summary["model_id"] is None
+
+
 def test_report_404(Session):
     assert call("GET", "/api/v1/evaluations/eval-missing/report").status_code == 404
 
@@ -762,6 +784,29 @@ def test_pipeline_reports_each_agents_model(pipeline):
     result = pipeline.run().result
     assert result["agent_models"] == {name: "openai/gpt-oss-120b" for name in pipeline.agents}
     assert (result["fallback_agents"], result["agent_errors"]) == ([], {})
+
+
+def test_pipeline_records_the_prompts_and_models_on_the_evaluation(pipeline):
+    """ADR 0029: the row says which prompt versions and models produced it."""
+    for name in pipeline.agents:
+        pipeline.agents[name] = {**agent_output(), "model": "openai/gpt-oss-120b"}
+    pipeline.agents["compliance"] = {**agent_output(), "model": "openai/gpt-oss-20b"}
+    job = pipeline.run(job_id="job-prov")
+    assert job.result["prompt_hash"] == pipeline_module.PROMPT_HASH
+    assert job.result["model_id"] == "openai/gpt-oss-120b,openai/gpt-oss-20b"
+    [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-prov")
+    assert (row.prompt_hash, row.model_id) == (
+        pipeline_module.PROMPT_HASH, "openai/gpt-oss-120b,openai/gpt-oss-20b"
+    )
+
+
+def test_an_evaluation_with_no_agent_records_no_model(pipeline):
+    for name in pipeline.agents:
+        pipeline.agents[name] = RuntimeError("down")
+    job = pipeline.run(job_id="job-none")
+    assert job.result["model_id"] is None
+    [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-none")
+    assert row.prompt_hash == pipeline_module.PROMPT_HASH and row.model_id is None
 
 
 def test_pipeline_falls_back_when_the_daily_limit_is_used_up(pipeline, monkeypatch):

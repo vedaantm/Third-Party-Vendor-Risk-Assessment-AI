@@ -436,6 +436,8 @@ async def _run_pipeline_steps(
                 weights=           weights,
                 agent_outputs=     agent_results,
                 vendor_identity=   collected.vendor,
+                prompt_hash=       response_data["prompt_hash"],
+                model_id=          response_data["model_id"],
             )
             EvaluationRepository(db).add(eval_row)  # stamps the org
 
@@ -780,6 +782,8 @@ async def get_evaluation_report(
             "reasoning":   output.get("reasoning"),
             "evidence":    output.get("evidence", []),
             "red_flags":   output.get("red_flags", []),
+            "model":       output.get("model"),
+            "prompts":     output.get("prompts"),
         }
 
     return {
@@ -798,6 +802,8 @@ async def get_evaluation_report(
         "red_flags":        row.red_flags,
         "full_explanation": row.final_explanation,
         "weights_used":     row.weights,
+        "prompt_hash":      row.prompt_hash,
+        "model_id":         row.model_id,
     }
 
 

@@ -23,6 +23,14 @@ Runs are scored against the golden dataset as it is now
 into a run when it ran: a corrected label applies to old runs too, and a
 comparison scores both sides with the same labels.
 
+## Prompt versions
+
+The agents' prompts are versioned files in `backend/app/prompts/`
+(ADR 0029). Every run record's `result` carries `prompt_hash` (one
+sha256 over every agent prompt version) and `model_id`, and each agent
+output lists its `prompts`. Compare runs only with the same
+`prompt_hash`, unless the prompt change is what you are measuring.
+
 ## Metrics
 
 Every metric reports how many runs it is over. One with nothing to

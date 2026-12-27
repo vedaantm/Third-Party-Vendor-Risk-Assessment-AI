@@ -7,6 +7,8 @@ agent's real code path (reasoning pass → scoring pass → parse/validate) runs
 without calling Groq. Live tests call Groq for real.
 """
 
+import hashlib
+import json
 import asyncio
 from types import SimpleNamespace
 
@@ -17,12 +19,13 @@ from langchain_core.messages import SystemMessage
 from app.agents import base_agent
 from app.agents.base_agent import AgentOutputError, parse_agent_output
 from app.agents.compliance_agent import (
-    COMPLIANCE_SYSTEM_PROMPT, ComplianceAgent, get_required_certs, run_compliance_agent,
+    ComplianceAgent, get_required_certs, run_compliance_agent,
 )
-from app.agents.financial_agent import FINANCIAL_SYSTEM_PROMPT, FinancialAgent, run_financial_agent
-from app.agents.operational_agent import OPERATIONAL_SYSTEM_PROMPT, run_operational_agent
-from app.agents.reputation_agent import REPUTATION_SYSTEM_PROMPT, run_reputation_agent
-from app.agents.strategic_agent import STRATEGIC_SYSTEM_PROMPT, run_strategic_agent
+from app.agents.financial_agent import FinancialAgent, run_financial_agent
+from app.agents.operational_agent import run_operational_agent
+from app.agents.reputation_agent import run_reputation_agent
+from app.agents.strategic_agent import run_strategic_agent
+from app.prompts import load_prompt
 
 REASONING = "Liquidity is strong [Yahoo Finance / yfinance]. Verdict: low risk."
 VALID_JSON = (
@@ -164,11 +167,11 @@ def make_state():
 
 
 AGENT_CASES = [
-    ("financial",   run_financial_agent,   FINANCIAL_SYSTEM_PROMPT),
-    ("compliance",  run_compliance_agent,  COMPLIANCE_SYSTEM_PROMPT),
-    ("operational", run_operational_agent, OPERATIONAL_SYSTEM_PROMPT),
-    ("reputation",  run_reputation_agent,  REPUTATION_SYSTEM_PROMPT),
-    ("strategic",   run_strategic_agent,   STRATEGIC_SYSTEM_PROMPT),
+    ("financial",   run_financial_agent,   load_prompt("financial_system", 1).text),
+    ("compliance",  run_compliance_agent,  load_prompt("compliance_system", 1).text),
+    ("operational", run_operational_agent, load_prompt("operational_system", 1).text),
+    ("reputation",  run_reputation_agent,  load_prompt("reputation_system", 1).text),
+    ("strategic",   run_strategic_agent,   load_prompt("strategic_system", 1).text),
 ]
 AGENT_IDS = [c[0] for c in AGENT_CASES]
 
@@ -195,6 +198,17 @@ def test_agent_makes_reasoning_then_scoring_call(fake_llm, name, run_agent, syst
     assert f"{name.upper()} ANALYSIS" in reasoning_msgs[0].content
     assert scoring_msgs[0].content == system_prompt
     assert "TestCo" in scoring_msgs[1].content
+
+
+@pytest.mark.parametrize("name, run_agent, system_prompt", AGENT_CASES, ids=AGENT_IDS)
+def test_agent_output_names_the_prompt_versions_it_was_built_from(
+    fake_llm, name, run_agent, system_prompt
+):
+    result = asyncio.run(run_agent(make_state()))
+    assert f"{name}_system.v1" in result["prompts"]
+    assert "agent_analysis.v1" in result["prompts"]
+    scoring = "agent_scoring.v1" if name in ("financial", "operational") else f"{name}_scoring.v1"
+    assert scoring in result["prompts"]
 
 
 def test_reasoning_prompt_cites_sources_and_hides_private_keys(fake_llm):
@@ -514,3 +528,46 @@ def test_live_agent_output_passes_validation(real_groq_key, name, run_agent, sys
     assert 0 <= result["score"] <= 100
     assert 0 <= result["confidence"] <= 1
     assert isinstance(result["red_flags"], list)
+
+
+# ── The exact requests (ADR 0029) ─────────────────────────
+# The sha256 of everything each agent sends the model for make_state(), with
+# the compliance agent once per OFAC status. Moving the prompts into
+# app/prompts/ left these unchanged. A new value here means the model is
+# asked differently, by a new prompt version or by code that formats the
+# data: treat it as a prompt change (CLAUDE.md: make eval-smoke).
+
+REQUEST_SHA256 = {
+    "financial":
+        "500d47aeed59ae6e2a72a8b0381de686df5f8911498338d1102a7ac962003024",
+    "compliance-clear":
+        "7ea55d39efb89762736f5e352a787dee38ee112765c2f0687937eda6a3fa8863",
+    "compliance-match":
+        "a01381f706f47579f7d372131f8ef98e280ceb5ae01dc5e95be1a620bd73a966",
+    "compliance-possible_match":
+        "5e45e060f6fbd1f28d6cc59e06823feadb660acfc6f50c7cecb5d9be861a085b",
+    "compliance-unavailable":
+        "021199aa1bd776160ba2bd2066846fa9e0afc6a406f32d98ff150ccd24067841",
+    "operational":
+        "524c9259fcfc8bfdbb3830e20674c4f692e1ba707eec04acbc4e129af539ff54",
+    "reputation":
+        "d77b3d1d2c81d180bf0e58030ba3a83c8d8b3f4302f4d9828d718595a51d203a",
+    "strategic":
+        "b765563476b56605a92f54cb0ed76c450be21ca6c6a9cc3e8a4fcd459e052501",
+}
+
+
+def _request_sha256(calls) -> str:
+    sent = [[type(m).__name__, m.content] for messages in calls for m in messages]
+    return hashlib.sha256(json.dumps(sent, ensure_ascii=False).encode()).hexdigest()
+
+
+@pytest.mark.parametrize("key", sorted(REQUEST_SHA256))
+def test_each_agent_sends_exactly_the_recorded_request(fake_llm, key):
+    name, _, ofac = key.partition("-")
+    state = make_state()
+    if ofac:
+        state["compliance_data"]["ofac_status"] = ofac
+    run_agent = {c[0]: c[1] for c in AGENT_CASES}[name]
+    asyncio.run(run_agent(state))
+    assert _request_sha256(fake_llm.calls) == REQUEST_SHA256[key]
