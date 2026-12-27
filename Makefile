@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke eval-record eval-check eval-replay migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck eval-smoke eval-record eval-check eval-replay eval-metrics migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -89,8 +89,16 @@ eval-check: ## Every snapshot replays cleanly (no network, no model)
 eval-replay: ## Replay cases through the agents; answers cached (CACHE=use|only|refresh|off, PRUNE=1)
 	$(EVAL) replay $(EVAL_CASES) --cache $(or $(CACHE),use) $(if $(PRUNE),--prune)
 
-eval-smoke: ## Prompt-change evals (Phase 2) - fails until the metrics exist
-	@echo "eval-smoke: replay exists (make eval-replay); the metrics and gate are still to come." >&2
+# The newest run folder, unless RUN names one (or several)
+EVAL_LATEST = $(lastword $(sort $(wildcard backend/tests/eval/runs/*/)))
+
+eval-metrics: ## Score replay runs (RUN=folder(s), default newest); BASE=folder(s) to compare
+	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
+	cd backend && PYTHONPATH=. uv run --locked python tests/eval/metrics.py \
+	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE)))
+
+eval-smoke: ## Prompt-change evals (Phase 2) - fails until the smoke set and CI gate exist
+	@echo "eval-smoke: replay (make eval-replay) and metrics (make eval-metrics) exist; the smoke set and gate are still to come." >&2
 	@echo "CLAUDE.md requires it for prompt changes, so those are blocked until then." >&2
 	@exit 1
 
