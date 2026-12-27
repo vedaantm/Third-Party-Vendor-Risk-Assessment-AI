@@ -99,6 +99,12 @@ class Evaluation(Base):
     # None for evaluations from before the company directory.
     vendor_identity: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
+    # What produced the scores (ADR 0029): the agents' prompt versions as one
+    # sha256 (pipeline.PROMPT_HASH), and the models they ran on, sorted and
+    # comma-separated. NULL for evaluations from before they were recorded.
+    prompt_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    model_id:    Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     # When it ran
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -126,6 +132,8 @@ class Evaluation(Base):
             "recommendation": self.recommendation,
             "red_flags":      self.red_flags,
             "vendor_identity": self.vendor_identity,
+            "prompt_hash":    self.prompt_hash,
+            "model_id":       self.model_id,
             "created_at":     self.created_at.isoformat(),
         }
 

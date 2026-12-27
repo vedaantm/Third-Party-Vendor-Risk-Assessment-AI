@@ -2,11 +2,14 @@ import json
 import math
 import re
 from abc import ABC, abstractmethod
+from typing import ClassVar
+
 from langchain_core.messages import SystemMessage, HumanMessage
 from app.agents.structured_output import finish_reason, run_scoring_call, with_more_room
 from app.llm.config import current_model, get_llm
 from app.log import get_logger
 from app.orchestrator.state import VendorRiskState
+from app.prompts import Prompt, Texts, load_prompt
 
 log = get_logger(__name__)
 
@@ -14,8 +17,24 @@ log = get_logger(__name__)
 REASONING_MAX_TOKENS = 2500
 SCORING_MAX_TOKENS   = 2000
 
+# The prompts every agent shares (app/prompts/, ADR 0029): Step 1's analysis
+# request, and the Step 2 request of an agent with no prompt of its own
+ANALYSIS_PROMPT = load_prompt("agent_analysis", 1)
+SCORING_PROMPT  = load_prompt("agent_scoring", 1)
+
 
 class BaseAgent(ABC):
+
+    # The agent's system prompt, and its Step 2 prompt (a template)
+    system: ClassVar[Prompt]
+    scoring: ClassVar[Prompt] = SCORING_PROMPT
+    # Other registry texts the agent's prompts are built from
+    texts: ClassVar[tuple[Texts, ...]] = ()
+
+    @classmethod
+    def prompts(cls) -> tuple[Prompt | Texts, ...]:
+        """Every prompt version the agent's requests are built from."""
+        return (cls.system, ANALYSIS_PROMPT, cls.scoring, *cls.texts)
 
     def __init__(self, model_id: str | None = None):
         # Two LLM instances with separate token budgets, so a long analysis
@@ -40,9 +59,8 @@ class BaseAgent(ABC):
         self.llm = self.scoring_llm
 
     @property
-    @abstractmethod
     def system_prompt(self) -> str:
-        pass
+        return self.system.text
 
     @property
     @abstractmethod
@@ -82,6 +100,7 @@ class BaseAgent(ABC):
                                         parse=self._parse_json_response, agent=agent)
         result["reasoning"] = reasoning
         result["model"] = self.model_id
+        result["prompts"] = [p.id for p in self.prompts()]
         return result
 
     async def _get_reasoning(self, vendor_name: str, domain_data: dict) -> str:
@@ -105,30 +124,16 @@ class BaseAgent(ABC):
                 for cert, url in cert_sources.items()
             )
 
-        reasoning_prompt = f"""
-    You are a senior analyst evaluating a vendor for enterprise procurement.
-
-    Vendor: {vendor_name}
-    Domain: {self.domain_data_key.replace('_data', '').upper()} ANALYSIS
-
-    Data provided:
-    {json.dumps(
-        {k: v for k, v in domain_data.items()
-        if not k.startswith('_') and k != 'certifications_sources'},
-        indent=2
-    )}
-    {sources_text}
-
-    Analyze this vendor strictly from your domain perspective.
-    In 6-8 sentences cover the most important signals in your data.
-
-    IMPORTANT: For every data point you mention, cite its source in brackets.
-    Example: "The current ratio of 1.4 [Yahoo Finance / yfinance] indicates..."
-    Example: "ISO27001 certification [verified at trust.microsoft.com] confirms..."
-
-    Be direct. Cite actual numbers with their sources.
-    End with a one-line verdict for the CPO.
-    """
+        reasoning_prompt = ANALYSIS_PROMPT.render(
+            vendor_name=vendor_name,
+            domain=self.domain_data_key.replace("_data", "").upper(),
+            data=json.dumps(
+                {k: v for k, v in domain_data.items()
+                 if not k.startswith("_") and k != "certifications_sources"},
+                indent=2,
+            ),
+            sources=sources_text,
+        )
         messages = [HumanMessage(content=reasoning_prompt)]
         response = await self.reasoning_llm.ainvoke(messages)
         if not _text(response):
@@ -177,14 +182,7 @@ class BaseAgent(ABC):
 
         data_str = json.dumps(key_data, indent=2) if key_data else "No structured data available."
 
-        return (
-            f"Vendor: {vendor_name}\n"
-            f"Your conclusion: {verdict}\n\n"
-            f"Key data:\n{data_str}\n\n"
-            f"Output ONLY this JSON (no other text):\n"
-            f'{{"score": <0-100>, "explanation": "<one sentence>", '
-            f'"evidence": [], "confidence": <0.0-1.0>, "red_flags": []}}'
-        )
+        return self.scoring.render(vendor_name=vendor_name, verdict=verdict, key_data=data_str)
 
     def _parse_json_response(self, raw: str) -> dict:
         log.debug("agent.raw_output", agent=type(self).__name__, raw=raw)

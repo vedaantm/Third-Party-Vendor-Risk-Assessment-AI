@@ -29,7 +29,7 @@ AUDIT_TABLES = {"audit_events"}  # 0008
 DIRECTORY_TABLES = {"companies"}  # 0009
 TABLES = (BASELINE_TABLES | ONBOARDING_TABLES | DECISION_TABLES | API_KEY_TABLES | AUDIT_TABLES
           | DIRECTORY_TABLES)
-HEAD = "0010"
+HEAD = "0011"
 
 
 def alembic_config(db_path: Path) -> Config:
@@ -69,7 +69,7 @@ def create_all(db_path: Path, tables: set[str] | None = None) -> None:
 # Added to the baseline tables after 0001 (table -> columns); their indexes
 # are named ix_<table>_<column>_… and go with them.
 ADDED_AFTER_BASELINE = {
-    "evaluations": {"org_id", "run_by", "vendor_identity"},
+    "evaluations": {"org_id", "run_by", "vendor_identity", "prompt_hash", "model_id"},
     "jobs": {"org_id", "run_by"},
 }
 

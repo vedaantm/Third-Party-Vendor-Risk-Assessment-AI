@@ -20,16 +20,18 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from app.agents.compliance_agent import run_compliance_agent
-from app.agents.financial_agent import run_financial_agent
+from app.agents.base_agent import BaseAgent
+from app.agents.compliance_agent import ComplianceAgent, run_compliance_agent
+from app.agents.financial_agent import FinancialAgent, run_financial_agent
 from app.agents.meta_agent import run_meta_agent
-from app.agents.operational_agent import run_operational_agent
-from app.agents.reputation_agent import run_reputation_agent
+from app.agents.operational_agent import OperationalAgent, run_operational_agent
+from app.agents.reputation_agent import ReputationAgent, run_reputation_agent
 from app.agents.retry import run_agent_with_retry
-from app.agents.strategic_agent import run_strategic_agent
+from app.agents.strategic_agent import StrategicAgent, run_strategic_agent
 from app.llm.errors import describe_failure
 from app.log import get_logger
 from app.orchestrator.sources import DataSource, Step, no_step
+from app.prompts import hash_prompts
 from app.services.companies.identity import VendorIdentity
 
 log = get_logger(__name__)
@@ -43,6 +45,25 @@ AGENT_PROGRESS = {
     "reputation": 78,
     "strategic": 88,
 }
+AGENT_CLASSES: dict[str, type[BaseAgent]] = {
+    "financial": FinancialAgent,
+    "compliance": ComplianceAgent,
+    "operational": OperationalAgent,
+    "reputation": ReputationAgent,
+    "strategic": StrategicAgent,
+}
+# Every prompt version the agents are built from, as one sha256 (ADR 0029).
+# Stored with each evaluation: two evaluations with the same hash asked the
+# model with the same wording.
+PROMPT_HASH = hash_prompts(p for cls in AGENT_CLASSES.values() for p in cls.prompts())
+
+
+def models_used(agent_results: dict[str, Any]) -> str | None:
+    """The models the agents ran on, sorted and comma-separated; None when no agent ran."""
+    models = {r["model"] for r in agent_results.values() if r and r.get("model")}
+    return ",".join(sorted(models)) or None
+
+
 # Pacing between model calls (Phase 4 replaces it with real rate limiting)
 COOLDOWN_SECONDS = 15
 AGENT_SPACING_SECONDS = 12
@@ -284,6 +305,8 @@ async def assess(
         "truncated_agents": meta.get("truncated_agents", []),
         "fallback_agents": meta.get("fallback_agents", []),
         "agent_errors": agent_errors,
+        "prompt_hash": PROMPT_HASH,
+        "model_id": models_used(agent_results),
         "agent_models": {
             name: agent_results[name].get("model")
             for name in AGENTS
