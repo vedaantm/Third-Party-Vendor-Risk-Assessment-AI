@@ -85,6 +85,7 @@ class Scored:
     case_id: str
     expected: str
     got: str
+    reviewed: bool  # the label was checked by a person (label_status "reviewed")
     composite: float | None
     expected_range: tuple[float, float] | None
     confidence: float | None
@@ -138,6 +139,7 @@ def score_record(record: dict, labels: dict[str, dict]) -> Scored:
         case_id=case_id,
         expected=label["expected_recommendation"],
         got=_decision(result.get("recommendation")),
+        reviewed=label.get("label_status") == "reviewed",
         composite=_number(result.get("composite_score")),
         expected_range=(float(rng[0]), float(rng[1])) if rng else None,
         confidence=_number(result.get("confidence")),
@@ -397,6 +399,11 @@ def completeness(rows: list[Scored]) -> dict:
     }
 
 
+def reviewed_only(labels: dict[str, dict]) -> dict[str, dict]:
+    """The labels a person has checked (label_status "reviewed")."""
+    return {k: v for k, v in labels.items() if v.get("label_status") == "reviewed"}
+
+
 def compute(records: list[dict], labels: dict[str, dict]) -> dict:
     rows = [score_record(r, labels) for r in records]
     if not rows:
@@ -404,6 +411,8 @@ def compute(records: list[dict], labels: dict[str, dict]) -> dict:
     return {
         "records": len(rows),
         "cases": len({r.case_id for r in rows}),
+        # Cases scored against a label no person has checked yet
+        "draft_label_cases": len({r.case_id for r in rows if not r.reviewed}),
         "live_records": sum(r.live for r in rows),
         "decisions": decisions(rows),
         "composite_range": composite_range(rows),
@@ -507,6 +516,15 @@ def render(report: dict, base: dict | None = None) -> str:
         ),
         "",
     ]
+    drafts = report.get("draft_label_cases", 0)
+    if drafts:
+        lines += [
+            (
+                f"**{_count(drafts, 'case')} of {report['cases']} scored against draft labels** "
+                "(not yet reviewed by a person): these numbers are provisional."
+            ),
+            "",
+        ]
     if base is None:
         lines += ["| Metric | Value |", "|---|---|"]
         for label, path, kind, _ in HEADLINE:
@@ -564,11 +582,28 @@ def main(argv: list[str] | None = None) -> int:
         "--base", nargs="+", type=Path, help="run folders to compare against"
     )
     parser.add_argument("--json", type=Path, help="also write the full report here")
+    parser.add_argument(
+        "--reviewed-only",
+        action="store_true",
+        help="score only cases whose label a person has reviewed",
+    )
     args = parser.parse_args(argv)
     try:
         labels = load_labels()
-        report = compute(load_runs(args.runs), labels)
-        base = compute(load_runs(args.base), labels) if args.base else None
+        runs, base_runs = (
+            load_runs(args.runs),
+            load_runs(args.base) if args.base else None,
+        )
+        if args.reviewed_only:
+            labels = reviewed_only(labels)
+            runs = [r for r in runs if r["case_id"] in labels]
+            if not runs:
+                raise MetricsError("no run is of a case with a reviewed label")
+            base_runs = (
+                [r for r in base_runs if r["case_id"] in labels] if base_runs else None
+            )
+        report = compute(runs, labels)
+        base = compute(base_runs, labels) if base_runs else None
     except MetricsError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

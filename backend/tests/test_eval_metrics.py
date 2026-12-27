@@ -36,9 +36,11 @@ def label(
     certs=("SOC2_Type2", "ISO27001"),
     clear=True,
     identity=TCS,
+    status="reviewed",
 ):
     return {
         "id": case_id,
+        "label_status": status,
         "expected_recommendation": expected,
         "expected_composite_score_range": list(rng),
         "expected_certs": list(certs),
@@ -374,3 +376,42 @@ def test_the_committed_golden_labels_can_all_be_scored():
     labels = metrics.load_labels()
     out = metrics.compute([record(case_id) for case_id in labels], labels)
     assert out["records"] == len(labels) >= 12
+
+
+# ─── Draft labels ─────────────────────────────────────────────────────────────
+
+
+def test_cases_with_draft_labels_are_counted_and_flagged_in_the_report():
+    labels = [label("a"), label("b", status="draft"), label("c")]
+    del labels[2]["label_status"]  # no status: not reviewed either
+    out = report([record("a"), record("b"), record("b"), record("c")], labels)
+    assert out["draft_label_cases"] == 2
+    assert "2 cases of 3 scored against draft labels" in metrics.render(out)
+
+
+def test_a_report_on_reviewed_labels_has_no_draft_warning():
+    out = report([record("a")], [label("a")])
+    assert out["draft_label_cases"] == 0
+    assert "draft labels" not in metrics.render(out)
+
+
+def test_reviewed_only_scores_just_the_reviewed_cases(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        metrics,
+        "load_labels",
+        lambda: {"a": label("a", "REVIEW", status="draft"), "b": label("b", "REVIEW")},
+    )
+    runs = write_runs(tmp_path / "head", [record("a", "APPROVE"), record("b")])
+    out = tmp_path / "report.json"
+    assert metrics.main([str(runs)]) == 1  # a's false APPROVE counts
+    assert metrics.main([str(runs), "--reviewed-only", "--json", str(out)]) == 0
+    assert json.loads(out.read_text())["report"]["cases"] == 1
+
+
+def test_reviewed_only_with_nothing_reviewed_is_an_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(
+        metrics, "load_labels", lambda: {"a": label("a", status="draft")}
+    )
+    runs = write_runs(tmp_path / "head", [record("a")])
+    assert metrics.main([str(runs), "--reviewed-only"]) == 2
+    assert "no run is of a case with a reviewed label" in capsys.readouterr().err
