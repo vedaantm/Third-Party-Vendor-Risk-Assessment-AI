@@ -9,6 +9,8 @@ import json
 import pathlib
 import re
 
+import yaml
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CI = REPO / ".github" / "workflows" / "ci.yml"
 RULESET = REPO / ".github" / "rulesets" / "main.json"
@@ -55,6 +57,34 @@ def test_main_requires_prs_linear_history_and_no_bypass():
         "deletion",
     } <= kinds
     assert "merge" not in _rule("pull_request")["parameters"]["allowed_merge_methods"]
-    assert _rule("required_status_checks")["parameters"][
+
+
+def test_a_pr_need_not_be_rebased_before_it_merges():
+    # ADR 0031: requiring "up to date with main" made every merge put every
+    # other PR behind, so Dependabot's could not auto-merge. CI's push to
+    # main re-checks the merged result.
+    assert not _rule("required_status_checks")["parameters"][
         "strict_required_status_checks_policy"
     ]
+    on = yaml.safe_load(CI.read_text(encoding="utf-8"))[True]  # YAML reads "on" as True
+    assert on["push"]["branches"] == ["main"]
+
+
+AUTOMERGE = REPO / ".github" / "workflows" / "dependabot-automerge.yml"
+
+
+def test_only_dependabots_minor_and_patch_updates_are_auto_merged():
+    flow = yaml.safe_load(AUTOMERGE.read_text(encoding="utf-8"))
+    [job] = flow["jobs"].values()
+    assert "github.event.pull_request.user.login == 'dependabot[bot]'" in job["if"]
+    meta, enable = job["steps"]
+    assert meta["uses"].startswith("dependabot/fetch-metadata@")
+    condition = enable["if"]
+    assert "semver-major" not in condition
+    assert set(re.findall(r"version-update:semver-\w+", condition)) == {
+        "version-update:semver-minor",
+        "version-update:semver-patch",
+    }
+    # Auto-merge only: the ruleset's required checks still gate the merge
+    assert enable["run"].startswith("gh pr merge --auto --squash")
+    assert flow["permissions"] == {"contents": "write", "pull-requests": "write"}

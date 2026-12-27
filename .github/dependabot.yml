@@ -1,6 +1,8 @@
 # Dependabot opens weekly update PRs. Minor and patch updates are grouped
 # into one PR per ecosystem; major updates arrive one PR each. Commit
 # messages use CLAUDE.md's conventional-commit format: "chore(deps): ...".
+# Minor and patch PRs auto-merge once their checks pass
+# (.github/workflows/dependabot-automerge.yml, ADR 0031); majors wait for a person.
 version: 2
 updates:
   # Backend: pyproject.toml + uv.lock (the "uv" ecosystem updates both)

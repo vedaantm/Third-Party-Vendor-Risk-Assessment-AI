@@ -18,7 +18,8 @@ code review. GitHub rulesets can be exported and imported as JSON.
 - Rules on the default branch:
   - changes arrive through a pull request; no direct pushes, force-pushes or
     deletion;
-  - all five CI jobs must pass, on a branch that is up to date with `main`;
+  - all five CI jobs must pass, on a branch that is up to date with `main`
+    (no longer required since ADR 0031);
   - review threads must be resolved;
   - linear history, so PRs merge by **rebase** or **squash**, not a merge
     commit.
@@ -35,7 +36,8 @@ code review. GitHub rulesets can be exported and imported as JSON.
 ## Consequences
 
 - Dependabot PRs also need green checks and must be rebased when `main`
-  moves (`@dependabot rebase`).
+  moves (`@dependabot rebase`). Since ADR 0031, minor and patch updates
+  auto-merge, and no PR needs a rebase just because `main` moved.
 - Merge commits stop appearing on `main`; history before this ADR keeps them.
 - Rulesets are enforced on public repositories, and on private ones only on a
   paid plan.
