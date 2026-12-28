@@ -93,7 +93,10 @@ Four facts shaped the design.
 7. **Running out of free requests is "retry later", not a verdict.** The
    runner stops asking the model, keeps the cases it finished, reports
    the rest as not tried, and exits 75. The nightly run reports what it
-   has.
+   has. A limit can also run out in the middle of a case: the pipeline
+   then decides without the agents that got no answer, which is the
+   production behaviour but not a baseline. The PR gate fails such a
+   case by name; the nightly run lists it.
 
 ## Consequences
 

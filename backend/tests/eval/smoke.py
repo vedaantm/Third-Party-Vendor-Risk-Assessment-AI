@@ -314,6 +314,23 @@ def compare(
             "committed cache: run `make eval-smoke` (it asks the model for what "
             "is missing) and commit the new files in backend/tests/eval/llm_cache/",
         )
+    partial = {
+        r["case_id"]: r["result"]["unavailable_agents"]
+        for r in head.records
+        if (r.get("result") or {}).get("unavailable_agents")
+    }
+    if strict and partial:
+        # A decision made without some of the five analyses is not the
+        # pipeline's answer, so its metrics would mislead (usually the model's
+        # limit ran out mid-case with --cache use).
+        failures.append(
+            f"{len(partial)} smoke case(s) decided without every analysis: "
+            + "; ".join(
+                f"{k} ({', '.join(v)} did not answer)"
+                for k, v in sorted(partial.items())
+            )
+            + ". Run `make eval-smoke` again once the model's limit resets"
+        )
     table, against = full, None
     head_ids = [r["case_id"] for r in head.records]
     if base is not None:
@@ -361,6 +378,16 @@ def compare(
             "Not compared:",
             "",
             *[f"- `{case}`: {why}" for case, why in sorted(skipped.items())],
+            "",
+        ]
+    if partial:
+        lines += [
+            "Decided without every analysis:",
+            "",
+            *[
+                f"- `{case}`: {', '.join(agents)} did not answer"
+                for case, agents in sorted(partial.items())
+            ],
             "",
         ]
     lines.append(

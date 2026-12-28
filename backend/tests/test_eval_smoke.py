@@ -297,6 +297,33 @@ def test_a_case_missing_from_the_cache_is_only_reported_nightly(labelled):
     assert "- `v10`: no answer" in out.text
 
 
+def partial(case_id, *agents):
+    r = record(case_id)
+    r["result"]["unavailable_agents"] = list(agents)
+    return r
+
+
+def test_a_smoke_case_decided_without_every_analysis_fails_the_pr_gate(labelled):
+    # The decision is right, but it was made on two of the five analyses.
+    head = replayed(*correct(labelled, v10=partial("v10", "operational", "strategic")))
+    out = smoke.compare(list(labelled), head, None, strict=True)
+    assert out.failures == [
+        (
+            "1 smoke case(s) decided without every analysis: v10 (operational, "
+            "strategic did not answer). Run `make eval-smoke` again once the "
+            "model's limit resets"
+        )
+    ]
+    assert "All gates pass" not in out.text
+
+
+def test_a_case_decided_without_every_analysis_is_only_reported_nightly(labelled):
+    head = replayed(*correct(labelled, v10=partial("v10", "operational")))
+    out = smoke.compare(list(labelled), head, None, strict=False)
+    assert out.failures == []
+    assert "- `v10`: operational did not answer" in out.text
+
+
 def test_nothing_replayed_is_an_error_that_says_what_to_do(labelled):
     with pytest.raises(smoke.SmokeError, match="make eval-smoke"):
         smoke.compare(["v1"], replayed(missing={"v1": "no answer"}), None, strict=True)

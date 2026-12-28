@@ -283,7 +283,8 @@ and with its base commit, through the production pipeline. Every model
 answer comes from the committed response cache. It posts the metric diff
 as one comment on the pull request, updated on each push, and in the job
 summary, and fails on any gate above. A smoke case that cannot be
-replayed from the committed cache also fails it. No model is called and
+replayed from the committed cache also fails it, and so does one
+decided without every agent's analysis. No model is called and
 no secret is used, so a pull request from a fork gets the same check.
 Only the comment is missing there, because a fork's token cannot post
 one.
@@ -297,6 +298,7 @@ The thresholds, in one place:
 | Accuracy | more than 3 points below the base commit | the cases both replayed |
 | Faithfulness | more than 3 points below the base, once the judge is validated | the cases both replayed |
 | Completeness | a smoke case has no committed answer for some model call | the smoke set |
+| Every analysis | a smoke case was decided without one of the five agent analyses (the model's limit ran out mid-case) | every smoke case the change replayed |
 
 On 20 cases, one case is 5 points: a single case decided worse than on
 the base fails the accuracy gate.
