@@ -562,7 +562,18 @@ def _fmt(value: float | None, kind: str) -> str:
     return _pct(value) if kind == "pct" else _num(value)
 
 
-def render(report: dict, base: dict | None = None) -> str:
+def render(
+    report: dict,
+    base: dict | None = None,
+    *,
+    verdict: tuple[list[str], list[str]] | None = None,
+) -> str:
+    """
+    The report as Markdown. verdict: the (failures, not measured) to list,
+    when the caller decided them over more than this report (the smoke gate
+    checks every case the change replayed, the table only those the base
+    replayed too); by default gates(report, base).
+    """
     d = report["decisions"]
     lines = [
         (
@@ -613,7 +624,7 @@ def render(report: dict, base: dict | None = None) -> str:
             f"{f['outputs_not_judged']} not judged. Judge {f['validation']['summary']}."
         ),
     ]
-    failures, unmeasured = gates(report, base)
+    failures, unmeasured = verdict if verdict is not None else gates(report, base)
     lines.append("")
     lines += [f"- **FAIL** {f}" for f in failures] or ["- All gates pass."]
     lines += [f"- **Not measured** {u}" for u in unmeasured]

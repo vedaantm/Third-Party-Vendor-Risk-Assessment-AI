@@ -1,0 +1,209 @@
+# The eval gate (ADR 0034; thresholds in docs/evals.md "The CI gate").
+#
+# Pull requests: the 20-case smoke set, replayed through the production
+# pipeline from the committed snapshots and the committed response cache,
+# against the PR's base commit. No model is called and no secret is used,
+# so a PR from a fork gets the same check. The job always runs (so it can
+# be a required check) but replays only when the change touches what an
+# evaluation runs.
+#
+# Nightly: every recorded case, results kept as a workflow artifact for the
+# trend. Replay-only unless the repository variable EVAL_NIGHTLY_LIVE is
+# "true" and the secret GROQ_API_KEY is set; then it also asks the model for
+# what the cache lacks, as far as the day's free requests go.
+
+name: Eval
+
+on:
+  pull_request:
+  schedule:
+    - cron: "23 5 * * *"   # 05:23 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.7"          # same as ci.yml and backend/Dockerfile
+  # Settings require these. A replay from the cache asks no model and opens
+  # no database; Redis is unreachable on purpose (capacity falls back to memory)
+  GROQ_API_KEY: replay-only-no-key
+  DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+  REDIS_URL: "redis://127.0.0.1:1/0"
+  PYTHONPATH: "."
+
+jobs:
+  smoke:
+    name: eval smoke set
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write   # the metric-diff comment
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the base commit, for its worktree
+
+      - name: Does this change touch what an evaluation runs?
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA" HEAD)
+          if grep -qE '^(backend/app/|backend/tests/eval/|backend/pyproject\.toml$|backend/uv\.lock$|\.github/workflows/eval\.yml$)' <<<"$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No change to the agents, prompts, pipeline or eval set: the smoke set was not run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: astral-sh/setup-uv@v7
+        if: steps.scope.outputs.run == 'true'
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Replay the smoke set, this change and its base
+        id: smoke
+        if: steps.scope.outputs.run == 'true'
+        working-directory: backend
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set +e
+          uv run --locked python tests/eval/smoke.py \
+            --base "$BASE_SHA" --cache only \
+            --out "$RUNNER_TEMP/eval" \
+            --report "$RUNNER_TEMP/eval-report.md" \
+            --json "$RUNNER_TEMP/eval-metrics.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/eval-report.md" ]; then
+            printf '%s\n## Eval smoke set\n\nThe smoke set could not run (exit %s): see the job log.\n' \
+              '<!-- vendoriq-eval-smoke -->' "$code" > "$RUNNER_TEMP/eval-report.md"
+          fi
+          cat "$RUNNER_TEMP/eval-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the metric diff on the pull request
+        if: steps.scope.outputs.run == 'true'
+        # A fork's token cannot comment; the job summary has the same report
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- vendoriq-eval-smoke -->'
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/eval-report.md" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/eval-report.md" > /dev/null
+          fi
+
+      - name: Keep the runs
+        if: steps.scope.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-smoke-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/eval
+            ${{ runner.temp }}/eval-report.md
+            ${{ runner.temp }}/eval-metrics.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Gate
+        if: steps.scope.outputs.run == 'true'
+        env:
+          CODE: ${{ steps.smoke.outputs.code }}
+        run: |
+          case "$CODE" in
+            0) echo "All gates pass." ;;
+            1) echo "::error::An eval gate failed: see the report in the job summary."; exit 1 ;;
+            *) echo "::error::The smoke set could not run (exit $CODE): see the replay step's log."; exit 1 ;;
+          esac
+
+  nightly:
+    name: eval, every recorded case
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      # Answers the model gave on earlier nights, beyond the committed ones.
+      # Never used by the PR gate, which trusts only committed answers
+      - name: Restore the nightly response cache
+        uses: actions/cache/restore@v6
+        with:
+          path: backend/tests/eval/llm_cache
+          key: eval-llm-cache-${{ github.run_id }}
+          restore-keys: eval-llm-cache-
+
+      - name: Replay every recorded case
+        id: all
+        working-directory: backend
+        env:
+          LIVE_OPT_IN: ${{ vars.EVAL_NIGHTLY_LIVE }}
+          EVAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          mode=only
+          if [ "$LIVE_OPT_IN" = "true" ] && [ -n "$EVAL_GROQ_KEY" ]; then
+            mode=use
+            export GROQ_API_KEY="$EVAL_GROQ_KEY"
+            # The primary model only, as make eval-smoke does
+            export AGENT_FALLBACK_MODELS=
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          set +e
+          uv run --locked python tests/eval/smoke.py --all-recorded --cache "$mode" \
+            --out "$RUNNER_TEMP/eval" \
+            --report "$RUNNER_TEMP/eval-report.md" \
+            --json "$RUNNER_TEMP/eval-metrics.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          {
+            echo "Cache mode: \`$mode\` ($([ "$mode" = use ] && echo 'asked the model for what the cache lacked' || echo 'replay only')). Commit: \`$GITHUB_SHA\`."
+            echo
+            cat "$RUNNER_TEMP/eval-report.md" 2>/dev/null || echo "No report (exit $code): see the log."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the nightly response cache
+        if: always() && steps.all.outputs.mode == 'use'
+        uses: actions/cache/save@v6
+        with:
+          path: backend/tests/eval/llm_cache
+          key: eval-llm-cache-${{ github.run_id }}
+
+      - name: Keep the results for the trend
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-nightly-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/eval
+            ${{ runner.temp }}/eval-report.md
+            ${{ runner.temp }}/eval-metrics.json
+          retention-days: 90
+          if-no-files-found: ignore
+
+      - name: Gate
+        env:
+          CODE: ${{ steps.all.outputs.code }}
+        run: |
+          case "$CODE" in
+            0) echo "All gates pass." ;;
+            1) echo "::error::An eval gate failed on main: see the report in the job summary."; exit 1 ;;
+            *) echo "::error::The nightly eval could not run (exit $CODE): see the replay step's log."; exit 1 ;;
+          esac

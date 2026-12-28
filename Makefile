@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval-smoke eval-record eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -130,10 +130,20 @@ label-apply: ## Mark the labels SHEET=filled review.csv agrees with as reviewed
 prompts-lock: ## Lock new prompt files (ADR 0029); a released prompt is never changed
 	cd backend && PYTHONPATH=. uv run --locked python scripts/prompts_lock.py
 
-eval-smoke: ## Prompt-change evals (Phase 2) - fails until the smoke set and CI gate exist
-	@echo "eval-smoke: replay (make eval-replay) and metrics (make eval-metrics) exist; the smoke set and gate are still to come." >&2
-	@echo "CLAUDE.md requires it for prompt changes, so those are blocked until then." >&2
-	@exit 1
+# The smoke set and its gate (ADR 0034, docs/evals.md "The CI gate").
+SMOKE = cd backend && PYTHONPATH=. uv run --locked python tests/eval/smoke.py
+SMOKE_BASE ?= origin/main
+
+eval: ## The 20 smoke cases from the committed cache: no key, no model, same numbers every run
+	$(SMOKE)
+
+eval-smoke: ## The smoke set against main, asking the model for what the cache lacks: the diff a prompt change needs
+	git fetch --quiet origin main
+	@# The primary model only: a fallback answer would be stored and compared as if it were the main model's
+	cd backend && AGENT_FALLBACK_MODELS= PYTHONPATH=. uv run --locked python tests/eval/smoke.py --base $(SMOKE_BASE) --cache use --report tests/eval/runs/smoke-report.md
+
+eval-all: ## Every recorded case from the cache (the nightly run); BASE=ref to compare
+	$(SMOKE) --all-recorded $(if $(BASE),--base $(BASE))
 
 migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase)
 	cd backend && uv run --locked alembic upgrade head
