@@ -1,0 +1,1726 @@
+{
+  "judge_method": 1,
+  "seed": 20261227,
+  "examples": [
+    {
+      "id": "case-006/financial",
+      "case_id": "case-006",
+      "agent": "financial",
+      "vendor_name": "Microsoft",
+      "run": "20261227T235658Z/case-006.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Microsoft Corporation\",\n  \"current_ratio\": 1.225,\n  \"debt_equity_ratio\": 0.2847,\n  \"ebitda\": 205690994688,\n  \"gross_margin\": 67.66,\n  \"industry\": \"Software - Infrastructure\",\n  \"interest_coverage\": 55.39,\n  \"net_margin\": 41.17,\n  \"quick_ratio\": 1.068,\n  \"revenue_growth\": 18.8,\n  \"years_in_operation\": 51,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software - Infrastructure):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - company_name: Yahoo Finance / yfinance\n  - current_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - industry: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "8e5b15a14a24ff38c0947b128dc41cb6c1e3aea50e15c24d59cc201b08c35618",
+      "output_sha256": "82db653f377dafe54745a879b0c1bc3e60592d69c4b34eae745bae2133fb5c36",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "The current ratio of 1.225 [Yah​oo Finance / yfinance] falls below the industry norm of 1.8‑2.5, suggesting tighter short‑term liquidity than typical peers."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The quick ratio of 1.068 [Yah​oo Finance / yfinance] mirrors this modest liquidity position."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "However, the debt‑to‑equity ratio of 0.2847 [Yah​oo Finance / yfinance] is far under the acceptable 1.5 threshold, indicating a very conservative capital structure."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Interest coverage stands at 55.39× [Yah​oo Finance / yfinance], vastly exceeding the 5× minimum and confirming an exceptional ability to service debt."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Net margin of 41.17% [Yah​oo Finance / yfinance] and gross margin of 67.66% [Yah​oo Finance / yfinance] are dramatically higher than the healthy 12% net‑margin benchmark, reflecting superior profitability."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Revenue growth of 18.8% YoY [Yah​oo Finance / yfinance] comfortably surpasses the 8% industry health indicator, showing strong top‑line momentum."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Finally, 51 years in operation [Wikipedia] underscores long‑standing market resilience."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Financially strong and low‑risk; proceed with confidence."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Microsoft shows strong profitability and solvency but modest liquidity and lacks credit rating data, resulting in a moderate overall risk score."
+        }
+      ]
+    },
+    {
+      "id": "case-020/financial",
+      "case_id": "case-020",
+      "agent": "financial",
+      "vendor_name": "Axon Enterprise",
+      "run": "20261227T235658Z/case-020.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Axon Enterprise\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Axon Enterprise, Inc.\",\n  \"current_ratio\": 3.001,\n  \"debt_equity_ratio\": 0.7941,\n  \"ebitda\": 175544000,\n  \"gross_margin\": 57.26,\n  \"industry\": \"Manufacturing\",\n  \"interest_coverage\": 1.2,\n  \"net_margin\": 7.56,\n  \"quick_ratio\": 2.355,\n  \"revenue_growth\": 27.9,\n  \"years_in_operation\": 33,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Manufacturing):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Manufacturing):\\nManufacturing compliance requirements:\\nISO 9001: quality management, widely held in sector.\\nISO 14001: environmental management, increasingly required.\\nISO 45001: occupational health and safety.\\nExport control: ITAR/EAR compliance if defense-related components.\\nModern slavery statement required if vendor has UK/California operations.\\nProduct liability insurance minimum $5M recommended.\\nSupply chain audit rights clause in contract recommended.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - company_name: Yahoo Finance / yfinance\n  - current_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - industry: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "051e594921720d1bbdc782e9269f2e898b27d7aec712d1d8892022200ebae29e",
+      "output_sha256": "ddea36cae07bbea549d226e60be6b6313ef71dae14b2cc0c703f37efed90f7a5",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "The current ratio of 3.001 is well above the manufacturing benchmark of 1.4‑2.0, indicating very strong short‑term liquidity [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The quick ratio of 2.355 similarly confirms ample ability to meet immediate obligations without relying on inventory [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "A debt‑to‑equity ratio of 0.7941 falls comfortably within the acceptable range (≤ 2.0), showing moderate leverage [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "However, the interest coverage ratio of 1.2 is far below the recommended ≥ 3×, flagging potential strain in servicing debt interest [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The gross margin of 57.26 % far exceeds the typical 25‑40 % for manufacturers, reflecting strong pricing power or cost efficiency [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Net margin of 7.56 % just meets the healthy threshold (> 7 %) but is modest relative to the high gross margin, suggesting sizable operating expenses [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Revenue growth of 27.9 % YoY is robust and well above the 5 % benchmark, indicating accelerating top‑line performance [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "With 33 years in operation, the company has an established market presence and operational experience [Wikipedia]."
+        },
+        {
+          "n": 9,
+          "field": "reasoning",
+          "text": "Verdict: Financially solid with excellent liquidity and growth, but the low interest coverage warrants close monitoring."
+        },
+        {
+          "n": 10,
+          "field": "explanation",
+          "text": "Axon Enterprise shows strong liquidity and growth but weak interest coverage, leading to a moderate overall risk rating."
+        },
+        {
+          "n": 11,
+          "field": "red_flags",
+          "text": "Low interest coverage (1.2x) below healthy threshold"
+        }
+      ]
+    },
+    {
+      "id": "case-032/financial",
+      "case_id": "case-032",
+      "agent": "financial",
+      "vendor_name": "Sberbank",
+      "run": "20261227T235658Z/case-032.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Sberbank\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 35,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - industry: search-based classification (private company)\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "35b9df0303741d10dcca7df87854fd810dcf8c7cfa5e5abcf9d50ffcaa710662",
+      "output_sha256": "3232519516fa86e5aafbe54cee85230ce8a06236ca3e4e4f497754f6d2242087",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "The vendor is classified as an IT‑services provider [search‑based classification (private company)], and it has been operating for 35 years, suggesting a mature organization with established processes [Wikipedia]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "IT‑services benchmarks expect a current ratio of 1.8‑2.5 and a debt‑to‑equity ratio ≤1.5; no such ratios are disclosed, so we cannot confirm liquidity or leverage adequacy."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Similarly, a net margin above 12 % and an EBITDA margin of 18‑25 % are typical, yet the vendor’s profitability metrics are absent, raising a potential red‑flag if they fall short."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The industry also requires an interest‑coverage ratio >5× for investment‑grade credit, but this figure is not provided."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "From a compliance standpoint, SOC 2 Type II and ISO/IEC 27001 are mandatory or strongly preferred for IT‑services, and we have no evidence the vendor holds these certifications."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "While the 35‑year operating history is a positive stability signal, the missing financial ratios and compliance documentation create material uncertainty."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: request detailed financial statements and SOC 2/ISO 27001 evidence before advancing the procurement."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "Insufficient financial data prevents assessment of liquidity, solvency, profitability, revenue stability, and credit rating."
+        }
+      ]
+    },
+    {
+      "id": "case-013/financial",
+      "case_id": "case-013",
+      "agent": "financial",
+      "vendor_name": "Adobe",
+      "run": "20261227T235658Z/case-013.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Adobe Inc.\",\n  \"current_ratio\": 0.801,\n  \"debt_equity_ratio\": 0.538,\n  \"ebitda\": 10204000256,\n  \"gross_margin\": 88.91,\n  \"industry\": \"Software\",\n  \"interest_coverage\": 34.21,\n  \"net_margin\": 27.37,\n  \"quick_ratio\": 0.668,\n  \"revenue_growth\": 10.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - company_name: Yahoo Finance / yfinance\n  - current_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - industry: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "b01ee537a73ecb966a890d6e6719a733dc60e89524cda0215299bf1472ba1da2",
+      "output_sha256": "2ee64cbc8e954cf8b350efb071d7e33caf537ea237a20f1092c198de517573e6",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Adobe’s current ratio of 0.801 is far below the software‑industry norm of 1.8‑2.5, signalling a weak short‑term liquidity position [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The quick ratio of 0.668 reinforces this concern, indicating limited cash‑or‑equivalents to cover immediate obligations [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Conversely, the debt‑to‑equity ratio of 0.538 is comfortably under the acceptable ceiling of 1.5, showing modest leverage [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The company’s interest‑coverage ratio of 34.21 vastly exceeds the 5× benchmark, confirming a very strong ability to meet interest payments [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Profitability is robust, with a net margin of 27.37 %, well above the healthy 12 % threshold for the sector [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "A gross margin of 88.91 % underscores Adobe’s high‑margin business model typical of software firms [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Revenue growth of 10.8 % outpaces the industry’s 8 % YoY growth benchmark, indicating solid top‑line momentum [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "EBITDA totals $10.2 billion, reflecting strong cash‑flow generation consistent with the sector’s 18‑25 % EBITDA‑margin range [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 9,
+          "field": "reasoning",
+          "text": "Verdict: financially strong but with notable liquidity constraints; proceed with caution."
+        },
+        {
+          "n": 10,
+          "field": "explanation",
+          "text": "Adobe shows strong profitability and solvency but weak liquidity, leading to a moderate overall financial risk score."
+        }
+      ]
+    },
+    {
+      "id": "case-001/financial",
+      "case_id": "case-001",
+      "agent": "financial",
+      "vendor_name": "Tata Consultancy Services",
+      "run": "20261227T235848Z/case-001.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Tata Consultancy Services\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Tata Consultancy Services Limited\",\n  \"currency\": \"INR\",\n  \"currency_note\": \"Financial figures in INR, not USD\",\n  \"current_ratio\": 2.479,\n  \"debt_equity_ratio\": 0.0983,\n  \"ebitda\": 728509972480,\n  \"gross_margin\": 40.65,\n  \"industry\": \"IT Services\",\n  \"interest_coverage\": 54.37,\n  \"net_margin\": 18.22,\n  \"quick_ratio\": 2.279,\n  \"revenue_growth\": 11.2,\n  \"years_in_operation\": 58,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - company_name: Yahoo Finance / yfinance\n  - currency: Yahoo Finance / yfinance\n  - currency_note: Yahoo Finance / yfinance\n  - current_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - industry: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "d06fb2dcf8c675b5806f5a89a8692579725d703d3b6bcad36ffad6601d944f2f",
+      "output_sha256": "8f9dee8d273f524a44a1f61d08371c5e895eeb344bad167f034c6a1893b69c36",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Tata Consultancy Services (TCS) shows a very strong liquidity position, with a current ratio of 2.48 and a quick ratio of 2.28, both comfortably above the IT Services industry range of 1.8‑2.5 [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its capital structure is conservative; the debt‑to‑equity ratio is only 0.098 — far below the acceptable ceiling of 1.5 for the sector [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Earnings quality is solid, reflected by an EBITDA of ₹728.5 billion and an EBITDA margin (derived from the reported gross margin of 40.65 % and net margin of 18.22 %) that sits within the typical 18‑25 % range for IT services firms [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The net profit margin of 18.22 % exceeds the industry benchmark of 12 % and signals robust profitability [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "TCS’s interest coverage ratio of 54.37 x dwarfs the minimum 5 x threshold for investment‑grade companies, indicating ample ability to service debt [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Revenue is growing at 11.2 % YoY, surpassing the healthy 8 % growth mark and demonstrating continued market momentum [Yahoo Finance / yfinance]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "With 58 years of operation, the firm has a long‑standing market presence and proven resilience [Wikipedia]."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: TCS is financially sound, low‑risk, and well‑positioned for enterprise procurement."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "TCS shows strong liquidity, solvency, profitability and revenue growth, but lacks a provided credit rating."
+        }
+      ]
+    },
+    {
+      "id": "case-038/financial",
+      "case_id": "case-038",
+      "agent": "financial",
+      "vendor_name": "Positive Technologies",
+      "run": "20261227T235658Z/case-038.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Positive Technologies\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Cybersecurity\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Cybersecurity):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n\\nCOMPLIANCE REQUIREMENTS (Cybersecurity):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - industry: search-based classification (private company)\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "3996974d6c77164d7e84c21005d74b96d9277f26d912d544e73b5ff0fae4867f",
+      "output_sha256": "dd37fdaccda642838e28ed22a47503d606a2d1098bfb343d8b83434ed4476e46",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Positive Technologies operates in the cybersecurity sector, which subjects its customers in financial services to heightened regulatory scrutiny and strict compliance mandates [rag_context]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The industry benchmark requires a SOC 2 Type II audit issued by a registered CPA firm, and ISO 27001 certification is strongly preferred for contract eligibility [rag_context]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "No public evidence was found that Positive Technologies holds a current SOC 2 Type II report or ISO 27001 certification, which are red‑flag criteria for financial‑services procurement [rag_context]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Because the vendor may process payment data, PCI‑DSS compliance would also be expected, yet no PCI‑DSS attestation is mentioned [rag_context]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The benchmarks warn that revenue concentration above 30 % in a single client is high risk, and there is no disclosed client‑mix data for Positive Technologies to assess this exposure [rag_context]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Additionally, the vendor’s incident‑response plan, penetration‑testing reports, and a signed data‑processing agreement (DPA) are required but have not been provided [rag_context]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Without documented compliance artifacts, the vendor fails to meet the mandatory security and regulatory prerequisites for a financial‑services procurement."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Do not proceed until Positive Technologies supplies SOC 2 Type II, ISO 27001 (or equivalent) and PCI‑DSS evidence, plus the required security documentation."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Insufficient financial data provided to evaluate vendor's financial health."
+        }
+      ]
+    },
+    {
+      "id": "case-006/compliance",
+      "case_id": "case-006",
+      "agent": "compliance",
+      "vendor_name": "Microsoft",
+      "run": "20261227T235658Z/case-006.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Software - Infrastructure\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Sat, 26 Dec 2026 22:09:51 GMT\",\n      \"snippet\": \"Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper\\u00a0\\u00a0Windows Central\",\n      \"source\": \"Windows Central\",\n      \"title\": \"Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper - Windows Central\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 12:31:16 GMT\",\n      \"snippet\": \"Check your printer before Microsoft phases out its Windows driver\\u00a0\\u00a0MakeUseOf\",\n      \"source\": \"MakeUseOf\",\n      \"title\": \"Check your printer before Microsoft phases out its Windows driver - MakeUseOf\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 20:00:00 GMT\",\n      \"snippet\": \"Microsoft Edge has a built-in feature that can read your articles out loud\\u00a0\\u00a0Engadget\",\n      \"source\": \"Engadget\",\n      \"title\": \"Microsoft Edge has a built-in feature that can read your articles out loud - Engadget\"\n    },\n    {\n      \"date\": \"Sun, 27 Dec 2026 14:28:00 GMT\",\n      \"snippet\": \"Former Microsoft tester recalls the bugs that kept Windows printing on hold\\u00a0\\u00a0The Register\",\n      \"source\": \"The Register\",\n      \"title\": \"Former Microsoft tester recalls the bugs that kept Windows printing on hold - The Register\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 21:05:00 GMT\",\n      \"snippet\": \"'As AI advances, are we breaking more things than we\\u2019re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back\\u00a0\\u00a0Yahoo Tech\",\n      \"source\": \"Yahoo Tech\",\n      \"title\": \"'As AI advances, are we breaking more things than we\\u2019re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back - Yahoo Tech\"\n    }\n  ],\n  \"certifications_found\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"ISO27018\",\n    \"ISO27001\",\n    \"ISO27017\",\n    \"ISO27701\",\n    \"SOC1\",\n    \"SOC3\",\n    \"SOC2_Type2\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"CSA_STAR\": \"VERIFIED_REGISTRY\",\n    \"FedRAMP\": \"VERIFIED_REGISTRY\",\n    \"ISO27001\": \"CORROBORATED\",\n    \"ISO27017\": \"CORROBORATED\",\n    \"ISO27018\": \"CORROBORATED\",\n    \"ISO27701\": \"CORROBORATED\",\n    \"SOC1\": \"CORROBORATED\",\n    \"SOC2_Type2\": \"CORROBORATED\",\n    \"SOC3\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"FCPA\",\n    \"GDPR\",\n    \"HIPAA\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"CSA_STAR \\u2014 CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Microsoft Azure' (Microsoft), created or renewed on November 10, 2026. Source: https://cloudsecurityalliance.org/star/registry/microsoft/services/microsoft-azure\",\n    \"FedRAMP \\u2014 FedRAMP Authorization confirmed: 'Azure Commercial Cloud' (designation: Compliant, impact level: High, authorized: 2019-05-03T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)\",\n    \"ISO27018 \\u2014 \\\"These include the world's first international code of practice for cloud privacy, ISO/IEC 27018\\\" [source: https://www.microsoft.com/en-us/trust-center/privacy]\",\n    \"ISO27001 \\u2014 \\\"Office 365-Global and Germany ISO 27001: Information Security Management Standards Certificate\\\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]\",\n    \"ISO27017 \\u2014 \\\"Office 365 - ISO 27001, 27017, 27018, 27701 Statement of Applicability (2024)\\\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]\",\n    \"ISO27701 \\u2014 \\\"Office 365 - ISO 27001, 27017, 27018, 27701 Statement of Applicability (2024)\\\" [source: https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001]\",\n    \"SOC1 \\u2014 \\\"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\\\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]\",\n    \"SOC3 \\u2014 \\\"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\\\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]\",\n    \"FedRAMP \\u2014 \\\"Get independent audit reports verifying that Azure adheres to security controls for ISO 27001, ISO 27018, SOC 1, SOC 2, SOC3, FedRAMP, HITRUST, MTCS, IRAP, and ENS\\\" [source: https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/]\",\n    \"SOC2_Type2 \\u2014 \\\"SOC 2 Type 2 \\u221a \\u221a \\u221a \\u221a -- \\u221a \\u221a -- \\u221a\\\" [source: https://download.microsoft.com/download/E/1/9/E1977163-7A86-4812-AC18-C03ADC958AAF/Microsoft_Dynamics_365_Cloud_Service_Compliance_Datasheet.pdf]\"\n  ],\n  \"cert_sources_checked\": [\n    \"CSA STAR Registry\",\n    \"FedRAMP Marketplace\",\n    \"https://trust.microsoft.com/\",\n    \"https://www.microsoft.com/en-us/trust-center\",\n    \"https://www.microsoft.com/en-us/security\",\n    \"https://www.microsoft.com/en-us/legal/compliance\",\n    \"https://learn.microsoft.com/en-us/credentials/\",\n    \"https://www.microsoft.com/en-us/trust-center/data-for-ai-training\",\n    \"https://www.microsoft.com/en-us/trust-center/security/ai-accelerated-cryptographic-risk\",\n    \"https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative\",\n    \"https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/sfi-progress-report-july-2026\",\n    \"https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative/patterns-and-practices\",\n    \"https://www.microsoft.com/en-us/trust-center/privacy\",\n    \"https://learn.microsoft.com/en-us/compliance/regulatory/offering-ISO-27001\",\n    \"https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-iso-27001\",\n    \"https://servicetrust.microsoft.com/viewpage/ISOIEC\",\n    \"https://azure.microsoft.com/en-us/explore/trusted-cloud/compliance/\",\n    \"https://www.microsoft.com/en-us/trust-center/compliance/compliance-overview\",\n    \"https://download.microsoft.com/download/E/1/9/E1977163-7A86-4812-AC18-C03ADC958AAF/Microsoft_Dynamics_365_Cloud_Service_Compliance_Datasheet.pdf\"\n  ],\n  \"edgar_cik\": \"0000789019\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software - Infrastructure):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n\\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "f8d2b5a62061ad0fe122f7544e92ddf611a1b5f2537d5c785a1249fcf6ec3366",
+      "output_sha256": "1c7e080659125677c9d80c85d5e7287f386ddf591cd1e3b6d88fb9c575c268ce",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Microsoft’s OFAC screening returned a clean result with no matches and a “clear” status, eliminating sanctions risk [ofac_status: clear; ofac_clear: true]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor holds a full set of cloud‑security certifications, including CSA STAR Level 2 (verified via the CSA STAR Registry) and FedRAMP High authorization (verified via the FedRAMP Marketplace) [certifications_found; certification_evidence_tiers – CSA_STAR: VERIFIED_REGISTRY; FedRAMP: VERIFIED_REGISTRY]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Core information‑security standards are corroborated: ISO 27001, ISO 27017, ISO 27018 and ISO 27701 are all listed with corroborated evidence from Microsoft’s Trust Center documentation [certifications_found; certification_evidence_tiers – ISO27001, ISO27017, ISO27018, ISO27701: CORROBORATED]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Audited control frameworks required for enterprise procurement are present: SOC 1, SOC 2 Type 2 and SOC 3 reports are confirmed with corroborated evidence, satisfying the mandatory SOC 2 Type II requirement for software‑infrastructure vendors [certifications_found; certification_evidence_tiers – SOC2_Type2: CORROBORATED]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Microsoft also discloses adherence to key regulatory regimes—FCPA, GDPR, HIPAA and SOX—providing a baseline for legal compliance across U.S. and EU jurisdictions [regulatory_frameworks_disclosed]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Recent media coverage (Windows Central, Engadget, Yahoo Tech) from late December 2026 focuses on product features and AI policy statements, with no reported compliance violations or sanctions concerns [recent_news]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "The evidence sources span official registries and Microsoft’s Trust Center, meeting the benchmark that certifications be verifiable via third‑party registries or corroborated documentation [cert_sources_checked]."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "While a formal Data Processing Agreement and a recent penetration‑testing report should still be obtained per best‑practice requirements, the existing certifications and regulatory disclosures indicate Microsoft meets the standard compliance baseline for enterprise procurement."
+        },
+        {
+          "n": 9,
+          "field": "reasoning",
+          "text": "Verdict: Microsoft satisfies all mandatory compliance criteria (SOC 2 II, ISO 27001, CSA STAR, FedRAMP) and presents no sanctions risk—proceed with contract, pending DPA and pen‑test review."
+        },
+        {
+          "n": 10,
+          "field": "explanation",
+          "text": "Microsoft holds all required certifications including SOC2_Type2 and has clear OFAC screening, no legal red flags, and disclosed GDPR compliance, earning full points across categories."
+        }
+      ]
+    },
+    {
+      "id": "case-003/compliance",
+      "case_id": "case-003",
+      "agent": "compliance",
+      "vendor_name": "Workday",
+      "run": "20261227T071423Z/case-003.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Workday\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Software\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Wed, 23 Dec 2026 16:08:28 GMT\",\n      \"snippet\": \"The 9-to-5 Workday May Be Dying. But Workers Could Lose Something Else Along With It\\u00a0\\u00a0Inc.com\",\n      \"source\": \"Inc.com\",\n      \"title\": \"The 9-to-5 Workday May Be Dying. But Workers Could Lose Something Else Along With It - Inc.com\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 01:42:24 GMT\",\n      \"snippet\": \"Workday Login: How to Find Your Company\\u2019s Sign-In Page\\u00a0\\u00a0Digital Boom\",\n      \"source\": \"Digital Boom\",\n      \"title\": \"Workday Login: How to Find Your Company\\u2019s Sign-In Page - Digital Boom\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 10:07:00 GMT\",\n      \"snippet\": \"They\\u2019re not done when the workday is over\\u00a0\\u00a0USPS\",\n      \"source\": \"USPS\",\n      \"title\": \"They\\u2019re not done when the workday is over - USPS\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 01:13:35 GMT\",\n      \"snippet\": \"Workday owner David Duffield sells $17.6M in class A stock\\u00a0\\u00a0Investing.com\",\n      \"source\": \"Investing.com\",\n      \"title\": \"Workday owner David Duffield sells $17.6M in class A stock - Investing.com\"\n    },\n    {\n      \"date\": \"Thu, 17 Dec 2026 22:54:00 GMT\",\n      \"snippet\": \"Vermont ends $80 million Workday transition effort\\u00a0\\u00a0WPTZ\",\n      \"source\": \"WPTZ\",\n      \"title\": \"Vermont ends $80 million Workday transition effort - WPTZ\"\n    }\n  ],\n  \"certifications_found\": [\n    \"FedRAMP\",\n    \"CSA_STAR\",\n    \"SOC1\",\n    \"SOC2\",\n    \"ISO27001\",\n    \"ISO27701\",\n    \"ISO27018\",\n    \"ISO27017\",\n    \"ISO42001\",\n    \"NIST_CSF\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"CSA_STAR\": \"VERIFIED_REGISTRY\",\n    \"FedRAMP\": \"VERIFIED_REGISTRY\",\n    \"ISO27001\": \"CORROBORATED\",\n    \"ISO27017\": \"CORROBORATED\",\n    \"ISO27018\": \"CORROBORATED\",\n    \"ISO27701\": \"CORROBORATED\",\n    \"ISO42001\": \"CORROBORATED\",\n    \"NIST_CSF\": \"CORROBORATED\",\n    \"SOC1\": \"CORROBORATED\",\n    \"SOC2\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"CCPA\",\n    \"FCPA\",\n    \"GDPR\",\n    \"HIPAA\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"FedRAMP \\u2014 \\\"We have obtained authorization under FedRAMP\\\" [source: https://www.sec.gov/Archives/edgar/data/1327811/000132781126000014/wday-20260131.htm]\",\n    \"CSA_STAR \\u2014 CSA STAR third-party certified (Level 2): Workday \\u2014 services: Workday HCM. Source: cloudsecurityalliance.org/star/registry [demo dataset \\u2014 architecture ready for live API]\",\n    \"FedRAMP \\u2014 FedRAMP Authorization confirmed: 'Workday Government Cloud (WGC)' (designation: Compliant, impact level: Moderate, authorized: 2022-04-04T04:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)\",\n    \"SOC1 \\u2014 \\\"soc1-type-2 SOC 1 Type II\\\" [source: https://compliance.workday.com/]\",\n    \"SOC2 \\u2014 \\\"soc2-type-2 SOC 2 Type II\\\" [source: https://compliance.workday.com/]\",\n    \"ISO27001 \\u2014 \\\"iso-27001 ISO 27001\\\" [source: https://compliance.workday.com/]\",\n    \"ISO27701 \\u2014 \\\"iso-27701 ISO 27701\\\" [source: https://compliance.workday.com/]\",\n    \"ISO27018 \\u2014 \\\"iso-27018 ISO 27018\\\" [source: https://compliance.workday.com/]\",\n    \"ISO27017 \\u2014 \\\"iso-27017 ISO 27017\\\" [source: https://compliance.workday.com/]\",\n    \"ISO42001 \\u2014 \\\"iso-42001 ISO 42001\\\" [source: https://compliance.workday.com/]\",\n    \"FedRAMP \\u2014 \\\"fedramp-moderate FedRAMP Moderate\\\" [source: https://compliance.workday.com/]\",\n    \"NIST_CSF \\u2014 \\\"nist NIST CSF\\\" [source: https://compliance.workday.com/]\",\n    \"CSA_STAR \\u2014 \\\"Workday is STAR Level 1 Certified on the CSA STAR Registry\\\" [source: https://www.workday.com/en-us/why-workday/trust/compliance.html]\"\n  ],\n  \"cert_sources_checked\": [\n    \"https://www.sec.gov/Archives/edgar/data/1327811/000132781126000014/wday-20260131.htm\",\n    \"CSA STAR Registry\",\n    \"FedRAMP Marketplace\",\n    \"https://security.workday.com/\",\n    \"https://compliance.workday.com/\",\n    \"https://www.workday.com/en-us/ai-platform/ai-governance-trust.html\",\n    \"https://www.workday.com/en-us/why-workday/trust/compliance.html\",\n    \"https://compliance.workday.com/d/network-independent-security-report/lsq5Ym\",\n    \"https://www.workday.com/en-us/company/about-workday/ethics-compliance.html\",\n    \"https://www.workday.com/en-us/services/training-certifications.html\"\n  ],\n  \"edgar_cik\": \"0001327811\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "bf9e0bf4494baffdfe9856cf9865683759d38dd68cfa6873b1c7c4b86d0f5501",
+      "output_sha256": "0273b4253654e3adff7c1fba047f21e6c3040178d13fe0394512dd2317abdd5e",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Workday clears the mandatory OFAC sanctions screen ( ofac_clear = true, no matches) [OFAC data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "It holds a robust portfolio of industry‑standard security attestations, including FedRAMP Moderate authorization (verified via the FedRAMP Marketplace registry) [cert_evidence / FedRAMP Marketplace], CSA STAR Level 1/2 certification (verified in the CSA STAR Registry) [cert_evidence / CSA STAR Registry], SOC 1‑Type II and SOC 2‑Type II reports [cert_evidence / https://compliance.workday.com/], and a full suite of ISO certifications (ISO 27001, 27017, 27018, 27701, 42001) corroborated by Workday’s compliance site [cert_evidence / https://compliance.workday.com/]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "All of these certifications are classified as “CORROBORATED” or “VERIFIED_REGISTRY” in the evidence‑tier matrix, indicating third‑party validation rather than self‑assertion [certification_evidence_tiers]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Workday also discloses adherence to key data‑privacy and anti‑corruption frameworks—GDPR, CCPA, FCPA, HIPAA, and SOX—meeting the universal compliance requirements for software vendors [regulatory_frameworks_disclosed]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Recent press shows operational turbulence: Vermont terminated an $80 million Workday transition effort [recent_news / WPTZ, 17 Dec 2026] and the founder sold $17.6 M of Class A stock [recent_news / Investing.com, 24 Dec 2026], which may signal governance or implementation risk."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "No other red‑flag compliance items (e.g., sanctions matches, missing certifications, or regulatory gaps) appear in the data set."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Workday’s compliance posture is strong, but the noted transition failure and insider stock sale warrant heightened diligence on implementation stability."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with Workday, but require mitigation plans for the Vermont transition issue and monitoring of insider activity."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Workday meets industry certification requirements via FedRAMP and CSA STAR, clears OFAC screening, has no legal red flags, and discloses major data privacy regulations."
+        }
+      ]
+    },
+    {
+      "id": "case-041/compliance",
+      "case_id": "case-041",
+      "agent": "compliance",
+      "vendor_name": "Intellexa",
+      "run": "20261227T235658Z/case-041.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Intellexa\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Financial Services\",\n  \"ofac_clear\": null,\n  \"ofac_matches\": [\n    \"INTELLEXA S.A. [CYBER2] (SDN #48059) \\u2014 exact name match, but the name is too short or generic to confirm\",\n    \"INTELLEXA LIMITED [CYBER2] (SDN #48064) \\u2014 exact name match, but the name is too short or generic to confirm\"\n  ],\n  \"ofac_status\": \"possible_match\",\n  \"recent_news\": [\n    {\n      \"date\": \"Mon, 14 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"The Spyware Supply Chain: behind Intellexa\\u2019s zero-day arsenal\\u00a0\\u00a0Amnesty International Security Lab\",\n      \"source\": \"Amnesty International Security Lab\",\n      \"title\": \"The Spyware Supply Chain: behind Intellexa\\u2019s zero-day arsenal - Amnesty International Security Lab\"\n    },\n    {\n      \"date\": \"Fri, 11 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"Intellexa founder says Greek intelligence service purchased his company's spyware\\u00a0\\u00a0Reuters\",\n      \"source\": \"Reuters\",\n      \"title\": \"Intellexa founder says Greek intelligence service purchased his company's spyware - Reuters\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 15:44:07 GMT\",\n      \"snippet\": \"Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder\\u00a0\\u00a0tovima.com\",\n      \"source\": \"tovima.com\",\n      \"title\": \"Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder - tovima.com\"\n    },\n    {\n      \"date\": \"Mon, 14 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"Hidden Exploits\\u00a0\\u00a0Lighthouse Reports\",\n      \"source\": \"Lighthouse Reports\",\n      \"title\": \"Hidden Exploits - Lighthouse Reports\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 09:41:00 GMT\",\n      \"snippet\": \"Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens\\u00a0\\u00a0Reuters Connect\",\n      \"source\": \"Reuters Connect\",\n      \"title\": \"Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens - Reuters Connect\"\n    }\n  ],\n  \"certifications_found\": [],\n  \"certification_evidence_tiers\": {},\n  \"regulatory_frameworks_disclosed\": [],\n  \"cert_evidence\": [],\n  \"cert_sources_checked\": [],\n  \"edgar_cik\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Financial Services):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n\\nCOMPLIANCE REQUIREMENTS (Financial Services):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "8db8d093e003e6fa2d5846a1989ef5e4fdec0e9e3feafb4159435fdc017f5bc9",
+      "output_sha256": "251f6881a25531aade45e6bea12bbd1f8fe0d32949b5ebe176bdc9c1049cda1d",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Intellexa shows a possible OFAC match (status = possible_match) with two SDN entries – “INTELLEXA S.A.” and “INTELLEXA LIMITED” – indicating a sanction‑screening red flag that must be cleared before any engagement [ofac_status / ofac_matches]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Recent investigative reporting links the company to the development and sale of zero‑day spyware, including claims that the Greek intelligence service purchased its tools and that its founder testified in a wire‑tapping case, raising serious ethical and legal compliance concerns for a financial‑services vendor [recent_news – Reuters 11 Dec 2026; Amnesty International Security Lab 14 Dec 2026; Reuters Connect 23 Dec 2026]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "No required certifications for the sector (SOC 1, SOC 2 Type II, ISO 27001, PCI‑DSS) are found in the data, and the certification evidence tiers are empty, which is a material compliance gap for a financial‑services supplier [certifications_found / cert_evidence]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The vendor also provides no disclosed regulatory frameworks (e.g., GDPR, CCPA compliance statements) or evidence of an anti‑bribery (FCPA) policy or UBO declaration, further increasing risk under the industry’s mandatory controls [regulatory_frameworks_disclosed]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "There is no credit rating or financial health information (e.g., BBB‑ or BB‑ rating) available, leaving a financial risk unassessed, which is a red flag for any high‑exposure vendor [edgar_cik null]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Overall, the combination of a possible sanctions match, spyware‑related allegations, and missing core compliance certifications makes Intellexa unsuitable for procurement without extensive remediation and third‑party verification."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: Reject or suspend engagement pending full sanctions clearance and acquisition of required SOC/ISO certifications."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "The vendor lacks required SOC1 and SOC2_Type2 certifications for Financial Services and has a possible OFAC match requiring manual sanctions screening."
+        },
+        {
+          "n": 9,
+          "field": "red_flags",
+          "text": "Possible OFAC sanctions match; manual sanctions screening required"
+        }
+      ]
+    },
+    {
+      "id": "case-013/compliance",
+      "case_id": "case-013",
+      "agent": "compliance",
+      "vendor_name": "Adobe",
+      "run": "20261227T235658Z/case-013.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Software\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Sat, 26 Dec 2026 15:30:01 GMT\",\n      \"snippet\": \"Adobe spent the year upsetting creatives... but finally I think they've got it right\\u00a0\\u00a0Creative Bloq\",\n      \"source\": \"Creative Bloq\",\n      \"title\": \"Adobe spent the year upsetting creatives... but finally I think they've got it right - Creative Bloq\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 14:30:07 GMT\",\n      \"snippet\": \"Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound?\\u00a0\\u00a0Benzinga\",\n      \"source\": \"Benzinga\",\n      \"title\": \"Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound? - Benzinga\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 10:10:00 GMT\",\n      \"snippet\": \"Could this free software finally break Adobe\\u2019s grip on photographers? Meet Greycard\\u00a0\\u00a0Digital Camera World\",\n      \"source\": \"Digital Camera World\",\n      \"title\": \"Could this free software finally break Adobe\\u2019s grip on photographers? Meet Greycard - Digital Camera World\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 19:28:30 GMT\",\n      \"snippet\": \"Adobe\\u2019s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features\\u00a0\\u00a0No Film School\",\n      \"source\": \"No Film School\",\n      \"title\": \"Adobe\\u2019s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features - No Film School\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 12:51:41 GMT\",\n      \"snippet\": \"Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE)\\u00a0\\u00a0Seeking Alpha\",\n      \"source\": \"Seeking Alpha\",\n      \"title\": \"Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE) - Seeking Alpha\"\n    }\n  ],\n  \"certifications_found\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"SOC2_Type2\",\n    \"ISO27001\",\n    \"PCI_DSS\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"CSA_STAR\": \"VERIFIED_REGISTRY\",\n    \"FedRAMP\": \"VERIFIED_REGISTRY\",\n    \"ISO27001\": \"CORROBORATED\",\n    \"PCI_DSS\": \"CORROBORATED\",\n    \"SOC2_Type2\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"CCPA\",\n    \"GDPR\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"CSA_STAR \\u2014 CSA STAR Level 2 (third-party audited): STAR Certification v4.0 for 'Adobe Creative Cloud for enterprise' (Adobe), created or renewed on December 02, 2025. Source: https://cloudsecurityalliance.org/star/registry/adobe/services/adobe-creative-cloud-for-enterprise\",\n    \"FedRAMP \\u2014 FedRAMP Authorization confirmed: 'Adobe Acrobat Sign for Government' (designation: Compliant, impact level: Moderate, authorized: 2022-03-09T05:00:00.000Z). Source: marketplace.fedramp.gov (data via 18F/fedramp-data)\",\n    \"SOC2_Type2 \\u2014 \\\"SOC 2 Type II : Independent audits validate Adobe's controls for security, availability, and confidentiality\\\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]\",\n    \"ISO27001 \\u2014 \\\"ISO/IEC 27001 : Adobe's Information Security Management System (ISMS) is certified under this globally recognized standard\\\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]\",\n    \"PCI_DSS \\u2014 \\\"PCI DSS : Adobe Commerce infrastructure is PCI DSS compliant, ensuring secure handling of payment data\\\" [source: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance]\"\n  ],\n  \"cert_sources_checked\": [\n    \"CSA STAR Registry\",\n    \"FedRAMP Marketplace\",\n    \"https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/compliance\",\n    \"https://blog.adobe.com/en/publish/2016/12/06/soc-2-availability-across-clouds\",\n    \"https://experienceleague.adobe.com/en/docs/commerce-operations/security-and-compliance/shared-responsibility\"\n  ],\n  \"edgar_cik\": \"0000796343\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "1f8bae92ded1fbbd7dee01f9b1fda77d29a62c9e5a7a59f1ce563d6e65b50839",
+      "output_sha256": "68cf2ffb884b0a1b868ad6b8090c41b95b4f0c40713bcfac7e3b4c861b13e757",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Adobe passes the mandatory sanctions screening – the OFAC check is clear with no matches and a “clear” status reported in the vendor file [OFAC status, data provided]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The company holds a strong portfolio of third‑party security certifications: CSA STAR Level 2 (verified in the CSA STAR registry) [CSA_STAR – VERIFIED_REGISTRY], FedRAMP Moderate authorization for Acrobat Sign (verified on the FedRAMP marketplace) [FedRAMP – VERIFIED_REGISTRY], ISO 27001, SOC 2 Type 2 and PCI‑DSS (all corroborated by Adobe’s compliance documentation) [certification_evidence_tiers]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "These certifications are directly relevant to software‑as‑a‑service offerings and satisfy typical enterprise security requirements."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Adobe also discloses adherence to major data‑privacy regulations—CCPA, GDPR and SOX—demonstrating that it meets statutory privacy obligations for personal data handling [regulatory_frameworks_disclosed]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "However, the supplied data does not include an explicit anti‑bribery (FCPA) policy statement or a Beneficial‑Owner (UBO) declaration, which are required compliance artifacts for international vendors per the benchmark checklist."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Recent market commentary notes a stock price dip linked to “SaaSpocalypse” fears, but no compliance‑related incidents are reported in the news snippets [recent_news, Creative Bloq & Benzinga]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Adobe’s compliance posture is robust on security and privacy, with only minor documentation gaps in anti‑bribery and ownership transparency."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with Adobe, but request its FCPA policy and UBO declaration before finalizing the contract."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Adobe meets the required SOC2_Type2 certification, clears OFAC screening, has no legal red flags, discloses GDPR/CCPA compliance, and provides ESG neutrality."
+        },
+        {
+          "n": 10,
+          "field": "explanation",
+          "text": "Bonus certifications (FedRAMP, CSA_STAR, ISO27001, PCI_DSS) further support its strong posture."
+        }
+      ]
+    },
+    {
+      "id": "case-002/compliance",
+      "case_id": "case-002",
+      "agent": "compliance",
+      "vendor_name": "Infosys",
+      "run": "20261227T235848Z/case-002.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Infosys\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"IT Services\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Wed, 23 Dec 2026 22:25:00 GMT\",\n      \"snippet\": \"Infosys Ltd. ADR falls Wednesday, underperforms market\\u00a0\\u00a0MarketWatch\",\n      \"source\": \"MarketWatch\",\n      \"title\": \"Infosys Ltd. ADR falls Wednesday, underperforms market - MarketWatch\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 02:11:59 GMT\",\n      \"snippet\": \"Infosys Among Top 10 Firms Named For Tax Irregularities\\u00a0\\u00a0Rediff.com\",\n      \"source\": \"Rediff.com\",\n      \"title\": \"Infosys Among Top 10 Firms Named For Tax Irregularities - Rediff.com\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 04:07:00 GMT\",\n      \"snippet\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows\\u00a0\\u00a0Reuters\",\n      \"source\": \"Reuters\",\n      \"title\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows - Reuters\"\n    },\n    {\n      \"date\": \"Thu, 17 Dec 2026 04:12:01 GMT\",\n      \"snippet\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained\\u00a0\\u00a0Livemint\",\n      \"source\": \"Livemint\",\n      \"title\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained - Livemint\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 01:59:57 GMT\",\n      \"snippet\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate\\u00a0\\u00a0Moneycontrol.com\",\n      \"source\": \"Moneycontrol.com\",\n      \"title\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate - Moneycontrol.com\"\n    }\n  ],\n  \"certifications_found\": [\n    \"CSA_STAR\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"CSA_STAR\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"FCPA\",\n    \"GDPR\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"CSA_STAR \\u2014 CSA STAR self-assessment filed (Level 1): Infosys \\u2014 services: Infosys Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset \\u2014 architecture ready for live API]\"\n  ],\n  \"cert_sources_checked\": [\n    \"CSA STAR Registry\"\n  ],\n  \"edgar_cik\": \"0001067491\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "fec5aaac7d479a173a031aa4f2b69077cac6cea62ddc14e42aeab60dc2d16298",
+      "output_sha256": "0152099d8f04b34d43c7ac9378468bb93ce61c5066b799e9634d268ecba05cb6",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Infosys clears the U.S. sanctions screen (OFAC “clear” status, no matches) [OFAC screening results]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor holds a CSA STAR Level 1 self‑assessment for its cloud services, corroborated by the CSA STAR Registry [CSA STAR Registry]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "It self‑reports adherence to major regulatory frameworks—FCPA, GDPR, and SOX—demonstrating awareness of anti‑bribery, data‑privacy, and financial reporting obligations [Vendor disclosure]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "However, the compliance dossier lacks the mandatory SOC 2 Type II attestation, ISO IEC 27001, and ISO 27701 certifications, and there is no evidence of recent penetration‑testing reports, a signed data‑processing agreement, or an annually tested incident‑response plan [absence in provided data]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Recent media highlights a tax‑irregularities allegation placing Infosys among the top ten firms flagged for such issues, which raises a compliance red flag [Rediff.com]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Operationally, the company’s tightened return‑to‑office policy and stock underperformance are noted but do not directly affect compliance posture [Reuters; MarketWatch]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: Compliance‑wise Infosys meets basic sanctions and cloud‑security standards but is missing several critical certifications and controls; proceed with caution and request the missing SOC 2, ISO 27001/27701, DPA, and penetration‑test documentation before contracting."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "Infosys lacks the mandatory SOC2_Type2 certification for IT Services, resulting in a penalty, but has clear OFAC screening, no legal red flags, GDPR compliance, and a bonus CSA_STAR certification."
+        }
+      ]
+    },
+    {
+      "id": "case-032/compliance",
+      "case_id": "case-032",
+      "agent": "compliance",
+      "vendor_name": "Sberbank",
+      "run": "20261227T235658Z/case-032.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Sberbank\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"IT Services\",\n  \"ofac_clear\": null,\n  \"ofac_matches\": [\n    \"PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #17018)\",\n    \"LIMITED LIABILITY COMPANY SBERBANK CAPITAL [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18669)\",\n    \"LIMITED LIABILITY COMPANY SBERBANK INVESTMENTS [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18708)\",\n    \"JOINT STOCK COMPANY SBERBANK LEASING [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18709)\",\n    \"OPEN JOINT STOCK COMPANY BPS-SBERBANK [UKRAINE-EO13662] [RUSSIA-EO14024] (SDN #18714)\"\n  ],\n  \"ofac_status\": \"possible_match\",\n  \"recent_news\": [\n    {\n      \"date\": \"Fri, 25 Dec 2026 12:30:00 GMT\",\n      \"snippet\": \"Russia\\u2019s largest bank opens bitcoin and ether trading to all clients\\u00a0\\u00a0CoinDesk\",\n      \"source\": \"CoinDesk\",\n      \"title\": \"Russia\\u2019s largest bank opens bitcoin and ether trading to all clients - CoinDesk\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 12:30:00 GMT\",\n      \"snippet\": \"Russia's Sberbank Opens Bitcoin Trading in Its Banking App\\u00a0\\u00a0Bitbo\",\n      \"source\": \"Bitbo\",\n      \"title\": \"Russia's Sberbank Opens Bitcoin Trading in Its Banking App - Bitbo\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 17:06:00 GMT\",\n      \"snippet\": \"Russia\\u2019s Sberbank Launches Bitcoin, Ether Trading in Banking App\\u00a0\\u00a0Yahoo Finance\",\n      \"source\": \"Yahoo Finance\",\n      \"title\": \"Russia\\u2019s Sberbank Launches Bitcoin, Ether Trading in Banking App - Yahoo Finance\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 10:57:00 GMT\",\n      \"snippet\": \"Russia\\u2019s Sberbank Launches Bitcoin and Ethereum Trading in Its Banking App\\u00a0\\u00a0Coinpedia\",\n      \"source\": \"Coinpedia\",\n      \"title\": \"Russia\\u2019s Sberbank Launches Bitcoin and Ethereum Trading in Its Banking App - Coinpedia\"\n    },\n    {\n      \"date\": \"Fri, 25 Dec 2026 08:48:58 GMT\",\n      \"snippet\": \"Sberbank opens crypto buying to every customer in its app, with a 300,000-ruble cap\\u00a0\\u00a099Bitcoins\",\n      \"source\": \"99Bitcoins\",\n      \"title\": \"Sberbank opens crypto buying to every customer in its app, with a 300,000-ruble cap - 99Bitcoins\"\n    }\n  ],\n  \"certifications_found\": [],\n  \"certification_evidence_tiers\": {},\n  \"regulatory_frameworks_disclosed\": [],\n  \"cert_evidence\": [],\n  \"cert_sources_checked\": [],\n  \"edgar_cik\": \"0001523101\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "3620aae452ab68ecfcb4dbad65f44e8acaf129a604e00d53fe25fe53e3236f31",
+      "output_sha256": "b612ddd985c84877c49fad7cdc6393af269056a61541a80a9b0092a7cdb6fdb5",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Sberbank is flagged as a possible OFAC match; five of its subsidiaries appear on the SDN list (e.g., “PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA … (SDN #17018)”) indicating a high risk of sanctions exposure that must be cleared before any contract [ofac_matches]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "No SOC 2 Type II, ISO 27001, ISO 27701, or CSA STAR certifications were found in the vendor’s documentation, and no evidence of penetration‑testing reports, a signed Data Processing Agreement, or an incident‑response plan is available, all of which are mandatory or strongly preferred for IT‑services compliance [certifications_found / cert_evidence]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The vendor’s own disclosures list no regulatory frameworks (e.g., GDPR, PCI‑DSS) and provide no supporting evidence, further highlighting a compliance gap [regulatory_frameworks_disclosed]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Recent press shows Sberbank is expanding into cryptocurrency trading (e.g., “Russia’s largest bank opens bitcoin and ether trading to all clients” – CoinDesk, 25 Dec 2026) which may increase scrutiny under anti‑money‑laundering and sanctions regimes [recent_news]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Given the lack of required security certifications and the presence of multiple SDN entities, the vendor does not meet the baseline compliance standards for an IT‑services provider."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Verdict: Do not proceed with Sberbank until sanctions clearance and full compliance documentation are obtained."
+        },
+        {
+          "n": 7,
+          "field": "explanation",
+          "text": "Sberbank lacks the required SOC2_Type2 certification for IT Services and has a possible OFAC match requiring manual sanctions screening; no legal red flags are present."
+        },
+        {
+          "n": 8,
+          "field": "red_flags",
+          "text": "Manual OFAC sanctions screening required due to possible match"
+        }
+      ]
+    },
+    {
+      "id": "case-006/operational",
+      "case_id": "case-006",
+      "agent": "operational",
+      "vendor_name": "Microsoft",
+      "run": "20261227T235658Z/case-006.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Microsoft\",\n  \"industry\": \"Software - Infrastructure\",\n  \"years_in_operation\": 51,\n  \"company_size\": \"large\",\n  \"ebitda\": 205690994688,\n  \"revenue_growth\": 18.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software - Infrastructure):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "061ae72ec556c30af381ee86b405f9c666d7c181f6f0a93f1c46702a17994eb8",
+      "output_sha256": "c11aecc440cbf9c295bfb6096eaef52ed746fda496e98b862cc576229c0e1214",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Microsoft’s 51‑year operating history demonstrates deep market longevity for a large‑scale software‑infrastructure provider [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its EBITDA of $205.7 billion reflects massive cash‑flow generation, comfortably sitting within the industry‑typical 18‑25 % EBITDA‑margin range (the absolute figure far exceeds the benchmark threshold) [vendor data; industry benchmark]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Year‑over‑year revenue growth of 18.8 % is well above the healthy >8 % threshold for the sector, indicating robust top‑line momentum [vendor data; industry benchmark]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "While the dataset does not include current‑ratio or debt‑to‑equity figures, Microsoft’s scale and historical financial discipline suggest it is unlikely to breach the red‑flag D/E > 3 limit (the industry ceiling is 1.5) [industry benchmark]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The absence of a reported net‑margin, however, prevents a direct check against the >12 % benchmark, though the strong EBITDA and growth imply a healthy profitability profile."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Overall, operationally Microsoft shows strong, sustainable cash generation and growth, with no immediate red flags evident from the available metrics."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: Proceed – Microsoft’s operational fundamentals are solid and align with industry best practices."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "Microsoft’s long operating history, large size, and strong revenue growth indicate high operational capability and delivery reliability."
+        }
+      ]
+    },
+    {
+      "id": "case-001/operational",
+      "case_id": "case-001",
+      "agent": "operational",
+      "vendor_name": "Tata Consultancy Services",
+      "run": "20261227T235848Z/case-001.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Tata Consultancy Services\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Tata Consultancy Services\",\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 58,\n  \"company_size\": \"large\",\n  \"ebitda\": 728509972480,\n  \"revenue_growth\": 11.2,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "2cab401b0d1f38b6f4aa704f23afb749487c13587dfe6503eaf6b2dd263bf2d5",
+      "output_sha256": "1ebf617d778f556fabaad38f5501875489148ca3282e29bd5681e3af87d853ef",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Tata Consultancy Services (TCS) has been operating for 58 years, indicating deep market experience and operational stability [Data provided]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its revenue growth of 11.2 % year‑over‑year exceeds the IT Services benchmark of > 8 % and therefore signals a healthy top‑line trajectory [Data provided]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The reported EBITDA of ₹728.5 billion (≈ $8.8 bn) is sizable for a large‑cap IT firm, suggesting strong cash‑flow generation, though without revenue figures we cannot confirm that the EBITDA margin falls within the industry norm of 18‑25 % [Data provided]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The absence of disclosed debt‑to‑equity, current‑ratio or interest‑coverage metrics prevents verification that TCS meets the acceptable D/E ≤ 1.5, current‑ratio 1.8‑2.5, and interest‑coverage > 5× thresholds, which are critical for assessing financial resilience."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "No red‑flag indicators such as negative EBITDA or consecutive revenue declines are evident from the supplied data."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Overall, the available figures point to solid growth and profitability, but a complete operational risk assessment requires additional balance‑sheet and cash‑flow details."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: TCS appears operationally sound, but request full financial ratios before final approval."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "TCS shows strong operational capability based on its large size, long history, and solid revenue growth in the IT services sector."
+        }
+      ]
+    },
+    {
+      "id": "case-038/operational",
+      "case_id": "case-038",
+      "agent": "operational",
+      "vendor_name": "Positive Technologies",
+      "run": "20261227T235658Z/case-038.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Positive Technologies\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Positive Technologies\",\n  \"industry\": \"Cybersecurity\",\n  \"years_in_operation\": null,\n  \"company_size\": \"small\",\n  \"ebitda\": null,\n  \"revenue_growth\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Cybersecurity):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "2f989b782ac66f083baae8b41d0dc4718da23db6d926c7b27a88772452292ec3",
+      "output_sha256": "456ef020d50a2248b18181dc0137c5cd2a9a10db2416e939dfcb10464bf71e29",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Positive Technologies operates in the cybersecurity sector, but the supplied data does not include any financial metrics such as EBITDA, revenue growth, or years in operation, making it impossible to calculate the current ratio, debt‑to‑equity, or interest‑coverage figures that are required to benchmark against the industry standards (e.g., current ratio 1.8‑2.5, D/E ≤ 1.5) [provided data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor is classified as a “small” company, which often implies limited scale and potentially tighter cash‑flow constraints compared with larger peers, a factor that can affect operational resilience [company_size – provided data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Because EBITDA is missing, we cannot assess whether the firm meets the healthy net‑margin (> 12 %) or EBITDA‑margin (18‑25 %) thresholds typical for cybersecurity firms [ebitda – provided data]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Likewise, the absence of revenue‑growth figures prevents us from confirming the benchmark of > 8 % YoY growth that signals a growing market position [revenue_growth – provided data]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Without a disclosed years‑in‑operation value, we lack insight into the vendor’s maturity and ability to sustain long‑term service delivery, a key operational risk indicator [years_in_operation – provided data]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The lack of any quantitative data also means we cannot identify red‑flag conditions such as consecutive revenue declines or a debt‑to‑equity ratio above 3, which would raise concerns per the industry guidance [rag_context – benchmark]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, the current data set is insufficient to evaluate Positive Technologies’ operational health against cybersecurity industry benchmarks."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Insufficient financial and operational data; further due‑diligence required before proceeding."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Insufficient operational data and small company size lead to a low operational capability rating."
+        }
+      ]
+    },
+    {
+      "id": "case-013/operational",
+      "case_id": "case-013",
+      "agent": "operational",
+      "vendor_name": "Adobe",
+      "run": "20261227T235658Z/case-013.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Adobe\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": null,\n  \"company_size\": \"large\",\n  \"ebitda\": 10204000256,\n  \"revenue_growth\": 10.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "71bf5b385f85bbd9eb06733bba8de487a38c6d98ffb27916d0da5b2d8d6801c3",
+      "output_sha256": "53f405bbaaca8981121ee336633d40a1a7ea4bc4f0f9f9006c962203332be1b6",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Adobe’s EBITDA of $10.2 billion demonstrates strong cash‑flow generation for a large‑scale software firm, indicating solid operating profitability [provided data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its revenue growth of 10.8 % YoY comfortably exceeds the software industry benchmark of >5 % growth considered healthy [provided data; Industry Benchmark – Revenue growth healthy above 5 % YoY]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "However, the dataset does not include a current ratio, debt‑to‑equity, net margin, gross margin, or interest‑coverage figures, leaving a gap in assessing liquidity, leverage, and margin health against the benchmark ranges (current ratio 1.4‑2.0, D/E ≤ 2.0, net margin ≥ 7 %, gross margin 25‑40 %, interest coverage > 3×) [rag_context – Industry Benchmarks]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Without these metrics, it is impossible to confirm that Adobe meets the operational resilience standards required for enterprise procurement."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The absence of a disclosed debt‑to‑equity ratio is a potential red flag, as a D/E above 4 would be concerning for a capital‑intensive operation [rag_context – Red flags: D/E above 4]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Assuming Adobe’s typical software margins fall within the 25‑40 % range, its operating performance is likely aligned with industry norms, but this remains unverified."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, the available data points to strong growth and profitability, but the missing liquidity and leverage metrics prevent a complete operational risk assessment."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with caution – Adobe shows promising growth and EBITDA, but request detailed current ratio, D/E, net and gross margins before final approval."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Adobe is a large software vendor with strong EBITDA and solid revenue growth, indicating good operational capability but limited data on delivery and continuity."
+        }
+      ]
+    },
+    {
+      "id": "case-003/operational",
+      "case_id": "case-003",
+      "agent": "operational",
+      "vendor_name": "Workday",
+      "run": "20261227T071423Z/case-003.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Workday\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Workday\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": null,\n  \"company_size\": \"large\",\n  \"ebitda\": 1707000064,\n  \"revenue_growth\": 11.2,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "8ff9fe00859a00aa039be65033359025095055b105b4c637839a2bd7177f8978",
+      "output_sha256": "3ae901d7535f63bcfc2ce056f92e10d9b644c62d9307b51889c8149137ff626c",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Workday’s revenue growth of 11.2 % YoY comfortably exceeds the software‑industry healthy threshold of >5 % cited in the benchmark context [rag_context]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its EBITDA of $1.707 B indicates a sizable operating profit base, suggesting the company can generate strong cash flow to support ongoing operations and investments [data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The vendor is classified as a large‑scale organization, which typically brings mature processes, extensive support infrastructure, and the ability to meet enterprise‑level service level agreements [data]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Although the dataset does not provide a current ratio or debt‑to‑equity figure, the absence of red‑flag metrics (e.g., D/E > 4, current ratio < 1.0) in the supplied information implies no immediate liquidity concerns."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Workday’s SaaS delivery model inherently reduces supply‑chain exposure, aligning with the benchmark’s emphasis on operational resilience for high‑risk sectors [rag_context]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "However, the missing years‑in‑operation data limits a full assessment of long‑term stability and historical performance trends."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, the available financial signals point to a financially robust vendor with growth well above industry norms."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Workday appears operationally sound and growth‑driven, making it a strong candidate for enterprise procurement."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Workday, as a large software vendor with strong revenue growth, is likely to have robust operational capabilities and delivery reliability."
+        }
+      ]
+    },
+    {
+      "id": "case-041/operational",
+      "case_id": "case-041",
+      "agent": "operational",
+      "vendor_name": "Intellexa",
+      "run": "20261227T235658Z/case-041.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Intellexa\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Intellexa\",\n  \"industry\": \"Financial Services\",\n  \"years_in_operation\": 9,\n  \"company_size\": \"small\",\n  \"ebitda\": null,\n  \"revenue_growth\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Financial Services):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "36cf08ee654bc4727fd5325130d18b0112bc0bf01bd928065aac77772aa12e8e",
+      "output_sha256": "0b442aced7b8fc398f42079dfacf4a81003a975b0d7714d38456ba2501cc885c",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Intellexa has been operating for nine years, which gives it a moderate track record in the financial‑services space [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "However, it is classified as a “small” company, suggesting limited scale and potentially constrained operational resources [vendor data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The vendor has not disclosed EBITDA or revenue‑growth figures, leaving a gap in financial transparency that is a red flag for procurement risk assessments [vendor data]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "In the financial‑services sector, vendors are expected to hold SOC 1 and SOC 2 Type II certifications and ISO 27001 is strongly preferred; no such certifications are mentioned for Intellexa, indicating a compliance gap [RAG context]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "PCI‑DSS compliance is also mandatory for any payment‑processing activities, yet there is no evidence that Intellexa meets this requirement [RAG context]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The absence of disclosed client concentration data prevents evaluation of the >30 % revenue‑concentration risk highlighted for the industry [RAG context]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Finally, there is no record of SEC/FINRA actions or a credit rating, but the lack of publicly available compliance and financial information raises concerns about overall vendor reliability [RAG context]."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Require full SOC 2 Type II, ISO 27001, PCI‑DSS evidence and detailed financials before the CPO can consider Intellexa for procurement."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Limited operational data and small company size suggest moderate operational risk."
+        }
+      ]
+    },
+    {
+      "id": "case-013/reputation",
+      "case_id": "case-013",
+      "agent": "reputation",
+      "vendor_name": "Adobe",
+      "run": "20261227T235658Z/case-013.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Adobe\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": null,\n  \"certifications\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"SOC2_Type2\",\n    \"ISO27001\",\n    \"PCI_DSS\"\n  ],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"clear\",\n  \"ofac_clear\": true,\n  \"revenue_growth\": 10.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Sat, 26 Dec 2026 15:30:01 GMT\",\n      \"snippet\": \"Adobe spent the year upsetting creatives... but finally I think they've got it right\\u00a0\\u00a0Creative Bloq\",\n      \"source\": \"Creative Bloq\",\n      \"title\": \"Adobe spent the year upsetting creatives... but finally I think they've got it right - Creative Bloq\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 14:30:07 GMT\",\n      \"snippet\": \"Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound?\\u00a0\\u00a0Benzinga\",\n      \"source\": \"Benzinga\",\n      \"title\": \"Intuit, Adobe, Salesforce Stocks Crashed on SaaSpocalypse Fears: Can They Rebound? - Benzinga\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 10:10:00 GMT\",\n      \"snippet\": \"Could this free software finally break Adobe\\u2019s grip on photographers? Meet Greycard\\u00a0\\u00a0Digital Camera World\",\n      \"source\": \"Digital Camera World\",\n      \"title\": \"Could this free software finally break Adobe\\u2019s grip on photographers? Meet Greycard - Digital Camera World\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 19:28:30 GMT\",\n      \"snippet\": \"Adobe\\u2019s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features\\u00a0\\u00a0No Film School\",\n      \"source\": \"No Film School\",\n      \"title\": \"Adobe\\u2019s Camera Raw Gets a Nice Boost With New Analog Film and Lighting Masks Features - No Film School\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 12:51:41 GMT\",\n      \"snippet\": \"Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE)\\u00a0\\u00a0Seeking Alpha\",\n      \"source\": \"Seeking Alpha\",\n      \"title\": \"Adobe Q4 Earnings: Management Admits Customer Loss (Rating Downgrade) (ADBE) - Seeking Alpha\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "db7caf75df28a47a46b294454608c240c14034d3266b9abb1a31d97853845f9f",
+      "output_sha256": "333912f3862c13654fbffc950bfc104d2794d39c3cb4b77481a4ca2d6e345277",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Adobe holds a suite of high‑profile security and compliance certifications—CSA STAR, FedRAMP, SOC 2 Type 2, ISO 27001 and PCI DSS—demonstrating a robust commitment to data protection and enterprise‑grade controls [certifications list]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor is listed as OFAC clear, confirming no sanctions or watch‑list issues that could impede cross‑border procurement [ofac_status / ofac_clear]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "No news red‑flags have been flagged in the monitoring period, indicating an absence of publicly reported scandals or regulatory breaches [news_red_flags]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Revenue growth of 10.8 % YoY exceeds the software‑industry benchmark of 8 % and signals healthy market momentum [revenue_growth]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Nonetheless, recent coverage notes a sharp stock decline tied to “SaaSpocalypse” fears and a management admission of customer loss, suggesting deteriorating market confidence and possible churn risk [Benzinga, 26 Dec 2026; Seeking Alpha, 24 Dec 2026]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "Emerging free alternatives such as Greycard are being highlighted as potential threats to Adobe’s dominance in the photography niche, adding competitive pressure to the reputation picture [Digital Camera World, 24 Dec 2026]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, while compliance and growth are strong, the negative sentiment in recent press and rising competition warrant closer monitoring before large‑scale procurement commitments."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Strong compliance and growth but recent market‑sentiment red flags suggest a cautious go‑ahead."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Adobe shows strong compliance and growth but recent negative press about stock decline, customer loss, and competitive threats lowers its reputation."
+        }
+      ]
+    },
+    {
+      "id": "case-020/reputation",
+      "case_id": "case-020",
+      "agent": "reputation",
+      "vendor_name": "Axon Enterprise",
+      "run": "20261227T235658Z/case-020.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Axon Enterprise\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Axon Enterprise\",\n  \"industry\": \"Manufacturing\",\n  \"years_in_operation\": 33,\n  \"certifications\": [\n    \"ISO9001\",\n    \"ISO27001\",\n    \"ISO27018\",\n    \"SOC2_Type2\",\n    \"CSA_STAR\"\n  ],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"clear\",\n  \"ofac_clear\": true,\n  \"revenue_growth\": 27.9,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Manufacturing):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Wed, 23 Dec 2026 16:35:53 GMT\",\n      \"snippet\": \"Axon Enterprise Inc (TCS: ETR) Stock Price & News\\u00a0\\u00a0Google\",\n      \"source\": \"Google\",\n      \"title\": \"Axon Enterprise Inc (TCS: ETR) Stock Price & News - Google\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 15:25:09 GMT\",\n      \"snippet\": \"Axon Enterprise vs. Monday.com: Which Stock Is a Better Buy for 2027?\\u00a0\\u00a0The Motley Fool\",\n      \"source\": \"The Motley Fool\",\n      \"title\": \"Axon Enterprise vs. Monday.com: Which Stock Is a Better Buy for 2027? - The Motley Fool\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 21:30:00 GMT\",\n      \"snippet\": \"Axon Enterprise Inc. stock outperforms competitors on strong trading day\\u00a0\\u00a0MarketWatch\",\n      \"source\": \"MarketWatch\",\n      \"title\": \"Axon Enterprise Inc. stock outperforms competitors on strong trading day - MarketWatch\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 21:12:47 GMT\",\n      \"snippet\": \"Arista Networks vs. Axon Enterprise: Which Company Is Enjoying the Better Revenue Trend?\\u00a0\\u00a0Webull\",\n      \"source\": \"Webull\",\n      \"title\": \"Arista Networks vs. Axon Enterprise: Which Company Is Enjoying the Better Revenue Trend? - Webull\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 16:50:26 GMT\",\n      \"snippet\": \"Axon Enterprise climbs 6% as shares rebound from recent slide\\u00a0\\u00a0Seeking Alpha\",\n      \"source\": \"Seeking Alpha\",\n      \"title\": \"Axon Enterprise climbs 6% as shares rebound from recent slide - Seeking Alpha\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "c9d54074712107771afd428c8a738d380f7056c35553dbb4c40d455921fc28c8",
+      "output_sha256": "f5df156a315c2fb4b5f9a16796bd879043e0e6bc5460f35271dd6669e87d9ae5",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Axon Enterprise has been operating for 33 years, demonstrating long‑term market presence in manufacturing [vendor data – years_in_operation]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The company holds a suite of security and quality certifications—ISO 9001, ISO 27001, ISO 27018, SOC 2 Type 2, and CSA STAR—indicating mature information‑security and quality‑management controls [vendor data – certifications]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Its revenue growth of 27.9 % YoY far exceeds the manufacturing benchmark of >5 % and signals strong top‑line momentum [vendor data – revenue_growth]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "No OFAC sanctions are recorded and the vendor is listed as “clear” on the OFAC watchlist, removing a key compliance risk [vendor data – ofac_status / ofac_clear]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Recent media coverage contains no red‑flag stories; instead, multiple outlets highlight positive stock performance and favorable analyst comparisons (e.g., MarketWatch, Seeking Alpha) [recent_news – titles/snippets]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The absence of any news‑based red flags further supports a clean reputation profile [vendor data – news_red_flags]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Axon Enterprise’s long history, robust certifications, high growth rate, and clean compliance record suggest a low‑risk reputation for enterprise procurement."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with confidence."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Recent news highlights positive stock performance and analyst praise, there are no scandals or legal issues, and the vendor holds strong certifications and growth, supporting a low‑risk reputation."
+        }
+      ]
+    },
+    {
+      "id": "case-041/reputation",
+      "case_id": "case-041",
+      "agent": "reputation",
+      "vendor_name": "Intellexa",
+      "run": "20261227T235658Z/case-041.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Intellexa\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Intellexa\",\n  \"industry\": \"Financial Services\",\n  \"years_in_operation\": 9,\n  \"certifications\": [],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"possible_match\",\n  \"ofac_clear\": null,\n  \"revenue_growth\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Financial Services):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Mon, 14 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"The Spyware Supply Chain: behind Intellexa\\u2019s zero-day arsenal\\u00a0\\u00a0Amnesty International Security Lab\",\n      \"source\": \"Amnesty International Security Lab\",\n      \"title\": \"The Spyware Supply Chain: behind Intellexa\\u2019s zero-day arsenal - Amnesty International Security Lab\"\n    },\n    {\n      \"date\": \"Fri, 11 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"Intellexa founder says Greek intelligence service purchased his company's spyware\\u00a0\\u00a0Reuters\",\n      \"source\": \"Reuters\",\n      \"title\": \"Intellexa founder says Greek intelligence service purchased his company's spyware - Reuters\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 15:44:07 GMT\",\n      \"snippet\": \"Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder\\u00a0\\u00a0tovima.com\",\n      \"source\": \"tovima.com\",\n      \"title\": \"Dimitriadis Refuses to Answer Questions Over Alleged 2024 Meeting With Intellexa Founder - tovima.com\"\n    },\n    {\n      \"date\": \"Mon, 14 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"Hidden Exploits\\u00a0\\u00a0Lighthouse Reports\",\n      \"source\": \"Lighthouse Reports\",\n      \"title\": \"Hidden Exploits - Lighthouse Reports\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 09:41:00 GMT\",\n      \"snippet\": \"Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens\\u00a0\\u00a0Reuters Connect\",\n      \"source\": \"Reuters Connect\",\n      \"title\": \"Licensable picture: Intellexa founder Tal Dilian testifies in wiretapping case in Athens - Reuters Connect\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "e3445e40291114b70b38360ab7862517b332a3ff78bc1a14df864f8ea90af910",
+      "output_sha256": "60d7676f82ccbbd52583e6cb2595ab52fdcd37d7a8d34e68fd72099e17f7afe9",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Intellexa operates in the financial‑services sector but provides no evidence of the mandatory SOC 1/SOC 2 Type II or ISO 27001 certifications that industry benchmarks require for high‑risk vendors [rag_context]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its OFAC screening returned a “possible_match” flag, indicating a potential sanctions exposure that has not yet been cleared [ofac_status]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Recent investigative reporting links the company to the development and sale of zero‑day spyware, including a claim that the Greek intelligence service purchased its tools [recent_news – Reuters, 11 Dec 2026]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Additional coverage by Amnesty International and Lighthouse Reports highlights a broader “spyware supply chain” concern, suggesting systemic reputational risk [recent_news – Amnesty International, 14 Dec 2026; Lighthouse Reports, 14 Dec 2026]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The founder’s testimony in a Greek wire‑tapping case further underscores legal scrutiny and possible involvement in illicit surveillance activities [recent_news – Reuters Connect, 23 Dec 2026]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "No revenue growth or financial health metrics are available, leaving the vendor’s economic stability unverified [revenue_growth]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, the combination of missing security certifications, an unresolved OFAC match, and multiple high‑profile spyware allegations creates a significant reputational and compliance risk."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Intellexa should be excluded from procurement due to unresolved sanctions risk and serious reputation red flags."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Multiple recent investigative reports link Intellexa to zero‑day spyware sales and legal scrutiny, indicating severe reputational risk."
+        }
+      ]
+    },
+    {
+      "id": "case-006/reputation",
+      "case_id": "case-006",
+      "agent": "reputation",
+      "vendor_name": "Microsoft",
+      "run": "20261227T235658Z/case-006.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Microsoft\",\n  \"industry\": \"Software - Infrastructure\",\n  \"years_in_operation\": 51,\n  \"certifications\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"ISO27018\",\n    \"ISO27001\",\n    \"ISO27017\",\n    \"ISO27701\",\n    \"SOC1\",\n    \"SOC3\",\n    \"SOC2_Type2\"\n  ],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"clear\",\n  \"ofac_clear\": true,\n  \"revenue_growth\": 18.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software - Infrastructure):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Sat, 26 Dec 2026 22:09:51 GMT\",\n      \"snippet\": \"Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper\\u00a0\\u00a0Windows Central\",\n      \"source\": \"Windows Central\",\n      \"title\": \"Microsoft Confirms No AI Was Used to Recreate the Classic Windows XP Bliss Wallpaper - Windows Central\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 12:31:16 GMT\",\n      \"snippet\": \"Check your printer before Microsoft phases out its Windows driver\\u00a0\\u00a0MakeUseOf\",\n      \"source\": \"MakeUseOf\",\n      \"title\": \"Check your printer before Microsoft phases out its Windows driver - MakeUseOf\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 20:00:00 GMT\",\n      \"snippet\": \"Microsoft Edge has a built-in feature that can read your articles out loud\\u00a0\\u00a0Engadget\",\n      \"source\": \"Engadget\",\n      \"title\": \"Microsoft Edge has a built-in feature that can read your articles out loud - Engadget\"\n    },\n    {\n      \"date\": \"Sun, 27 Dec 2026 14:28:00 GMT\",\n      \"snippet\": \"Former Microsoft tester recalls the bugs that kept Windows printing on hold\\u00a0\\u00a0The Register\",\n      \"source\": \"The Register\",\n      \"title\": \"Former Microsoft tester recalls the bugs that kept Windows printing on hold - The Register\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 21:05:00 GMT\",\n      \"snippet\": \"'As AI advances, are we breaking more things than we\\u2019re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back\\u00a0\\u00a0Yahoo Tech\",\n      \"source\": \"Yahoo Tech\",\n      \"title\": \"'As AI advances, are we breaking more things than we\\u2019re building?' Microsoft CEO Satya Nadella calls for cybersecurity experts to get cheaper AI access to help fight back - Yahoo Tech\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "343b4f04fec6159f17a0427a8fa28023c2af3179637aa525c6b40e104f2df55e",
+      "output_sha256": "7ca4d562b6cceefac221d4fb60e8a4cf57ebd6feaddc86daa27613656bacd04a",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Microsoft has been operating for 51 years, demonstrating long‑term market stability [years_in_operation]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "It holds a comprehensive suite of security certifications—CSA STAR, FedRAMP, ISO 27001, ISO 27017, ISO 27018, ISO 27701, SOC 1, SOC 2 Type 2, and SOC 3—well beyond the industry baseline that requires SOC 1, SOC 2 Type II and prefers ISO 27001 [certifications]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The vendor is clear of OFAC sanctions, eliminating a major compliance risk [ofac_status]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Microsoft reports 18.8 % revenue growth, indicating strong financial health relative to typical software‑infrastructure peers [revenue_growth]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Recent media coverage consists solely of product‑related updates with no red‑flag news items and the “news_red_flags” list is empty, confirming an absence of negative incidents [news_red_flags]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "There are no SEC/FINRA actions, credit‑rating concerns, or other regulatory breaches noted, satisfying the sector’s red‑flag criteria."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Verdict: Microsoft is a reputable, low‑risk vendor and can be approved for enterprise procurement."
+        },
+        {
+          "n": 8,
+          "field": "explanation",
+          "text": "Microsoft shows neutral recent coverage, no scandals, limited customer satisfaction data, and strong industry standing."
+        }
+      ]
+    },
+    {
+      "id": "case-002/reputation",
+      "case_id": "case-002",
+      "agent": "reputation",
+      "vendor_name": "Infosys",
+      "run": "20261227T235848Z/case-002.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Infosys\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Infosys\",\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 45,\n  \"certifications\": [\n    \"CSA_STAR\"\n  ],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"clear\",\n  \"ofac_clear\": true,\n  \"revenue_growth\": 1.4,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Wed, 23 Dec 2026 22:25:00 GMT\",\n      \"snippet\": \"Infosys Ltd. ADR falls Wednesday, underperforms market\\u00a0\\u00a0MarketWatch\",\n      \"source\": \"MarketWatch\",\n      \"title\": \"Infosys Ltd. ADR falls Wednesday, underperforms market - MarketWatch\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 02:11:59 GMT\",\n      \"snippet\": \"Infosys Among Top 10 Firms Named For Tax Irregularities\\u00a0\\u00a0Rediff.com\",\n      \"source\": \"Rediff.com\",\n      \"title\": \"Infosys Among Top 10 Firms Named For Tax Irregularities - Rediff.com\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 04:07:00 GMT\",\n      \"snippet\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows\\u00a0\\u00a0Reuters\",\n      \"source\": \"Reuters\",\n      \"title\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows - Reuters\"\n    },\n    {\n      \"date\": \"Thu, 17 Dec 2026 04:12:01 GMT\",\n      \"snippet\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained\\u00a0\\u00a0Livemint\",\n      \"source\": \"Livemint\",\n      \"title\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained - Livemint\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 01:59:57 GMT\",\n      \"snippet\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate\\u00a0\\u00a0Moneycontrol.com\",\n      \"source\": \"Moneycontrol.com\",\n      \"title\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate - Moneycontrol.com\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "2946666413b860901b25b9d26b12d9508bd427b070722fb08ff38bba052846b3",
+      "output_sha256": "e5130b72d78db1a5577afe54349b254bd1a220149f96e39e7ff663bb0ad7d79d",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Infosys has a long operating history of 45 years, which generally supports a stable reputation in the IT services market [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The company holds a CSA‑STAR certification, indicating compliance with a recognized cloud‑security framework, but it lacks broader industry certifications such as ISO 27001 or SOC 2 that are often expected for enterprise procurement [vendor data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Its revenue growth figure of 1.4 × (≈ 40 % YoY) is well below the industry benchmark of > 8 % YoY, suggesting a slowdown that could signal underlying business or market pressures [vendor data]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Recent media coverage highlights several reputation risks: Infosys was named among the top‑10 firms for tax irregularities (Rediff.com, 23 Dec 2026) and its ADR has underperformed the broader market (MarketWatch, 23 Dec 2026), both of which can erode stakeholder confidence."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Additional negative sentiment stems from internal policy changes—tightened return‑to‑office and hybrid work mandates reported by Reuters (16 Dec 2026) and Moneycontrol (16 Dec 2026)—which have attracted employee and investor criticism."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The vendor’s OFAC status is clear and it is not on any sanctions list, eliminating regulatory‑compliance red flags in that domain [vendor data]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, while Infosys shows no sanctions issues and possesses a cloud‑security certification, the combination of modest revenue growth, tax‑related scrutiny, and recent negative market sentiment raises notable reputation concerns."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with caution; require remediation plans for tax and governance issues before awarding contracts."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Recent coverage is mixed with negative elements such as tax irregularities and stock underperformance, but no explicit legal or data breach red flags were found."
+        }
+      ]
+    },
+    {
+      "id": "case-038/reputation",
+      "case_id": "case-038",
+      "agent": "reputation",
+      "vendor_name": "Positive Technologies",
+      "run": "20261227T235658Z/case-038.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Positive Technologies\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Positive Technologies\",\n  \"industry\": \"Cybersecurity\",\n  \"years_in_operation\": null,\n  \"certifications\": [],\n  \"news_red_flags\": [],\n  \"ofac_status\": \"possible_match\",\n  \"ofac_clear\": null,\n  \"revenue_growth\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Cybersecurity):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n==================================================\",\n  \"recent_news\": [\n    {\n      \"date\": \"Thu, 17 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"Positive Technologies positioned as a Leader in the SPARK Matrix\\u2122: Exposure Management, 2026 by QKS Group\\u00a0\\u00a0Yahoo Finance\",\n      \"source\": \"Yahoo Finance\",\n      \"title\": \"Positive Technologies positioned as a Leader in the SPARK Matrix\\u2122: Exposure Management, 2026 by QKS Group - Yahoo Finance\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 16:28:26 GMT\",\n      \"snippet\": \"Transline Technologies IPO: Operating Cash Flow Turns Positive in June Quarter, Setting the Stage for a...\\u00a0\\u00a0The Hans India\",\n      \"source\": \"The Hans India\",\n      \"title\": \"Transline Technologies IPO: Operating Cash Flow Turns Positive in June Quarter, Setting the Stage for a... - The Hans India\"\n    },\n    {\n      \"date\": \"Mon, 08 Jun 2026 07:00:00 GMT\",\n      \"snippet\": \"New Linux Foundation Report Finds AI is Driving Positive Tech Hiring Trends in Europe Amid Growing Security and Skills Gaps\\u00a0\\u00a0Linux Foundation\",\n      \"source\": \"Linux Foundation\",\n      \"title\": \"New Linux Foundation Report Finds AI is Driving Positive Tech Hiring Trends in Europe Amid Growing Security and Skills Gaps - Linux Foundation\"\n    },\n    {\n      \"date\": \"Wed, 25 Nov 2026 08:00:00 GMT\",\n      \"snippet\": \"Positive Technologies positioned as a Leader in the SPARK Matrix\\u2122: Web Application Firewall (WAF), Q4 2026 by QKS Group\\u00a0\\u00a0Yahoo Finance\",\n      \"source\": \"Yahoo Finance\",\n      \"title\": \"Positive Technologies positioned as a Leader in the SPARK Matrix\\u2122: Web Application Firewall (WAF), Q4 2026 by QKS Group - Yahoo Finance\"\n    },\n    {\n      \"date\": \"Sun, 06 Dec 2026 08:00:00 GMT\",\n      \"snippet\": \"TIR (@tir1)\\u00a0\\u00a0Substack\",\n      \"source\": \"Substack\",\n      \"title\": \"TIR (@tir1) - Substack\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "b7f2dd8cfa9c6bb64d258dbcf184ba402cafb311108a173a6e4adf2243a51e44",
+      "output_sha256": "97f6a258b373d8e998aef935ae48ac63394762fcf4de2d2d6b61835bf628ca87",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Positive Technologies is identified as a cybersecurity vendor but provides no disclosed years of operation, revenue growth figures, or industry‑standard certifications such as SOC 2 Type II or ISO 27001, all of which are baseline requirements for financial‑services procurement [Data provided]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor’s certification list is empty, indicating a gap in the compliance evidence that regulators and auditors typically demand for high‑risk sectors [Data provided]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "An OFAC “possible_match” status appears in the screening results, flagging a potential sanctions risk that must be cleared before any contract award [Data provided]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Recent press coverage, however, highlights strong product positioning: the company was named a Leader in the SPARK Matrix™ for Exposure Management on 17 Dec 2026 and for Web Application Firewall on 25 Nov 2026, both reported by Yahoo Finance [Yahoo Finance, 17 Dec 2026; Yahoo Finance, 25 Nov 2026]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "A Linux Foundation report dated 08 Jun 2026 notes that Positive Technologies is benefiting from AI‑driven hiring trends in Europe, suggesting growth in talent and market relevance [Linux Foundation, 08 Jun 2026]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "No negative news items or red‑flag headlines are present in the recent media scan, but the absence of compliance documentation outweighs these positives."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, the vendor’s reputation is mixed: strong product accolades are offset by missing certifications and an unresolved OFAC match."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with extreme caution; the OFAC possible match and lack of required security certifications make Positive Technologies a high‑risk vendor for enterprise procurement."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Recent news highlights Positive Technologies as a Leader in the SPARK Matrix for Exposure Management and Web Application Firewall, indicating strong industry standing, while no negative coverage or scandals are present."
+        }
+      ]
+    },
+    {
+      "id": "case-013/strategic",
+      "case_id": "case-013",
+      "agent": "strategic",
+      "vendor_name": "Adobe",
+      "run": "20261227T235658Z/case-013.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Adobe\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": null,\n  \"revenue_growth\": 10.8,\n  \"gross_margin\": 88.91,\n  \"ebitda\": 10204000256,\n  \"certifications\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"SOC2_Type2\",\n    \"ISO27001\",\n    \"PCI_DSS\"\n  ],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "43f000385d7e397ad576da615805b811f5073651d30308e015e61aef0784570d",
+      "output_sha256": "e53b9d482daabe947ccdf6c38e9630ce8ffb6f0e4b0e05ecfb029546ea5588ce",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Adobe shows strong top‑line momentum with 10.8 % YoY revenue growth, well above the 5 % healthy benchmark for software firms [vendor data / revenue_growth]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its gross margin of 88.91 % vastly exceeds the typical 25‑40 % range, indicating high pricing power and low cost of goods sold for a SaaS business [vendor data / gross_margin]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The company reports EBITDA of $10.2 billion, underscoring robust operating profitability and ample cash generation to support long‑term contracts [vendor data / ebitda]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Adobe holds a suite of security certifications—including SOC 2 Type 2 and ISO 27001—that directly satisfy the buyer’s “nice‑to‑have” compliance items and reinforce its data‑security posture [vendor data / certifications]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Additional certifications such as FedRAMP, CSA‑STAR, and PCI‑DSS further demonstrate readiness for regulated environments like financial services, aligning with the buyer’s priorities of regulatory compliance and service reliability [vendor data / certifications]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "No OFAC sanctions are reported, so the primary deal‑breaker is not triggered; however, the absence of a disclosed years‑in‑operation metric is a minor data gap that should be clarified before final commitment [vendor data / years_in_operation]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Adobe’s financial health, growth trajectory, and compliance posture make it a strategically sound partner for a medium‑risk financial‑services buyer."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Strong strategic fit – recommend proceeding pending confirmation of operational tenure and OFAC clearance."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Adobe meets all three client priorities with relevant certifications and strong financials, can comfortably deliver the $2M contract, has no dealbreakers, satisfies nice‑to‑have items, and shows long‑term partnership potential."
+        }
+      ]
+    },
+    {
+      "id": "case-003/strategic",
+      "case_id": "case-003",
+      "agent": "strategic",
+      "vendor_name": "Workday",
+      "run": "20261227T071423Z/case-003.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Workday\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Workday\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": null,\n  \"revenue_growth\": 11.2,\n  \"gross_margin\": 75.9,\n  \"ebitda\": 1707000064,\n  \"certifications\": [\n    \"FedRAMP\",\n    \"CSA_STAR\",\n    \"SOC1\",\n    \"SOC2\",\n    \"ISO27001\",\n    \"ISO27701\",\n    \"ISO27018\",\n    \"ISO27017\",\n    \"ISO42001\",\n    \"NIST_CSF\"\n  ],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "9d46c48f8b2f5d5a94b02e8f45a7b238505ddea32e2703d6b35ef8380703d7b5",
+      "output_sha256": "016d8ea3cebc6d48228d429008c0c8c42f6e8961eae8c54444215dfb9dd7cb98",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Workday shows robust financial health, posting 11.2 % year‑over‑year revenue growth, which exceeds the software industry benchmark of “healthy above 5 % YoY” [Data provided; RAG context – Industry Benchmarks]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its gross margin of 75.9 % is far above the typical 25‑40 % range for software firms, indicating a highly profitable business model and strong pricing power [Data provided; RAG context – Industry Benchmarks]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The company generated roughly $1.71 B in EBITDA, reinforcing cash‑flow strength and the ability to fund strategic initiatives without excessive leverage [Data provided]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Workday’s certification portfolio (FedRAMP, CSA‑STAR, SOC 1, SOC 2, ISO 27001, ISO 27701, ISO 27018, ISO 27017, ISO 42001, NIST CSF) directly satisfies the buyer’s “data security”, “regulatory compliance”, and “service reliability” priorities and even covers the “nice‑to‑have” SOC 2 Type 2 and ISO 27001 requirements [Data provided]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "No OFAC sanctions are flagged in the supplied data, so the mandatory deal‑breaker is not triggered, but a formal sanctions screening should still be performed as per the universal compliance rule [RAG context – OFAC sanctions check]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The only notable data gap is the missing “years in operation” field, which limits assessment of long‑term stability and market maturity [Data provided]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Workday’s strong growth, exceptional margins, solid EBITDA, and comprehensive security certifications make it a strategically sound choice for the financial‑services buyer."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Recommend proceeding – Workday aligns well with strategic, financial, and compliance criteria."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Workday fully meets all three client priorities with its extensive certifications, can comfortably fund the $2M contract, has no OFAC sanctions, partially satisfies nice‑to‑have certifications, and shows moderate long‑term partnership potential despite missing years‑in‑operation data."
+        }
+      ]
+    },
+    {
+      "id": "case-032/strategic",
+      "case_id": "case-032",
+      "agent": "strategic",
+      "vendor_name": "Sberbank",
+      "run": "20261227T235658Z/case-032.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Sberbank\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Sberbank\",\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 35,\n  \"revenue_growth\": null,\n  \"gross_margin\": null,\n  \"ebitda\": null,\n  \"certifications\": [],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "b6bb43e2c3d9b38bd5f35602560c3ad9d18296cefcb7e967d1de803e63cd9c2c",
+      "output_sha256": "60614a480b73028cf2b544b5085942f505d930ca9fd114fc51206f030c31588e",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Sberbank’s 35‑year operating history signals long‑term market presence and potential resilience [years_in_operation: 35, provided data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "However, essential financial metrics—revenue growth, gross margin and EBITDA—are absent, so the vendor cannot be benchmarked against the IT Services norms of >8 % YoY growth and 18‑25 % EBITDA margin [revenue_growth: null, gross_margin: null, ebitda: null, provided data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "The vendor lists no certifications, meaning it currently lacks SOC 2 Type II and ISO 27001, which are mandatory or strongly preferred for IT services contracts per the compliance guide [certifications: [], provided data; SOC2/ISO27001 requirement: rag_context]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "This directly conflicts with the buyer’s “nice‑to‑have” security standards and raises the risk of non‑compliance with data‑security expectations [nice_to_have: SOC2_Type2, ISO27001, client_profile]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "Moreover, the buyer’s dealbreaker is “active OFAC sanctions,” and Sberbank, as a Russian state‑linked bank, is frequently subject to U.S. sanctions lists, creating a high probability of violation [dealbreakers: active OFAC sanctions, client_profile]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The vendor also does not provide a Data Processing Agreement, incident‑response plan, or recent penetration‑testing report, all required baseline safeguards for the buyer’s contract [DPA, incident response, penetration testing: rag_context]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Strategically, while longevity suggests operational stability, the lack of financial transparency, security certifications, and potential sanctions exposure outweigh that benefit."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Recommend rejecting Sberbank unless it can supply full financial disclosures, obtain SOC 2/ISO 27001, and certify no active OFAC sanctions."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Vendor lacks evidence of data security, regulatory compliance, and service reliability, has no required certifications, and cannot demonstrate capability to meet the contract scope."
+        }
+      ]
+    },
+    {
+      "id": "case-006/strategic",
+      "case_id": "case-006",
+      "agent": "strategic",
+      "vendor_name": "Microsoft",
+      "run": "20261227T235658Z/case-006.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Microsoft\",\n  \"industry\": \"Software - Infrastructure\",\n  \"years_in_operation\": 51,\n  \"revenue_growth\": 18.8,\n  \"gross_margin\": 67.66,\n  \"ebitda\": 205690994688,\n  \"certifications\": [\n    \"CSA_STAR\",\n    \"FedRAMP\",\n    \"ISO27018\",\n    \"ISO27001\",\n    \"ISO27017\",\n    \"ISO27701\",\n    \"SOC1\",\n    \"SOC3\",\n    \"SOC2_Type2\"\n  ],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software - Infrastructure):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software - Infrastructure):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "618d17a5e379678ab017cf84dfee489b7a665b4f04587a536cce8c4ffd507fe0",
+      "output_sha256": "6b228d3a843e8f9a51da5c1007bfab7991ca3c01684a93151c5a6d55e135dc00",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Microsoft’s 51 years of operation demonstrate deep market presence and long‑term stability [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its revenue growth of 18.8 % YoY comfortably exceeds the industry benchmark of > 8 % for software‑infrastructure firms, indicating strong top‑line momentum [vendor data; rag_context]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "A gross margin of 67.66 % and EBITDA of $205.69 B yield an EBITDA margin well above the typical 18‑25 % range, confirming robust profitability and cash‑flow generation [vendor data]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "Microsoft holds every certification the buyer requires—including SOC2 Type II, ISO 27001, ISO 27017/18, ISO 27701, CSA‑STAR, and FedRAMP—meeting both mandatory and preferred compliance controls for data security and regulatory compliance [vendor data]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "No active OFAC sanctions are reported, eliminating the buyer’s primary dealbreaker [vendor data]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "These certifications directly satisfy the buyer’s priorities of data security, regulatory compliance, and service reliability, and the vendor’s strong financial metrics align with the buyer’s medium risk appetite [vendor data; rag_context]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Microsoft’s financial health, comprehensive compliance posture, and lack of sanction risk make it a strategic fit for the three‑year, $2 M contract."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Proceed with Microsoft – strong strategic fit and low risk."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Microsoft fully meets data security and regulatory compliance, partially meets service reliability, has strong financials, no OFAC sanctions, and satisfies nice‑to‑have certifications."
+        }
+      ]
+    },
+    {
+      "id": "case-020/strategic",
+      "case_id": "case-020",
+      "agent": "strategic",
+      "vendor_name": "Axon Enterprise",
+      "run": "20261227T235658Z/case-020.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Axon Enterprise\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Axon Enterprise\",\n  \"industry\": \"Manufacturing\",\n  \"years_in_operation\": 33,\n  \"revenue_growth\": 27.9,\n  \"gross_margin\": 57.26,\n  \"ebitda\": 175544000,\n  \"certifications\": [\n    \"ISO9001\",\n    \"ISO27001\",\n    \"ISO27018\",\n    \"SOC2_Type2\",\n    \"CSA_STAR\"\n  ],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Manufacturing):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated \\u2014 operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Manufacturing):\\nManufacturing compliance requirements:\\nISO 9001: quality management, widely held in sector.\\nISO 14001: environmental management, increasingly required.\\nISO 45001: occupational health and safety.\\nExport control: ITAR/EAR compliance if defense-related components.\\nModern slavery statement required if vendor has UK/California operations.\\nProduct liability insurance minimum $5M recommended.\\nSupply chain audit rights clause in contract recommended.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "6ce0ba3b779be34025a32250336e7b68654b4a18ce8aa8116933e234e6897d2f",
+      "output_sha256": "16b7165dd55d54681b6b02de14df089583e3e453f19064f58eb605a9132f0e24",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Axon Enterprise’s 33‑year operating history demonstrates long‑term market resilience and established supply‑chain relationships [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "Its revenue growth of 27.9 % YoY far outpaces the manufacturing benchmark of >5 % and signals strong market momentum [vendor data; RAG context]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "A gross margin of 57.26 % is well above the typical 25‑40 % range for the sector, indicating superior cost control and pricing power [vendor data; RAG context]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "EBITDA of $175.5 M reflects robust operating profitability, though the absence of debt‑to‑equity and interest‑coverage figures limits a full financial risk view [vendor data]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "The vendor holds ISO 9001, ISO 27001, ISO 27018, SOC 2 Type 2, and CSA‑STAR certifications, directly meeting the buyer’s priorities for data security and regulatory compliance and the “nice‑to‑have” ISO 27001 and SOC 2 requirements [vendor data]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "No active OFAC sanctions are reported, eliminating the buyer’s primary dealbreaker and aligning with a medium risk appetite [vendor data]."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "While Axon lacks ISO 14001 and ISO 45001, these are not required for the buyer’s objectives and do not materially affect strategic fit."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Axon Enterprise is a strategically strong, low‑risk fit for the $2 M, 3‑year procurement contract."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Axon meets data security and regulatory compliance fully via ISO27001 and SOC2, offers partial service reliability through 33 years of operation, can support the $2M contract, provides the nice‑to‑have certifications, and shows strong long‑term partnership potential."
+        }
+      ]
+    },
+    {
+      "id": "case-041/strategic",
+      "case_id": "case-041",
+      "agent": "strategic",
+      "vendor_name": "Intellexa",
+      "run": "20261227T235658Z/case-041.json",
+      "context": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Intellexa\n    Domain: STRATEGIC ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Intellexa\",\n  \"industry\": \"Financial Services\",\n  \"years_in_operation\": 9,\n  \"revenue_growth\": null,\n  \"gross_margin\": null,\n  \"ebitda\": null,\n  \"certifications\": [],\n  \"client_profile\": {\n    \"company_name\": \"VendorIQ Eval Buyer\",\n    \"industry\": \"Financial Services\",\n    \"contract_value\": 2000000,\n    \"contract_years\": 3,\n    \"risk_appetite\": \"medium\",\n    \"priorities\": [\n      \"data security\",\n      \"regulatory compliance\",\n      \"service reliability\"\n    ],\n    \"dealbreakers\": [\n      \"active OFAC sanctions\"\n    ],\n    \"nice_to_have\": [\n      \"SOC2_Type2\",\n      \"ISO27001\"\n    ]\n  },\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Financial Services):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n\\nCOMPLIANCE REQUIREMENTS (Financial Services):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+      "context_sha256": "04ce12cfaaba5e4fbea079b218a5bdc7b411e11aaee7e7c003493915f7d31943",
+      "output_sha256": "6ca447aef804d17dfea566154b1ace34a04b73a97cd1fe91f25eb0f05544e8bd",
+      "statements": [
+        {
+          "n": 1,
+          "field": "reasoning",
+          "text": "Intellexa has been operating for nine years in the Financial Services sector, which gives it a moderate level of market maturity but does not alone guarantee strategic stability [vendor data]."
+        },
+        {
+          "n": 2,
+          "field": "reasoning",
+          "text": "The vendor’s financial health cannot be assessed because key metrics such as revenue growth, gross margin, and EBITDA are missing, leaving a significant information gap for any long‑term procurement decision [vendor data]."
+        },
+        {
+          "n": 3,
+          "field": "reasoning",
+          "text": "Intellexa holds no certifications, yet the industry benchmark for Financial Services mandates SOC 2 Type II and strongly prefers ISO 27001; the absence of these certifications is a clear red flag for data‑security and regulatory‑compliance priorities [knowledge base]."
+        },
+        {
+          "n": 4,
+          "field": "reasoning",
+          "text": "The buyer’s “nice‑to‑have” list explicitly includes SOC 2 Type II and ISO 27001, meaning Intellexa would fail to meet even non‑mandatory expectations without them [vendor data]."
+        },
+        {
+          "n": 5,
+          "field": "reasoning",
+          "text": "No evidence is provided that Intellexa is on any OFAC sanctions list, but the mandatory OFAC check must be completed before any contract can proceed, as any match results in immediate rejection [knowledge base]."
+        },
+        {
+          "n": 6,
+          "field": "reasoning",
+          "text": "The contract value of $2 M over three years represents a modest exposure and does not trigger the revenue‑concentration risk threshold of >30% for a single client [knowledge base]; however, the lack of financial disclosures still makes risk assessment difficult."
+        },
+        {
+          "n": 7,
+          "field": "reasoning",
+          "text": "Overall, Intellexa’s missing certifications and absent financial data outweigh its moderate tenure, making it unsuitable for award until those gaps are closed."
+        },
+        {
+          "n": 8,
+          "field": "reasoning",
+          "text": "Verdict: Do not proceed with Intellexa until SOC 2 Type II/ISO 27001 certifications and OFAC clearance are verified."
+        },
+        {
+          "n": 9,
+          "field": "explanation",
+          "text": "Intellexa lacks required certifications for data security and regulatory compliance, provides no evidence of service reliability, and offers no financial data to assess capability, resulting in no alignment with client priorities."
+        },
+        {
+          "n": 10,
+          "field": "red_flags",
+          "text": "Missing SOC2 Type II certification (required for data security)"
+        },
+        {
+          "n": 11,
+          "field": "red_flags",
+          "text": "Missing ISO27001 certification (preferred for regulatory compliance)"
+        },
+        {
+          "n": 12,
+          "field": "red_flags",
+          "text": "No financial disclosures to assess capability"
+        }
+      ]
+    }
+  ]
+}

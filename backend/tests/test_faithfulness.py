@@ -963,3 +963,44 @@ def test_a_changed_output_is_judged_again_and_only_it_costs_a_request(replayed):
     judgment = json.loads((replayed / "faithfulness" / "case-x.json").read_text())
     assert faith.fresh(judgment, record)
     assert len(judgment["agents"]["financial"]["statements"]) == 3
+
+
+def test_a_run_record_whose_input_cannot_be_rebuilt_is_skipped_never_guessed(
+    tmp_path, monkeypatch, capsys
+):
+    records, cases = fake_records(12)
+    folder = tmp_path / "runs" / "T"
+    folder.mkdir(parents=True)
+    (tmp_path / "runs" / "empty").mkdir()  # a replay that stopped: skipped
+    for c, (_, r) in records.items():
+        (folder / f"{c}.json").write_text(json.dumps(r))
+    old = tmp_path / "runs" / "A"
+    old.mkdir()
+    (old / "case-000.json").write_text(
+        json.dumps({**records["case-000"][1], "run": {"at": "u"}, "old": True})
+    )
+    monkeypatch.setattr(faith, "load_cases", lambda: cases)
+
+    def contexts(r, c):
+        if r.get("old"):
+            raise faith.FaithfulnessError("no usable collected input")
+        return {a: f"INPUT {a}" for a in pipeline.AGENTS}
+
+    monkeypatch.setattr(faith, "contexts", contexts)
+    examples = faith.write_sheet(
+        [folder, old, tmp_path / "runs" / "empty"], out=tmp_path / "out"
+    )
+    assert len(examples) == 30  # case-000 from its older, usable run
+    assert "skipped 1 run record(s)" in capsys.readouterr().out
+    with pytest.raises(faith.FaithfulnessError, match="no run records"):
+        faith.load_records([tmp_path / "runs" / "empty"])
+
+
+def test_the_judge_reports_a_record_it_cannot_rebuild_and_goes_on(replayed, capsys):
+    path = replayed / "case-x.json"
+    record = json.loads(path.read_text())
+    del record["collected"]["vendor"]
+    path.write_text(json.dumps(record))
+    assert run(faith.judge_runs([replayed], "use")) == 1
+    assert "not judged" in capsys.readouterr().err
+    assert judge_calls() == []

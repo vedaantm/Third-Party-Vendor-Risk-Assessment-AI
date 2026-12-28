@@ -485,11 +485,15 @@ async def judge_output(context: str, output: dict, ask: Ask) -> dict:
 # ─── judge: every agent output in run folders ─────────────────────────────────
 
 
-def load_records(folders: list[Path]) -> list[tuple[Path, dict]]:
+def load_records(
+    folders: list[Path], skip_empty: bool = False
+) -> list[tuple[Path, dict]]:
     found = []
     for folder in folders:
         paths = sorted(Path(folder).glob("case-*.json"))
         if not paths:
+            if skip_empty:  # a replay that stopped before its first case
+                continue
             raise FaithfulnessError(f"{folder}: no run records (case-*.json)")
         for path in paths:
             try:
@@ -583,7 +587,13 @@ async def judge_runs(folders: list[Path], cache_mode: str, force: bool = False) 
         if record["case_id"] not in cases:
             raise FaithfulnessError(f"{path}: {record['case_id']} is not a golden case")
         if not force and fresh(read_judgment(path), record):
-            print(f"{path.name}: already judged")
+            print(f"{path.parent.name}/{path.name}: already judged")
+            continue
+        try:
+            contexts(record, cases[record["case_id"]])
+        except FaithfulnessError as e:
+            print(f"error: {e}; not judged", file=sys.stderr)
+            failed += 1
             continue
         need = requests_needed(record)
         hold = capacity.Hold(f"judge-{record['case_id']}", {})
@@ -848,10 +858,24 @@ def write_sheet(
             f"{out / 'labels.csv'} already has labels; pass --force to replace the examples and start again"
         )
     cases = load_cases()
-    records = newest_records(load_records(folders))
-    unknown = sorted(set(records) - set(cases))
+    found = load_records(folders, skip_empty=True)
+    unknown = sorted({r["case_id"] for _, r in found} - set(cases))
     if unknown:
         raise FaithfulnessError(f"not golden cases: {', '.join(unknown)}")
+    usable, skipped = [], []
+    for path, record in found:
+        try:
+            contexts(record, cases[record["case_id"]])
+            usable.append((path, record))
+        except FaithfulnessError:
+            skipped.append(f"{path.parent.name}/{path.name}")
+    if skipped:
+        # Older run records lack part of the input (the vendor's identity,
+        # before ADR 0024): what their agents read cannot be rebuilt
+        print(
+            f"skipped {len(skipped)} run record(s) whose input cannot be rebuilt: {', '.join(skipped)}"
+        )
+    records = newest_records(usable)
     examples = build_examples(records, cases, sample(records, cases))
     out.mkdir(parents=True, exist_ok=True)
     (out / "examples.json").write_text(
