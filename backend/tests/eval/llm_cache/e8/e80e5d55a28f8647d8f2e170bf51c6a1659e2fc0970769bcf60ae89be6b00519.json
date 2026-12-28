@@ -1,0 +1,126 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Strategic Fit Agent for an enterprise vendor risk platform.\n\nYour job: evaluate how well this vendor matches the CLIENT's specific needs,\npriorities, and requirements. This is NOT a general vendor assessment —\nyou must score fit against what THIS client needs.\n\nSCORING CRITERIA (0-100):\n- Alignment with client's stated priorities              → 35 pts\n  (Score each priority match: full=7pts, partial=4pts, none=0pts)\n- Vendor capability vs contract requirements             → 25 pts\n  (Can they deliver the scope at the contract value/duration?)\n- Dealbreaker check                                      → 20 pts\n  (Any dealbreaker present = automatic -20 pts each)\n- Nice-to-have alignment                                 → 10 pts\n- Long-term partnership potential                        → 10 pts\n\nRULES:\n1. You MUST reference the client's specific priorities by name\n2. If a dealbreaker is present, flag it explicitly\n3. Score each priority match individually then aggregate\n4. A vendor can be financially strong but a poor strategic fit — be honest\n5. Return ONLY valid JSON\n\nOUTPUT FORMAT:\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<paragraph citing specific priority matches>\",\n  \"evidence\": [\"<priority 1: match/partial/none>\", \"<priority 2: ...>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<flag>\"],\n  \"priority_matches\": {\n    \"<priority name>\": \"<FULL | PARTIAL | NONE>\"\n  },\n  \"dealbreakers_triggered\": [\"<dealbreaker>\"],\n  \"recommendation_note\": \"<one line for CPO on strategic fit>\"\n}\nCRITICAL GROUNDING RULES — VIOLATIONS WILL CORRUPT THE EVALUATION:\n\n1. Red flags require EXPLICIT evidence, never absence of data.\n   ❌ VIOLATION: \"Penetration testing reports are missing\" — absence is not evidence.\n   ❌ VIOLATION: \"Limited information available\" — not a risk.\n   ✅ CORRECT:   \"Data breach reported [source: Reuters 2024]\"\n\n2. NEVER confuse benchmark thresholds with vendor values.\n   ❌ VIOLATION: \"Debt-to-equity of 1.5 exceeds threshold\" when actual value is 0.10.\n   ❌ VIOLATION: \"EBITDA margin of 18-25% is concerning\" — that's the benchmark range, not vendor data.\n   ✅ CORRECT:   \"Debt-to-equity of 2.3 [Yahoo Finance] exceeds threshold of 1.5\"\n   RULE: If vendor value < threshold → vendor PASSES → no red flag.\n\n3. NEVER cite documents not in the provided data.\n   ❌ VIOLATION: \"[1] Tata Consultancy Services Annual Report 2022\" — never provided.\n   ❌ VIOLATION: \"vendor's website\" unless a URL was given to you.\n   ✅ CORRECT:   Only cite sources that appear in the data you received.\n\n4. NEVER use training knowledge about the company.\n   All facts must come from the provided data fields, not what you know\n   about the company from your training.\n\n5. If a metric is not in the provided data, say \"not provided\" and move on.\n   Do not estimate, infer, or substitute a typical industry value.\n\n6. A high score from another agent means that domain is healthy.\n   Do not contradict it with invented concerns.\n7. Financial ratios are already formatted — use these values directly:\n   - net_margin, gross_margin, revenue_growth are in PERCENT\n     (e.g. 13.9 means 13.9% — compare directly to benchmarks like 8% or 12%)\n   - debt_equity_ratio is a decimal ratio already divided\n     (e.g. 0.1021 means 10.21% leverage — acceptable threshold is 1.5)\n   - current_ratio and quick_ratio are raw ratios (healthy above 1.5)\n   - interest_coverage is a raw multiple (investment grade above 5x)\n   Never convert or multiply these values — they are correct as given.\n   13.9% revenue growth EXCEEDS an 8% benchmark — never say it is \"low\"\n   or \"below\" a lower threshold.\n",
+    "role": "system"
+   },
+   {
+    "content": "\nYou have already reasoned through this vendor's strategic fit.\nNow produce the final strategic fit score.\n\nVendor: Tata Consultancy Services\nVendor Industry: IT Services\nYears in Operation: 58\nCertifications: ['CSA_STAR']\n\nCLIENT: VendorIQ Eval Buyer\nClient Industry: Financial Services\nContract Value: $2,000,000 over 3 years\nRisk Appetite: medium\n\nCLIENT PRIORITIES (must match each explicitly):\n- data security\n- regulatory compliance\n- service reliability\n\nDEALBREAKERS (automatic deduction if present):\n- active OFAC sanctions\n\nNICE TO HAVE:\n- SOC2_Type2\n- ISO27001\n\nYour prior reasoning:\nTata Consultancy Services (TCS) has been operating for 58 years, demonstrating deep market experience and stability [vendor data – years_in_operation]. Its revenue growth of 11.2 % YoY exceeds the industry benchmark of 8 % and signals strong top‑line momentum [vendor data – revenue_growth]. The gross margin of 40.65 % is well above typical IT‑services margins, indicating efficient cost control [vendor data – gross_margin]. EBITDA totals ₹728.5 billion, reflecting robust profitability, though the exact EBITDA margin cannot be calculated without revenue figures; nevertheless, the absolute size is a positive strategic indicator [vendor data – ebitda]. The only listed certification is CSA STAR, which satisfies cloud‑specific requirements but falls short of the client’s “nice‑to‑have” SOC 2 Type II and ISO 27001 controls that are strongly preferred for data‑security and regulatory compliance [vendor data – certifications]. OFAC status is “clear,” eliminating the primary deal‑breaker of active sanctions for a medium‑risk buyer [vendor data – ofac_status]. Overall, TCS offers strong financial health and longevity but must close the compliance gap before meeting the buyer’s security and reliability priorities. **Verdict: Proceed with conditional approval pending SOC 2 Type II and ISO 27001 certification.**\n\nFull vendor data:\n{'vendor_name': 'Tata Consultancy Services', 'industry': 'IT Services', 'years_in_operation': 58, 'revenue_growth': 11.2, 'gross_margin': 40.65, 'ebitda': 728509972480, 'certifications': ['CSA_STAR'], 'ofac_status': 'clear', 'client_profile': {'company_name': 'VendorIQ Eval Buyer', 'industry': 'Financial Services', 'contract_value': 2000000, 'contract_years': 3, 'risk_appetite': 'medium', 'priorities': ['data security', 'regulatory compliance', 'service reliability'], 'dealbreakers': ['active OFAC sanctions'], 'nice_to_have': ['SOC2_Type2', 'ISO27001']}, 'rag_context': '\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n=================================================='}\n\nScore each priority as FULL, PARTIAL, or NONE.\nCheck every dealbreaker explicitly.\nReturn ONLY the JSON scoring object.\n",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\n  \"score\": 60,\n  \"explanation\": \"TCS partially meets data security and regulatory compliance, fully meets service reliability, can deliver the contract, has no dealbreakers, lacks nice‑to‑have certifications, and shows strong long‑term partnership potential.\",\n  \"evidence\": [\n    \"Data security: only CSA_STAR certification listed [vendor data – certifications] (partial)\",\n    \"Regulatory compliance: lacks SOC2_Type2 and ISO27001 [vendor data – certifications] (partial)\",\n    \"Service reliability: 58 years in operation and strong financials [vendor data – years_in_operation, revenue_growth] (full)\",\n    \"Capability: $2M contract over 3 years is modest for a firm with ₹728.5B EBITDA [vendor data – ebitda] (full)\",\n    \"Dealbreaker: OFAC status is clear [vendor data – ofac_status] (none)\",\n    \"Nice‑to‑have: SOC2_Type2 and ISO27001 not present [vendor data – certifications] (none)\",\n    \"Long‑term potential: long history and robust margins [vendor data – years_in_operation, gross_margin] (full)\"\n  ],\n  \"confidence\": 0.9,\n  \"red_flags\": []\n}",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need compute score. Priorities 3 each max 7 =21. Evaluate: data security – they have CSA STAR only, not SOC2/ISO, so partial? Likely partial. regulatory compliance – similar partial. service reliability – years 58, financial health suggests reliable, so full. So matches: partial, partial, full. Scores: partial=4 each, full=7. Total =4+4+7=15 out of 35.\n\nVendor capability vs contract: can they deliver $2M over 3 years? Likely yes given size. So full 25.\n\nDealbreaker: OFAC clear, so none triggered. No deduction.\n\nNice-to-have alignment: they lack SOC2 and ISO27001, so none =0 out of 10.\n\nLong-term partnership potential: strong years and financials, so full 10.\n\nAggregate: 15+25+0+10 =50 out of 80? Wait total possible 100 (35+25+20+10+10). Dealbreakers if present -20 each, none so 0. So score =15+25+0+10+10 =60.\n\nReturn JSON with fields per AgentOutput spec: score, explanation, evidence, confidence, red_flags. Also need priority_matches etc? The spec earlier required more fields, but AgentOutput schema only includes those five. Use that. Provide evidence strings citing data. confidence maybe 0.9.\n\nRed_flags empty.\n\nProvide explanation one sentence.\n\n",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798445224,
+  "id": "chatcmpl-cd706921-0b68-40ff-ba12-040dce8e7d1f",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_dff30e9dc3",
+  "usage": {
+   "completion_time": 0.785292811,
+   "completion_tokens": 579,
+   "completion_tokens_details": {
+    "reasoning_tokens": 305
+   },
+   "prompt_time": 0.050593342,
+   "prompt_tokens": 2034,
+   "prompt_tokens_details": null,
+   "queue_time": 0.083543519,
+   "total_time": 0.835886153,
+   "total_tokens": 2613
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01maxv0k54ebsr4h19jtk62x4w",
+   "seed": 1421757675,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T08:07:04+00:00"
+}

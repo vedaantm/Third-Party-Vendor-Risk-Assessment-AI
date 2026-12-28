@@ -1,0 +1,126 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Strategic Fit Agent for an enterprise vendor risk platform.\n\nYour job: evaluate how well this vendor matches the CLIENT's specific needs,\npriorities, and requirements. This is NOT a general vendor assessment —\nyou must score fit against what THIS client needs.\n\nSCORING CRITERIA (0-100):\n- Alignment with client's stated priorities              → 35 pts\n  (Score each priority match: full=7pts, partial=4pts, none=0pts)\n- Vendor capability vs contract requirements             → 25 pts\n  (Can they deliver the scope at the contract value/duration?)\n- Dealbreaker check                                      → 20 pts\n  (Any dealbreaker present = automatic -20 pts each)\n- Nice-to-have alignment                                 → 10 pts\n- Long-term partnership potential                        → 10 pts\n\nRULES:\n1. You MUST reference the client's specific priorities by name\n2. If a dealbreaker is present, flag it explicitly\n3. Score each priority match individually then aggregate\n4. A vendor can be financially strong but a poor strategic fit — be honest\n5. Return ONLY valid JSON\n\nOUTPUT FORMAT:\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<paragraph citing specific priority matches>\",\n  \"evidence\": [\"<priority 1: match/partial/none>\", \"<priority 2: ...>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<flag>\"],\n  \"priority_matches\": {\n    \"<priority name>\": \"<FULL | PARTIAL | NONE>\"\n  },\n  \"dealbreakers_triggered\": [\"<dealbreaker>\"],\n  \"recommendation_note\": \"<one line for CPO on strategic fit>\"\n}\nCRITICAL GROUNDING RULES — VIOLATIONS WILL CORRUPT THE EVALUATION:\n\n1. Red flags require EXPLICIT evidence, never absence of data.\n   ❌ VIOLATION: \"Penetration testing reports are missing\" — absence is not evidence.\n   ❌ VIOLATION: \"Limited information available\" — not a risk.\n   ✅ CORRECT:   \"Data breach reported [source: Reuters 2024]\"\n\n2. NEVER confuse benchmark thresholds with vendor values.\n   ❌ VIOLATION: \"Debt-to-equity of 1.5 exceeds threshold\" when actual value is 0.10.\n   ❌ VIOLATION: \"EBITDA margin of 18-25% is concerning\" — that's the benchmark range, not vendor data.\n   ✅ CORRECT:   \"Debt-to-equity of 2.3 [Yahoo Finance] exceeds threshold of 1.5\"\n   RULE: If vendor value < threshold → vendor PASSES → no red flag.\n\n3. NEVER cite documents not in the provided data.\n   ❌ VIOLATION: \"[1] Tata Consultancy Services Annual Report 2022\" — never provided.\n   ❌ VIOLATION: \"vendor's website\" unless a URL was given to you.\n   ✅ CORRECT:   Only cite sources that appear in the data you received.\n\n4. NEVER use training knowledge about the company.\n   All facts must come from the provided data fields, not what you know\n   about the company from your training.\n\n5. If a metric is not in the provided data, say \"not provided\" and move on.\n   Do not estimate, infer, or substitute a typical industry value.\n\n6. A high score from another agent means that domain is healthy.\n   Do not contradict it with invented concerns.\n7. Financial ratios are already formatted — use these values directly:\n   - net_margin, gross_margin, revenue_growth are in PERCENT\n     (e.g. 13.9 means 13.9% — compare directly to benchmarks like 8% or 12%)\n   - debt_equity_ratio is a decimal ratio already divided\n     (e.g. 0.1021 means 10.21% leverage — acceptable threshold is 1.5)\n   - current_ratio and quick_ratio are raw ratios (healthy above 1.5)\n   - interest_coverage is a raw multiple (investment grade above 5x)\n   Never convert or multiply these values — they are correct as given.\n   13.9% revenue growth EXCEEDS an 8% benchmark — never say it is \"low\"\n   or \"below\" a lower threshold.\n",
+    "role": "system"
+   },
+   {
+    "content": "\nYou have already reasoned through this vendor's strategic fit.\nNow produce the final strategic fit score.\n\nVendor: Alphabet Inc.\nVendor Industry: Software\nYears in Operation: 11\nCertifications: ['CSA_STAR']\n\nCLIENT: VendorIQ Eval Buyer\nClient Industry: Financial Services\nContract Value: $2,000,000 over 3 years\nRisk Appetite: medium\n\nCLIENT PRIORITIES (must match each explicitly):\n- data security\n- regulatory compliance\n- service reliability\n\nDEALBREAKERS (automatic deduction if present):\n- active OFAC sanctions\n\nNICE TO HAVE:\n- SOC2_Type2\n- ISO27001\n\nYour prior reasoning:\nAlphabet Inc. shows robust financial health, with 11 years in operation and a 24.7 % year‑over‑year revenue growth rate [vendor data / revenue_growth], far exceeding the software benchmark of >5 % YoY. Its gross margin of 60.86 % [vendor data / gross_margin] and EBITDA of $185.5 billion [vendor data / ebitda] indicate exceptionally high profitability, well above the typical 25‑40 % gross margin and suggesting strong pricing power and operational efficiency. The vendor holds only a CSA‑STAR certification [vendor data / certifications], lacking the client’s “nice‑to‑have” SOC 2 Type 2 and ISO 27001 certifications, which could raise concerns around data‑security assurance for a financial‑services buyer. OFAC screening returned a “possible_match” status [vendor data / ofac_status]; while not a confirmed sanction, this triggers a compliance red flag given the buyer’s dealbreaker of any active OFAC sanctions. The client’s risk appetite is medium, and the vendor’s financial metrics comfortably meet the “no credit‑rating below BB‑” red‑flag threshold, but the compliance uncertainty outweighs the financial upside. Overall, Alphabet’s strategic value is high, but the unresolved OFAC risk and missing security certifications pose significant barriers. **Verdict: Proceed with caution – require definitive OFAC clearance and additional security certifications before approval.**\n\nFull vendor data:\n{'vendor_name': 'Alphabet Inc.', 'industry': 'Software', 'years_in_operation': 11, 'revenue_growth': 24.7, 'gross_margin': 60.86, 'ebitda': 185515999232, 'certifications': ['CSA_STAR'], 'ofac_status': 'possible_match', 'client_profile': {'company_name': 'VendorIQ Eval Buyer', 'industry': 'Financial Services', 'contract_value': 2000000, 'contract_years': 3, 'risk_appetite': 'medium', 'priorities': ['data security', 'regulatory compliance', 'service reliability'], 'dealbreakers': ['active OFAC sanctions'], 'nice_to_have': ['SOC2_Type2', 'ISO27001']}, 'rag_context': '\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated — operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\\nRequired certifications depend on the vendor\\'s industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \"missing certifications\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n=================================================='}\n\nScore each priority as FULL, PARTIAL, or NONE.\nCheck every dealbreaker explicitly.\nReturn ONLY the JSON scoring object.\n",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\"confidence\":0.92,\"evidence\":[\"Data security: CSA_STAR certification only [vendor data / certifications]\",\"Regulatory compliance: no listed certifications or compliance statements [vendor data / certifications]\",\"Service reliability: no reliability metrics provided [vendor data]\",\"Financial capability: $2M contract well within $185.5B EBITDA [vendor data / ebitda]\",\"OFAC status: possible_match flagged [vendor data / ofac_status]\"],\"explanation\":\"Alphabet meets financial capability but only partially satisfies data security, fails regulatory compliance and service reliability, and has a possible OFAC match triggering a dealbreaker.\",\"red_flags\":[\"Possible OFAC sanction match\"],\"score\":14}\n",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need compute score. Priorities: data security, regulatory compliance, service reliability. Vendor has CSA_STAR certification only. Data security: partial? Likely partial because some certification but not SOC2/ISO. Regulatory compliance: unknown, no mention of GDPR etc. Probably none. Service reliability: no info, assume none. So matches: data security PARTIAL (4pts), regulatory compliance NONE (0), service reliability NONE (0). Total priority alignment = 4 pts out of 35? Actually each priority max 7, so sum =4. Score =4.\n\nVendor capability vs contract: financial strong, can deliver $2M over 3 years, assume full 25 pts.\n\nDealbreaker: ofac_status possible_match. Dealbreaker is active OFAC sanctions. Possible_match is not confirmed but triggers red flag? The text says any confirmed match = reject. Possible_match is not confirmed, but may be considered red flag? Probably treat as dealbreaker triggered? Might flag as red flag but not automatic -20? The rule: any dealbreaker present = automatic -20 each. Since possible_match is not active sanction, but it's a red flag. I'd flag as dealbreaker triggered? I'd list \"possible_match OFAC status\" as red flag and deduct -20.\n\nNice-to-have: missing both SOC2 and ISO27001 => none, 0 pts.\n\nLong-term partnership potential: financial strong but compliance risk, maybe partial 5 pts? But max 10. Probably partial 5.\n\nNow compute total: priority 4, capability 25, dealbreaker -20, nice-to-have 0, partnership 5 = 14. Score out of 100 = 14.\n\nReturn JSON with fields per required schema: score, explanation, evidence, confidence, red_flags, priority_matches, dealbreakers_triggered, recommendation_note. Need include evidence strings with sources. Use vendor data citations.\n\nLet's craft.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798449623,
+  "id": "chatcmpl-0960482a-37c0-42e5-a66e-ba62b5b9b6e1",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0e5d888e19",
+  "usage": {
+   "completion_time": 0.925844994,
+   "completion_tokens": 648,
+   "completion_tokens_details": {
+    "reasoning_tokens": 390
+   },
+   "prompt_time": 0.048317353,
+   "prompt_tokens": 2073,
+   "prompt_tokens_details": null,
+   "queue_time": 0.23020779,
+   "total_time": 0.974162347,
+   "total_tokens": 2721
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01maxz6vk6e91s827dr0q2af00",
+   "seed": 1492208369,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T09:20:23+00:00"
+}

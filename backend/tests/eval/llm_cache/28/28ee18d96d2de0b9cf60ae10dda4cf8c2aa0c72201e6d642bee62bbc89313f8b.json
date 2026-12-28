@@ -1,0 +1,126 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Strategic Fit Agent for an enterprise vendor risk platform.\n\nYour job: evaluate how well this vendor matches the CLIENT's specific needs,\npriorities, and requirements. This is NOT a general vendor assessment —\nyou must score fit against what THIS client needs.\n\nSCORING CRITERIA (0-100):\n- Alignment with client's stated priorities              → 35 pts\n  (Score each priority match: full=7pts, partial=4pts, none=0pts)\n- Vendor capability vs contract requirements             → 25 pts\n  (Can they deliver the scope at the contract value/duration?)\n- Dealbreaker check                                      → 20 pts\n  (Any dealbreaker present = automatic -20 pts each)\n- Nice-to-have alignment                                 → 10 pts\n- Long-term partnership potential                        → 10 pts\n\nRULES:\n1. You MUST reference the client's specific priorities by name\n2. If a dealbreaker is present, flag it explicitly\n3. Score each priority match individually then aggregate\n4. A vendor can be financially strong but a poor strategic fit — be honest\n5. Return ONLY valid JSON\n\nOUTPUT FORMAT:\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<paragraph citing specific priority matches>\",\n  \"evidence\": [\"<priority 1: match/partial/none>\", \"<priority 2: ...>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<flag>\"],\n  \"priority_matches\": {\n    \"<priority name>\": \"<FULL | PARTIAL | NONE>\"\n  },\n  \"dealbreakers_triggered\": [\"<dealbreaker>\"],\n  \"recommendation_note\": \"<one line for CPO on strategic fit>\"\n}\nCRITICAL GROUNDING RULES — VIOLATIONS WILL CORRUPT THE EVALUATION:\n\n1. Red flags require EXPLICIT evidence, never absence of data.\n   ❌ VIOLATION: \"Penetration testing reports are missing\" — absence is not evidence.\n   ❌ VIOLATION: \"Limited information available\" — not a risk.\n   ✅ CORRECT:   \"Data breach reported [source: Reuters 2024]\"\n\n2. NEVER confuse benchmark thresholds with vendor values.\n   ❌ VIOLATION: \"Debt-to-equity of 1.5 exceeds threshold\" when actual value is 0.10.\n   ❌ VIOLATION: \"EBITDA margin of 18-25% is concerning\" — that's the benchmark range, not vendor data.\n   ✅ CORRECT:   \"Debt-to-equity of 2.3 [Yahoo Finance] exceeds threshold of 1.5\"\n   RULE: If vendor value < threshold → vendor PASSES → no red flag.\n\n3. NEVER cite documents not in the provided data.\n   ❌ VIOLATION: \"[1] Tata Consultancy Services Annual Report 2022\" — never provided.\n   ❌ VIOLATION: \"vendor's website\" unless a URL was given to you.\n   ✅ CORRECT:   Only cite sources that appear in the data you received.\n\n4. NEVER use training knowledge about the company.\n   All facts must come from the provided data fields, not what you know\n   about the company from your training.\n\n5. If a metric is not in the provided data, say \"not provided\" and move on.\n   Do not estimate, infer, or substitute a typical industry value.\n\n6. A high score from another agent means that domain is healthy.\n   Do not contradict it with invented concerns.\n7. Financial ratios are already formatted — use these values directly:\n   - net_margin, gross_margin, revenue_growth are in PERCENT\n     (e.g. 13.9 means 13.9% — compare directly to benchmarks like 8% or 12%)\n   - debt_equity_ratio is a decimal ratio already divided\n     (e.g. 0.1021 means 10.21% leverage — acceptable threshold is 1.5)\n   - current_ratio and quick_ratio are raw ratios (healthy above 1.5)\n   - interest_coverage is a raw multiple (investment grade above 5x)\n   Never convert or multiply these values — they are correct as given.\n   13.9% revenue growth EXCEEDS an 8% benchmark — never say it is \"low\"\n   or \"below\" a lower threshold.\n",
+    "role": "system"
+   },
+   {
+    "content": "\nYou have already reasoned through this vendor's strategic fit.\nNow produce the final strategic fit score.\n\nVendor: Atlassian\nVendor Industry: Software\nYears in Operation: 24\nCertifications: ['FedRAMP', 'CSA_STAR', 'ISO27001', 'PCI_DSS']\n\nCLIENT: VendorIQ Eval Agency\nClient Industry: Government\nContract Value: $1,500,000 over 3 years\nRisk Appetite: low\n\nCLIENT PRIORITIES (must match each explicitly):\n- data security\n- regulatory compliance\n- service reliability\n\nDEALBREAKERS (automatic deduction if present):\n- no FedRAMP authorization\n- active OFAC sanctions\n\nNICE TO HAVE:\n- CSA STAR Level 2\n- ISO27001\n\nYour prior reasoning:\nAtlassian’s 24‑year history demonstrates a mature market presence and proven longevity in the software sector [provided data]. Its revenue growth of **23.7 % YoY** far exceeds the industry benchmark of >5 % for healthy growth, indicating robust market traction [provided data; rag_context]. A **gross margin of 85.83 %** is exceptionally high versus the typical 25‑40 % range for software firms, reflecting a highly scalable SaaS business model [provided data; rag_context]. The company generates **$681.2 M in EBITDA**, underscoring strong cash‑flow generation and profitability [provided data]. Atlassian holds **FedRAMP, CSA_STAR, ISO27001, and PCI_DSS** certifications, satisfying the client’s “nice‑to‑have” requirements and eliminating the “no FedRAMP” dealbreaker [provided data]. Its **OFAC status is clear**, meeting the mandatory sanctions‑check requirement for low‑risk government procurement [provided data]. No disclosed financial red flags (e.g., excessive debt or low credit rating) and the high margin profile align with the client’s low‑risk appetite and emphasis on service reliability [inferred from data].  \n\n**Verdict:** Strong strategic fit; recommend proceeding with the contract.\n\nFull vendor data:\n{'vendor_name': 'Atlassian', 'industry': 'Software', 'years_in_operation': 24, 'revenue_growth': 23.7, 'gross_margin': 85.83, 'ebitda': 681152000, 'certifications': ['FedRAMP', 'CSA_STAR', 'ISO27001', 'PCI_DSS'], 'ofac_status': 'clear', 'client_profile': {'company_name': 'VendorIQ Eval Agency', 'industry': 'Government', 'contract_value': 1500000, 'contract_years': 3, 'risk_appetite': 'low', 'priorities': ['data security', 'regulatory compliance', 'service reliability'], 'dealbreakers': ['no FedRAMP authorization', 'active OFAC sanctions'], 'nice_to_have': ['CSA STAR Level 2', 'ISO27001']}, 'rag_context': '\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nManufacturing industry benchmarks:\\nFinancial: Current ratio 1.4-2.0.\\nDebt-to-equity acceptable up to 2.0 due to capital intensity.\\nNet margin healthy above 7%. Revenue growth healthy above 5% YoY.\\nGross margin typically 25-40%. Interest coverage should exceed 3x.\\nRed flags: D/E above 4, current ratio below 1.0, negative gross margin.\\nSupply chain risk elevated — operational resilience critical.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory — any confirmed match = immediate reject.\\nRequired certifications depend on the vendor\\'s industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \"missing certifications\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n=================================================='}\n\nScore each priority as FULL, PARTIAL, or NONE.\nCheck every dealbreaker explicitly.\nReturn ONLY the JSON scoring object.\n",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\n  \"score\": 61,\n  \"explanation\": \"Atlassian meets all client priorities fully, can deliver the contract scope, has no dealbreakers, partially satisfies nice‑to‑have certifications, and shows strong long‑term partnership potential.\",\n  \"evidence\": [\n    \"FedRAMP, ISO27001, PCI_DSS certifications satisfy data security and regulatory compliance [provided data]\",\n    \"OFAC status clear eliminates sanctions dealbreaker [provided data]\",\n    \"Revenue growth 23.7% and gross margin 85.83% indicate service reliability [provided data]\",\n    \"CSA_STAR present but Level 2 not specified, partial nice‑to‑have match [provided data]\",\n    \"24 years in operation and strong financials support long‑term partnership [provided data]\"\n  ],\n  \"confidence\": 0.9,\n  \"red_flags\": []\n}",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need compute score. Priorities 3 each max 7 =21. All match? Data security: FedRAMP, ISO27001, PCI_DSS => FULL. Regulatory compliance: certifications cover, OFAC clear => FULL. Service reliability: financial health, high margin suggests reliability => assume FULL. So 21 pts.\n\nVendor capability vs contract 25 pts: contract $1.5M over 3 years, Atlassian large SaaS likely can deliver. No data limiting, so FULL 25.\n\nDealbreakers 20 pts: none present, so 0 deduction.\n\nNice-to-have 10 pts: they have CSA_STAR (but nice-to-have is CSA STAR Level 2; they have CSA_STAR (unspecified level). Might be considered partial? Also ISO27001 present full. Since CSA STAR Level 2 not explicitly, partial. So maybe 5 pts? We'll assign partial 5.\n\nLong-term partnership 10 pts: strong financials, longevity => FULL 10.\n\nTotal =21+25+0+5+10=61? Wait nice-to-have max 10, we gave 5. So total 61. Score out of 100.\n\nConfidence maybe 0.9.\n\nRed flags none.\n\nEvidence list strings.\n\nProvide priority_matches.\n\nDealbreakers_triggered empty.\n\nRecommendation note.\n\nReturn JSON with required fields per AgentOutput schema: score, explanation, evidence, confidence, red_flags. Also need priority_matches, dealbreakers_triggered, recommendation_note? Schema didn't include those but earlier spec required. However AgentOutput schema only includes those five fields. Must follow schema. So only include those five. But earlier instruction required those extra fields, but schema overrides. We'll follow schema. Provide evidence array.\n\nLet's craft.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798476083,
+  "id": "chatcmpl-c4e68dbb-754c-4815-930d-bb9645564286",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0be54467ae",
+  "usage": {
+   "completion_time": 0.784192421,
+   "completion_tokens": 553,
+   "completion_tokens_details": {
+    "reasoning_tokens": 359
+   },
+   "prompt_time": 0.200733625,
+   "prompt_tokens": 2086,
+   "prompt_tokens_details": null,
+   "queue_time": 0.21991862,
+   "total_time": 0.984926046,
+   "total_tokens": 2639
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mayreb3re58t4nwkpp2jds7n",
+   "seed": 30037484,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T16:41:23+00:00"
+}

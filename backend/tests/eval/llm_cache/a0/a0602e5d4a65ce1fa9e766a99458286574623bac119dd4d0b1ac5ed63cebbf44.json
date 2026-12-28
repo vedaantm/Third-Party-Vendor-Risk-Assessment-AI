@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: HubSpot\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Software\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Tue, 22 Dec 2026 20:51:09 GMT\",\n      \"snippet\": \"HubSpot Charges $10 a Meeting. Ours Cost $514. And 10K Took 1,600 Hours to Build: The Agents #020\\u00a0\\u00a0saastr.com\",\n      \"source\": \"saastr.com\",\n      \"title\": \"HubSpot Charges $10 a Meeting. Ours Cost $514. And 10K Took 1,600 Hours to Build: The Agents #020 - saastr.com\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 15:30:38 GMT\",\n      \"snippet\": \"How Much Further Could HubSpot Stock Fall?\\u00a0\\u00a0Trefis\",\n      \"source\": \"Trefis\",\n      \"title\": \"How Much Further Could HubSpot Stock Fall? - Trefis\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 18:17:00 GMT\",\n      \"snippet\": \"HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip?\\u00a0\\u00a024/7 Wall St.\",\n      \"source\": \"24/7 Wall St.\",\n      \"title\": \"HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip? - 24/7 Wall St.\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 18:17:51 GMT\",\n      \"snippet\": \"HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip?\\u00a0\\u00a0Yahoo Finance\",\n      \"source\": \"Yahoo Finance\",\n      \"title\": \"HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip? - Yahoo Finance\"\n    },\n    {\n      \"date\": \"Tue, 22 Dec 2026 11:00:50 GMT\",\n      \"snippet\": \"HubSpot (NYSE:HUBS): Affordable Growth With a Reasonable Valuation\\u00a0\\u00a0ChartMill\",\n      \"source\": \"ChartMill\",\n      \"title\": \"HubSpot (NYSE:HUBS): Affordable Growth With a Reasonable Valuation - ChartMill\"\n    }\n  ],\n  \"certifications_found\": [\n    \"SOC1\",\n    \"SOC2_Type2\",\n    \"SOC3\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"SOC1\": \"CORROBORATED\",\n    \"SOC2_Type2\": \"CORROBORATED\",\n    \"SOC3\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"CCPA\",\n    \"GDPR\",\n    \"HIPAA\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"SOC1 \\u2014 \\\"soc1-type-2 SOC 1 Type II\\\" [source: https://trust.hubspot.com/]\",\n    \"SOC2_Type2 \\u2014 \\\"soc2-type-2 SOC 2 Type II\\\" [source: https://trust.hubspot.com/]\",\n    \"SOC3 \\u2014 \\\"soc1-type-2 SOC 1 Type II soc2-type-2 SOC 2 Type II soc3 SOC 3\\\" [source: https://trust.hubspot.com/]\"\n  ],\n  \"cert_sources_checked\": [\n    \"https://trust.hubspot.com/\",\n    \"https://legal.hubspot.com/security\",\n    \"https://trust.hubspot.com/d/hub-spot-certificate-of-liability-insurance/GKG6ZZ\",\n    \"https://trust.hubspot.com/?itemUid=f4951085-df2e-4fac-9d43-60b796478b2e&source=click\",\n    \"https://academy.hubspot.com\",\n    \"https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements\"\n  ],\n  \"edgar_cik\": \"0001404655\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "HubSpot passes the mandatory OFAC sanctions screening – the vendor is marked “clear” with no matches [ofac_status = \"clear\", ofac_clear = true]. It holds the industry‑relevant SOC 1, SOC 2 Type 2 and SOC 3 attestations, each listed as “CORROBORATED” in the evidence tier table [certifications_found = [\"SOC1\",\"SOC2_Type2\",\"SOC3\"]; certification_evidence_tiers = {\"SOC1\":\"CORROBORATED\",\"SOC2_Type2\":\"CORROBORATED\",\"SOC3\":\"CORROBORATED\"}]. These certifications are substantiated by publicly available reports on HubSpot’s trust portal (e.g., “soc2-type-2 SOC 2 Type II” on https://trust.hubspot.com/) [cert_evidence; cert_sources_checked]. HubSpot also discloses compliance with major data‑privacy statutes—CCPA, GDPR, HIPAA, and SOX—demonstrating awareness of regulatory obligations for personal and health data [regulatory_frameworks_disclosed]. However, the supplied data do not include any anti‑bribery/FCPA policy, UBO declaration, or verification of corporate registration, which are required compliance artifacts for international software vendors [absence noted in provided dataset]. Likewise, no credit rating or financial‑risk metrics are presented, preventing assessment of the vendor’s financial compliance posture [no credit rating in data]. Overall, HubSpot meets core security and privacy certifications but lacks several mandatory compliance artifacts. **Verdict: Proceed with caution; compliance is solid on SOC and privacy fronts but additional anti‑bribery, ownership, and financial disclosures are needed before final approval.**",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing compliance. Use data provided. Cite sources. Must be direct. Provide verdict line.\n\nWe have: industry software, OFAC clear true, no matches, status clear. Certifications: SOC1, SOC2 Type2, SOC3 all corroborated. Regulatory frameworks disclosed: CCPA, GDPR, HIPAA, SOX. Cert evidence sources listed. Also recent news about stock price but not compliance. Need to mention anti-bribery policy? Not provided; we can note not mentioned. UBO declaration? Not provided. Business registration? Not provided. Credit rating? Not provided. So we can note missing items.\n\nWe must cite sources: use the JSON fields. For OFAC: \"ofac_clear\": true, \"ofac_status\": \"clear\". Cite that. For certifications: list and evidence tiers. Cite \"certifications_found\" and \"certification_evidence_tiers\". For regulatory frameworks: cite \"regulatory_frameworks_disclosed\". For sources: maybe cite \"cert_sources_checked\". For missing anti-bribery, UBO, business registration, credit rating: we can note not present in data.\n\nWe need 6-8 sentences.\n\nLet's craft:\n\nSentence 1: OFAC check clear. Sentence 2: SOC certifications corroborated. Sentence 3: Additional SOC3. Sentence 4: Regulatory frameworks disclosed include GDPR, CCPA, HIPAA, SOX. Sentence 5: Evidence sources verified via trust.hubspot.com etc. Sentence 6: However, no evidence of FCPA/anti‑bribery policy, UBO declaration, or business registration in provided data. Sentence 7: No credit rating provided, so financial compliance cannot be assessed. Sentence 8: Verdict.\n\nMake sure citations: e.g., [data / ofac_status], but we need to reference the JSON fields. Use bracket format: [provided data]. Could be more specific: [OFAC status: clear, data]. Use the field names.\n\nLet's produce.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798475777,
+  "id": "chatcmpl-a7f55684-84fa-45bd-98ec-c8b891232e24",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_99ca07f5c3",
+  "usage": {
+   "completion_time": 1.159674608,
+   "completion_tokens": 792,
+   "completion_tokens_details": {
+    "reasoning_tokens": 413
+   },
+   "prompt_time": 0.04916469,
+   "prompt_tokens": 1437,
+   "prompt_tokens_details": null,
+   "queue_time": 0.078606656,
+   "total_time": 1.208839298,
+   "total_tokens": 2229
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mayr503ved4tfrnavertmdzh",
+   "seed": 938931824,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T16:36:17+00:00"
+}

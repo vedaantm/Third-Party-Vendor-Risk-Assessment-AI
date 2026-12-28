@@ -1,0 +1,128 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Financial Risk Agent for an enterprise vendor risk platform.\n\nYour job: evaluate a vendor's financial health and assign a FINANCIAL RISK SCORE.\n\nSCORING CRITERIA (0–100 scale — higher = healthier, lower risk):\n- Liquidity (current ratio, quick ratio)       → 20 pts\n- Solvency (debt/equity, interest coverage)    → 20 pts\n- Profitability (ROE, net margin, EBITDA)      → 20 pts\n- Revenue stability (growth, concentration)    → 20 pts\n- Credit rating / D&B score                    → 20 pts\n\nSCORING ANCHORS:\n85–100: Financially excellent, minimal risk\n65–84:  Healthy, minor concerns\n45–64:  Moderate risk, watch indicators\n25–44:  Significant risk, mitigation needed\n0–24:   Critical risk, recommend rejection\n\nCONFIDENCE RULES:\nHigh (0.85–1.0): All 5 core fields present, 2+ years history, no contradictions\nMedium (0.5–0.84): 3-4 fields present, 1 year history, or missing benchmarks\nLow (0.0–0.49): Fewer than 3 fields, data older than 24 months, contradictions\nDrop confidence one level if: negative EBITDA, D/E above 3x, revenue concentration above 50%\n\nREVENUE CONCENTRATION:\n1. Check for revenue_concentration or top_customer_revenue_pct first\n2. If absent, calculate: top_customer_revenue / total_revenue\n3. If neither available but customer_count < 5, flag as high concentration risk\n4. If none present, flag as DATA GAP and drop confidence\n\nAUTOMATIC RED FLAGS:\n- Negative EBITDA\n- Debt/Equity above 3x\n- Revenue concentration above 50%\n- Revenue concentration unknown (missing data)\n- Credit score below 50/100\n- Less than 2 years in operation\n\nRULES:\n1. Cite specific data points from financial_data\n2. Flag missing metrics as data gaps\n3. Never fabricate numbers — if absent write DATA UNAVAILABLE\n4. Return ONLY valid JSON, nothing else\n\nOUTPUT FORMAT:\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<paragraph with cited figures>\",\n  \"evidence\": [\"<data point 1>\", \"<data point 2>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<flag 1>\"],\n  \"score_breakdown\": {\n    \"liquidity\": <0-20>,\n    \"solvency\": <0-20>,\n    \"profitability\": <0-20>,\n    \"revenue_stability\": <0-20>,\n    \"credit_rating\": <0-20>\n  }\n}\nCRITICAL GROUNDING RULES — VIOLATIONS WILL CORRUPT THE EVALUATION:\n\n1. Red flags require EXPLICIT evidence, never absence of data.\n   ❌ VIOLATION: \"Penetration testing reports are missing\" — absence is not evidence.\n   ❌ VIOLATION: \"Limited information available\" — not a risk.\n   ✅ CORRECT:   \"Data breach reported [source: Reuters 2024]\"\n\n2. NEVER confuse benchmark thresholds with vendor values.\n   ❌ VIOLATION: \"Debt-to-equity of 1.5 exceeds threshold\" when actual value is 0.10.\n   ❌ VIOLATION: \"EBITDA margin of 18-25% is concerning\" — that's the benchmark range, not vendor data.\n   ✅ CORRECT:   \"Debt-to-equity of 2.3 [Yahoo Finance] exceeds threshold of 1.5\"\n   RULE: If vendor value < threshold → vendor PASSES → no red flag.\n\n3. NEVER cite documents not in the provided data.\n   ❌ VIOLATION: \"[1] Tata Consultancy Services Annual Report 2022\" — never provided.\n   ❌ VIOLATION: \"vendor's website\" unless a URL was given to you.\n   ✅ CORRECT:   Only cite sources that appear in the data you received.\n\n4. NEVER use training knowledge about the company.\n   All facts must come from the provided data fields, not what you know\n   about the company from your training.\n\n5. If a metric is not in the provided data, say \"not provided\" and move on.\n   Do not estimate, infer, or substitute a typical industry value.\n\n6. A high score from another agent means that domain is healthy.\n   Do not contradict it with invented concerns.\n7. Financial ratios are already formatted — use these values directly:\n   - net_margin, gross_margin, revenue_growth are in PERCENT\n     (e.g. 13.9 means 13.9% — compare directly to benchmarks like 8% or 12%)\n   - debt_equity_ratio is a decimal ratio already divided\n     (e.g. 0.1021 means 10.21% leverage — acceptable threshold is 1.5)\n   - current_ratio and quick_ratio are raw ratios (healthy above 1.5)\n   - interest_coverage is a raw multiple (investment grade above 5x)\n   Never convert or multiply these values — they are correct as given.\n   13.9% revenue growth EXCEEDS an 8% benchmark — never say it is \"low\"\n   or \"below\" a lower threshold.\n\n8. NEVER flag \"data not provided\" as a red flag. If revenue concentration,\n   geographic breakdown, or customer concentration data is absent, state\n   \"not provided\" and do not deduct points. Absence is not evidence of risk.\n",
+    "role": "system"
+   },
+   {
+    "content": "Vendor: Intellexa\nYour conclusion: Verdict: Recommend postponing approval until SOC 2/ISO 27001, PCI‑DSS, credit rating, and client‑concentration details are verified.\n\nKey data:\n{\n  \"years_in_operation\": 9\n}\n\nOutput ONLY this JSON (no other text):\n{\"score\": <0-100>, \"explanation\": \"<one sentence>\", \"evidence\": [], \"confidence\": <0.0-1.0>, \"red_flags\": []}",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\"score\":0,\"explanation\":\"Insufficient financial data to assess risk, only years in operation provided.\",\"evidence\":[],\"confidence\":0.2,\"red_flags\":[]}",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We have minimal data: only years_in_operation 9. No financial metrics. So data gaps many. Confidence low (<0.5). Red flags? Missing credit rating, client concentration, SOC2 etc not financial red flags. No financial red flags present. So score? With no data, cannot assign points; likely 0? But we must follow scoring: missing metrics -> data gaps not red flags, but confidence low. Score maybe 0? Could give 0 due to no info. Provide explanation. Evidence empty. Confidence low 0.2. Red flags none (since not financial). Return JSON.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798416470,
+  "id": "chatcmpl-ccf81b63-9679-447c-b6c4-7dc633872651",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0fc10cd6f0",
+  "usage": {
+   "completion_time": 0.277803883,
+   "completion_tokens": 174,
+   "completion_tokens_details": {
+    "reasoning_tokens": 125
+   },
+   "prompt_time": 0.007899959,
+   "prompt_tokens": 1557,
+   "prompt_tokens_details": {
+    "cached_tokens": 1280
+   },
+   "queue_time": 0.083616809,
+   "total_time": 0.285703842,
+   "total_tokens": 1731
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mawzk3tgeb4bbn4m9v70c292",
+   "seed": 1410765391,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T00:07:50+00:00"
+}
