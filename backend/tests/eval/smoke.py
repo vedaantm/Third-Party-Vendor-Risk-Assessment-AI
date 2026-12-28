@@ -350,10 +350,12 @@ def compare(
             f"the gates cover all {n_head}."
         )
     lines.append("")
-    skipped = {
-        **head.missing,
-        **({k: f"base: {v}" for k, v in base.missing.items()} if base else {}),
-    }
+    skipped = dict(head.missing)
+    for case, why in (base.missing if base else {}).items():
+        # A case both sides missed keeps both reasons: the head's is the one to act on
+        skipped[case] = (
+            f"{skipped[case]}; base: {why}" if case in skipped else f"base: {why}"
+        )
     if skipped:
         lines += [
             "Not compared:",

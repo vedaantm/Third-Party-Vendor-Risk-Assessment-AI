@@ -282,6 +282,13 @@ def test_a_smoke_case_missing_from_the_cache_fails_the_pr_gate(labelled):
     assert "- `v10`: the cache has no answer" in out.text
 
 
+def test_a_case_both_sides_missed_keeps_both_reasons(labelled):
+    head = replayed(*correct(labelled, v10=None), missing={"v10": "no answer here"})
+    base = replayed(*correct(labelled, v10=None), missing={"v10": "no answer there"})
+    out = smoke.compare(list(labelled), head, base, strict=True)
+    assert "- `v10`: no answer here; base: no answer there" in out.text
+
+
 def test_a_case_missing_from_the_cache_is_only_reported_nightly(labelled):
     head = replayed(*correct(labelled, v10=None), missing={"v10": "no answer"})
     out = smoke.compare(list(labelled), head, None, strict=False)
