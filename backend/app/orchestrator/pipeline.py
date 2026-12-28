@@ -203,6 +203,10 @@ def _state(
             "gross_margin": financial_data.get("gross_margin"),
             "ebitda": financial_data.get("ebitda"),
             "certifications": compliance_data.get("certifications_found", []),
+            # Every client profile lists "active OFAC sanctions" as a
+            # dealbreaker: without the screen's result the agent could only
+            # guess it, or recall it from training
+            "ofac_status": compliance_data.get("ofac_status"),
             "client_profile": client_profile,
         },
         "pipeline_status": "running",

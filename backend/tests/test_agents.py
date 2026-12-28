@@ -571,3 +571,44 @@ def test_each_agent_sends_exactly_the_recorded_request(fake_llm, key):
     run_agent = {c[0]: c[1] for c in AGENT_CASES}[name]
     asyncio.run(run_agent(state))
     assert _request_sha256(fake_llm.calls) == REQUEST_SHA256[key]
+
+
+# ── The strategic agent sees the sanctions screen ─────────
+
+def _pipeline_state(ofac_status):
+    from app.orchestrator import pipeline
+
+    collected = pipeline.Collected(
+        vendor=vendors.OKTA.as_dict(),
+        financial_data={"revenue_growth": 5.0, "industry": "Software"},
+        industry="Software",
+        compliance_data={"ofac_status": ofac_status, "ofac_clear": ofac_status == "clear",
+                         "ofac_matches": [], "news_red_flags": [], "recent_news": []},
+        certifications={"certifications_found": ["SOC2_Type2"]},
+        rag={},
+    )
+    state, _ = pipeline._state(collected, "Okta", CLIENT_PROFILE, {}, "eval-1")
+    return state
+
+
+@pytest.mark.parametrize("status", ["clear", "match", "possible_match", "unavailable"])
+def test_the_strategic_agent_is_given_the_ofac_screen_result(fake_llm, status):
+    # "active OFAC sanctions" is a dealbreaker it scores; it must read the
+    # screen's result, not guess it
+    state = _pipeline_state(status)
+    assert state["strategic_data"]["ofac_status"] == status
+    asyncio.run(run_strategic_agent(state))
+    analysis = fake_llm.calls[0][0].content
+    assert f'"ofac_status": "{status}"' in analysis
+    assert f"'ofac_status': '{status}'" in fake_llm.scoring_messages[1].content
+
+
+def test_a_screen_that_never_ran_is_none_not_clear():
+    from app.orchestrator import pipeline
+
+    collected = pipeline.Collected(
+        vendor=vendors.OKTA.as_dict(), financial_data={}, industry="Software",
+        compliance_data={}, certifications={}, rag={},
+    )
+    state, _ = pipeline._state(collected, "Okta", CLIENT_PROFILE, {}, "eval-1")
+    assert state["strategic_data"]["ofac_status"] is None
