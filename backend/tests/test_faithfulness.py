@@ -278,30 +278,45 @@ def test_the_judge_asks_once_with_its_prompt_and_the_numbered_statements(fake_mo
     assert made == {
         "model_id": "openai/gpt-oss-20b",
         "max_tokens": 3500,
-        "reasoning_effort": "medium",
+        "reasoning_effort": "low",
     }
     assert log == [
         (
             "call",
-            "medium",
+            "low",
             "THE ANALYST'S INPUT\n<<<\nTHE DATA\n>>>\n\nSTATEMENTS\n1. Okta is fine.",
         )
     ]
 
 
-def test_an_unreadable_answer_is_asked_once_more_reasoning_less_never_with_a_bigger_budget(
+def test_an_unreadable_answer_is_not_asked_again_and_its_statements_stay_unjudged(
     fake_model,
 ):
-    ok = faith.Judgement(verdicts=[])
-    log, _ = fake_model([failed(""), ok])
-    assert run(faith.ask_model("c", [])) == []
-    assert log[1] == {
-        "reasoning_effort": "low"
-    }  # max_tokens untouched: the minute's tokens
-    assert [x[1] for x in log if isinstance(x, tuple)] == ["medium", "low"]
-    log, _ = fake_model([failed(""), failed("")])
-    with pytest.raises(Exception, match="json_validate_failed"):
+    log, _ = fake_model([failed(""), faith.Judgement(verdicts=[])])
+    with pytest.raises(faith.JudgeUnreadable):
         run(faith.ask_model("c", []))
+    assert [x for x in log if isinstance(x, tuple)] == [
+        ("call", "low", log[0][2])
+    ]  # once
+
+    async def unreadable(context, items):
+        raise faith.JudgeUnreadable("x")
+
+    rows = run(faith.verdicts_for("c", ITEMS[:2], unreadable))
+    assert [(r["verdict"], r["check"]) for r in rows] == [
+        ("unjudged", "the judge's answer could not be read")
+    ] * 2
+
+
+def test_the_judge_identity_covers_how_it_answers():
+    assert faith.JUDGE == {
+        "model": "openai/gpt-oss-20b",
+        "prompt": "faithfulness_judge.v1",
+        "prompt_sha256": faith.PROMPT.sha256,
+        "method": 1,
+        "reasoning_effort": "low",
+        "max_tokens": 3500,
+    }
 
 
 def test_the_verdicts_that_fit_are_kept_from_a_rejected_answer(fake_model):
@@ -1004,3 +1019,103 @@ def test_the_judge_reports_a_record_it_cannot_rebuild_and_goes_on(replayed, caps
     assert run(faith.judge_runs([replayed], "use")) == 1
     assert "not judged" in capsys.readouterr().err
     assert judge_calls() == []
+
+
+def test_a_models_labels_never_validate_the_judge_however_well_it_agrees(tmp_path):
+    examples = examples_of([4] * 10)
+    human = {
+        (ex["id"], s["n"]): ("unsupported" if s["n"] == 1 else "supported")
+        for ex in examples
+        for s in ex["statements"]
+    }
+    result = faith.agreement(examples, human, verdicts_for(examples, human), "model")
+    assert result["agreement"]["kappa"] == 1.0 and not result["validated"]
+    assert result["reasons"] == [
+        (
+            "the labels are a model's, not a person's: they measure how two models agree, "
+            "and only a person's labels validate the judge"
+        )
+    ]
+    text = faith.agreement_text(result)
+    assert text.startswith("# Faithfulness judge against the labels (a model's)")
+    ex_path, labels_path, v_path = (
+        tmp_path / "e.json",
+        tmp_path / "l.csv",
+        tmp_path / "v.json",
+    )
+    ex_path.write_text("{}")
+    labels_path.write_text("x")
+    faith.write_validation(result, labels_path, ex_path, v_path)
+    status = faith.validation_status(v_path, ex_path)
+    assert not status["validated"]
+    assert status["summary"].startswith(
+        "not validated by people: the labels are a model's"
+    )
+    # A validation file that does not say who labelled does not count either
+    data = json.loads(v_path.read_text())
+    del data["labelled_by"]
+    data["validated"] = True
+    v_path.write_text(json.dumps(data))
+    assert not faith.validation_status(v_path, ex_path)["validated"]
+    with pytest.raises(faith.FaithfulnessError, match="labelled_by"):
+        faith.agreement(examples, human, verdicts_for(examples, human), "someone")
+
+
+def test_per_label_precision_recall_and_every_disagreement_are_reported():
+    examples = examples_of([4])
+    ex = examples[0]["id"]
+    human = {
+        (ex, 1): "supported",
+        (ex, 2): "unsupported",
+        (ex, 3): "contradicted",
+        (ex, 4): "supported",
+    }
+    judge = {
+        (ex, 1): "supported",
+        (ex, 2): "supported",
+        (ex, 3): "contradicted",
+        (ex, 4): "unsupported",
+    }
+    judged = verdicts_for(examples, judge)
+    judged[ex][1].update(judge_said="supported", reason="it is in the data", check=None)
+    result = faith.agreement(examples, human, judged)
+    assert result["per_label"] == {
+        "supported": {
+            "labelled": 2,
+            "judged": 2,
+            "agreed": 1,
+            "precision": 0.5,
+            "recall": 0.5,
+        },
+        "unsupported": {
+            "labelled": 1,
+            "judged": 1,
+            "agreed": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+        },
+        "contradicted": {
+            "labelled": 1,
+            "judged": 1,
+            "agreed": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+        },
+    }
+    assert [
+        (d["statement"], d["label"], d["judge"], d["text"])
+        for d in result["disagreements"]
+    ] == [
+        (2, "unsupported", "supported", "s0.2"),
+        (4, "supported", "unsupported", "s0.4"),
+    ]
+    text = faith.agreement_text(result)
+    assert "| supported | 2 | 2 | 1 | 50% | 50% |" in text
+    assert f"| {ex} #2 | unsupported | supported | s0.2 | it is in the data |" in text
+
+
+def test_the_agreement_command_needs_to_be_told_who_labelled(capsys):
+    with pytest.raises(SystemExit) as e:
+        faith.main(["agreement"])
+    assert e.value.code == 2
+    assert "--labelled-by" in capsys.readouterr().err

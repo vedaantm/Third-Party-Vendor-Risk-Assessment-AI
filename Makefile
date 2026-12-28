@@ -97,7 +97,7 @@ eval-metrics: ## Score replay runs (RUN=folder(s), default newest); BASE=folder(
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/metrics.py \
 	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE))) $(if $(REVIEWED),--reviewed-only)
 
-# The faithfulness judge (ADR 0033). Its model allows about 40 judgments a
+# The faithfulness judge (ADR 0033). Its model allows about 55 judgments a
 # day: a stopped run (exit 75) resumes where it stopped, answers cached.
 JUDGE = cd backend && PYTHONPATH=. uv run --locked python tests/eval/faithfulness.py
 
@@ -108,8 +108,9 @@ eval-judge: ## Faithfulness judge on replay runs (RUN=folder(s), default newest;
 judge-sheet: ## 30 agent outputs for a person to label (backend/tests/eval/faithfulness/); RUN=folder(s), default all runs
 	$(JUDGE) sheet $(patsubst backend/%,%,$(or $(RUN),$(wildcard backend/tests/eval/runs/*/))) $(if $(FORCE),--force)
 
-judge-agreement: ## The judge against the person's labels (SHEET=, default faithfulness/labels.csv; CACHE=)
-	$(JUDGE) agreement $(if $(SHEET),$(abspath $(SHEET))) --cache $(or $(CACHE),use)
+judge-agreement: ## The judge against the labels: LABELLED_BY=person|model (only a person's validate); SHEET=, CACHE=
+	$(JUDGE) agreement $(if $(SHEET),$(abspath $(SHEET))) --cache $(or $(CACHE),use) \
+	  --labelled-by $(or $(LABELLED_BY),$(error give LABELLED_BY=person or LABELLED_BY=model))
 
 LABEL = cd backend && PYTHONPATH=. uv run --locked python tests/eval/labelling.py
 LABEL_SHEET = $(if $(SHEET),$(abspath $(SHEET)),$(error give SHEET=path/to/filled.csv))

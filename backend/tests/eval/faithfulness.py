@@ -98,21 +98,29 @@ JUDGE_MODEL = "openai/gpt-oss-20b"
 PROMPT = load_prompt("faithfulness_judge", 1)
 # Statement splitting and the evidence check: part of what is validated
 METHOD = 1
+# Low reasoning effort, measured: at medium, 10 of 14 answers spent the
+# whole budget on hidden reasoning and came back empty, and those that
+# finished used 2,600 to 6,000 tokens. This account allows the judge model
+# 8,000 tokens a minute (input and max_tokens together) and 200,000 a day:
+# a medium answer cannot fit the minute beside a 3,000-token input. At low
+# effort an answer takes 500 to 1,400 tokens, so 3,500 always leaves room,
+# and a judgment costs about 3,500 tokens: some 55 a day. One effort, from
+# the first call: a judge that answered some statements at one effort and
+# the rest at another would not be one judge (the validation measures
+# whether low is good enough).
+REASONING_EFFORT: ReasoningEffort = "low"
+OUTPUT_BUDGET = 3500
+MAX_RATE_LIMIT_RETRIES = 3
+# Everything that decides how the judge answers: a judgment or validation
+# by any other judge does not count for this one
 JUDGE = {
     "model": JUDGE_MODEL,
     "prompt": PROMPT.id,
     "prompt_sha256": PROMPT.sha256,
     "method": METHOD,
+    "reasoning_effort": REASONING_EFFORT,
+    "max_tokens": OUTPUT_BUDGET,
 }
-REASONING_EFFORT: ReasoningEffort = "medium"
-# This account allows the judge model 8,000 tokens a minute, input and
-# max_tokens together, and 200,000 a day (measured): a request of about
-# 2,500 input tokens plus this budget fits the minute, so a call is never
-# refused for its size, and its budget is never doubled on a retry (as
-# with_more_room would). About 40 judgments a day: a full run is judged
-# over several days, resuming where it stopped, each answer cached.
-OUTPUT_BUDGET = 3500
-MAX_RATE_LIMIT_RETRIES = 3
 
 SUPPORTED, UNSUPPORTED, CONTRADICTED = "supported", "unsupported", "contradicted"
 VERDICTS = (SUPPORTED, UNSUPPORTED, CONTRADICTED)
@@ -128,11 +136,19 @@ MIN_PROBLEM_RECALL = 0.80  # of the statements a person flags, the judge flags t
 MIN_PROBLEMS = 5  # fewer flagged statements cannot measure that recall
 BOOTSTRAP_ROUNDS = 2000
 LABEL_COLUMNS = ["example", "statement", "field", "text", "label", "note"]
+# Who wrote the labels. Only a person's validate the judge: a model's
+# labels measure how two models agree, which is worth knowing but is not
+# the check the plan asks for (ADR 0033)
+LABELLERS = ("person", "model")
 EXIT_RETRY_LATER = 75
 
 
 class FaithfulnessError(Exception):
     """Runs, sheets or labels that cannot be used, said in words the operator can act on."""
+
+
+class JudgeUnreadable(Exception):
+    """The judge's answer could not be read: its statements stay unjudged."""
 
 
 class JudgeUnavailable(Exception):
@@ -321,7 +337,7 @@ async def ask_model(context: str, items: list[dict]) -> list[Verdict]:
 
     from app.agents.retry import is_daily_limit, is_rate_limit, rate_limit_wait
     from app.agents.structured_output import _failed_generation
-    from app.llm.config import effort_for, get_llm
+    from app.llm.config import get_llm
 
     llm = get_llm(
         model_id=JUDGE_MODEL,
@@ -332,7 +348,7 @@ async def ask_model(context: str, items: list[dict]) -> list[Verdict]:
         SystemMessage(content=PROMPT.text),
         HumanMessage(content=request_text(context, items)),
     ]
-    waits, retried = 0, False
+    waits = 0
     while True:
         structured = llm.with_structured_output(
             Judgement, method="json_schema", strict=True
@@ -350,14 +366,11 @@ async def ask_model(context: str, items: list[dict]) -> list[Verdict]:
             salvaged = salvage(partial) if partial is not None else None
             if salvaged:
                 return salvaged
-            if partial is not None and not retried:
-                # Unreadable, usually empty: the hidden reasoning took the
-                # budget. Once more, reasoning less, in the same budget.
-                retried = True
-                llm = llm.model_copy(
-                    update={"reasoning_effort": effort_for(JUDGE_MODEL, "low")}
-                )
-                continue
+            if partial is not None:
+                # Unreadable, usually empty. Asking again is the same request
+                # (the cache would give the same answer): its statements are
+                # left unjudged, never guessed
+                raise JudgeUnreadable("the judge's answer could not be read") from e
             wait = rate_limit_wait(e) if is_rate_limit(e) else None
             if wait is not None and is_daily_limit(e, wait):
                 raise JudgeUnavailable(
@@ -471,9 +484,22 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
+async def verdicts_for(context: str, items: list[dict], ask: Ask) -> list[dict]:
+    """The statements with their checked verdicts; all unjudged if the answer was unreadable."""
+    if not items:
+        return []
+    try:
+        answer = await ask(context, items)
+    except JudgeUnreadable:
+        rows = check([], items, context)
+        for r in rows:
+            r["check"] = "the judge's answer could not be read"
+        return rows
+    return check(answer, items, context)
+
+
 async def judge_output(context: str, output: dict, ask: Ask) -> dict:
-    items = statements(output)
-    rows = check(await ask(context, items), items, context) if items else []
+    rows = await verdicts_for(context, statements(output), ask)
     return {
         "context_sha256": _sha(context),
         "output_sha256": output_sha(output),
@@ -705,6 +731,15 @@ def validation_status(path: Path = VALIDATION, examples: Path = EXAMPLES) -> dic
             "summary": "not validated: the labelled examples have changed since; run make judge-agreement again",
         }
     a = v["agreement"]
+    if v.get("labelled_by") != "person":
+        who = v.get("labelled_by") or "unrecorded labeller"
+        return {
+            "validated": False,
+            "summary": (
+                f"not validated by people: the labels are a {who}'s "
+                f"(agreement {a['observed']:.0%} with them on {v['statements']} statements)"
+            ),
+        }
     numbers = (
         f"kappa {a['kappa']:.2f} (95% interval {a['low']:.2f} to {a['high']:.2f}), "
         f"agreement {a['observed']:.0%} on {v['statements']} statements of {v['examples']} outputs"
@@ -1012,7 +1047,12 @@ def agreement(
     examples: list[dict],
     labels: dict[tuple[str, int], str | None],
     judged: dict[str, list[dict]],
+    labelled_by: str = "person",
 ) -> dict:
+    if labelled_by not in LABELLERS:
+        raise FaithfulnessError(
+            f"labelled_by is one of {', '.join(LABELLERS)}, not {labelled_by!r}"
+        )
     rows = [
         Comparison(ex["id"], s["n"], labels[(ex["id"], s["n"])] or "", v["verdict"])
         for ex in examples
@@ -1044,7 +1084,42 @@ def agreement(
             )
             judge_ok = all(v["verdict"] == SUPPORTED for v in judged[ex["id"]])
             whole.append(human_ok == judge_ok)
+    per_label = {}
+    for v in VERDICTS:
+        both = sum(r.human == v and r.judge == v for r in rows)
+        said, truth = sum(r.judge == v for r in rows), sum(r.human == v for r in rows)
+        per_label[v] = {
+            "labelled": truth,
+            "judged": said,
+            "agreed": both,
+            "precision": round(both / said, 4) if said else None,
+            "recall": round(both / truth, 4) if truth else None,
+        }
+    by_key = {
+        (ex["id"], st["n"]): {**st, **v}
+        for ex in examples
+        for st, v in zip(ex["statements"], judged[ex["id"]], strict=True)
+    }
+    disagreements = []
+    for r in rows:
+        if r.human == r.judge:
+            continue
+        x = by_key[(r.example, r.statement)]
+        disagreements.append(
+            {
+                "example": r.example,
+                "statement": r.statement,
+                "field": x.get("field"),
+                "text": x.get("text", ""),
+                "label": r.human,
+                "judge": r.judge,
+                "judge_said": x.get("judge_said"),
+                "reason": x.get("reason", ""),
+                "check": x.get("check"),
+            }
+        )
     result = {
+        "labelled_by": labelled_by,
         "complete": complete,
         "labelled": len(rows),
         "statements_total": total,
@@ -1069,6 +1144,8 @@ def agreement(
             "precision": round(right / len(flagged), 4) if flagged else None,
         },
         "outputs": {"compared": len(whole), "same_verdict": sum(whole)},
+        "per_label": per_label,
+        "disagreements": disagreements,
     }
     result["reasons"] = reasons(result, len(examples))
     result["validated"] = not result["reasons"]
@@ -1078,6 +1155,11 @@ def agreement(
 def reasons(result: dict, examples_total: int) -> list[str]:
     """Why the judge is not validated yet; [] when it is."""
     out = []
+    if result.get("labelled_by", "person") != "person":
+        out.append(
+            f"the labels are a {result['labelled_by']}'s, not a person's: they measure how "
+            "two models agree, and only a person's labels validate the judge"
+        )
     if not result["complete"]:
         out.append(
             f"{result['labelled']} of {result['statements_total']} statements labelled"
@@ -1102,9 +1184,15 @@ def reasons(result: dict, examples_total: int) -> list[str]:
     return out
 
 
+def _cell(text: str, width: int) -> str:
+    """Text for one Markdown table cell."""
+    return " ".join(text.replace("|", "\\|").split())[:width]
+
+
 def agreement_text(result: dict) -> str:
+    who = result.get("labelled_by", "person")
     lines = [
-        "# Faithfulness judge against the human labels",
+        f"# Faithfulness judge against the labels ({'a person' if who == 'person' else 'a model'}'s)",
         "",
         f"Judge: {JUDGE_MODEL}, {PROMPT.id}, statement method {METHOD}.",
         "",
@@ -1135,13 +1223,13 @@ def agreement_text(result: dict) -> str:
         f"**{result['labelled']} of {result['statements_total']} statements labelled**, in {result['examples']} outputs.",
         "",
         f"- Supported or not: the judge agrees on **{a['observed']:.0%}** of statements; chance alone would give {a['expected']:.0%}. {kappa}.",
-        f"- Statements the person flagged: {p['flagged_by_person']}; the judge caught "
+        f"- Statements the labels flag: {p['flagged_by_person']}; the judge caught "
         + (
             f"**{p['recall']:.0%}**."
             if p["recall"] is not None
             else "not measured (none flagged)."
         ),
-        f"- Statements the judge flagged: {p['flagged_by_judge']}; the person agreed with "
+        f"- Statements the judge flagged: {p['flagged_by_judge']}; the labels agree on "
         + (
             f"{p['precision']:.0%}."
             if p["precision"] is not None
@@ -1149,9 +1237,9 @@ def agreement_text(result: dict) -> str:
         ),
         f"- Whole outputs (faithful or not): same verdict on {o['same_verdict']} of {o['compared']}.",
         "",
-        "Person (rows) against judge (columns):",
+        "Labels (rows) against judge (columns):",
         "",
-        "| Person \\ judge | " + " | ".join((*VERDICTS, UNJUDGED)) + " |",
+        "| Label \\ judge | " + " | ".join((*VERDICTS, UNJUDGED)) + " |",
         "|---|" + "---|" * (len(VERDICTS) + 1),
     ]
     m = result["three_way"]["matrix"]
@@ -1161,6 +1249,39 @@ def agreement_text(result: dict) -> str:
             + " | ".join(str(m.get(f"{h}|{j}", 0)) for j in (*VERDICTS, UNJUDGED))
             + " |"
         )
+    lines += [
+        "",
+        (
+            "Per label (precision: of the judge's verdicts with this label, the share "
+            "the labels agree with; recall: of the statements labelled so, the share "
+            "the judge gave the same verdict):"
+        ),
+        "",
+        "| Label | Labelled | Judge said | Agreed | Precision | Recall |",
+        "|---|---|---|---|---|---|",
+    ]
+    for v, n in result["per_label"].items():
+        lines.append(
+            f"| {v} | {n['labelled']} | {n['judged']} | {n['agreed']} | "
+            f"{_pct(n['precision'])} | {_pct(n['recall'])} |"
+        )
+    d = result["disagreements"]
+    lines += ["", f"Disagreements ({len(d)}):", ""]
+    if d:
+        lines += [
+            "| Statement | Label | Judge | Text | Judge's reason |",
+            "|---|---|---|---|---|",
+        ]
+        for x in d:
+            judge = x["judge"] + (
+                f" (said {x['judge_said']})"
+                if x["judge_said"] and x["judge_said"] != x["judge"]
+                else ""
+            )
+            lines.append(
+                f"| {x['example']} #{x['statement']} | {x['label']} | {judge} | "
+                f"{_cell(x['text'], 150)} | {_cell(x['check'] or x['reason'], 150)} |"
+            )
     lines.append("")
     lines += (
         ["**Validated**: the judge's faithfulness numbers can be trusted."]
@@ -1183,11 +1304,7 @@ async def judge_examples(
     async with capacity.holding(hold):
         with caching(ResponseCache(LLM_CACHE, cache_mode)):  # type: ignore[arg-type]
             for ex in examples:
-                out[ex["id"]] = check(
-                    await ask(ex["context"], ex["statements"]),
-                    ex["statements"],
-                    ex["context"],
-                )
+                out[ex["id"]] = await verdicts_for(ex["context"], ex["statements"], ask)
     return out
 
 
@@ -1204,6 +1321,7 @@ def write_validation(
                 "at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "examples_sha256": _sha(examples_path.read_text(encoding="utf-8")),
                 "labels_sha256": _sha(labels_path.read_text(encoding="utf-8")),
+                "labelled_by": result["labelled_by"],
                 "examples": result["examples"],
                 "statements": result["labelled"],
                 "thresholds": {
@@ -1218,6 +1336,8 @@ def write_validation(
                         "three_way",
                         "problems",
                         "outputs",
+                        "per_label",
+                        "disagreements",
                         "validated",
                         "reasons",
                     )
@@ -1253,6 +1373,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("agreement", help="the judge against the labels")
     p.add_argument("sheet", nargs="?", type=Path, default=LABELS)
     p.add_argument("--cache", choices=("use", "only", "refresh"), default="use")
+    p.add_argument(
+        "--labelled-by",
+        choices=LABELLERS,
+        required=True,
+        help="who wrote the labels: only a person's validate the judge",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "judge":
@@ -1280,7 +1406,7 @@ def main(argv: list[str] | None = None) -> int:
             raise FaithfulnessError(
                 f"{e} (the judge has not seen these examples yet)"
             ) from e
-        result = agreement(examples, labels, judged)
+        result = agreement(examples, labels, judged, args.labelled_by)
         print(agreement_text(result), end="")
         if result["complete"]:
             write_validation(result, args.sheet)

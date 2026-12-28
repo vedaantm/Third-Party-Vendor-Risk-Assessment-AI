@@ -27,8 +27,9 @@ Three facts shaped the design.
   something it never saw.
 - **This account's free tier is small.** The judge model allows 100
   requests, 8,000 tokens a minute and 200,000 tokens a day (read from
-  Groq's headers and refusals). One judgment costs 4,000 to 5,000 tokens,
-  so about 40 a day. 100 cases with 5 agents each is 500 judgments.
+  Groq's headers and refusals). One judgment costs up to 9,000 tokens
+  at medium reasoning effort, about 3,500 at low. 100 cases with 5
+  agents each is 500 judgments.
 - **An LLM judge has its own errors.** It can wave through a statement it
   never checked, or invent the evidence for one. Its numbers mean nothing
   until they are compared with a person's.
@@ -74,15 +75,21 @@ Three facts shaped the design.
    faithfulness number is only comparable when one judge gave all of it.
    If the validation shows the 20b model is not good enough, the next
    judge is a new version, validated again.
-5. **Sized for the free tier.** A request (about 2,500 tokens of input
-   at most) plus its 3,500-token answer budget fits the 8,000 tokens a
-   minute, so no call is refused for its size. An unreadable answer is
-   asked once more at low reasoning effort in the same budget, never with
-   twice the budget (that request would be refused). A per-minute limit is
-   waited out; a daily one stops the run with exit status 75, "try
-   again later". Every answer goes through the response cache (ADR 0026)
-   and each case's verdicts are written as soon as they exist, so a long
-   run resumes where it stopped and pays for each answer once.
+5. **Sized for the free tier, at low reasoning effort.** The first run
+   used medium effort: 10 of 14 answers spent the whole 3,500-token budget
+   on hidden reasoning and came back empty, and the ones that finished
+   used 2,600 to 6,000 tokens. A medium answer cannot fit the 8,000 tokens
+   a minute beside a 3,000-token input, so the judge answers at low effort
+   from the first call (500 to 1,400 tokens an answer; about 3,500 tokens
+   and 55 judgments a day). It never switches effort part way: that would
+   be two judges in one measurement. The effort and budget are part of the
+   judge's identity, so a judgment or validation made with others does not
+   count. An unreadable answer is not asked again (it would be the same
+   request): its statements stay unjudged. A per-minute limit is waited
+   out; a daily one stops the run with exit status 75, "try again later".
+   Every answer goes through the response cache (ADR 0026) and each
+   case's verdicts are written as soon as they exist, so a long run
+   resumes where it stopped and pays for each answer once.
 6. **Verdicts sit next to the run, tied to it.** `make eval-judge`
    writes `<run>/faithfulness/<case>.json`. Each agent's entry carries
    the hash of the output it judged, and the file names the judge (model,
@@ -107,7 +114,9 @@ Three facts shaped the design.
      the reverse;
    - whole outputs: faithful or not, the same verdict.
 
-   The judge is validated when every statement is labelled, kappa is at
+   The judge is validated when a person labelled every statement (the
+   command must be told who labelled: a model's labels are reported but
+   never validate, since they measure two models agreeing), kappa is at
    least 0.60, at least 5 statements are flagged by the person, and the
    judge catches at least 80% of them. The result is written to
    `validation.json` with the judge's identity and the examples' hash; it
@@ -125,7 +134,7 @@ Three facts shaped the design.
   whether anyone has checked the judge. Nothing gates on it yet: the 30
   examples need a person's labels first (about 270 statements, a few
   hours).
-- Judging all 100 cases takes about two weeks of the free tier's daily
+- Judging all 100 cases takes about ten days of the free tier's daily
   tokens. Replays from the cache cost nothing after that. The smoke set
   of item 9 is small enough to judge in a day.
 - The evidence check makes the judge strict: a correct statement whose

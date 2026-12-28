@@ -208,7 +208,7 @@ Does each agent say only what its data says? The judge (ADR 0033) reads
 exactly the request the agent was sent, rebuilt from the run record by
 the same code the agents use. Code splits the agent's reasoning,
 explanation and red flags into numbered statements, and the judge
-(`openai/gpt-oss-20b`, `faithfulness_judge.v1`) gives each one a verdict:
+(`openai/gpt-oss-20b` at low reasoning effort, `faithfulness_judge.v1`) gives each one a verdict:
 
 | Verdict | Meaning |
 |---|---|
@@ -226,7 +226,7 @@ make eval-judge                              # writes <run>/faithfulness/<case>.
 make eval-metrics                            # reports faithfulness with the rest
 ```
 
-The judge's model allows about 40 judgments a day on the free tier, and a
+The judge's model allows about 55 judgments a day on the free tier, and a
 case is 5. When it runs out, `eval-judge` stops with exit status 75: run
 it again later. Finished cases are skipped and every answer is cached, so
 nothing is paid for twice. A judgment that no longer matches its run (a
@@ -246,14 +246,20 @@ person's labels:
 2. A person writes `supported`, `unsupported` or `contradicted` in the
    `label` column of `labels.csv` for every statement, from `sheet.md`
    alone, and commits it.
-3. `make judge-agreement` asks the judge about the same 30 outputs and
-   reports how often it agrees with the person: Cohen's kappa on
-   "supported or not", with a 95% interval from resampling whole outputs;
-   the three-way kappa and confusion matrix; and how many of the
-   statements the person flagged the judge caught. With every statement
-   labelled it writes `validation.json`.
+3. `make judge-agreement LABELLED_BY=person` asks the judge about the
+   same 30 outputs and reports how often it agrees with the labels:
+   Cohen's kappa on "supported or not", with a 95% interval from
+   resampling whole outputs; the three-way kappa and confusion matrix;
+   precision and recall per label; how many of the flagged statements the
+   judge caught; and every statement where the two disagree. With every
+   statement labelled it writes `validation.json`.
 
-The judge counts as validated when every statement is labelled, kappa
+   `LABELLED_BY` is required and says who wrote the labels. Labels written
+   by a model (`LABELLED_BY=model`) are reported the same way, but they
+   measure how two models agree, so they never validate the judge: only a
+   person's labels do.
+
+The judge counts as validated when a person labelled every statement, kappa
 is at least 0.60, the person flagged at least 5 statements, and the
 judge caught at least 80% of them. A validation holds only for the judge
 and examples it was measured on: a new judge model, prompt or statement
