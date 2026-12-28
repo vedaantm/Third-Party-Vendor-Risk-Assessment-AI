@@ -707,8 +707,10 @@ def report(records: list[dict]) -> dict:
     }
 
 
-def validation_status(path: Path = VALIDATION, examples: Path = EXAMPLES) -> dict:
+def validation_status(path: Path | None = None, examples: Path | None = None) -> dict:
     """Whether this judge has been validated against the human labels, and how well."""
+    # Read at call time, not import time, so a test (or a caller) can point them elsewhere
+    path, examples = path or VALIDATION, examples or EXAMPLES
     try:
         v = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
