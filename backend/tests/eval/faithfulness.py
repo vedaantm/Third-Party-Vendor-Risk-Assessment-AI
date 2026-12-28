@@ -889,7 +889,7 @@ def write_sheet(
     )
     (out / "sheet.md").write_text(sheet_text(examples), encoding="utf-8")
     with (out / "labels.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=LABEL_COLUMNS)
+        w = csv.DictWriter(f, fieldnames=LABEL_COLUMNS, lineterminator="\n")
         w.writeheader()
         for ex in examples:
             for s in ex["statements"]:
