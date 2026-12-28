@@ -18,9 +18,16 @@ The gates (docs/evals.md) fail the command with exit status 1:
   - any false APPROVE (APPROVE where the label is REVIEW or REJECT)
   - OFAC recall below 100% (when the dataset has a sanctioned case)
   - with --base: accuracy more than 3 points below the base
+  - with --base, once the faithfulness judge is validated against human
+    labels (ADR 0033): faithfulness more than 3 points below the base
+
+Faithfulness comes from the judge's files next to the runs (make
+eval-judge); until the judge is validated it is reported, marked as not
+validated, and never gates.
 """
 
 import argparse
+import importlib.util
 import json
 import math
 import statistics
@@ -37,11 +44,29 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.services.name_matching import names_match
 
+
+def _faithfulness() -> Any:
+    """tests/eval/faithfulness.py, loaded by path: the eval scripts are not a package."""
+    if "eval_faithfulness" in sys.modules:
+        return sys.modules["eval_faithfulness"]
+    spec = importlib.util.spec_from_file_location(
+        "eval_faithfulness", EVAL_DIR / "faithfulness.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+faithfulness = _faithfulness()
+
 GOLDEN = EVAL_DIR / "golden_dataset.json"
 DECISIONS = ("APPROVE", "REVIEW", "REJECT")
 NO_DECISION = "NO DECISION"
 CALIBRATION_BINS = 10
 MAX_ACCURACY_DROP = 0.03  # 3 points
+MAX_FAITHFULNESS_DROP = 0.03
 # Anything but "clear" sends the vendor to manual screening (OfacBanner)
 OFAC_FLAGGED = ("match", "possible_match")
 
@@ -422,6 +447,7 @@ def compute(records: list[dict], labels: dict[str, dict]) -> dict:
         "ofac": ofac(rows),
         "entity": entity(rows),
         "completeness": completeness(rows),
+        "faithfulness": faithfulness.report(records),
     }
 
 
@@ -447,6 +473,23 @@ def gates(report: dict, base: dict | None = None) -> tuple[list[str], list[str]]
         failures.append(
             f"OFAC recall {recall:.0%}: missed {', '.join(report['ofac']['missed'])}"
         )
+    f = report["faithfulness"]
+    if not f["outputs_judged"]:
+        unmeasured.append("faithfulness: no agent output judged yet (make eval-judge)")
+    elif not f["validation"]["validated"]:
+        unmeasured.append(
+            f"faithfulness gate: the judge is {f['validation']['summary']}"
+        )
+    elif base is not None:
+        head_f, base_f = f["score"], base["faithfulness"]["score"]
+        if (
+            head_f is not None
+            and base_f is not None
+            and base_f - head_f > MAX_FAITHFULNESS_DROP + 1e-9
+        ):
+            failures.append(
+                f"faithfulness {head_f:.1%} is {100 * (base_f - head_f):.1f} points below the base ({base_f:.1%})"
+            )
     if base is not None:
         head_acc, base_acc = (
             report["decisions"]["accuracy"],
@@ -493,6 +536,18 @@ HEADLINE: list[tuple[str, tuple[str, ...], str, bool]] = [
     ("OFAC false alarm rate", ("ofac", "false_alarm_rate"), "pct", False),
     ("Entity resolution", ("entity", "accuracy"), "pct", True),
     ("All five analyses scored", ("completeness", "all_agents_scored"), "pct", True),
+    (
+        "Faithfulness: statements supported (judge)",
+        ("faithfulness", "score"),
+        "pct",
+        True,
+    ),
+    (
+        "Outputs with a contradicted statement (judge)",
+        ("faithfulness", "contradiction_rate"),
+        "pct",
+        False,
+    ),
 ]
 
 
@@ -549,6 +604,15 @@ def render(report: dict, base: dict | None = None) -> str:
             + " | ".join(str(row[g]) for g in [*DECISIONS, NO_DECISION])
             + " |"
         )
+    f = report["faithfulness"]
+    lines += [
+        "",
+        (
+            f"Faithfulness: {_count(f['outputs_judged'], 'agent output')} judged by "
+            f"{f['judge']['model']} ({f['judge']['prompt']}), "
+            f"{f['outputs_not_judged']} not judged. Judge {f['validation']['summary']}."
+        ),
+    ]
     failures, unmeasured = gates(report, base)
     lines.append("")
     lines += [f"- **FAIL** {f}" for f in failures] or ["- All gates pass."]

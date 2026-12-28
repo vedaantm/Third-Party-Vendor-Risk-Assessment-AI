@@ -152,7 +152,9 @@ def test_a_gate_with_nothing_to_measure_is_reported_not_passed():
     out = report([record("a", "APPROVE")], [label("a", "APPROVE")])
     failures, unmeasured = metrics.gates(out)
     assert failures == []
-    assert len(unmeasured) == 3  # no REVIEW/REJECT, no REJECT, no sanctioned vendor
+    # no REVIEW/REJECT, no REJECT, no sanctioned vendor, no output judged
+    assert len(unmeasured) == 4
+    assert unmeasured[-1].startswith("faithfulness: no agent output judged")
     assert out["decisions"]["false_approve"]["rate"] is None
     text = metrics.render(out)
     assert "**Not measured** OFAC recall" in text

@@ -2,7 +2,7 @@
 
 How VendorIQ is measured: what each number means, how to produce it, and
 the thresholds a change must meet. Design: ADR 0022 (replay), ADR 0026
-(response cache), ADR 0027 (metrics).
+(response cache), ADR 0027 (metrics), ADR 0033 (faithfulness judge).
 
 ## Running
 
@@ -12,6 +12,7 @@ make eval-replay CASES="case-001 case-004"   # replay through the agents; answer
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
 make eval-metrics                            # score the newest run
 make eval-metrics RUN=backend/tests/eval/runs/<head> BASE=backend/tests/eval/runs/<base>
+make eval-judge                              # the faithfulness judge on the newest run (before eval-metrics)
 ```
 
 `eval-metrics` prints a table (Markdown, ready for a PR) and exits 1 when
@@ -169,6 +170,8 @@ measure is printed as **not measured**, never as a perfect score.
 | OFAC false alarm rate | Clear vendors reported as a match or possible match | lower |
 | Entity resolution | Whether the data is the labelled company's (ADR 0024): the run's company id, the 10-K's CIK (or none when the company has none), and the financial data's company name | higher |
 | All five analyses scored | Runs where no analysis is missing | higher |
+| Faithfulness: statements supported | Per agent output, the share of its statements the faithfulness judge found supported by the agent's input; the mean over judged outputs. Marked as not validated until the judge is (below) | higher |
+| Outputs with a contradicted statement | Judged outputs with at least one statement the input contradicts | lower |
 
 ### Consistency needs live runs
 
@@ -192,15 +195,80 @@ make eval-metrics RUN="$(ls -d backend/tests/eval/runs/*/ | tail -5)"
 | False APPROVE | 0 runs |
 | OFAC recall | 100%, when the runs include a sanctioned vendor |
 | Accuracy against the base (with `BASE`) | no more than 3 points lower |
+| Faithfulness against the base (with `BASE`) | no more than 3 points lower, once the judge is validated; not measured until then |
 
 A gate that cannot be measured is listed as **not measured** under the
 table: a passing gate there means "not tested". Version 2.0 of the
 dataset has 28 REJECT cases, 14 of them sanctioned vendors, so both gates
 are measured once those cases are recorded.
 
+## Faithfulness
+
+Does each agent say only what its data says? The judge (ADR 0033) reads
+exactly the request the agent was sent, rebuilt from the run record by
+the same code the agents use. Code splits the agent's reasoning,
+explanation and red flags into numbered statements, and the judge
+(`openai/gpt-oss-20b` at low reasoning effort, `faithfulness_judge.v1`) gives each one a verdict:
+
+| Verdict | Meaning |
+|---|---|
+| supported | every fact in it is in the input, or follows from it (arithmetic, rounding, 0.1822 = 18.22%, a threshold the input gives) |
+| unsupported | it asserts something the input does not contain, even if true in the world |
+| contradicted | the input says otherwise |
+
+The judge must quote the input. A "supported" or "contradicted" whose
+quote is not in the input word for word becomes "unsupported"; a
+statement it does not answer is "unjudged", never supported.
+
+```sh
+make eval-replay CASES="case-001 case-006"   # the runs to judge
+make eval-judge                              # writes <run>/faithfulness/<case>.json
+make eval-metrics                            # reports faithfulness with the rest
+```
+
+The judge's model allows about 55 judgments a day on the free tier, and a
+case is 5. When it runs out, `eval-judge` stops with exit status 75: run
+it again later. Finished cases are skipped and every answer is cached, so
+nothing is paid for twice. A judgment that no longer matches its run (a
+changed output, a new judge) is not counted and is judged again.
+
+### Validating the judge
+
+The judge's numbers are not trusted until they are compared with a
+person's labels:
+
+1. `make judge-sheet` draws 30 agent outputs (6 per agent, from different
+   cases, spread over APPROVE, REVIEW and REJECT) from the replayed runs
+   and writes `backend/tests/eval/faithfulness/`: `sheet.md` (each
+   output's input and numbered statements, and how to label) and a blank
+   `labels.csv`. It shows no judge verdicts. It refuses to replace a
+   sheet that already has labels unless `FORCE=1`.
+2. A person writes `supported`, `unsupported` or `contradicted` in the
+   `label` column of `labels.csv` for every statement, from `sheet.md`
+   alone, and commits it.
+3. `make judge-agreement LABELLED_BY=person` asks the judge about the
+   same 30 outputs and reports how often it agrees with the labels:
+   Cohen's kappa on "supported or not", with a 95% interval from
+   resampling whole outputs; the three-way kappa and confusion matrix;
+   precision and recall per label; how many of the flagged statements the
+   judge caught; and every statement where the two disagree. With every
+   statement labelled it writes `validation.json`.
+
+   `LABELLED_BY` is required and says who wrote the labels. Labels written
+   by a model (`LABELLED_BY=model`) are reported the same way, but they
+   measure how two models agree, so they never validate the judge: only a
+   person's labels do.
+
+The judge counts as validated when a person labelled every statement, kappa
+is at least 0.60, the person flagged at least 5 statements, and the
+judge caught at least 80% of them. A validation holds only for the judge
+and examples it was measured on: a new judge model, prompt or statement
+method, or a new sheet, needs a new one. Until then `eval-metrics` says
+"not validated" next to the numbers, and the faithfulness gate is not
+measured.
+
 ## Still to come (Phase 2)
 
-- Item 6: faithfulness judge.
 - Item 9: the smoke set, the PR comment and the nightly run. `make
   eval-smoke` fails until then, so prompt changes stay blocked as
   CLAUDE.md requires.

@@ -214,7 +214,28 @@ def _state(
         "data_complete": True,
         "missing_fields": [],
     }
+    for name in AGENTS:
+        rag_context = collected.rag.get(name, "")
+        if rag_context:
+            state[f"{name}_data"]["rag_context"] = rag_context
+            log.info("rag.context_injected", agent=name)
+    # After the RAG context, where the reputation agent used to add it while
+    # running: the key order is part of the agent's prompt text
+    state["reputation_data"]["recent_news"] = compliance_data.get("recent_news", [])
     return state, compliance_data
+
+
+def agent_inputs(
+    collected: Collected, vendor_name: str, client_profile: dict
+) -> dict[str, dict]:
+    """
+    Each agent's domain data, exactly as assess() gives it to the agent
+    (the faithfulness judge reads it, ADR 0033). collected is not changed.
+    """
+    state, _ = _state(
+        copy.deepcopy(collected), vendor_name, client_profile, {}, "inputs"
+    )
+    return {name: state[f"{name}_data"] for name in AGENTS}
 
 
 async def assess(
@@ -256,12 +277,6 @@ async def assess(
                     AGENT_SPACING_SECONDS
                 )  # spacing between agent calls
             await step(f"Running {name} analysis agent...", AGENT_PROGRESS[name])
-
-            rag_context = collected.rag.get(name, "")
-            if rag_context:
-                state[f"{name}_data"]["rag_context"] = rag_context
-                log.info("rag.context_injected", agent=name)
-
             result = await run_agent_with_retry(runners[name], state, name)
             state[f"{name}_output"] = result
             agent_results[name] = result

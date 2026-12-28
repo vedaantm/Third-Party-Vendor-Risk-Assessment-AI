@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval-smoke eval-record eval-check eval-replay eval-metrics label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval-smoke eval-record eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -96,6 +96,21 @@ eval-metrics: ## Score replay runs (RUN=folder(s), default newest); BASE=folder(
 	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/metrics.py \
 	  $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) $(if $(BASE),--base $(patsubst backend/%,%,$(BASE))) $(if $(REVIEWED),--reviewed-only)
+
+# The faithfulness judge (ADR 0033). Its model allows about 55 judgments a
+# day: a stopped run (exit 75) resumes where it stopped, answers cached.
+JUDGE = cd backend && PYTHONPATH=. uv run --locked python tests/eval/faithfulness.py
+
+eval-judge: ## Faithfulness judge on replay runs (RUN=folder(s), default newest; CACHE=use|only|refresh, FORCE=1)
+	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
+	$(JUDGE) judge $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) --cache $(or $(CACHE),use) $(if $(FORCE),--force)
+
+judge-sheet: ## 30 agent outputs for a person to label (backend/tests/eval/faithfulness/); RUN=folder(s), default all runs
+	$(JUDGE) sheet $(patsubst backend/%,%,$(or $(RUN),$(wildcard backend/tests/eval/runs/*/))) $(if $(FORCE),--force)
+
+judge-agreement: ## The judge against the labels: LABELLED_BY=person|model (only a person's validate); SHEET=, CACHE=
+	$(JUDGE) agreement $(if $(SHEET),$(abspath $(SHEET))) --cache $(or $(CACHE),use) \
+	  --labelled-by $(or $(LABELLED_BY),$(error give LABELLED_BY=person or LABELLED_BY=model))
 
 LABEL = cd backend && PYTHONPATH=. uv run --locked python tests/eval/labelling.py
 LABEL_SHEET = $(if $(SHEET),$(abspath $(SHEET)),$(error give SHEET=path/to/filled.csv))
