@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -85,6 +85,9 @@ eval-record: ## Record golden cases' input once (live collectors): CASES=... or 
 
 eval-retrieval: ## Each agent's retrieval per case: chunks ranked, distances, reproduced? (no model): CASES=... or all
 	$(EVAL) retrieval $(or $(EVAL_CASES),--all)
+
+eval-retrieval-set: ## The labelled retrieval test set through the production retrieval (no model); fails on a tenant leak
+	cd backend && PYTHONPATH=. uv run --locked python tests/eval/retrieval_set.py
 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)
