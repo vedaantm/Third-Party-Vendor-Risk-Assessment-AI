@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -83,11 +83,14 @@ EVAL_CASES = $(if $(ALL),--all,$(CASES))
 eval-record: ## Record golden cases' input once (live collectors): CASES=... or ALL=1; MISSING=1 resumes
 	cd backend && SEARXNG_URL=$(EVAL_SEARXNG) PYTHONPATH=. uv run --locked python tests/eval/harness.py record $(EVAL_CASES) $(if $(FORCE),--force) $(if $(MISSING),--missing)
 
+eval-retrieval: ## Each agent's retrieval per case: chunks ranked, distances, reproduced? (no model): CASES=... or all
+	$(EVAL) retrieval $(or $(EVAL_CASES),--all)
+
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)
 
-eval-replay: ## Replay cases through the agents; answers cached (CACHE=use|only|refresh|off, PRUNE=1)
-	$(EVAL) replay $(EVAL_CASES) --cache $(or $(CACHE),use) $(if $(PRUNE),--prune)
+eval-replay: ## Replay cases through the agents; answers cached (CACHE=use|only|refresh|off, PRUNE=1, RETRIEVAL=1)
+	$(EVAL) replay $(EVAL_CASES) --cache $(or $(CACHE),use) $(if $(PRUNE),--prune) $(if $(RETRIEVAL),--retrieval)
 
 # The newest run folder, unless RUN names one (or several)
 EVAL_LATEST = $(lastword $(sort $(wildcard backend/tests/eval/runs/*/)))

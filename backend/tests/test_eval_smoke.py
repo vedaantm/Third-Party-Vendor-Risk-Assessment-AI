@@ -667,6 +667,7 @@ def _comparable(record):
     keep.pop("_path")
     keep["result"].pop("evaluation_id")  # a fresh id per run
     keep["run"].pop("at")  # when it ran
+    keep["run"].pop("seconds")  # how long it took: 0.1 one run, 0.2 the next
     return keep
 
 

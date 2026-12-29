@@ -34,6 +34,15 @@ replay  feeds a snapshot through the production pipeline (collect, then
         only (a miss fails the case: no model, no capacity needed),
         refresh (ask the model again and replace the answers) or off.
         --prune, with --all, deletes the entries no case used.
+        --retrieval adds, to each run file, what retrieval returns for
+        every agent (see retrieval below).
+retrieval
+        for every agent of each case: the retrieval query, the collection,
+        every chunk ranked with its distance, which chunks reached the
+        prompt, and whether retrieval today still gives the context the
+        snapshot recorded (tests/eval/retrieval.py, ADR 0036). No model and
+        no key; writes tests/eval/runs/<UTC time>/retrieval.json. Exit 1
+        when a context is not reproduced or a query failed.
 """
 
 import argparse
@@ -81,6 +90,22 @@ DEFAULT_WEIGHTS = {
     "strategic": 0.15,
 }
 EXIT_RETRY_LATER = 75  # EX_TEMPFAIL: not enough model capacity now
+
+
+def _sibling(name: str) -> Any:
+    """Another script in tests/eval, loaded by path: they are not a package."""
+    import importlib.util
+
+    if f"eval_{name}" in sys.modules:
+        return sys.modules[f"eval_{name}"]
+    spec = importlib.util.spec_from_file_location(
+        f"eval_{name}", EVAL_DIR / f"{name}.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 class HarnessError(Exception):
@@ -296,8 +321,13 @@ async def replay(
     root: Path = SNAPSHOTS,
     secure: bool = True,
     cache: ResponseCache | None = None,
+    store: Any = None,
 ) -> dict:
-    """One case through the production pipeline, from its snapshot. Returns the run record."""
+    """
+    One case through the production pipeline, from its snapshot. Returns
+    the run record; with store (retrieval.eval_store), its "retrieval"
+    traces each agent's retrieval.
+    """
     from app.llm import capacity
     from app.services import evaluation_capacity
 
@@ -305,8 +335,11 @@ async def replay(
         secure = False  # no model call can happen, so nothing to reserve
     snap = load_snapshot(case, root)
     started = time.monotonic()
+    source: Any = ReplaySource(snap)
+    if store is not None:
+        source = _sibling("retrieval").TracingSource(source, store)
     collected = await pipeline.collect(
-        ReplaySource(snap), vendor_of(case), case["client_profile"], EVAL_ORG
+        source, vendor_of(case), case["client_profile"], EVAL_ORG
     )
     evaluation_id = f"eval-{case['id']}-{uuid.uuid4().hex[:8]}"
     hold = capacity.Hold(evaluation_id, {})
@@ -337,7 +370,7 @@ async def replay(
             f"{case['id']}: {calls['refused']} model call(s) have no stored answer "
             "(a prompt or snapshot changed); replay with --cache use"
         )
-    return {
+    record_ = {
         "case_id": case["id"],
         "vendor_name": case["vendor_name"],
         "expected": {
@@ -362,6 +395,29 @@ async def replay(
         },
         "collected": asdict(collected),
         "model_calls": calls,
+    }
+    if store is not None:
+        record_["retrieval"] = source.traces
+    return record_
+
+
+# ─── retrieval ────────────────────────────────────────────────────────────────
+
+
+async def retrieval(cases: list[dict], store: Any, root: Path = SNAPSHOTS) -> dict:
+    """Every agent's retrieval for each case, from its snapshot: no model call."""
+    traced = _sibling("retrieval")
+    by_case = {}
+    for case in cases:
+        source = traced.TracingSource(ReplaySource(load_snapshot(case, root)), store)
+        await pipeline.collect(
+            source, vendor_of(case), case["client_profile"], EVAL_ORG
+        )
+        by_case[case["id"]] = source.traces
+    return {
+        "code_version": code_version(),
+        "summary": traced.summary(by_case),
+        "cases": by_case,
     }
 
 
@@ -401,7 +457,7 @@ def write_run(record_: dict, out: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("record", "check", "replay"):
+    for name in ("record", "check", "replay", "retrieval"):
         p = sub.add_parser(name)
         p.add_argument("cases", nargs="*", help="case ids, e.g. case-001")
         p.add_argument("--all", action="store_true", help="every golden case")
@@ -414,9 +470,15 @@ def main(argv: list[str] | None = None) -> int:
                 action="store_true",
                 help="only cases with no snapshot yet (resume a long recording)",
             )
-        if name == "replay":
+        if name in ("replay", "retrieval"):
             p.add_argument(
                 "--out", type=Path, help="run folder (default: tests/eval/runs/<time>)"
+            )
+        if name == "replay":
+            p.add_argument(
+                "--retrieval",
+                action="store_true",
+                help="trace each agent's retrieval in the run files",
             )
             p.add_argument(
                 "--cache",
@@ -460,6 +522,38 @@ async def _run(args: argparse.Namespace, chosen: list[dict]) -> int:
                 failed += 1
         return 1 if failed else 0
 
+    if args.command == "retrieval":
+        skipped = []
+        if args.all:
+            # Every recorded case; a named case without one is still an error
+            skipped = [c["id"] for c in chosen if not snapshot_path(c["id"]).exists()]
+            chosen = [c for c in chosen if c["id"] not in skipped]
+        with _sibling("retrieval").eval_store() as store:
+            body = await retrieval(chosen, store)
+        body["summary"]["no_snapshot"] = skipped
+        out = args.out or RUNS / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / "retrieval.json"
+        path.write_text(
+            json.dumps(body, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        s = body["summary"]
+        if skipped:
+            print(f"{len(skipped)} case(s) have no snapshot yet: {' '.join(skipped)}")
+        for line in s["errors"]:
+            print(f"error: query failed: {line}", file=sys.stderr)
+        for line in s["not_reproduced"]:
+            print(
+                f"error: {line}: retrieval today differs from the snapshot",
+                file=sys.stderr,
+            )
+        print(
+            f"{s['reproduced']} of {s['calls']} agent retrievals in {s['cases']} case(s) "
+            f"reproduce the recorded context -> {path}"
+        )
+        return 1 if s["errors"] or s["not_reproduced"] else 0
+
     if args.command == "check":
         problems = await check(chosen)
         for line in problems:
@@ -474,12 +568,25 @@ async def _run(args: argparse.Namespace, chosen: list[dict]) -> int:
             "--prune needs --all and a cache: it keeps what every case used"
         )
     cache = None if args.cache == "off" else ResponseCache(LLM_CACHE, args.cache)
+    with contextlib.ExitStack() as stack:
+        store = None
+        if args.retrieval:
+            store = stack.enter_context(_sibling("retrieval").eval_store())
+        return await _replay_all(args, chosen, cache, store)
+
+
+async def _replay_all(
+    args: argparse.Namespace,
+    chosen: list[dict],
+    cache: ResponseCache | None,
+    store: Any,
+) -> int:
     out = args.out or RUNS / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     failed = 0
     for case in chosen:
         print(f"replaying {case['id']} ({case['vendor_name']}) ...", flush=True)
         try:
-            run = await replay(case, cache=cache)
+            run = await replay(case, cache=cache, store=store)
         except NotEnoughCapacity as e:
             print(f"stopped: {e}", file=sys.stderr)
             return EXIT_RETRY_LATER

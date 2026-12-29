@@ -579,13 +579,18 @@ def test_documents_and_answers_write_nothing_to_shared_stores(
 
 
 def test_shared_collections_are_written_only_by_the_seed():
-    """Static guard: only _seed_benchmarks writes to the shared collections."""
+    """Static guard: only the seed writes to the shared collections."""
     import inspect
     import re
 
-    source = inspect.getsource(rag_service)
-    writes = re.findall(r"(_benchmarks|_compliance_kb)\.(add|upsert|update)\(", source)
-    seed = inspect.getsource(rag_service._seed_benchmarks)
-    assert writes and len(writes) == len(
-        re.findall(r"(_benchmarks|_compliance_kb)\.(add|upsert|update)\(", seed)
+    from app.services import knowledge_base
+
+    # rag_service never writes to them itself
+    assert not re.findall(
+        r"(_benchmarks|_compliance_kb)\.(add|upsert|update|delete)\(",
+        inspect.getsource(rag_service),
     )
+    shared = r"\.(benchmarks|compliance)\.(add|upsert|update|delete)\("
+    writes = re.findall(shared, inspect.getsource(knowledge_base))
+    seed = re.findall(shared, inspect.getsource(knowledge_base.seed))
+    assert writes and len(writes) == len(seed)

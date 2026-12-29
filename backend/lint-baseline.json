@@ -63,10 +63,6 @@
     "app/services/edgar_pipeline.py": {
       "var-annotated": 1
     },
-    "app/services/rag_service.py": {
-      "arg-type": 3,
-      "index": 4
-    },
     "app/services/scraper.py": {
       "arg-type": 2,
       "assignment": 1,
@@ -117,7 +113,7 @@
       "BLE001": 1
     },
     "app/services/rag_service.py": {
-      "BLE001": 5
+      "BLE001": 2
     },
     "app/services/scraper.py": {
       "BLE001": 15,
