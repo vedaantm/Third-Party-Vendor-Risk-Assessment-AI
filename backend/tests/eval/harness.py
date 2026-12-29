@@ -322,11 +322,13 @@ async def replay(
     secure: bool = True,
     cache: ResponseCache | None = None,
     store: Any = None,
+    wrap: Any = None,
 ) -> dict:
     """
     One case through the production pipeline, from its snapshot. Returns
     the run record; with store (retrieval.eval_store), its "retrieval"
-    traces each agent's retrieval.
+    traces each agent's retrieval. wrap(source) -> source changes what the
+    pipeline is given (rag_metrics' noise run adds an irrelevant chunk).
     """
     from app.llm import capacity
     from app.services import evaluation_capacity
@@ -338,6 +340,8 @@ async def replay(
     source: Any = ReplaySource(snap)
     if store is not None:
         source = _sibling("retrieval").TracingSource(source, store)
+    if wrap is not None:
+        source = wrap(source)
     collected = await pipeline.collect(
         source, vendor_of(case), case["client_profile"], EVAL_ORG
     )
@@ -397,8 +401,15 @@ async def replay(
         "model_calls": calls,
     }
     if store is not None:
-        record_["retrieval"] = source.traces
+        record_["retrieval"] = _traces(source)
     return record_
+
+
+def _traces(source: Any) -> list[dict]:
+    """The TracingSource's traces, under any wrappers."""
+    while not hasattr(source, "traces"):
+        source = source.inner
+    return source.traces
 
 
 # ─── retrieval ────────────────────────────────────────────────────────────────

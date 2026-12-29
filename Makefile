@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag-noise eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -55,7 +55,7 @@ PIP_AUDIT_IGNORE := \
 	--ignore-vuln PYSEC-2026-4406
 
 audit: frontend/node_modules ## Known vulnerabilities in runtime dependencies (pip-audit, npm audit)
-	cd backend && uv export --locked --no-dev --no-hashes --format requirements-txt -q -o .audit-requirements.txt
+	cd backend && uv export --locked --no-default-groups --no-hashes --format requirements-txt -q -o .audit-requirements.txt
 	cd backend && uvx --from pip-audit==2.10.1 pip-audit -r .audit-requirements.txt --disable-pip --no-deps --progress-spinner off $(PIP_AUDIT_IGNORE); status=$$?; rm -f .audit-requirements.txt; exit $$status
 	cd frontend && $(NPM) audit --omit=dev --audit-level=high
 
@@ -88,6 +88,12 @@ eval-retrieval: ## Each agent's retrieval per case: chunks ranked, distances, re
 
 eval-retrieval-set: ## The labelled retrieval test set through the production retrieval (no model); fails on a tenant leak
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/retrieval_set.py
+
+eval-retrieval-metrics: ## Retrieval scored on the labelled set: precision, recall, hit@k, MRR (no model)
+	cd backend && PYTHONPATH=. uv run --locked python tests/eval/rag_metrics.py retrieval
+
+eval-rag-noise: ## Agent scores with an irrelevant chunk added (CASES=...; model calls, cached; CACHE=use|only)
+	cd backend && AGENT_FALLBACK_MODELS= PYTHONPATH=. uv run --locked python tests/eval/rag_metrics.py noise $(CASES) --cache $(or $(CACHE),use)
 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)

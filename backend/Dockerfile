@@ -16,13 +16,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install Python packages first (this layer gets cached —
 # rebuilds are fast unless pyproject.toml or uv.lock change).
-# Into the image's system Python, so `uvicorn` stays on PATH; no dev group.
+# Into the image's system Python, so `uvicorn` stays on PATH; no dependency
+# group (dev, eval): only what the app runs on.
 ENV UV_PROJECT_ENVIRONMENT=/usr/local \
     UV_PYTHON_DOWNLOADS=never \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-default-groups
 
 # Now copy your actual code
 COPY . .

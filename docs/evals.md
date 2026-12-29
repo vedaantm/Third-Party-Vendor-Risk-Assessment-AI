@@ -13,6 +13,8 @@ make eval-smoke                              # the smoke set against main, askin
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
 make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
+make eval-retrieval-metrics                  # precision, recall, hit@k, MRR on the labelled set (no model)
+make eval-rag-noise CASES="case-006"         # agent scores with an irrelevant chunk added (model calls, cached)
 make eval-replay CASES="case-001 case-004"   # replay through the agents; answers cached
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
 make eval-metrics                            # score the newest run
@@ -416,9 +418,50 @@ To add an industry, put it in the group whose labels fit it, with a
 compliance labels must include `comp_universal`. The loader refuses
 unknown chunk ids and an industry listed twice.
 
-The next Phase 2b items turn this into scored metrics (a labelled
-retrieval set, context precision and recall, hit@k, MRR) and test whether
-the context helps at all.
+### RAG metrics
+
+`backend/tests/eval/rag_metrics.py` (ADR 0038). RAGAS is in the `eval`
+dependency group: `uv sync` installs it, and the Docker image and the
+runtime audit never do. Its usage analytics are switched off before it is
+imported.
+
+**Retrieval** (`make eval-retrieval-metrics`) scores the production
+ranking of every labelled query at k = 1, 3 and 5:
+
+| Metric | Meaning |
+| --- | --- |
+| precision@k | the share of the top k that are labelled right (RAGAS's ID-based context precision) |
+| recall@k | the share of the labelled chunks that are in the top k (RAGAS's ID-based context recall) |
+| hit@k | 1 when any labelled chunk is in the top k |
+| MRR | 1 / the rank of the first labelled chunk |
+
+Only the top chunk reaches a prompt today, so k = 1 is what the agents
+get:
+
+| | P@1 | R@1 | R@3 | hit@1 | MRR |
+| --- | --- | --- | --- | --- | --- |
+| Benchmarks | 0.63 | 0.63 | 0.83 | 0.63 | 0.76 |
+| Compliance requirements | 0.79 | 0.61 | 1.00 | 0.79 | 0.90 |
+
+Healthcare scores 0.00 at k = 1. Queries labelled "none" have no recall;
+something came back for all 55 of them.
+
+**Generation** scores each agent of a replay run with RAGAS's
+Faithfulness and AnswerRelevancy. The answer is the agent's reasoning
+and explanation, and the context is its exact analysis request, the same
+input the Phase 2 judge reads. The judge and embeddings are passed in;
+item 4 adds the free, cached ones and the numbers.
+
+**Noise sensitivity** (`make eval-rag-noise CASES=...`) replays each case
+as recorded and again with one irrelevant chunk in every agent's
+knowledge-base block: the benchmark ranked last for that agent, under the
+vendor's header. The scores should not move. It reports each agent's
+change, how many moved more than 5 points, and any decision that changed.
+The first run of a case costs about 10 requests of the agents' model;
+the answers are cached.
+
+The next Phase 2b items add the free judge (item 4), check it against the
+human labels (item 5) and test whether the context helps at all (item 6).
 
 ## Still to come (Phase 2)
 
