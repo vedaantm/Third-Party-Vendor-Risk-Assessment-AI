@@ -11,6 +11,7 @@ ADR 0034 (smoke set and CI gate).
 make eval                                    # the 20-case smoke set from the committed cache: no key, same numbers every run
 make eval-smoke                              # the smoke set against main, asking the model for what is missing
 make eval-check                              # every snapshot replays cleanly (no network, no model)
+make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
 make eval-replay CASES="case-001 case-004"   # replay through the agents; answers cached
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
 make eval-metrics                            # score the newest run
@@ -339,6 +340,43 @@ it also asks the model for the missing answers, as far as the day's free
 requests go, and keeps them in a GitHub Actions cache for later nights.
 That spends the same free-tier quota the app uses, so use a key from a
 separate Groq account. The pull request gate never reads that cache.
+
+## Retrieval traces
+
+Phase 2b measures the RAG context, so each agent's retrieval is recorded
+in detail (ADR 0036). `make eval-retrieval` (`CASES=...`, default every
+recorded case) needs no model and no key. It writes
+`backend/tests/eval/runs/<UTC time>/retrieval.json`:
+
+| Part | What it holds |
+| --- | --- |
+| `summary` | cases and calls; how many contexts are reproduced; failed queries; for each agent, how often each chunk reached the prompt; cases with no snapshot |
+| `cases.<case>[]` | one trace per agent: `agent`, `industry`, `context` (the block the prompt got), `reproduced`, and `queries` |
+| `queries[]` | `collection`, `text`, `where`, `hits` (every chunk ranked, nearest first, with its cosine distance), `used` (the ids whose text reached the prompt), `note`, `error` |
+
+The agents still get the context the snapshot recorded: their cached
+answers depend on it. The trace runs the production retrieval
+(`app/services/knowledge_base.py`) again, on a throwaway store seeded
+with the production texts, and `reproduced` says whether it gives the
+same text. A test fails when a committed snapshot is not reproduced, so
+an edit to the knowledge base cannot leave the evals measuring the old
+retrieval. Such an edit means recording the affected cases again.
+
+`make eval-replay CASES=... RETRIEVAL=1` adds the same traces to each
+run file, next to the agents' answers.
+
+The first capture (93 cases, 465 agent calls, all reproduced) shows:
+
+- The Healthcare benchmark never reaches a prompt. "Healthcare" cases get
+  the Manufacturing benchmark (32 of 40 calls) or the IT one.
+- Only one compliance text reaches a prompt: the universal one (the OFAC
+  rule) in 45 of 93 calls, the industry one in the rest.
+- Software vendors' operational and strategic agents get the
+  Manufacturing benchmark in 16 of 40 calls each.
+
+The next Phase 2b items turn this into scored metrics (a labelled
+retrieval set, context precision and recall, hit@k, MRR) and test whether
+the context helps at all.
 
 ## Still to come (Phase 2)
 
