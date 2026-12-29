@@ -1,0 +1,99 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-20b",
+ "request": {
+  "messages": [
+   {
+    "content": "Generate a question for the given answer and identify if the answer is noncommittal.\nGive noncommittal as 1 if the answer is noncommittal (evasive, vague, or ambiguous) and 0 if the answer is substantive.\nExamples of noncommittal answers: \"I don't know\", \"I'm not sure\", \"It depends\".\nPlease return the output in a JSON format that complies with the following schema as specified in JSON Schema:\n{\"description\": \"Structured output for answer relevance question generation.\", \"properties\": {\"question\": {\"description\": \"Question that can be answered from the response\", \"title\": \"Question\", \"type\": \"string\"}, \"noncommittal\": {\"description\": \"1 if the response is evasive/vague, 0 if it is substantive\", \"title\": \"Noncommittal\", \"type\": \"integer\"}}, \"required\": [\"question\", \"noncommittal\"], \"title\": \"AnswerRelevanceOutput\", \"type\": \"object\"}Do not use single quotes in your response but double quotes,properly escaped with a backslash.\n\n--------EXAMPLES-----------\nExample 1\nInput: {\n    \"response\": \"Albert Einstein was born in Germany.\"\n}\nOutput: {\n    \"question\": \"Where was Albert Einstein born?\",\n    \"noncommittal\": 0\n}\n\nExample 2\nInput: {\n    \"response\": \"The capital of France is Paris, a city known for its architecture and culture.\"\n}\nOutput: {\n    \"question\": \"What is the capital of France?\",\n    \"noncommittal\": 0\n}\n\nExample 3\nInput: {\n    \"response\": \"I don't know about the groundbreaking feature of the smartphone invented in 2023 as I am unaware of information beyond 2022.\"\n}\nOutput: {\n    \"question\": \"What was the groundbreaking feature of the smartphone invented in 2023?\",\n    \"noncommittal\": 1\n}\n-----------------------------\n\nNow perform the same with the following input\ninput: {\n    \"response\": \"VTB Bank has been operating for 36 years in the Financial Services sector, indicating long‑term market presence but offering no recent financial performance metrics such as revenue growth, gross margin, or EBITDA in the supplied data [vendor data]. The vendor reports an OFAC status of “match,” which, per the compliance benchmark, is an immediate disqualifier for any contract involving a U.S. entity [knowledge base – OFAC sanctions check]. No security or compliance certifications are listed, meaning the vendor lacks the SOC 2 Type II and ISO 27001 certifications that the buyer prioritizes and that are industry‑standard for financial‑services vendors [vendor data; industry benchmarks]. The buyer’s dealbreakers explicitly include “active OFAC sanctions,” directly conflicting with VTB’s OFAC match status [client profile]. Additionally, the absence of any disclosed credit rating prevents assessment of financial stability, a red flag given the benchmark that ratings below BB‑ are unacceptable [knowledge base – credit rating]. Combined with the lack of documented data‑security controls, the vendor fails to meet the buyer’s core priorities of regulatory compliance and service reliability.  \\n\\n**Verdict:** Reject VTB Bank due to an active OFAC match and missing required security certifications. VTB Bank fails all client priorities and triggers an active OFAC sanctions dealbreaker, resulting in a complete reject.\"\n}\nOutput: ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 3500,
+   "model": "openai/gpt-oss-20b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AnswerRelevanceOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "Structured output for answer relevance question generation.",
+      "properties": {
+       "noncommittal": {
+        "description": "1 if the response is evasive/vague, 0 if it is substantive",
+        "type": "integer"
+       },
+       "question": {
+        "description": "Question that can be answered from the response",
+        "type": "string"
+       }
+      },
+      "required": [
+       "question",
+       "noncommittal"
+      ],
+      "title": "AnswerRelevanceOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\"question\":\"Why was VTB Bank rejected?\",\"noncommittal\":0}",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "Need question that can be answered from response. Probably: \"Why was VTB Bank rejected?\" noncommittal 0.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798533233,
+  "id": "chatcmpl-fd2b1717-63b2-4c32-a7d0-e27b1e575c1b",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_3023a70d60",
+  "usage": {
+   "completion_time": 0.070860116,
+   "completion_tokens": 60,
+   "completion_tokens_details": {
+    "reasoning_tokens": 27
+   },
+   "prompt_time": 0.023653308,
+   "prompt_tokens": 875,
+   "prompt_tokens_details": {
+    "cached_tokens": 512
+   },
+   "queue_time": 0.030155006,
+   "total_time": 0.094513424,
+   "total_tokens": 935
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mb0eyeeee7c9z6ajkm61sf33",
+   "seed": 1938815517,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-29T08:33:53+00:00"
+}

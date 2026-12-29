@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag-noise eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag-noise eval-rag-judge eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -94,6 +94,10 @@ eval-retrieval-metrics: ## Retrieval scored on the labelled set: precision, reca
 
 eval-rag-noise: ## Agent scores with an irrelevant chunk added (CASES=...; model calls, cached; CACHE=use|only)
 	cd backend && AGENT_FALLBACK_MODELS= PYTHONPATH=. uv run --locked python tests/eval/rag_metrics.py noise $(CASES) --cache $(or $(CACHE),use)
+
+eval-rag-judge: ## RAGAS faithfulness and relevancy of each agent (RUN=folder(s), default newest; CACHE=use|only)
+	@test -n "$(or $(RUN),$(EVAL_LATEST))" || { echo "no runs yet: make eval-replay first" >&2; exit 2; }
+	cd backend && PYTHONPATH=. uv run --locked python tests/eval/ragas_judge.py $(patsubst backend/%,%,$(or $(RUN),$(EVAL_LATEST))) --cache $(or $(CACHE),use)
 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)

@@ -15,6 +15,7 @@ make eval-retrieval                          # every agent's retrieval per case:
 make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
 make eval-retrieval-metrics                  # precision, recall, hit@k, MRR on the labelled set (no model)
 make eval-rag-noise CASES="case-006"         # agent scores with an irrelevant chunk added (model calls, cached)
+make eval-rag-judge RUN=backend/tests/eval/runs/<time>   # RAGAS faithfulness and relevancy (judge calls, cached)
 make eval-replay CASES="case-001 case-004"   # replay through the agents; answers cached
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
 make eval-metrics                            # score the newest run
@@ -446,11 +447,32 @@ get:
 Healthcare scores 0.00 at k = 1. Queries labelled "none" have no recall;
 something came back for all 55 of them.
 
-**Generation** scores each agent of a replay run with RAGAS's
-Faithfulness and AnswerRelevancy. The answer is the agent's reasoning
-and explanation, and the context is its exact analysis request, the same
-input the Phase 2 judge reads. The judge and embeddings are passed in;
-item 4 adds the free, cached ones and the numbers.
+**Generation** (`make eval-rag-judge RUN=...`, `CACHE=only` for no model
+calls) scores each agent of a replay run with RAGAS's Faithfulness and
+AnswerRelevancy. The answer is the agent's reasoning and explanation, and
+the context is its exact analysis request, the same input the Phase 2
+judge reads.
+
+The judge (ADR 0039) is `openai/gpt-oss-20b` at low effort, as the Phase 2
+judge: free, and not the agents' model. It goes through the eval response
+cache, so a sample is judged once and replayed after that. The embeddings
+are the local MiniLM model. RAGAS generates one relevancy question per
+answer (its default is three), so each agent answer costs 3 judge
+requests and about 5,700 tokens: about 7 cases a day on the free tier. A
+used-up day stops the run (exit 75) with what was judged kept. First run,
+two smoke cases (006 and 033), not yet validated (item 5):
+
+| Agent | Faithfulness | Answer relevancy |
+| --- | --- | --- |
+| compliance | 0.69 | 0.65 |
+| financial | 0.54 | 0.70 |
+| operational | 0.72 | 0.83 |
+| reputation | 0.56 | 0.68 |
+| strategic | 0.53 | 0.62 |
+| **all** | **0.61** | **0.70** |
+
+`make eval-replay ALL=1 PRUNE=1` deletes every cache entry the replay did
+not use, the judges' answers included: prune only when you mean to.
 
 **Noise sensitivity** (`make eval-rag-noise CASES=...`) replays each case
 as recorded and again with one irrelevant chunk in every agent's
