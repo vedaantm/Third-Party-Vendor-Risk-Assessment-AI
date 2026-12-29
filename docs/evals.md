@@ -460,7 +460,8 @@ are the local MiniLM model. RAGAS generates one relevancy question per
 answer (its default is three), so each agent answer costs 3 judge
 requests and about 5,700 tokens: about 7 cases a day on the free tier. A
 used-up day stops the run (exit 75) with what was judged kept. First run,
-two smoke cases (006 and 033), not yet validated (item 5):
+two smoke cases (006 and 033), not validated (see "Validating RAGAS
+faithfulness" below):
 
 | Agent | Faithfulness | Answer relevancy |
 | --- | --- | --- |
@@ -482,8 +483,61 @@ change, how many moved more than 5 points, and any decision that changed.
 The first run of a case costs about 10 requests of the agents' model;
 the answers are cached.
 
-The next Phase 2b items add the free judge (item 4), check it against the
-human labels (item 5) and test whether the context helps at all (item 6).
+### Validating RAGAS faithfulness
+
+`make ragas-agreement LABELLED_BY=person|model` (ADR 0040; `CACHE=only`
+for no model calls) checks RAGAS faithfulness against the 30 labelled
+examples of "Validating the judge" and against the Phase 2 judge, which
+it reads from the cache and never calls:
+
+- **Statement level.** RAGAS's verdict step, with its own prompt, judges
+  exactly the 272 labelled statements. RAGAS says only yes or no, so the
+  comparison is on "supported or not". The numbers come from the Phase 2
+  judge's own agreement code.
+- **Output level.** RAGAS's whole score of each example, statement
+  splitting included, against the share of its statements the labels
+  call supported: Spearman and the mean absolute difference.
+
+RAGAS faithfulness is trusted only when all of these hold:
+- a person labelled every statement;
+- statement kappa ≥ 0.60;
+- the labels flag at least 5 statements, and RAGAS catches ≥ 80% of them;
+- output-level Spearman ≥ 0.60;
+- no call failed, and nothing is pending.
+
+Answer relevancy has no labels: it is never trusted.
+
+The statement verdicts take 30 judge requests and the whole scores 60.
+`gpt-oss-20b` allows 100 requests a day, so the scores can be left
+pending: the report says so, the command exits 75, and the next run
+continues from the cache.
+
+First run, 2026-12-29, on the current labels. **These labels were written
+by a model, so the run validates nothing**: it shows only how two models
+agree.
+
+| Against the model's labels | RAGAS | Phase 2 judge |
+| --- | --- | --- |
+| Statements judged | 272 of 272 | 272 of 272 |
+| Agreement | 73% | 64% |
+| Kappa (95% interval) | 0.21 (0.09 to 0.32) | 0.17 (0.05 to 0.29) |
+| Flagged statements caught (of 49) | 22 (45%) | 30 (61%) |
+| Precision of its flags | 32% (of 68) | 27% (of 110) |
+
+RAGAS and the Phase 2 judge agree on 62% of the statements (kappa 0.17).
+Neither comes near the bar against these labels, and the two judges do
+not agree with each other either. On this evidence no faithfulness
+number, RAGAS's or the Phase 2 judge's, is trusted: both are reported as
+"not validated". The output level is pending (the day's requests ran out
+after the statement verdicts). A person's labels on the same sheet settle
+both judges at once:
+
+```bash
+make judge-agreement LABELLED_BY=person
+make ragas-agreement LABELLED_BY=person
+```
+
+Item 6 (next) tests whether the retrieved context helps at all.
 
 ## Still to come (Phase 2)
 
