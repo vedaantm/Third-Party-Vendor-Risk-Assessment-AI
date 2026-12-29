@@ -4,6 +4,7 @@ the agents' use of the context they were given.
 
     make eval-retrieval-metrics                 # the labelled set: precision, recall, hit@k, MRR
     make eval-rag-noise CASES="case-006 case-033"   # agent scores with an irrelevant chunk added
+    make eval-rag-judge RUN=tests/eval/runs/<time>  # faithfulness and relevancy (ragas_judge.py)
 
 Retrieval (no model):
     For each labelled query of the retrieval test set (ADR 0037), on the
@@ -13,8 +14,8 @@ Retrieval (no model):
     id). k = 1 is what reaches a prompt today. Queries whose label is
     "none" have no recall; they report how often something still came back.
 
-Generation (an LLM judge and embeddings, passed in; Phase 2b item 4 adds
-the free, cached ones and the command that runs them):
+Generation (a judge and embeddings passed in: ragas_judge.py has the free,
+cached ones, ADR 0039):
     faithfulness        RAGAS Faithfulness: the share of the statements in
                         an agent's reasoning and explanation that the
                         context it was given (its analysis request) supports
@@ -59,6 +60,16 @@ from app.services import knowledge_base as kb
 
 RUNS = EVAL_DIR / "runs"
 KS = (1, 3, 5)
+EXIT_RETRY_LATER = 75  # EX_TEMPFAIL, as the harness: not enough model capacity now
+# One question per answer (RAGAS's default asks three and averages them):
+# a third of the cost, on a free daily budget (ADR 0039)
+RELEVANCY_STRICTNESS = 1
+
+
+class JudgeUnavailable(Exception):
+    """The judge's daily limit is used up: stop, keep what was judged (cached)."""
+
+
 QUESTION = "What is the {agent} risk of {vendor}, and what in the data supports it?"
 
 
@@ -239,7 +250,9 @@ async def score_generation(rows: list[dict], llm: Any, embeddings: Any) -> list[
     from ragas.metrics.collections import AnswerRelevancy, Faithfulness
 
     faithfulness = Faithfulness(llm=llm)
-    relevancy = AnswerRelevancy(llm=llm, embeddings=embeddings)
+    relevancy = AnswerRelevancy(
+        llm=llm, embeddings=embeddings, strictness=RELEVANCY_STRICTNESS
+    )
     scored = []
     for s in rows:
         row = {k: s[k] for k in ("case_id", "agent")}
@@ -262,6 +275,8 @@ async def score_generation(rows: list[dict], llm: Any, embeddings: Any) -> list[
             r = await relevancy.ascore(
                 user_input=s["user_input"], response=s["response"]
             )
+        except JudgeUnavailable:
+            raise  # every later sample would fail the same way
         except Exception as e:  # noqa: BLE001 - one sample's judge failure is reported, not fatal
             scored.append(
                 {
@@ -477,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         body = asyncio.run(noise_run(args.cases, args.cache))
     except harness.NotEnoughCapacity as e:
         print(f"stopped: {e}", file=sys.stderr)
-        return harness.EXIT_RETRY_LATER
+        return EXIT_RETRY_LATER
     except harness.CacheMisses as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
