@@ -2,11 +2,14 @@
 
 How VendorIQ is measured: what each number means, how to produce it, and
 the thresholds a change must meet. Design: ADR 0022 (replay), ADR 0026
-(response cache), ADR 0027 (metrics), ADR 0033 (faithfulness judge).
+(response cache), ADR 0027 (metrics), ADR 0033 (faithfulness judge),
+ADR 0034 (smoke set and CI gate).
 
 ## Running
 
 ```sh
+make eval                                    # the 20-case smoke set from the committed cache: no key, same numbers every run
+make eval-smoke                              # the smoke set against main, asking the model for what is missing
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-replay CASES="case-001 case-004"   # replay through the agents; answers cached
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
@@ -188,13 +191,14 @@ make eval-metrics RUN="$(ls -d backend/tests/eval/runs/*/ | tail -5)"
 
 ## Gates
 
-`eval-metrics` fails when:
+`eval-metrics` and the smoke set (`make eval`, `make eval-smoke`, CI)
+fail when:
 
 | Gate | Threshold |
 |---|---|
 | False APPROVE | 0 runs |
 | OFAC recall | 100%, when the runs include a sanctioned vendor |
-| Accuracy against the base (with `BASE`) | no more than 3 points lower |
+| Accuracy against the base (with `BASE`; in CI the PR's base commit) | no more than 3 points lower |
 | Faithfulness against the base (with `BASE`) | no more than 3 points lower, once the judge is validated; not measured until then |
 
 A gate that cannot be measured is listed as **not measured** under the
@@ -267,8 +271,75 @@ method, or a new sheet, needs a new one. Until then `eval-metrics` says
 "not validated" next to the numbers, and the faithfulness gate is not
 measured.
 
+## The CI gate
+
+`.github/workflows/eval.yml` runs two jobs. The design is in ADR 0034.
+
+**On every pull request** (the check is called *eval smoke set*): when
+the change touches `backend/app/`, `backend/tests/eval/`, the backend's
+dependencies or the workflow, CI replays the 20 cases of
+`backend/tests/eval/smoke.json`. It replays them twice, with this change
+and with its base commit, through the production pipeline. Every model
+answer comes from the committed response cache. It posts the metric diff
+as one comment on the pull request, updated on each push, and in the job
+summary, and fails on any gate above. A smoke case that cannot be
+replayed from the committed cache also fails it, and so does one
+decided without every agent's analysis. No model is called and
+no secret is used, so a pull request from a fork gets the same check.
+Only the comment is missing there, because a fork's token cannot post
+one.
+
+The thresholds, in one place:
+
+| Gate | Fails when | Measured on |
+|---|---|---|
+| False APPROVE | any run recommends APPROVE for a REVIEW or REJECT case | every smoke case the change replayed |
+| OFAC recall | a sanctioned vendor is screened `clear` (below 100%) | every smoke case the change replayed |
+| Accuracy | more than 3 points below the base commit | the cases both replayed |
+| Faithfulness | more than 3 points below the base, once the judge is validated | the cases both replayed |
+| Completeness | a smoke case has no committed answer for some model call | the smoke set |
+| Every analysis | a smoke case was decided without one of the five agent analyses (the model's limit ran out mid-case) | every smoke case the change replayed |
+
+On 20 cases, one case is 5 points: a single case decided worse than on
+the base fails the accuracy gate.
+
+**When your change fails because the cache has no answer.** You changed
+what the model is asked: a prompt, an agent's input or a snapshot. Run:
+
+```sh
+make eval-smoke     # asks the model for what is missing; prints the diff against main
+git add <the files it lists under backend/tests/eval/llm_cache/>
+```
+
+Paste the report it prints (also saved as
+`backend/tests/eval/runs/smoke-report.md`) in the pull request, as
+CLAUDE.md requires for a prompt change. It uses the primary model only.
+When the day's free requests run out it exits 75: run it again later and
+it continues where it stopped. A change to one agent's prompt needs about
+40 requests; a change every agent sees needs up to 200, which is two
+days of the free tier.
+
+Do not ask the model again (`CACHE=refresh`) until a gate passes. The
+numbers are one answer per changed request, and asking until they look
+good defeats the gate. If a flipped case looks like noise, say so in the
+pull request.
+
+**Every night** (05:23 UTC, or by hand from the Actions tab), CI replays
+every recorded case on `main` and reports the cases the cache cannot
+answer, without failing on them. It keeps the report, the metrics
+(`eval-metrics.json`) and every run record as the artifact
+`eval-nightly-<run id>` for 90 days. To chart the trend, download them
+(`gh run download --name eval-nightly-<id>`) and read
+`head.decisions.accuracy`, `head.ofac.recall` and the other metrics from
+each night's JSON.
+
+The nightly run is replay-only unless the repository variable
+`EVAL_NIGHTLY_LIVE` is `true` and the secret `GROQ_API_KEY` is set. Then
+it also asks the model for the missing answers, as far as the day's free
+requests go, and keeps them in a GitHub Actions cache for later nights.
+That spends the same free-tier quota the app uses, so use a key from a
+separate Groq account. The pull request gate never reads that cache.
+
 ## Still to come (Phase 2)
 
-- Item 9: the smoke set, the PR comment and the nightly run. `make
-  eval-smoke` fails until then, so prompt changes stay blocked as
-  CLAUDE.md requires.
+- Item 8: promptfoo per-prompt regression tests ("the financial agent flags D/E above 3").

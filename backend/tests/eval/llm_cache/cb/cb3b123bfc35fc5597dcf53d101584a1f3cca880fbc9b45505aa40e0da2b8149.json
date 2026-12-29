@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Sberbank\n    Domain: OPERATIONAL ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Sberbank\",\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 35,\n  \"company_size\": \"small\",\n  \"ebitda\": null,\n  \"revenue_growth\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Sberbank has been operating for 35 years in the IT Services sector, which suggests a mature market presence despite its classification as a “small” company [provided data]. However, critical operational metrics such as EBITDA and revenue growth are missing from the supplied information, preventing any assessment against the industry benchmarks of an EBITDA margin of 18‑25 % and revenue growth above 8 % YoY [provided data / industry benchmarks]. The absence of a disclosed current ratio also means we cannot verify whether the firm meets the typical 1.8‑2.5 range expected for IT services firms [industry benchmarks]. Likewise, without debt‑to‑equity or interest‑coverage figures, we cannot determine if the vendor stays within the acceptable D/E ceiling of 1.5 or maintains the >5× coverage required for investment‑grade risk [industry benchmarks]. The lack of financial data raises a red‑flag, as the benchmarks list negative EBITDA or two consecutive years of revenue decline as warning signs, and we cannot rule these out without numbers [industry benchmarks]. Given the long operating history, the vendor may have stable processes, but the missing quantitative indicators severely limit confidence in its operational health. **Verdict:** Insufficient financial visibility; recommend obtaining detailed EBITDA, revenue growth, and leverage metrics before proceeding.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing operational analysis for vendor Sberbank, using provided data. Data includes vendor_name, industry IT Services, years_in_operation 35, company_size small, ebitda null, revenue_growth null. Also benchmark context. We have no actual financial ratios. So we must note missing data, limited insight, but can comment on years in operation, size, lack of financial metrics, potential red flags. Cite source: the provided JSON fields. Use brackets to cite. Provide verdict.\n\nWe must be direct, 6-8 sentences. Provide citations like [provided data]. Use actual numbers: years_in_operation 35, company_size small, ebitda null, revenue_growth null. Mention benchmarks: typical current ratio 1.8-2.5, D/E up to 1.5, net margin >12%, revenue growth >8%, EBITDA margin 18-25%, interest coverage >5x. Since we lack data, cannot assess compliance. Mention red flags: D/E >3, negative EBITDA, revenue decline two years. Since no data, cannot confirm.\n\nLet's craft 7 sentences.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798416286,
+  "id": "chatcmpl-1dabfe7a-83f9-465a-9ed8-3c0c686cb6e6",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_2247b7f56b",
+  "usage": {
+   "completion_time": 0.78408755,
+   "completion_tokens": 507,
+   "completion_tokens_details": {
+    "reasoning_tokens": 234
+   },
+   "prompt_time": 0.00974979,
+   "prompt_tokens": 408,
+   "prompt_tokens_details": null,
+   "queue_time": 0.200395626,
+   "total_time": 0.79383734,
+   "total_tokens": 915
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mawzdfheec8bzg1bt46d01dd",
+   "seed": 892759282,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T00:04:46+00:00"
+}

@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Infosys\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"IT Services\",\n  \"ofac_clear\": true,\n  \"ofac_matches\": [],\n  \"ofac_status\": \"clear\",\n  \"recent_news\": [\n    {\n      \"date\": \"Wed, 23 Dec 2026 22:25:00 GMT\",\n      \"snippet\": \"Infosys Ltd. ADR falls Wednesday, underperforms market\\u00a0\\u00a0MarketWatch\",\n      \"source\": \"MarketWatch\",\n      \"title\": \"Infosys Ltd. ADR falls Wednesday, underperforms market - MarketWatch\"\n    },\n    {\n      \"date\": \"Wed, 23 Dec 2026 02:11:59 GMT\",\n      \"snippet\": \"Infosys Among Top 10 Firms Named For Tax Irregularities\\u00a0\\u00a0Rediff.com\",\n      \"source\": \"Rediff.com\",\n      \"title\": \"Infosys Among Top 10 Firms Named For Tax Irregularities - Rediff.com\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 04:07:00 GMT\",\n      \"snippet\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows\\u00a0\\u00a0Reuters\",\n      \"source\": \"Reuters\",\n      \"title\": \"India's Infosys tightens return-to-office mandate, raises minimum hours, memo shows - Reuters\"\n    },\n    {\n      \"date\": \"Thu, 17 Dec 2026 04:12:01 GMT\",\n      \"snippet\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained\\u00a0\\u00a0Livemint\",\n      \"source\": \"Livemint\",\n      \"title\": \"Infosys, TCS, LTM shares: Why are IT stocks falling? 3 reasons behind Nifty IT's 8% sell-off in 6 sessions; Explained - Livemint\"\n    },\n    {\n      \"date\": \"Wed, 16 Dec 2026 01:59:57 GMT\",\n      \"snippet\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate\\u00a0\\u00a0Moneycontrol.com\",\n      \"source\": \"Moneycontrol.com\",\n      \"title\": \"Infosys tightens hybrid work rules, raises minimum office hours from 3.5 to 6, retains 10-day mandate - Moneycontrol.com\"\n    }\n  ],\n  \"certifications_found\": [\n    \"CSA_STAR\"\n  ],\n  \"certification_evidence_tiers\": {\n    \"CSA_STAR\": \"CORROBORATED\"\n  },\n  \"regulatory_frameworks_disclosed\": [\n    \"FCPA\",\n    \"GDPR\",\n    \"SOX\"\n  ],\n  \"cert_evidence\": [\n    \"CSA_STAR \\u2014 CSA STAR self-assessment filed (Level 1): Infosys \\u2014 services: Infosys Cloud. Source: cloudsecurityalliance.org/star/registry [demo dataset \\u2014 architecture ready for live API]\"\n  ],\n  \"cert_sources_checked\": [\n    \"CSA STAR Registry\"\n  ],\n  \"edgar_cik\": \"0001067491\",\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Infosys clears the U.S. sanctions screen (OFAC “clear” status, no matches) [OFAC screening results]. The vendor holds a CSA STAR Level 1 self‑assessment for its cloud services, corroborated by the CSA STAR Registry [CSA STAR Registry]. It self‑reports adherence to major regulatory frameworks—FCPA, GDPR, and SOX—demonstrating awareness of anti‑bribery, data‑privacy, and financial reporting obligations [Vendor disclosure]. However, the compliance dossier lacks the mandatory SOC 2 Type II attestation, ISO IEC 27001, and ISO 27701 certifications, and there is no evidence of recent penetration‑testing reports, a signed data‑processing agreement, or an annually tested incident‑response plan [absence in provided data]. Recent media highlights a tax‑irregularities allegation placing Infosys among the top ten firms flagged for such issues, which raises a compliance red flag [Rediff.com]. Operationally, the company’s tightened return‑to‑office policy and stock underperformance are noted but do not directly affect compliance posture [Reuters; MarketWatch].  \n\n**Verdict:** Compliance‑wise Infosys meets basic sanctions and cloud‑security standards but is missing several critical certifications and controls; proceed with caution and request the missing SOC 2, ISO 27001/27701, DPA, and penetration‑test documentation before contracting.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing compliance. Use data provided: industry, OFAC clear, certifications (CSA_STAR corroborated), regulatory frameworks disclosed (FCPA, GDPR, SOX). Recent news includes tax irregularities, return-to-office mandates, stock decline. Need to cite sources: use the JSON fields. For each data point, cite source like \"recent news [MarketWatch]\" etc. Provide compliance signals: OFAC clear, CSA STAR certification corroborated, but missing SOC2 Type II, ISO 27001, ISO 27701, penetration testing, DPA, incident response plan. Also regulatory frameworks disclosed show awareness. Recent news about tax irregularities could be a compliance red flag. Provide verdict.\n\nWe need 6-8 sentences. Let's craft 7 sentences.\n\nCitations: For OFAC clear: \"ofac_clear\": true, \"ofac_status\": \"clear\". Cite as [OFAC screening results]. For certifications: \"certifications_found\": [\"CSA_STAR\"], \"certification_evidence_tiers\": {\"CSA_STAR\":\"CORROBORATED\"}, \"cert_sources_checked\": [\"CSA STAR Registry\"]. Cite as [CSA STAR Registry]. For regulatory frameworks disclosed: list FCPA, GDPR, SOX. Cite as [Vendor disclosure]. For recent news tax irregularities: cite [Rediff.com]. For return-to-office mandate: maybe not compliance but operational. Could mention but not needed. Provide missing compliance items: SOC2 Type II, ISO 27001, ISO 27701 not found. Cite as absence from data. Provide recommendation.\n\nLet's write.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798157187,
+  "id": "chatcmpl-f78605d8-6b73-4462-b9f5-5fb85585bb83",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_863d7a757a",
+  "usage": {
+   "completion_time": 0.868287563,
+   "completion_tokens": 628,
+   "completion_tokens_details": {
+    "reasoning_tokens": 324
+   },
+   "prompt_time": 0.028400795,
+   "prompt_tokens": 1177,
+   "prompt_tokens_details": null,
+   "queue_time": 0.146758593,
+   "total_time": 0.896688358,
+   "total_tokens": 1805
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01man8adq2ejy946hkv0q8czkh",
+   "seed": 1875390529,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-25T00:06:27+00:00"
+}

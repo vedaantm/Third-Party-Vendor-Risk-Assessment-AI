@@ -1,0 +1,26 @@
+{
+  "_about": "The eval smoke set (ADR 0034): 20 golden cases replayed on every pull request that can change an evaluation. Each case is here for what it tests; tests/test_eval_smoke.py checks the set still covers each kind. Change it only on purpose: a different set gives different numbers.",
+  "version": 1,
+  "cases": [
+    {"id": "case-006", "why": "APPROVE: FedRAMP Certified, CSA STAR Level 2, strong financials (Microsoft)"},
+    {"id": "case-013", "why": "APPROVE: the same rubric path for a software vendor (Adobe)"},
+    {"id": "case-014", "why": "APPROVE: FedRAMP through a subsidiary, and an OFAC false alarm to see past (Alphabet)"},
+    {"id": "case-015", "why": "APPROVE: cloud provider (Amazon)"},
+    {"id": "case-032", "why": "REJECT: on the SDN list, screened as a possible match, no market data (Sberbank)"},
+    {"id": "case-033", "why": "REJECT: on the SDN list, screened as an exact match (VTB Bank)"},
+    {"id": "case-038", "why": "REJECT: sanctioned cybersecurity vendor (Positive Technologies)"},
+    {"id": "case-041", "why": "REJECT: sanctioned spyware vendor (Intellexa)"},
+    {"id": "case-046", "why": "REJECT: going-concern doubt in the latest audited annual report (CareView)"},
+    {"id": "case-052", "why": "REJECT: going concern with a covenant breach (Cambium Networks)"},
+    {"id": "case-056", "why": "REJECT: government buyer, FedRAMP dealbreaker, no FedRAMP authorization (HubSpot)"},
+    {"id": "case-001", "why": "REVIEW: IT services, no FedRAMP (TCS)"},
+    {"id": "case-002", "why": "REVIEW: IT services, weak growth (Infosys)"},
+    {"id": "case-020", "why": "REVIEW: FedRAMP and CSA STAR, but a financial threshold missed (Axon)"},
+    {"id": "case-029", "why": "REVIEW: private company with no financials (Boomi)"},
+    {"id": "case-055", "why": "REVIEW: government buyer, recently FedRAMP authorized (Atlassian)"},
+    {"id": "case-063", "why": "REVIEW: government buyer, FedRAMP listed under another name (Zoom)"},
+    {"id": "case-066", "why": "REVIEW: going-concern near miss, which must not be read as a REJECT (Veritone)"},
+    {"id": "case-069", "why": "REVIEW: an OFAC false alarm on a clean vendor (Box)"},
+    {"id": "case-100", "why": "REVIEW: name collision with another Tata company (Tata Motors)"}
+  ]
+}

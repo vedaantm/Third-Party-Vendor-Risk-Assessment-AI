@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: VTB Bank\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Financial Services\",\n  \"ofac_clear\": false,\n  \"ofac_matches\": [\n    \"VTB BANK PUBLIC JOINT STOCK COMPANY [UKRAINE-EO13662] [IRAN-EO13902] [RUSSIA-EO14024] (SDN #17013)\"\n  ],\n  \"ofac_status\": \"match\",\n  \"recent_news\": [\n    {\n      \"date\": \"Sat, 26 Dec 2026 12:39:50 GMT\",\n      \"snippet\": \"VTB raises $4.58B to buy into Wildberries' banking arm\\u00a0\\u00a0Dealroom\",\n      \"source\": \"Dealroom\",\n      \"title\": \"VTB raises $4.58B to buy into Wildberries' banking arm - Dealroom\"\n    },\n    {\n      \"date\": \"Fri, 25 Dec 2026 16:10:13 GMT\",\n      \"snippet\": \"Russia's VTB Bank raises $4.58 billion in additional share issue\\u00a0\\u00a0www.marketscreener.com\",\n      \"source\": \"www.marketscreener.com\",\n      \"title\": \"Russia's VTB Bank raises $4.58 billion in additional share issue - www.marketscreener.com\"\n    },\n    {\n      \"date\": \"Fri, 25 Dec 2026 16:01:53 GMT\",\n      \"snippet\": \"Russia's VTB Bank raises $4.58 billion in additional share issue\\u00a0\\u00a0TradingView\",\n      \"source\": \"TradingView\",\n      \"title\": \"Russia's VTB Bank raises $4.58 billion in additional share issue - TradingView\"\n    },\n    {\n      \"date\": \"Thu, 24 Dec 2026 12:27:01 GMT\",\n      \"snippet\": \"Ukraine unit of Russia\\u2019s VTB Bank goes bankrupt\\u00a0\\u00a0IntelliNews\",\n      \"source\": \"IntelliNews\",\n      \"title\": \"Ukraine unit of Russia\\u2019s VTB Bank goes bankrupt - IntelliNews\"\n    },\n    {\n      \"date\": \"Sat, 26 Dec 2026 09:40:07 GMT\",\n      \"snippet\": \"Mir Business Bank\\u2019s role in Iran-Russia trade should be elevated: CBI governor\\u00a0\\u00a0Tehran Times\",\n      \"source\": \"Tehran Times\",\n      \"title\": \"Mir Business Bank\\u2019s role in Iran-Russia trade should be elevated: CBI governor - Tehran Times\"\n    }\n  ],\n  \"certifications_found\": [],\n  \"certification_evidence_tiers\": {},\n  \"regulatory_frameworks_disclosed\": [],\n  \"cert_evidence\": [],\n  \"cert_sources_checked\": [],\n  \"edgar_cik\": null,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Financial Services):\\nFinancial Services industry benchmarks:\\nHigher regulatory scrutiny than most sectors.\\nRequired certifications: SOC1 and SOC2 Type II. ISO27001 strongly preferred.\\nPCI-DSS required for any payment processing vendor.\\nRevenue concentration above 30% in one client is high risk.\\nRed flags: Any SEC/FINRA action, missing SOC2 Type II, credit rating below BBB.\\n\\nCOMPLIANCE REQUIREMENTS (Financial Services):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\"\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "VTB Bank is flagged by an OFAC sanctions match (status “match” with “VTB BANK PUBLIC JOINT STOCK COMPANY … (SDN #17013)”) [ofac_status / ofac_matches], which under the universal compliance rule requires immediate rejection. The vendor has no certifications on record, including the SOC 1/2 or ISO 27001 that are expected for financial‑services providers [certifications_found]. Likewise, it disclosed no regulatory frameworks such as FCPA or FinCEN Beneficial Ownership compliance [regulatory_frameworks_disclosed]. Recent press shows VTB raising $4.58 billion in a share issue [“Russia's VTB Bank raises $4.58 billion …” / marketscreener.com] and a Ukrainian unit filing for bankruptcy [“Ukraine unit of Russia’s VTB Bank goes bankrupt” / IntelliNews], indicating both aggressive capital‑raising amid sanctions and operational instability. A Tehran Times article highlights Mir Business Bank’s role in Iran‑Russia trade, linking VTB to activities that attract heightened sanctions scrutiny [“Mir Business Bank’s role …” / Tehran Times]. No credit rating information is available, leaving a key financial risk indicator unverified.  \n\n**Verdict:** Reject VTB Bank on compliance grounds.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing compliance. Cite sources from provided data. Points: OFAC match => immediate reject. No certifications found. No regulatory frameworks disclosed. Recent news: raising $4.58B, Ukraine unit bankrupt, Mir Business Bank role in Iran-Russia trade. These indicate sanctions risk. Also no credit rating info, but we can note lack. Provide verdict. Need citations: use data fields. For OFAC: ofac_status \"match\" and ofac_matches list. Recent news items with dates and sources. Certifications none. So sentences: 1) OFAC match indicates sanction violation. 2) No certifications like SOC2, ISO27001 found. 3) No regulatory frameworks disclosed. 4) Recent capital raise shows large funding but may be tied to sanctioned activities. 5) Ukraine unit bankruptcy indicates operational risk. 6) Mention involvement in Iran-Russia trade via Mir Business Bank (Tehran Times). 7) Lack of credit rating info is a gap. Provide verdict: reject. Ensure 6-8 sentences. Provide citations in brackets with source names. Use the JSON fields as source. For example: OFAC match [data/ofac_status]; matches list [data/ofac_matches]; certifications none [data/certifications_found]; regulatory frameworks none [data/regulatory_frameworks_disclosed]; news items with source names. Provide final line.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798449811,
+  "id": "chatcmpl-858899f4-307a-46c7-8e28-1fc062c2e819",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_3b3afe919f",
+  "usage": {
+   "completion_time": 0.830345908,
+   "completion_tokens": 560,
+   "completion_tokens_details": {
+    "reasoning_tokens": 286
+   },
+   "prompt_time": 0.025686678,
+   "prompt_tokens": 1086,
+   "prompt_tokens_details": null,
+   "queue_time": 0.179459873,
+   "total_time": 0.856032586,
+   "total_tokens": 1646
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01maxzck7cejgvxf5wvcqagt5b",
+   "seed": 539838218,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-28T09:23:31+00:00"
+}
