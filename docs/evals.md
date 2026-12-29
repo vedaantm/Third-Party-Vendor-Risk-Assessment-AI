@@ -12,6 +12,7 @@ make eval                                    # the 20-case smoke set from the co
 make eval-smoke                              # the smoke set against main, asking the model for what is missing
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
+make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
 make eval-replay CASES="case-001 case-004"   # replay through the agents; answers cached
 make eval-replay ALL=1 CACHE=only            # every case from the cache: no key, no quota, ~1 s a case
 make eval-metrics                            # score the newest run
@@ -373,6 +374,47 @@ The first capture (93 cases, 465 agent calls, all reproduced) shows:
   rule) in 45 of 93 calls, the industry one in the rest.
 - Software vendors' operational and strategic agents get the
   Manufacturing benchmark in 16 of 40 calls each.
+
+### Retrieval test set
+
+`backend/tests/eval/retrieval_set.json` labels what retrieval should
+return (ADR 0037). It labels 48 industries, not query strings. `make
+eval-retrieval-set` asks each one through the production retrieval: once
+per agent for the benchmarks (240 queries), and once per agent that gets
+compliance requirements (144). The labels follow these rules:
+
+| Collection | The right chunks |
+| --- | --- |
+| benchmarks | the one benchmark whose industry this is; none for telecommunications, government, retail, energy and other industries no benchmark covers |
+| compliance | `comp_universal` for every industry, plus `comp_it_services` for IT, software and cybersecurity, or `comp_manufacturing` for manufacturing |
+
+Industries are grouped, and each group gives the reason for its labels.
+Each name is canonical (a name the app produces), a variant (another name
+for the same industry), a trap ("Drug Manufacturers - General" is
+healthcare), or none. Every industry a recorded case asks about is in the
+set. The labels judge retrieval for the industry name it was given, not
+whether the scraper picked the right industry.
+
+Seven tenant queries run on a store of past evaluations of two
+organisations. Each lists the evaluations that may reach the prompt: its
+own org's, never the vendor's own. The command exits 1 if any query
+returns another org's evaluation. The quality numbers are a baseline for
+now:
+
+| Group | Benchmark right | Compliance rules reached |
+| --- | --- | --- |
+| financial_services | 20/35 (57%) | 86% |
+| healthcare | 0/35 (0%) | 71% |
+| it | 39/50 (78%) | 50% |
+| logistics | 18/25 (72%) | 20% |
+| manufacturing | 40/40 (100%) | 44% |
+| no_benchmark | 55/55 get a wrong benchmark | 82% |
+| **all** | 117/185 (63%) | 61% |
+
+To add an industry, put it in the group whose labels fit it, with a
+`why` when that is not obvious. A new group needs a `why`, and its
+compliance labels must include `comp_universal`. The loader refuses
+unknown chunk ids and an industry listed twice.
 
 The next Phase 2b items turn this into scored metrics (a labelled
 retrieval set, context precision and recall, hit@k, MRR) and test whether

@@ -200,6 +200,44 @@ def count_for_org(evaluations: Any, org: str) -> int:
     return len(evaluations.get(where=org_filter(org), include=[])["ids"])
 
 
+def evaluation_entry(result: dict, org: str) -> tuple[str, dict]:
+    """
+    The document and metadata a completed evaluation is stored as, in the
+    past-evaluations collection. org must come from require_org.
+    """
+    vendor_name = result.get("vendor_name", "unknown")
+    recommendation = result.get("recommendation", "UNKNOWN")
+    composite = result.get("composite_score", 0)
+    red_flags = result.get("red_flags", [])
+
+    document = f"""
+Vendor: {vendor_name}
+Recommendation: {recommendation}
+Composite Score: {composite}/100
+Risk Score: {result.get("risk_score", 0)}/100
+Fit Score: {result.get("fit_score", 0)}/100
+Confidence: {result.get("confidence", 0):.0%}
+Agent Scores: Financial={result.get("agent_scores", {}).get("financial", "N/A")},
+Compliance={result.get("agent_scores", {}).get("compliance", "N/A")},
+Operational={result.get("agent_scores", {}).get("operational", "N/A")},
+Reputation={result.get("agent_scores", {}).get("reputation", "N/A")},
+Strategic={result.get("agent_scores", {}).get("strategic", "N/A")}
+Red Flags: {", ".join(red_flags) if red_flags else "None"}
+Summary: {result.get("final_explanation", "")[:400]}
+""".strip()
+
+    metadata = {
+        "org_id": org,
+        "vendor_name": vendor_name,
+        "recommendation": recommendation,
+        "composite_score": float(composite),
+        "risk_score": float(result.get("risk_score", 0)),
+        "fit_score": float(result.get("fit_score", 0)),
+        "red_flag_count": len(red_flags),
+    }
+    return document, metadata
+
+
 # ─── Retrieval ────────────────────────────────────────────────────────────────
 
 
