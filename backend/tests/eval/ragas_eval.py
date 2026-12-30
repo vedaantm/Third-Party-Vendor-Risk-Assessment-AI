@@ -1,292 +1,251 @@
 """
-tests/eval/ragas_eval.py
+The RAG evaluation: one report on what Phase 2b captured, with no model
+and no key (ADR 0042).
 
-RAGAS Evaluation Script for VendorRisk AI
-==========================================
+    make eval-rag
 
-What is RAGAS?
-    RAGAS (Retrieval-Augmented Generation Assessment Suite) is an open-source
-    framework that measures the quality of RAG pipelines objectively.
+Four parts, each from committed data only:
 
-    It answers the question: "Is the AI using the retrieved context correctly,
-    or is it hallucinating things that aren't in the context?"
+Retrieval
+    The labelled retrieval set (ADR 0037) through the production retrieval,
+    scored with RAGAS's ID-based metrics (ADR 0038). Context recall is
+    recall@1: the share of the right chunks that reach the prompt, since
+    production puts the top chunk of each collection in it.
+Tenancy
+    The set's tenant queries: a past evaluation of another org, or one the
+    query may not see, must never come back. The count must be 0.
+Recorded contexts
+    Every recorded case's retrieval run again (ADR 0036): how many agents
+    would get the context they were recorded with. One that differs means
+    the change alters what an agent is asked; its answers must be recorded
+    again.
+Generation
+    RAGAS faithfulness and answer relevancy of GENERATION_CASES, replayed
+    and judged from the cache (ADR 0039). Not validated: neither judge
+    agrees with the labels yet (ADR 0040), so these numbers are reported,
+    never gated.
 
-The four metrics:
-    1. Faithfulness (0-1):
-       Did the agent's answer come FROM the retrieved context?
-       Example: Context says "TCS holds ISO27001 since 2019"
-                Answer says "TCS has held ISO27001 since 2019" → high faithfulness
-                Answer says "TCS has held ISO27001 since 2015" → low (hallucinated year)
-
-    2. Answer Relevancy (0-1):
-       Does the answer actually address the question asked?
-       Low when the agent drifts into unrelated topics.
-
-    3. Context Precision (0-1):
-       Of everything retrieved from ChromaDB, how much was actually USED?
-       High precision = retrieved context was mostly relevant.
-       Low precision = retrieved a lot of noise that wasn't needed.
-
-    4. Context Recall (0-1):
-       Did the retrieval capture EVERYTHING needed to answer correctly?
-       Low recall = important information existed in the DB but wasn't retrieved.
-
-How to use:
-    This script requires actual agent outputs to evaluate.
-    Run it AFTER running evaluations through the VendorRisk system.
-
-    Step 1: Run evaluations to populate the capture table:
-        python tests/eval/run_eval.py --capture-mode
-
-    Step 2: Run RAGAS evaluation:
-        python tests/eval/ragas_eval.py
-
-    Step 3: View results:
-        cat tests/eval/ragas_results.json
+Writes tests/eval/runs/<UTC time>/rag.json and rag.md. The JSON holds no
+time or path, so two runs on the same code are byte-identical. Exit 1 when
+a tenant query leaked or a retrieval query failed, else 0.
 """
 
+import argparse
+import asyncio
 import json
-import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime
+from typing import Any
 
-# Add backend to path so we can import app modules
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend"))
+EVAL_DIR = Path(__file__).resolve().parent
+BACKEND_DIR = EVAL_DIR.parent.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-from dotenv import load_dotenv
-load_dotenv(Path(__file__).parent.parent.parent / "backend" / ".env")
 
+def _sibling(name: str) -> Any:
+    """Another script in tests/eval, loaded by path: they are not a package."""
+    import importlib.util
 
-def run_ragas_evaluation(captured_evaluations: list[dict]) -> dict:
-    """
-    Run RAGAS evaluation on captured agent outputs.
-
-    Args:
-        captured_evaluations: List of dicts, each containing:
-            - question: what the agent was asked to evaluate
-            - answer: what the agent produced (chain-of-thought + score)
-            - contexts: list of strings returned by ChromaDB RAG
-            - ground_truth: the correct answer (from golden_dataset.json)
-
-    Returns:
-        Dict with faithfulness, answer_relevancy, context_precision, context_recall scores
-    """
-    try:
-        from ragas import evaluate
-        from ragas.metrics import faithfulness, answer_relevancy, context_precision
-        from datasets import Dataset
-        from langchain_groq import ChatGroq
-        from langchain_core.language_models import BaseLanguageModel
-
-    except ImportError as e:
-        print(f"❌ Import error: {e}")
-        print("   Run: pip install ragas datasets --break-system-packages")
-        return {"error": str(e), "scores": {}}
-
-    if not captured_evaluations:
-        print("❌ No evaluation data to analyze. Run with --capture-mode first.")
-        return {"error": "no_data", "scores": {}}
-
-    print(f"\n🔬 Running RAGAS evaluation on {len(captured_evaluations)} samples...")
-    print("   Metrics: faithfulness, answer_relevancy, context_precision\n")
-
-    # Build dataset in RAGAS format
-    dataset_dict = {
-        "question":   [e["question"]   for e in captured_evaluations],
-        "answer":     [e["answer"]     for e in captured_evaluations],
-        "contexts":   [e["contexts"]   for e in captured_evaluations],
-        "ground_truth": [e["ground_truth"] for e in captured_evaluations],
-    }
-    dataset = Dataset.from_dict(dataset_dict)
-
-    # Use Groq as the evaluator LLM instead of OpenAI
-    # RAGAS uses an LLM internally to judge faithfulness and relevancy
-    groq_api_key = os.environ.get("GROQ_API_KEY")
-    if not groq_api_key:
-        print("❌ GROQ_API_KEY not found in environment")
-        return {"error": "missing_api_key", "scores": {}}
-
-    evaluator_llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
-        api_key=groq_api_key,
-        temperature=0.0,
+    if f"eval_{name}" in sys.modules:
+        return sys.modules[f"eval_{name}"]
+    spec = importlib.util.spec_from_file_location(
+        f"eval_{name}", EVAL_DIR / f"{name}.py"
     )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
-    # Run RAGAS — this makes LLM calls to judge each sample
-    # Each metric uses the evaluator LLM to judge quality
-    results = evaluate(
-        dataset=dataset,
-        metrics=[
-            faithfulness,       # Did answer come from context?
-            answer_relevancy,   # Did answer address the question?
-            context_precision,  # Was retrieved context relevant?
-        ],
-        llm=evaluator_llm,
-    )
 
-    scores = {
-        "faithfulness":       float(results["faithfulness"]),
-        "answer_relevancy":   float(results["answer_relevancy"]),
-        "context_precision":  float(results["context_precision"]),
-    }
+rm = _sibling("rag_metrics")  # sets RAGAS_DO_NOT_TRACK before ragas is imported
+harness = _sibling("harness")
+retrieval = _sibling("retrieval")
+retrieval_set = _sibling("retrieval_set")
 
-    print("📊 RAGAS Results:")
-    print(f"   Faithfulness:      {scores['faithfulness']:.3f}")
-    print(f"   Answer Relevancy:  {scores['answer_relevancy']:.3f}")
-    print(f"   Context Precision: {scores['context_precision']:.3f}")
+from app.services import knowledge_base as kb
 
-    # Interpretation
-    for metric, score in scores.items():
-        if score >= 0.9:
-            status = "🟢 Excellent"
-        elif score >= 0.8:
-            status = "🟡 Good"
-        elif score >= 0.7:
-            status = "🟠 Acceptable"
-        else:
-            status = "🔴 Needs improvement"
-        print(f"   {metric}: {status}")
+# The cases ADR 0039 judged; add one after `make eval-rag-judge` judges it
+GENERATION_CASES = ("case-006", "case-033")
+COLLECTIONS = {kb.BENCHMARKS: "Benchmarks", kb.COMPLIANCE: "Compliance requirements"}
 
+
+def retrieval_part() -> dict:
+    """The labelled set: RAGAS's ID-based metrics, and the tenant queries."""
+    body = retrieval_set.run(retrieval_set.load())
+    scores = rm.score_retrieval(body)
+    t = body["summary"]["tenancy"]
     return {
-        "timestamp": datetime.utcnow().isoformat(),
-        "sample_count": len(captured_evaluations),
+        "context_recall": {c: scores[c]["all"]["recall@1"] for c in COLLECTIONS},
         "scores": scores,
-        "threshold": {
-            "faithfulness":     0.85,  # CI/CD gate: block deploy if below this
-            "answer_relevancy": 0.80,
+        "tenancy": {
+            "queries": t["queries"],
+            "ok": t["ok"],
+            # A past evaluation of another org, or one the query may not see
+            "cross_tenant": sorted({*t["other_org_returned"], *t["not_allowed_used"]}),
+            "errors": t["errors"],
         },
-        "passes_gate": (
-            scores["faithfulness"] >= 0.85
-            and scores["answer_relevancy"] >= 0.80
-        )
+        "errors": body["summary"]["errors"],
     }
 
 
-def compute_accuracy_against_golden_dataset(
-    golden_dataset_path: str,
-    supabase_evaluations: list[dict]
-) -> dict:
-    """
-    Compare system recommendations against manually labelled golden dataset.
-
-    This is the accuracy metric that goes on the resume:
-    "Maintained X% agreement with expert-labelled ground truth across N vendor evaluations"
-
-    Args:
-        golden_dataset_path: Path to golden_dataset.json
-        supabase_evaluations: List of evaluation records from Supabase DB
-
-    Returns:
-        Dict with accuracy, agreement_rate, per_case_results
-    """
-    with open(golden_dataset_path) as f:
-        golden = json.load(f)
-
-    cases = golden["cases"]
-
-    # Build lookup by vendor name (normalized)
-    eval_by_vendor = {}
-    for ev in supabase_evaluations:
-        key = ev.get("vendor_name", "").lower().strip()
-        eval_by_vendor[key] = ev
-
-    results = []
-    correct = 0
-    total   = 0
-
-    print("\n📋 Accuracy vs Manual Labels:")
-    print(f"{'Vendor':<35} {'Expected':<10} {'Actual':<10} {'Match':<8} {'Score'}")
-    print("-" * 80)
-
-    for case in cases:
-        vendor_key = case["vendor_name"].lower().strip()
-        expected   = case["expected_recommendation"]
-        ev         = eval_by_vendor.get(vendor_key)
-
-        if not ev:
-            print(f"{'  ' + case['vendor_name']:<35} {expected:<10} {'NO DATA':<10} {'⏭ SKIP'}")
-            results.append({
-                "vendor":   case["vendor_name"],
-                "expected": expected,
-                "actual":   None,
-                "match":    None,
-                "status":   "skipped_no_data",
-            })
-            continue
-
-        actual      = ev.get("recommendation")
-        composite   = ev.get("composite_score", 0)
-        is_match    = (actual == expected)
-
-        if is_match:
-            correct += 1
-            symbol = "✅"
-        else:
-            symbol = "❌"
-
-        total += 1
-
-        print(f"  {case['vendor_name']:<33} {expected:<10} {actual:<10} {symbol}      {composite:.1f}")
-
-        results.append({
-            "vendor":          case["vendor_name"],
-            "expected":        expected,
-            "actual":          actual,
-            "composite_score": composite,
-            "match":           is_match,
-            "status":          "evaluated",
-        })
-
-    accuracy = (correct / total * 100) if total > 0 else 0
-
-    print("-" * 80)
-    print(f"\n🎯 Accuracy: {correct}/{total} correct ({accuracy:.1f}%)")
-
-    # For resume: this is the number you cite
-    resume_metric = (
-        f"Maintained {accuracy:.0f}% agreement with manually-labelled "
-        f"ground truth across {total} vendor evaluation cases"
-    )
-    print(f"\n📄 Resume metric: \"{resume_metric}\"")
-
+async def contexts_part() -> dict:
+    """Every recorded case's retrieval again, against what it was recorded with."""
+    cases = [
+        c
+        for c in harness.load_cases().values()
+        if harness.snapshot_path(c["id"]).exists()
+    ]
+    with retrieval.eval_store() as store:
+        s = (await harness.retrieval(cases, store))["summary"]
     return {
-        "timestamp":     datetime.utcnow().isoformat(),
-        "total_cases":   total,
-        "correct":       correct,
-        "accuracy_pct":  round(accuracy, 1),
-        "resume_metric": resume_metric,
-        "passes_gate":   accuracy >= 85.0,  # CI/CD gate threshold
-        "per_case":      results,
+        "cases": s["cases"],
+        "calls": s["calls"],
+        "reproduced": s["reproduced"],
+        "not_reproduced": s["not_reproduced"],
+        "errors": s["errors"],
     }
+
+
+async def generation_part(cases: tuple[str, ...] = GENERATION_CASES) -> dict:
+    """RAGAS's scores of the cases, replayed and judged from the cache only."""
+    from app.llm.response_cache import ResponseCache, caching
+
+    rj = _sibling("ragas_judge")
+    golden = harness.load_cases()
+    replay_cache = harness.ResponseCache(harness.LLM_CACHE, "only")
+    judge_cache = ResponseCache(_sibling("faithfulness").LLM_CACHE, "only")
+    judge, embeddings = rj.make_judge(), rj.make_embeddings()
+    rows: list[dict] = []
+    not_replayed: list[str] = []
+    for cid in cases:
+        try:
+            record = await harness.replay(golden[cid], cache=replay_cache)
+        except harness.CacheMisses:
+            not_replayed.append(cid)  # an agent's answer changed: judge it again
+            continue
+        with caching(judge_cache):
+            rows += await rm.score_generation(
+                rm.samples(record, golden[cid]), judge, embeddings
+            )
+    return {
+        "cases": list(cases),
+        "summary": rm.summarise_generation(rows),
+        "not_judged": [f"{r['case_id']} {r['agent']}" for r in rows if r["error"]],
+        "not_replayed": not_replayed,
+        "validated": False,
+        "why": "neither judge agrees with the labels yet (ADR 0040)",
+    }
+
+
+async def evaluate() -> dict:
+    return {
+        "retrieval": retrieval_part(),
+        "contexts": await contexts_part(),
+        "generation": await generation_part(),
+    }
+
+
+def failed(body: dict) -> list[str]:
+    """What fails the command: a leak, or a query that could not run."""
+    r = body["retrieval"]
+    out = [
+        f"tenant query {q} returned a past evaluation it must not see"
+        for q in r["tenancy"]["cross_tenant"]
+    ]
+    out += [f"tenant query {q} failed" for q in r["tenancy"]["errors"]]
+    out += [
+        f"retrieval failed: {e}" for e in [*r["errors"], *body["contexts"]["errors"]]
+    ]
+    return out
+
+
+def _f(v: float | None) -> str:
+    return "-" if v is None else f"{v:.2f}"
+
+
+def render(body: dict) -> str:
+    r, c, g = body["retrieval"], body["contexts"], body["generation"]
+    lines = [
+        "## RAG evaluation",
+        "",
+        "### Retrieval (labelled set)",
+        "",
+        "| Collection | Context recall (R@1) | P@1 | R@3 | Hit@3 | MRR |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for coll, title in COLLECTIONS.items():
+        a = r["scores"][coll]["all"]
+        lines.append(
+            f"| {title} | {_f(a['recall@1'])} | {_f(a['precision@1'])} | {_f(a['recall@3'])} "
+            f"| {_f(a['hit@3'])} | {_f(a['mrr'])} |"
+        )
+    t = r["tenancy"]
+    leaks = len(t["cross_tenant"])
+    lines += [
+        "",
+        f"**Cross-tenant results: {leaks}** ({t['ok']} of {t['queries']} tenant queries as allowed).",
+        "",
+        "### Recorded contexts",
+        "",
+        (
+            f"{c['reproduced']} of {c['calls']} agent retrievals in {c['cases']} recorded cases "
+            "get the context they were recorded with."
+        ),
+    ]
+    if c["not_reproduced"]:
+        lines += [
+            "",
+            (
+                f"{len(c['not_reproduced'])} differ: those agents would be asked something new, "
+                "and their answers must be recorded again (`make eval-smoke`)."
+            ),
+        ]
+    s = g["summary"]["all"]
+    lines += [
+        "",
+        f"### Generation (RAGAS, {', '.join(g['cases'])}): not validated",
+        "",
+        (
+            f"Faithfulness {_f(s['faithfulness'])}, answer relevancy {_f(s['answer_relevancy'])} "
+            f"over {s['samples']} agent answers. Reported, never gated: {g['why']}."
+        ),
+    ]
+    if g["not_replayed"] or g["not_judged"]:
+        lines += [
+            "",
+            (
+                f"Not measured: {len(g['not_replayed'])} cases no longer replay from the cache, "
+                f"{len(g['not_judged'])} answers have no cached judgment (`make eval-rag-judge`)."
+            ),
+        ]
+    problems = failed(body)
+    if problems:
+        lines += ["", "**Failed:**", *[f"- {p}" for p in problems]]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--out", type=Path, help="output folder (default: tests/eval/runs/<time>)"
+    )
+    args = parser.parse_args(argv)
+    body = asyncio.run(evaluate())
+    out = args.out or harness.RUNS / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "rag.json"
+    path.write_text(
+        json.dumps(body, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    report = render(body)
+    (out / "rag.md").write_text(report, encoding="utf-8")
+    print(report + f"\n-> {path}")
+    return 1 if failed(body) else 0
 
 
 if __name__ == "__main__":
-    # Demo mode: use golden dataset ground truth as mock answers
-    # In production this uses real Supabase data (see run_eval.py)
-
-    print("🔬 VendorRisk RAGAS Evaluation")
-    print("=" * 50)
-
-    golden_path = Path(__file__).parent / "golden_dataset.json"
-    with open(golden_path) as f:
-        golden = json.load(f)
-
-    # Build mock captured evaluations from ground truth
-    # In production, run_eval.py populates this from actual system runs
-    mock_captures = []
-    for case in golden["cases"]:
-        mock_captures.append({
-            "question":     case["ragas_question"],
-            "answer":       case["ragas_ground_truth"],   # In prod: actual agent output
-            "contexts":     [case["ground_truth_compliance"]],
-            "ground_truth": case["ragas_ground_truth"],
-        })
-
-    result = run_ragas_evaluation(mock_captures)
-
-    output_path = Path(__file__).parent / "ragas_results.json"
-    with open(output_path, "w") as f:
-        json.dump(result, f, indent=2)
-
-    print(f"\n✅ Results saved to {output_path}")
+    sys.exit(main())

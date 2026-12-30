@@ -14,6 +14,7 @@ make eval-smoke                              # the smoke set against main, askin
 make eval-prompts                            # the per-prompt regression tests from the committed cache (what CI runs)
 make eval-prompts-record                     # the same, asking the model for answers the cache lacks
 make eval-check                              # every snapshot replays cleanly (no network, no model)
+make eval-rag                                # the RAG evaluation: retrieval, tenancy, recorded contexts, RAGAS (no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
 make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
 make eval-retrieval-metrics                  # precision, recall, hit@k, MRR on the labelled set (no model)
@@ -594,6 +595,39 @@ both judges at once:
 make judge-agreement LABELLED_BY=person
 make ragas-agreement LABELLED_BY=person
 ```
+
+### The RAG evaluation
+
+`make eval-rag` (ADR 0042) is the one report on retrieval. It needs no
+model, no key and no network, and two runs on the same code write
+byte-identical JSON (`runs/<time>/rag.json`, and `rag.md`):
+
+| Part | What it says | From |
+| --- | --- | --- |
+| Retrieval | Context recall (recall@1: the right chunks that reach the prompt), P@1, R@3, hit@3, MRR, per collection | the labelled retrieval set |
+| Tenancy | **Cross-tenant results**: past evaluations a query must not see that came back. Must be 0 | the set's tenant queries |
+| Recorded contexts | How many agents of every recorded case get the context they were recorded with | the snapshots |
+| Generation | RAGAS faithfulness and answer relevancy, **not validated** (ADR 0040): reported, never gated | the judge's cached answers |
+
+It exits 1 when a tenant query leaks or a retrieval query fails. A
+recorded context that no longer reproduces is reported, not failed: the
+change alters what those agents are asked, so `make eval-smoke` must
+record them again.
+
+First run (2026-12-30):
+
+| Collection | Context recall | P@1 | R@3 | MRR |
+| --- | --- | --- | --- | --- |
+| Benchmarks | 0.63 | 0.63 | 0.83 | 0.76 |
+| Compliance requirements | 0.61 | 0.79 | 1.00 | 0.90 |
+
+Cross-tenant results 0 (7 of 7 tenant queries as allowed). 465 of 465
+recorded agent contexts reproduce. RAGAS on cases 006 and 033:
+faithfulness 0.61, answer relevancy 0.70 (not validated).
+
+This replaces the Phase 0 scaffold: the old `ragas_eval.py` scored
+made-up "demo" answers, and `run_eval.py` read live results from the
+production database. Both are deleted.
 
 ### Does RAG help? (ablation)
 

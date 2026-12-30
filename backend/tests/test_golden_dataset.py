@@ -107,10 +107,10 @@ def test_the_government_buyer_is_a_full_client_profile_with_the_fedramp_dealbrea
         assert (c["expected_recommendation"] == "REJECT") is not certified, c["id"]
 
 
-def test_the_scaffold_fields_are_on_every_case():
-    """tests/eval/ragas_eval.py reads these until Phase 2b replaces it."""
+def test_the_label_notes_are_on_every_case():
+    """The labelling sheets show these notes (tests/eval/labelling.py)."""
     for c in CASES:
-        for key in ("ragas_question", "ragas_ground_truth", "ground_truth_compliance"):
+        for key in ("ground_truth_compliance", "ground_truth_financial"):
             assert isinstance(c[key], str) and c[key], (c["id"], key)
 
 
