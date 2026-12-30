@@ -266,3 +266,9 @@ certification dealbreaker, so the quote is what a reviewer checks.
 **Accepted (2026-12-22):** the vendor can only overstate itself, and does
 so on its own page, in writing.
 
+**Narrowed (2026-12-30, ADR 0044):** text no reader can see (comments,
+invisible characters, same-colour or zero-size text) is removed before
+the judge or any agent reads a page. Text hidden until a click or a hover
+is kept, because trust pages put real certifications there; fencing and
+the injection classifier (Phase 3, items 2 and 3) are the defence for it.
+

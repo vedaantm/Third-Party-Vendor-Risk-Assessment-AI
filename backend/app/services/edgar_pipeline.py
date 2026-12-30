@@ -15,8 +15,8 @@ regulatory_frameworks_disclosed, never certifications_found.
 import re
 
 import requests
-from bs4 import BeautifulSoup
 
+from app.guardrails.clean import visible_text
 from app.log import get_logger
 from app.services.certs.judge import judge_pages
 from app.services.certs.patterns import Page
@@ -131,10 +131,9 @@ def _resolve_cik(
 
 def _fetch_filing_text(url: str) -> str:
     resp = requests.get(url, headers=EDGAR_HEADERS, timeout=30)
-    soup = BeautifulSoup(resp.text, "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-    return " ".join(soup.get_text(separator=" ").split())
+    # Without what a reader cannot see: hidden XBRL headers, comments,
+    # invisible characters (ADR 0044)
+    return visible_text(resp.text)
 
 
 def _extract_relevant_windows(text: str) -> str:

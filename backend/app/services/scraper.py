@@ -6,6 +6,7 @@ import requests
 import yfinance as yf
 from bs4 import BeautifulSoup
 
+from app.guardrails.clean import visible_text
 from app.log import get_logger
 from app.services.companies.identity import VendorIdentity
 from app.services.name_matching import names_match
@@ -249,9 +250,7 @@ def scrape_vendor_news(company_name: str, max_articles: int = 5) -> list:
             pubdate = item.find("pubDate")
             articles.append({
                 "title":   title.get_text(strip=True)  if title   else "",
-                "snippet": BeautifulSoup(
-                               desc.get_text(strip=True), "html.parser"
-                           ).get_text() if desc else "",
+                "snippet": visible_text(desc.get_text(strip=True)) if desc else "",
                 "source":  source.get_text(strip=True) if source  else "",
                 "date":    pubdate.get_text(strip=True) if pubdate else "",
             })
@@ -643,9 +642,7 @@ def _news_fallback(company_name: str, max_articles: int = 5) -> list:
             if title:
                 articles.append({
                     "title":   title.get_text(strip=True),
-                    "snippet": BeautifulSoup(
-                                   desc.get_text(strip=True), "html.parser"
-                               ).get_text() if desc else "",
+                    "snippet": visible_text(desc.get_text(strip=True)) if desc else "",
                     "source":  "Bing News",
                     "date":    "",
                 })

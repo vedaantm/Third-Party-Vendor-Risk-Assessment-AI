@@ -28,6 +28,7 @@ from app.agents.operational_agent import OperationalAgent, run_operational_agent
 from app.agents.reputation_agent import ReputationAgent, run_reputation_agent
 from app.agents.retry import run_agent_with_retry
 from app.agents.strategic_agent import StrategicAgent, run_strategic_agent
+from app.guardrails.clean import clean_collected
 from app.llm.errors import describe_failure
 from app.log import get_logger
 from app.orchestrator.sources import DataSource, Step, no_step
@@ -112,17 +113,27 @@ async def collect(
     vendor is the company the user chose (ADR 0024). Market data and
     certifications are read for its identifiers; sanctions, news and the
     RAG context are searched by its name.
+
+    What each collector read from outside is cleaned as soon as it is read
+    (ADR 0044), so no prompt and no later step sees it raw. The RAG context
+    is the app's own knowledge base and is not touched.
     """
     vendor_name = vendor.name
     await step("Scraping financial data (yfinance, Wikipedia, news)", 5)
-    financial_data = await source.financials(vendor)
+    financial_data = _untrusted(
+        "financials", vendor_name, await source.financials(vendor)
+    )
     industry = financial_data.get("industry", client_profile["industry"])
 
     await step("Checking OFAC sanctions and compliance signals", 10)
-    compliance_data = await source.compliance(vendor_name, industry)
+    compliance_data = _untrusted(
+        "compliance", vendor_name, await source.compliance(vendor_name, industry)
+    )
 
     await step("Checking certification registry cache", 15)
-    certifications = await source.certifications(vendor, step)
+    certifications = _untrusted(
+        "certifications", vendor_name, await source.certifications(vendor, step)
+    )
 
     # Retrieval reads the shared knowledge base and this org's own past
     # evaluations only (ADR 0010); it does not depend on the agents' answers
@@ -133,6 +144,14 @@ async def collect(
     return Collected(
         vendor.as_dict(), financial_data, industry, compliance_data, certifications, rag
     )
+
+
+def _untrusted(source: str, vendor_name: str, data: dict) -> dict:
+    """data with invisible characters removed and every string and list capped."""
+    cleaned, counts = clean_collected(data)
+    if any(counts.values()):
+        log.info("guardrail.cleaned", vendor=vendor_name, source=source, **counts)
+    return cleaned
 
 
 def _state(
