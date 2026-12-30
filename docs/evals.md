@@ -3,13 +3,16 @@
 How VendorIQ is measured: what each number means, how to produce it, and
 the thresholds a change must meet. Design: ADR 0022 (replay), ADR 0026
 (response cache), ADR 0027 (metrics), ADR 0033 (faithfulness judge),
-ADR 0034 (smoke set and CI gate).
+ADR 0034 (smoke set and CI gate), ADR 0035 (prompt regression
+tests).
 
 ## Running
 
 ```sh
 make eval                                    # the 20-case smoke set from the committed cache: no key, same numbers every run
 make eval-smoke                              # the smoke set against main, asking the model for what is missing
+make eval-prompts                            # the per-prompt regression tests from the committed cache (what CI runs)
+make eval-prompts-record                     # the same, asking the model for answers the cache lacks
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
 make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
@@ -345,6 +348,61 @@ requests go, and keeps them in a GitHub Actions cache for later nights.
 That spends the same free-tier quota the app uses, so use a key from a
 separate Groq account. The pull request gate never reads that cache.
 
+## Prompt regression tests
+
+`backend/tests/promptfoo/` holds one promptfoo test per prompt rule
+(ADR 0035). For example, "the financial agent flags D/E above 3" or "an
+OFAC match scores 0". Each test gives one agent a small made-up input
+and checks its score, confidence and red flags. The agent runs through
+the production code with its prompts from `backend/app/prompts/`, so
+what is tested is what the pipeline sends.
+
+| File | What it is |
+|---|---|
+| `promptfooconfig.yaml` | The tests: agent, vendor, input data and checks; each description names the rule it guards |
+| `asserts.js` | The checks: `score`, `confidence` (`min`, `max`, `below`), `flagged` and `notFlagged` (a red flag matches `pattern`), `noAbsenceFlags` (no red flag that only says data is missing) |
+| `provider.py` | Runs the named agent through the response cache in `llm_cache/` |
+| `report.py` | The verdict and the Markdown report; promptfoo's own exit code is not the verdict |
+
+**On every pull request** that touches `backend/app/`, the prompt tests,
+the backend's dependencies or the workflow, the CI check *prompt
+regression tests* replays every test from the committed answers. It
+calls no model, posts the results as a PR comment, and fails when a
+check fails, a test has no committed answer, or a test did not run.
+
+**When you change a prompt:** run `make eval-prompts-record`. It asks
+the main model (`gpt-oss-120b`, fallback off) for the answers the cache
+lacks, prints the results and lists the new cache files to commit. A
+test whose check now fails shows the agent's own words in the report.
+Then decide:
+
+- the agent is wrong: fix the prompt;
+- the agent is right and words its flag differently: widen the test's
+  `pattern`;
+- the test is wrong (its input does not show what its description
+  claims): fix the input, never the bar.
+
+Don't record again until the test passes. When the day's requests run
+out, the remaining tests are *not tried* and the command exits 75: run it
+again later. A test that waits on the model's limits for more than 5
+minutes errors with "Python worker timed out": it recorded nothing, so
+run it again.
+
+First recording (2026-12-29, over nine attempts on the free tier): 17 of 17
+pass, 34 answers committed, and `make eval-prompts` replays them with no
+model, the same on two runs. One test was wrong at first. "A vendor
+meeting the priorities raises no dealbreaker" gave evidence for only one
+of the client's three priorities, and the agent scored it 52 against a
+bar of 60, naming the two that had no evidence. With US data residency
+and 24/7 support added to the input, it scores 66.
+
+**Adding a test:** copy one in `promptfooconfig.yaml`, change the input
+so that exactly one prompt rule decides it, and check the rule's outcome.
+Use a fictional vendor unless the test is about a real name. Run
+`make eval-prompts-record` and commit the new files in
+`backend/tests/promptfoo/llm_cache/`. `make eval-prompts` must then pass
+with no key.
+
 ## Retrieval traces
 
 Phase 2b measures the RAG context, so each agent's retrieval is recorded
@@ -541,4 +599,5 @@ Item 6 (next) tests whether the retrieved context helps at all.
 
 ## Still to come (Phase 2)
 
-- Item 8: promptfoo per-prompt regression tests ("the financial agent flags D/E above 3").
+- Item 4: a second person labels 20 cases blind, to measure agreement
+  (`make label-packet`); until then the labels are drafts.

@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Kestrel Analytics Inc.\n    Domain: REPUTATION ANALYSIS\n\n    Data provided:\n    {\n  \"vendor_name\": \"Kestrel Analytics Inc.\",\n  \"industry\": \"Software\",\n  \"years_in_operation\": 12,\n  \"certifications\": [\n    \"SOC2_Type2\"\n  ],\n  \"news_red_flags\": [],\n  \"recent_news\": [\n    {\n      \"source\": \"Reuters\",\n      \"title\": \"Kestrel Analytics wins industry award for customer satisfaction\",\n      \"snippet\": \"The analytics vendor topped an annual customer survey for the second year.\",\n      \"date\": \"Tue, 01 Dec 2026 09:00:00 GMT\"\n    },\n    {\n      \"source\": \"Business Wire\",\n      \"title\": \"Kestrel Analytics reports 18% revenue growth\",\n      \"snippet\": \"Recurring revenue rose on new enterprise contracts.\",\n      \"date\": \"Thu, 12 Nov 2026 13:00:00 GMT\"\n    }\n  ]\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Kestrel Analytics Inc. has been operating for 12 years, indicating a mature market presence and sufficient time to establish a stable reputation [provided data]. The company holds a SOC 2 Type 2 certification, demonstrating that its controls for security, availability, processing integrity, confidentiality, and privacy have been independently audited and meet industry standards [provided data]. There are no reported red‑flag news items, suggesting an absence of recent scandals, legal issues, or major service disruptions [provided data]. Recent coverage highlights strong customer perception: Reuters reported that Kestrel won an industry award for customer satisfaction, topping an annual survey for the second consecutive year [Reuters, 01 Dec 2026]. Additionally, Business Wire noted an 18 % year‑over‑year revenue growth driven by new enterprise contracts, reflecting both market confidence and successful delivery performance [Business Wire, 12 Nov 2026]. Together, these signals point to a vendor with a solid, growing reputation and validated operational controls.  \n\n**Verdict:** Kestrel Analytics presents a low‑risk, reputable choice for enterprise procurement.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from reputation analysis perspective. Use data points: years_in_operation 12, certifications SOC2 Type2, news_red_flags empty, recent news: award for customer satisfaction (Reuters), revenue growth 18% (Business Wire). Cite sources accordingly. Provide verdict.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798604732,
+  "id": "chatcmpl-f68868bd-cd14-418f-bd27-2fa8ada908fe",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a5e2698f4b",
+  "usage": {
+   "completion_time": 0.434199389,
+   "completion_tokens": 298,
+   "completion_tokens_details": {
+    "reasoning_tokens": 64
+   },
+   "prompt_time": 0.009321507,
+   "prompt_tokens": 401,
+   "prompt_tokens_details": null,
+   "queue_time": 0.179607333,
+   "total_time": 0.443520896,
+   "total_tokens": 699
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mb2k4dr7eb192n771k7jt6x2",
+   "seed": 860968688,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-30T04:25:32+00:00"
+}

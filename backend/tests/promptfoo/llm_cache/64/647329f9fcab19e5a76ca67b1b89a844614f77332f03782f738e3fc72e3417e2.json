@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Harbor Ledger Systems Inc.\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Harbor Ledger Systems Inc.\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 1.9,\n  \"quick_ratio\": 1.6,\n  \"debt_equity_ratio\": 3.6,\n  \"interest_coverage\": 6.2,\n  \"net_margin\": 13.1,\n  \"gross_margin\": 64,\n  \"revenue_growth\": 9.5,\n  \"ebitda\": 410000000,\n  \"years_in_operation\": 18\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Harbor Ledger Systems Inc. maintains a solid liquidity position, with a current ratio of 1.9 and a quick ratio of 1.6, indicating it can comfortably meet short‑term obligations [Yahoo Finance / yfinance]. However, its capital structure is heavily leveraged; a debt‑to‑equity ratio of 3.6 suggests a high reliance on debt financing, which could amplify risk in a tightening credit environment [Yahoo Finance / yfinance]. The company’s ability to service that debt remains acceptable, as evidenced by an interest coverage ratio of 6.2, meaning earnings are more than six times its interest expense [Yahoo Finance / yfinance]. Profitability is strong, with a net margin of 13.1% and a gross margin of 64%, reflecting efficient cost control and a high‑value software offering [Yahoo Finance / yfinance]. Revenue growth of 9.5% year‑over‑year demonstrates consistent top‑line expansion, while EBITDA of $410 million provides a robust cash‑flow base for reinvestment or debt repayment [Yahoo Finance / yfinance]. Finally, the firm’s 18 years in operation underscore a mature market presence and operational experience that reduces execution risk [Wikipedia].  \n\n**Verdict:** Financially sound with strong profitability and cash flow, but the high debt load warrants close monitoring before committing large procurement contracts.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial analysis perspective. Cite each data point with source. Provide verdict one line. Use given data. Must cite sources as per list. Provide direct statements. Let's craft 7 sentences. Include current ratio, quick ratio, debt/equity, interest coverage, net margin, gross margin, revenue growth, EBITDA, years in operation. That's many points; we can combine some. Ensure each data point cited. Provide verdict.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798514823,
+  "id": "chatcmpl-0c31199c-3506-4976-a301-432771884b03",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0fc10cd6f0",
+  "usage": {
+   "completion_time": 0.538282348,
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 98
+   },
+   "prompt_time": 0.009835816,
+   "prompt_tokens": 436,
+   "prompt_tokens_details": null,
+   "queue_time": 0.078911112,
+   "total_time": 0.548118164,
+   "total_tokens": 820
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mazxcm0ye5pv2xd80ywt7zhk",
+   "seed": 1451741805,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-29T03:27:03+00:00"
+}

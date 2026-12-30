@@ -1,0 +1,9 @@
+{
+  "name": "vendoriq-prompt-tests",
+  "private": true,
+  "description": "Per-prompt regression tests (promptfoo), replayed from the eval response cache",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "promptfoo": "0.128.0"
+  }
+}

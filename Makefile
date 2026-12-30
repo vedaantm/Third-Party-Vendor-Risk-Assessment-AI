@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag-noise eval-rag-judge ragas-agreement eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag-noise eval-rag-judge ragas-agreement eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -164,6 +164,28 @@ eval-smoke: ## The smoke set against main, asking the model for what the cache l
 
 eval-all: ## Every recorded case from the cache (the nightly run); BASE=ref to compare
 	$(SMOKE) --all-recorded $(if $(BASE),--base $(BASE))
+
+# Per-prompt regression tests with promptfoo (ADR 0035, docs/evals.md "Prompt regression tests").
+# promptfoo's exit code is not the verdict (it exits 0 when a test errors): report.py is.
+PROMPT_TESTS = backend/tests/promptfoo
+PROMPT_RESULTS = $(PROMPT_TESTS)/runs/results.json
+PROMPTFOO_ENV = PROMPTFOO_PYTHON="$(CURDIR)/backend/.venv/bin/python" PROMPTFOO_CONFIG_DIR="$(CURDIR)/$(PROMPT_TESTS)/.promptfoo" \
+	PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=1 \
+	AGENT_FALLBACK_MODELS=
+
+define prompt-tests
+	cd backend && uv sync --locked --quiet
+	cd $(PROMPT_TESTS) && { [ -d node_modules ] || npm ci --ignore-scripts --no-fund --no-audit --silent; }
+	rm -f $(PROMPT_RESULTS)
+	-cd $(PROMPT_TESTS) && $(PROMPTFOO_ENV) PROMPT_TESTS_CACHE=$(1) npx --no-install promptfoo eval -j 1 --no-cache --no-write --no-progress-bar --no-table -o runs/results.json
+	cd backend && PYTHONPATH=. uv run --locked python tests/promptfoo/report.py $(CURDIR)/$(PROMPT_RESULTS) --report $(CURDIR)/$(PROMPT_TESTS)/runs/report.md $(2)
+endef
+
+eval-prompts: ## The prompt regression tests from the committed cache: no key, no model (what CI runs)
+	$(call prompt-tests,only)
+
+eval-prompts-record: ## The prompt regression tests, asking the model (main model only) for answers the cache lacks
+	$(call prompt-tests,use,--list-uncommitted)
 
 migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase)
 	cd backend && uv run --locked alembic upgrade head

@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Harbor Ledger Systems Inc.\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Harbor Ledger Systems Inc.\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 2.3,\n  \"quick_ratio\": 2,\n  \"debt_equity_ratio\": 0.1,\n  \"interest_coverage\": 41,\n  \"net_margin\": 18.4,\n  \"gross_margin\": 71,\n  \"revenue_growth\": 12.2,\n  \"ebitda\": 620000000,\n  \"years_in_operation\": 18,\n  \"rag_context\": \"INDUSTRY BENCHMARKS (Software):\\nTypical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\"\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Harbor Ledger’s current ratio of 2.3 is comfortably within the software‑industry range of 1.8‑2.5, indicating solid short‑term liquidity [Yahoo Finance / yfinance]. Its quick ratio of 2.0 further confirms the ability to meet immediate obligations without relying on inventory [Yahoo Finance / yfinance]. The debt‑to‑equity ratio of 0.1 is far below the acceptable ceiling of 1.5, reflecting a very low leverage profile [Yahoo Finance / yfinance]. An interest‑coverage ratio of 41× vastly exceeds the 5× minimum for investment‑grade companies, showing ample capacity to service debt [Yahoo Finance / yfinance]. The net margin of 18.4 % surpasses the healthy >12 % threshold, demonstrating strong profitability [Yahoo Finance / yfinance]. A gross margin of 71 % signals robust pricing power and efficient cost structure [Yahoo Finance / yfinance]. Revenue growth of 12.2 % YoY outpaces the industry benchmark of 8 %, indicating healthy top‑line expansion [Yahoo Finance / yfinance]. With $620 million in EBITDA and 18 years of operation [Yahoo Finance / yfinance; Wikipedia], the company shows both sizable cash‑flow generation and long‑standing market presence.  \n\n**Verdict:** Financials are strong and stable; proceed with the vendor.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial perspective. Cite each data point with source. Provide verdict one line. Use given data. Provide citations as per sources list. Must be direct. Let's craft.\n\nSentences:\n\n1. Current ratio 2.3 within benchmark 1.8-2.5, indicates solid liquidity. Cite Yahoo Finance.\n\n2. Quick ratio 2 also strong, above typical 1.5? Not given but indicates ability to meet short-term obligations. Cite.\n\n3. Debt-to-equity 0.1 far below acceptable up to 1.5, shows low leverage. Cite.\n\n4. Interest coverage 41 far exceeds 5x threshold, signals ample ability to service debt. Cite.\n\n5. Net margin 18.4% above healthy >12%, shows profitability. Cite.\n\n6. Gross margin 71% high, indicates strong pricing power. Cite.\n\n7. Revenue growth 12.2% YoY exceeds 8% benchmark, shows growth. Cite.\n\n8. EBITDA $620M; assuming revenue maybe? But EBITDA margin typical 18-25%; we can compute margin if revenue known? Not given. But we can note absolute EBITDA robust. Cite.\n\nAlso years in operation 18 indicates stability. Cite Wikipedia.\n\nWe need 6-8 sentences, we have 8 sentences. Provide verdict: \"Strong financial health; recommend proceeding.\"\n\nMake sure each data point citation matches source list. Use brackets with source exactly as given: e.g., [Yahoo Finance / yfinance] for all financial metrics, [Wikipedia] for years_in_operation.\n\nLet's craft final answer.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798514827,
+  "id": "chatcmpl-47c38dfd-9401-4e06-82ff-e5bcd47f352e",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_461d711d19",
+  "usage": {
+   "completion_time": 0.825177221,
+   "completion_tokens": 645,
+   "completion_tokens_details": {
+    "reasoning_tokens": 334
+   },
+   "prompt_time": 0.016449623,
+   "prompt_tokens": 539,
+   "prompt_tokens_details": null,
+   "queue_time": 0.224815633,
+   "total_time": 0.841626844,
+   "total_tokens": 1184
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mazxcqa9end8cyda51z4hdvs",
+   "seed": 160960480,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-29T03:27:07+00:00"
+}
