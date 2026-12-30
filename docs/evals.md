@@ -595,7 +595,31 @@ make judge-agreement LABELLED_BY=person
 make ragas-agreement LABELLED_BY=person
 ```
 
-Item 6 (next) tests whether the retrieved context helps at all.
+### Does RAG help? (ablation)
+
+`make eval-rag-ablation` (ADR 0041; `CACHE=only` for no model) replays
+ten golden cases with each agent's knowledge-base block changed:
+
+| Setting | What each agent gets |
+| --- | --- |
+| `k1` | production: the nearest benchmark (and compliance text), as recorded |
+| `off` | no knowledge-base block |
+| `k3`, `k5` | the nearest 3 or 5 of each collection (there are 5 benchmarks and 3 compliance texts) |
+| `off:<agent>`, `k3:<agent>`, `k5:<agent>` | one agent changed, the others at k1 |
+
+Only `off`, `k3` and `k5` ask the model, about 10 requests per case. The
+one-agent settings replay those answers through the real pipeline at no
+cost, because no agent sees another's context. The ten cases, fixed
+before the first run, cover every industry group and decision: 006, 013,
+015 (APPROVE); 033, 046, 052 (REJECT); 002, 066, 100, 029 (REVIEW).
+k1 and off are asked three times on 002, 046 and 066 for the composite's
+spread.
+
+Each agent gets the setting with the fewest false APPROVEs, then the most
+correct decisions, then the most composites in range. Ties go to fewer
+chunks, so retrieval that does not measurably help is turned off. The
+answers live in `backend/tests/eval/ablation/`, apart from the main
+cache: pruning the main cache never deletes them.
 
 ## Still to come (Phase 2)
 
