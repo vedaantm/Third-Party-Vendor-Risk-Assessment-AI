@@ -285,13 +285,15 @@ def _ask(collection: Any, query: Query) -> tuple[list, list]:
     return (result.get("documents") or [[]])[0], (result.get("metadatas") or [[]])[0]
 
 
-def _top(store_part: Any, query: Query, header: str, parts: list[str]) -> None:
-    """The nearest chunk of a shared collection, under header."""
+def _top(
+    store_part: Any, query: Query, header: str, parts: list[str], top_k: int = 1
+) -> None:
+    """The top_k nearest chunks of a shared collection, under header, nearest first."""
     try:
         docs, _ = _ask(store_part, query)
         if docs:
-            query.used = [query.hits[0].id]
-            parts.append(f"{header}\n{docs[0]}")
+            query.used = [h.id for h in query.hits[:top_k]]
+            parts.append(header + "\n" + "\n\n".join(docs[:top_k]))
     # Any failure (Chroma raises many types): the prompt goes without this
     # part, and the evaluation goes on, as it always has
     except Exception as e:  # noqa: BLE001
@@ -307,6 +309,7 @@ def retrieve(
     org: str,
     *,
     rank: int | None = 1,
+    top_k: int = 1,
 ) -> Retrieval:
     """
     The RAG context for one agent, and how it was found. Combines:
@@ -314,15 +317,19 @@ def retrieve(
     - the nearest compliance requirements, for COMPLIANCE_DOMAINS (shared)
     - up to PAST_EVAL_LIMIT past evaluations of other vendors, from org only
 
-    org must come from require_org. rank is how many chunks of each shared
-    collection the trace ranks (None: all of them); only the nearest one
-    reaches the prompt whatever rank is, so the context does not depend on it.
+    org must come from require_org. top_k is how many chunks of each shared
+    collection reach the prompt, nearest first: production uses 1, and the
+    RAG ablation (ADR 0041) compares 3 and 5. rank is how many the trace
+    ranks (None: all of them; never fewer than top_k); the context does not
+    depend on it.
     """
+    if top_k < 1:
+        raise ValueError(f"top_k is at least 1, not {top_k}")
     parts: list[str] = []
     queries: list[Query] = []
 
     def size(collection: Any) -> int:
-        return rank if rank is not None else max(1, collection.count())
+        return max(rank, top_k) if rank is not None else max(1, collection.count())
 
     # 1. Industry benchmarks
     q = Query(
@@ -332,7 +339,7 @@ def retrieve(
         {"type": "financial_benchmark"},
     )
     queries.append(q)
-    _top(store.benchmarks, q, f"INDUSTRY BENCHMARKS ({industry}):", parts)
+    _top(store.benchmarks, q, f"INDUSTRY BENCHMARKS ({industry}):", parts, top_k)
 
     # 2. Compliance requirements
     if domain in COMPLIANCE_DOMAINS:
@@ -342,7 +349,9 @@ def retrieve(
             size(store.compliance),
         )
         queries.append(q)
-        _top(store.compliance, q, f"COMPLIANCE REQUIREMENTS ({industry}):", parts)
+        _top(
+            store.compliance, q, f"COMPLIANCE REQUIREMENTS ({industry}):", parts, top_k
+        )
 
     # 3. Past evaluations of OTHER vendors, from this org only. The query is
     #    industry/domain only, and the vendor's own evaluations are dropped,
