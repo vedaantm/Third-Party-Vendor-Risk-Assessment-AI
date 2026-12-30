@@ -12,7 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist": "6.0.0",
     "@fontsource-variable/geist-mono": "5.3.1",
     "oidc-client-ts": "3.5.0",
     "react": "19.3.1",
