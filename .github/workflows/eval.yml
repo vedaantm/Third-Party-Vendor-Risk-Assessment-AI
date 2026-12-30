@@ -14,6 +14,11 @@
 #
 # Pull requests also run the per-prompt regression tests (promptfoo, ADR
 # 0035), replayed from backend/tests/promptfoo/llm_cache/ the same way.
+#
+# A pull request that touches retrieval (the knowledge base, the vector
+# store, the RAG eval or the dependencies) also runs the RAG gate (ADR
+# 0043): make eval-rag by the change and by its base, its deltas added to
+# the smoke set's comment. No model and no secret either.
 
 name: Eval
 
@@ -66,6 +71,12 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "No change to the agents, prompts, pipeline or eval set: the smoke set was not run." >> "$GITHUB_STEP_SUMMARY"
           fi
+          # Retrieval: what the RAG gate measures. A subset of the paths above
+          if grep -qE '^(backend/app/services/(rag_service|knowledge_base|chroma_paths)\.py|backend/app/orchestrator/sources\.py|backend/tests/eval/(retrieval|retrieval_set|rag_metrics|ragas_eval|rag_gate|smoke)\.py|backend/tests/eval/retrieval_set\.json|backend/pyproject\.toml|backend/uv\.lock|\.github/workflows/eval\.yml)$' <<<"$changed"; then
+            echo "rag=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rag=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: astral-sh/setup-uv@v7
         if: steps.scope.outputs.run == 'true'
@@ -92,6 +103,37 @@ jobs:
               '<!-- vendoriq-eval-smoke -->' "$code" > "$RUNNER_TEMP/eval-report.md"
           fi
           cat "$RUNNER_TEMP/eval-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # The embedding model (MiniLM, ~80 MB) the eval stores use, downloaded once
+      - name: Restore the embedding model
+        if: steps.scope.outputs.rag == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/chroma/onnx_models
+          key: chroma-onnx-all-MiniLM-L6-v2
+
+      - name: The RAG gate, this change against its base
+        id: rag
+        if: steps.scope.outputs.rag == 'true'
+        working-directory: backend
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set +e
+          uv run --locked python tests/eval/rag_gate.py \
+            --base "$BASE_SHA" \
+            --report "$RUNNER_TEMP/rag-report.md" \
+            --json "$RUNNER_TEMP/rag-deltas.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/rag-report.md" ]; then
+            printf '## RAG gate\n\nThe RAG gate could not run (exit %s): see the job log.\n' \
+              "$code" > "$RUNNER_TEMP/rag-report.md"
+          fi
+          # One comment: the RAG deltas go under the smoke set's report
+          printf '\n' >> "$RUNNER_TEMP/eval-report.md"
+          cat "$RUNNER_TEMP/rag-report.md" >> "$RUNNER_TEMP/eval-report.md"
+          { echo; cat "$RUNNER_TEMP/rag-report.md"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post the metric diff on the pull request
         if: steps.scope.outputs.run == 'true'
@@ -120,6 +162,7 @@ jobs:
             ${{ runner.temp }}/eval
             ${{ runner.temp }}/eval-report.md
             ${{ runner.temp }}/eval-metrics.json
+            ${{ runner.temp }}/rag-deltas.json
           retention-days: 30
           if-no-files-found: ignore
 
@@ -127,12 +170,23 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         env:
           CODE: ${{ steps.smoke.outputs.code }}
+          RAG: ${{ steps.scope.outputs.rag }}
+          RAG_CODE: ${{ steps.rag.outputs.code }}
         run: |
+          failed=0
           case "$CODE" in
-            0) echo "All gates pass." ;;
-            1) echo "::error::An eval gate failed: see the report in the job summary."; exit 1 ;;
-            *) echo "::error::The smoke set could not run (exit $CODE): see the replay step's log."; exit 1 ;;
+            0) echo "The smoke set's gates pass." ;;
+            1) echo "::error::An eval gate failed: see the report in the job summary."; failed=1 ;;
+            *) echo "::error::The smoke set could not run (exit $CODE): see the replay step's log."; failed=1 ;;
           esac
+          if [ "$RAG" = "true" ]; then
+            case "$RAG_CODE" in
+              0) echo "The RAG gates pass." ;;
+              1) echo "::error::A RAG gate failed: see the report in the job summary."; failed=1 ;;
+              *) echo "::error::The RAG gate could not run (exit ${RAG_CODE:-none}): see its step's log."; failed=1 ;;
+            esac
+          fi
+          exit "$failed"
 
   prompts:
     name: prompt regression tests

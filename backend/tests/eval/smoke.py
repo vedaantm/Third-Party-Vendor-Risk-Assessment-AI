@@ -30,12 +30,14 @@ failing on them.
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -183,17 +185,39 @@ def _git(*args: str) -> str:
         raise SmokeError(f"git {' '.join(args)}: {e.stderr.strip()}") from e
 
 
+@contextlib.contextmanager
+def base_checkout(ref: str) -> Iterator[Path]:
+    """
+    The commit ref names, checked out in a temporary git worktree (the
+    repository root), removed afterwards even when the caller fails.
+    """
+    sha = _git("rev-parse", "--verify", f"{ref}^{{commit}}")
+    tmp = Path(tempfile.mkdtemp(prefix="vendoriq-eval-base-"))
+    tree = tmp / "tree"
+    try:
+        _git("worktree", "add", "--detach", "--quiet", str(tree), sha)
+        yield tree
+    finally:
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(tree)],
+            capture_output=True,
+            cwd=REPO_DIR,
+            check=False,  # best effort: the temp folder is removed either way
+        )
+        shutil.rmtree(tmp, ignore_errors=True)
+        # Forget the worktree even if removing it failed: git keeps no stale entry
+        subprocess.run(
+            ["git", "worktree", "prune"], capture_output=True, cwd=REPO_DIR, check=False
+        )
+
+
 def replay_base(ref: str, ids: list[str], out: Path) -> Replayed:
     """
     The cases replayed by the base commit's own code, snapshots and labels,
     with every model answer from this checkout's cache (it may hold the
     base's answers and the head's; only exact requests match).
     """
-    sha = _git("rev-parse", "--verify", f"{ref}^{{commit}}")
-    tmp = Path(tempfile.mkdtemp(prefix="vendoriq-eval-base-"))
-    tree = tmp / "tree"
-    _git("worktree", "add", "--detach", "--quiet", str(tree), sha)
-    try:
+    with base_checkout(ref) as tree:
         base_backend = tree / "backend"
         base_cache = base_backend / "tests" / "eval" / "llm_cache"
         for entry in harness.LLM_CACHE.glob("*/*.json"):
@@ -258,18 +282,6 @@ def replay_base(ref: str, ids: list[str], out: Path) -> Replayed:
                         "the cache has no answer for some of the base's model calls"
                     )
         return result
-    finally:
-        subprocess.run(
-            ["git", "worktree", "remove", "--force", str(tree)],
-            capture_output=True,
-            cwd=REPO_DIR,
-            check=False,  # best effort: the temp folder is removed either way
-        )
-        shutil.rmtree(tmp, ignore_errors=True)
-        # Forget the worktree even if removing it failed: git keeps no stale entry
-        subprocess.run(
-            ["git", "worktree", "prune"], capture_output=True, cwd=REPO_DIR, check=False
-        )
 
 
 # ─── The report ───────────────────────────────────────────────────────────────

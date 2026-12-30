@@ -4,7 +4,7 @@ How VendorIQ is measured: what each number means, how to produce it, and
 the thresholds a change must meet. Design: ADR 0022 (replay), ADR 0026
 (response cache), ADR 0027 (metrics), ADR 0033 (faithfulness judge),
 ADR 0034 (smoke set and CI gate), ADR 0035 (prompt regression
-tests).
+tests), ADR 0043 (RAG gate).
 
 ## Running
 
@@ -15,6 +15,7 @@ make eval-prompts                            # the per-prompt regression tests f
 make eval-prompts-record                     # the same, asking the model for answers the cache lacks
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-rag                                # the RAG evaluation: retrieval, tenancy, recorded contexts, RAGAS (no model)
+make eval-rag-gate                           # the RAG evaluation by this checkout and by main: deltas and gates (no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
 make eval-retrieval-set                      # the labelled retrieval test set; fails on a tenant leak (no model)
 make eval-retrieval-metrics                  # precision, recall, hit@k, MRR on the labelled set (no model)
@@ -311,6 +312,40 @@ The thresholds, in one place:
 
 On 20 cases, one case is 5 points: a single case decided worse than on
 the base fails the accuracy gate.
+
+**The RAG gate** (ADR 0043). When the change also touches retrieval, the
+same check runs `make eval-rag` twice: with this change, and with its base
+commit (the base's own code, knowledge base and labelled set, in a
+temporary worktree). The deltas go under the smoke set's report in the
+same comment. It touches retrieval when it changes:
+- `rag_service.py`, `knowledge_base.py` or `chroma_paths.py` in
+  `backend/app/services/`, or `backend/app/orchestrator/sources.py`;
+- the labelled retrieval set or the scripts that run it
+  (`retrieval*.py`, `rag_metrics.py`, `ragas_eval.py`, `rag_gate.py`,
+  `smoke.py` in `backend/tests/eval/`);
+- the backend's dependencies (Chroma and the embedding model come from
+  them) or the workflow.
+
+| Gate | Fails when | Measured on |
+|---|---|---|
+| Context recall | more than 5 points below the base, in either collection | the labelled queries both sides ask, scored with this change's labels |
+| Cross-tenant | any tenant query returns a past evaluation it must not see, or cannot run | this change (absolute: the base does not matter) |
+| Retrieval | a retrieval query fails | this change |
+
+Both sides are scored with this change's labels, from each side's own
+ranking. So a delta is the change in the code or the knowledge base. A
+relabel does not move it, and neither does a query the base does not ask:
+that one counts in the absolute numbers only, marked "new". P@1, R@3,
+hit@3, MRR and the recorded contexts are shown as deltas, not gated.
+
+RAGAS is also shown and never gated. It is measured on the contexts the
+cases were recorded with, so a retrieval change does not move it.
+
+A change that alters what an agent retrieves also changes what that agent
+is asked. Its smoke cases then miss the cache, and the smoke set fails
+until `make eval-smoke` records them. To see the RAG gate's report before
+pushing, run `make eval-rag-gate` (about a minute). It writes
+`backend/tests/eval/runs/rag-gate.md`.
 
 **When your change fails because the cache has no answer.** You changed
 what the model is asked: a prompt, an agent's input or a snapshot. Run:
@@ -612,7 +647,8 @@ byte-identical JSON (`runs/<time>/rag.json`, and `rag.md`):
 It exits 1 when a tenant query leaks or a retrieval query fails. A
 recorded context that no longer reproduces is reported, not failed: the
 change alters what those agents are asked, so `make eval-smoke` must
-record them again.
+record them again. On a pull request, the RAG gate compares it with
+`main` (see "The CI gate").
 
 First run (2026-12-30):
 
