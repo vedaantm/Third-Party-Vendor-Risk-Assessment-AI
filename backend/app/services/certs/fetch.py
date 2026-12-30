@@ -15,7 +15,9 @@ before it is made:
 
 Pages are turned into plain text — image alt text included, since trust
 pages often show certifications only as badges — plus their links, for one
-hop of "compliance" links.
+hop of "compliance" links. What a reader of the page cannot see (hidden
+elements, comments, invisible characters) is removed first
+(app/guardrails/clean.py, ADR 0044), links included.
 """
 
 import asyncio
@@ -32,6 +34,7 @@ import httpx
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
+from app.guardrails.clean import drop_hidden, strip_invisible
 from app.log import get_logger
 from app.services.certs.patterns import Page
 
@@ -157,7 +160,10 @@ async def check_public(url: str) -> None:
 
 def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "noscript", "svg", "template"]):
+    removed = drop_hidden(soup)
+    if removed:
+        log.info("guardrail.hidden_removed", url=base_url, elements=removed)
+    for tag in soup(["svg"]):
         tag.decompose()
     for img in soup.find_all("img"):
         alt = img.get("alt")
@@ -172,12 +178,14 @@ def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
             links.append(
                 (urllib.parse.urljoin(base_url, href), a.get_text(" ", strip=True))
             )
-    return " ".join(soup.get_text(separator=" ").split()), links
+    return " ".join(strip_invisible(soup.get_text(separator=" ")).split()), links
 
 
 def pdf_to_text(content: bytes) -> str:
     reader = PdfReader(BytesIO(content))
-    return " ".join(" ".join((p.extract_text() or "").split()) for p in reader.pages)
+    return " ".join(
+        " ".join(strip_invisible(p.extract_text() or "").split()) for p in reader.pages
+    )
 
 
 class Fetcher:
