@@ -32,8 +32,6 @@
     "scripts/run_compliance_stress.py",
     "scripts/run_financial_agent.py",
     "scripts/run_registry_connectors.py",
-    "tests/eval/ragas_eval.py",
-    "tests/eval/run_eval.py",
     "tests/test_agents.py",
     "tests/test_api.py",
     "tests/test_cache.py",
@@ -148,19 +146,6 @@
     },
     "tests/conftest.py": {
       "F401": 1
-    },
-    "tests/eval/ragas_eval.py": {
-      "DTZ003": 2,
-      "F401": 1,
-      "I001": 3
-    },
-    "tests/eval/run_eval.py": {
-      "ASYNC230": 2,
-      "BLE001": 1,
-      "F401": 1,
-      "F541": 1,
-      "I001": 3,
-      "UP017": 1
     },
     "tests/test_agents.py": {
       "I001": 1
