@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Brightwave Cloud Ltd\n    Domain: COMPLIANCE ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"Software\",\n  \"certifications_found\": [],\n  \"certification_evidence_tiers\": {},\n  \"regulatory_frameworks_disclosed\": [],\n  \"ofac_status\": \"clear\",\n  \"news_red_flags\": []\n}\n    \n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Brightwave Cloud Ltd operates in the software sector, which typically subjects vendors to a range of industry‑specific compliance expectations such as SOC 2, ISO 27001, and GDPR obligations [Data provided]. The vendor has **no certifications listed** in the supplied evidence set, indicating that it has not publicly demonstrated adherence to recognized security or privacy standards [certifications_found: []]. Moreover, there is **no tiered evidence** to suggest any partial or pending certification processes, leaving the compliance posture unsubstantiated [certification_evidence_tiers: {}]. The vendor also **did not disclose any regulatory frameworks** it aligns with (e.g., PCI‑DSS, HIPAA, FedRAMP), which is a notable omission for a cloud‑focused software provider [regulatory_frameworks_disclosed: []]. On the positive side, the **OFAC screening returned a clear status**, meaning the company is not on any U.S. sanctions lists and poses no immediate legal risk in that regard [ofac_status: \"clear\"]. Finally, **no news‑based red flags** have been identified, suggesting no recent public incidents or controversies that would raise immediate compliance concerns [news_red_flags: []].\n\n**Verdict:** The lack of disclosed certifications or regulatory alignments makes Brightwave Cloud’s compliance posture opaque; further evidence is required before the CPO can approve procurement.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing compliance. Data: industry software, no certifications found, empty certification evidence tiers, no regulatory frameworks disclosed, OFAC status clear, no news red flags. Need to cite each data point. Use the given JSON as source. Provide verdict. Ensure citations in brackets referencing the data points. Could cite like \"Industry: Software [provided data]\" etc. Provide direct statements. End with one-line verdict.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798531360,
+  "id": "chatcmpl-03c38503-cf19-4d25-beef-1362ec3c8773",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0e5d888e19",
+  "usage": {
+   "completion_time": 0.554675275,
+   "completion_tokens": 376,
+   "completion_tokens_details": {
+    "reasoning_tokens": 91
+   },
+   "prompt_time": 0.005886519,
+   "prompt_tokens": 264,
+   "prompt_tokens_details": null,
+   "queue_time": 0.22496767,
+   "total_time": 0.560561794,
+   "total_tokens": 640
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mb0d59c2epqt13jk4mtmd0gb",
+   "seed": 1905434250,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-29T08:02:40+00:00"
+}

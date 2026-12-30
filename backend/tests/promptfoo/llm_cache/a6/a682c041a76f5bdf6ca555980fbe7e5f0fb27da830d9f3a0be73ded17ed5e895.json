@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Harbor Ledger Systems Inc.\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Harbor Ledger Systems Inc.\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 1.2,\n  \"quick_ratio\": 1,\n  \"debt_equity_ratio\": 1.1,\n  \"interest_coverage\": -2.4,\n  \"net_margin\": -9.8,\n  \"gross_margin\": 38,\n  \"revenue_growth\": -4,\n  \"ebitda\": -45000000,\n  \"years_in_operation\": 18\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Harbor Ledger Systems Inc. shows modest liquidity with a current ratio of 1.2 and a quick ratio of 1.0, indicating it can just meet short‑term obligations but has little cushion [Yahoo Finance / yfinance]. Its leverage is elevated; a debt‑to‑equity ratio of 1.1 suggests the company relies heavily on borrowed capital [Yahoo Finance / yfinance]. The interest coverage ratio is –2.4, meaning earnings before interest and taxes are insufficient to cover interest expense, a clear sign of financial distress [Yahoo Finance / yfinance]. Profitability is weak, with a net margin of –9.8% and an EBITDA loss of $45 million, showing the core business is not generating positive cash flow [Yahoo Finance / yfinance]. Nonetheless, the gross margin of 38% indicates the software product mix retains reasonable cost efficiency before overhead and financing costs [Yahoo Finance / yfinance]. Revenue is contracting at –4% year‑over‑year, reinforcing the downward trend in top‑line performance [Yahoo Finance / yfinance]. Despite 18 years in operation, the combination of negative earnings, poor coverage, and declining sales raises significant risk for procurement [Wikipedia].  \n\n**Verdict:** The vendor’s financial health is precarious; proceed with extreme caution or consider alternative suppliers.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial analysis perspective. Cite each data point with source. Provide verdict one line. Use given data. Must be direct. Provide citations exactly as given: e.g., [Yahoo Finance / yfinance] for each metric, [Wikipedia] for years_in_operation. Provide numbers. Provide analysis: current ratio 1.2, quick ratio 1, debt/equity 1.1, interest coverage -2.4 (negative), net margin -9.8%, gross margin 38%, revenue growth -4%, EBITDA -45M, years in operation 18. Provide signals: liquidity moderate, leverage high, coverage negative indicates inability to cover interest, profitability negative, gross margin decent, revenue shrinking, negative EBITDA, long operating history but financial distress. Verdict: likely high risk. Provide 6-8 sentences. Let's craft 7 sentences.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798514831,
+  "id": "chatcmpl-5ea534bc-f21d-4c2b-8642-0cd0b835c082",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_0e5d888e19",
+  "usage": {
+   "completion_time": 0.64241877,
+   "completion_tokens": 462,
+   "completion_tokens_details": {
+    "reasoning_tokens": 185
+   },
+   "prompt_time": 0.009803944,
+   "prompt_tokens": 432,
+   "prompt_tokens_details": null,
+   "queue_time": 0.224889433,
+   "total_time": 0.652222714,
+   "total_tokens": 894
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mazxcv2weyy8nsgncveqgqbj",
+   "seed": 1084335774,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-29T03:27:11+00:00"
+}

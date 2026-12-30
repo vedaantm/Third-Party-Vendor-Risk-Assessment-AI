@@ -11,6 +11,9 @@
 # trend. Replay-only unless the repository variable EVAL_NIGHTLY_LIVE is
 # "true" and the secret GROQ_API_KEY is set; then it also asks the model for
 # what the cache lacks, as far as the day's free requests go.
+#
+# Pull requests also run the per-prompt regression tests (promptfoo, ADR
+# 0035), replayed from backend/tests/promptfoo/llm_cache/ the same way.
 
 name: Eval
 
@@ -29,6 +32,7 @@ concurrency:
 
 env:
   UV_VERSION: "0.13.7"          # same as ci.yml and backend/Dockerfile
+  NODE_VERSION: "22"            # same as ci.yml and frontend/Dockerfile
   # Settings require these. A replay from the cache asks no model and opens
   # no database; Redis is unreachable on purpose (capacity falls back to memory)
   GROQ_API_KEY: replay-only-no-key
@@ -128,6 +132,125 @@ jobs:
             0) echo "All gates pass." ;;
             1) echo "::error::An eval gate failed: see the report in the job summary."; exit 1 ;;
             *) echo "::error::The smoke set could not run (exit $CODE): see the replay step's log."; exit 1 ;;
+          esac
+
+  prompts:
+    name: prompt regression tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write   # the results comment
+    defaults:
+      run:
+        working-directory: backend/tests/promptfoo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Does this change touch the agents or their prompts?
+        id: scope
+        working-directory: .
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA" HEAD)
+          if grep -qE '^(backend/app/|backend/tests/promptfoo/|backend/pyproject\.toml$|backend/uv\.lock$|\.github/workflows/eval\.yml$)' <<<"$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No change to the agents, prompts or prompt tests: the prompt tests were not run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: astral-sh/setup-uv@v7
+        if: steps.scope.outputs.run == 'true'
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - uses: actions/setup-node@v7
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/tests/promptfoo/package-lock.json
+
+      - name: Install promptfoo (pinned, no install scripts) and the backend
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          (cd ../.. && uv sync --locked)
+
+      - name: The checks' own tests
+        if: steps.scope.outputs.run == 'true'
+        run: node --test asserts.test.js
+
+      - name: Replay the prompt tests from the committed cache
+        id: prompts
+        if: steps.scope.outputs.run == 'true'
+        env:
+          PROMPT_TESTS_CACHE: only
+          AGENT_FALLBACK_MODELS: ""
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+          PROMPTFOO_DISABLE_UPDATE: "1"
+          PROMPTFOO_DISABLE_SHARING: "1"
+          PROMPTFOO_DISABLE_REMOTE_GENERATION: "1"
+        run: |
+          export PROMPTFOO_PYTHON="$GITHUB_WORKSPACE/backend/.venv/bin/python"
+          export PROMPTFOO_CONFIG_DIR="$RUNNER_TEMP/promptfoo"
+          set +e
+          # Not the verdict: promptfoo exits 0 when a test errors. report.py decides
+          npx --no-install promptfoo eval -j 1 --no-cache --no-write --no-progress-bar \
+            -o "$RUNNER_TEMP/prompt-results.json"
+          (cd ../.. && uv run --locked python tests/promptfoo/report.py \
+            "$RUNNER_TEMP/prompt-results.json" --report "$RUNNER_TEMP/prompt-report.md")
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/prompt-report.md" ]; then
+            printf '%s\n## Prompt regression tests\n\nThe tests could not run (exit %s): see the job log.\n' \
+              '<!-- vendoriq-prompt-tests -->' "$code" > "$RUNNER_TEMP/prompt-report.md"
+          fi
+          cat "$RUNNER_TEMP/prompt-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the results on the pull request
+        if: steps.scope.outputs.run == 'true'
+        # A fork's token cannot comment; the job summary has the same report
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- vendoriq-prompt-tests -->'
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/prompt-report.md" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/prompt-report.md" > /dev/null
+          fi
+
+      - name: Keep the results
+        if: steps.scope.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prompt-tests-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/prompt-results.json
+            ${{ runner.temp }}/prompt-report.md
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Gate
+        if: steps.scope.outputs.run == 'true'
+        env:
+          CODE: ${{ steps.prompts.outputs.code }}
+        run: |
+          case "$CODE" in
+            0) echo "All prompt tests pass." ;;
+            1) echo "::error::A prompt test failed or has no committed answer: see the report in the job summary."; exit 1 ;;
+            *) echo "::error::The prompt tests could not run (exit $CODE): see the replay step's log."; exit 1 ;;
           esac
 
   nightly:

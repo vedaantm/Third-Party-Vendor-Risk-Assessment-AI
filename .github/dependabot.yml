@@ -27,6 +27,17 @@ updates:
       frontend-minor-and-patch:
         update-types: ["minor", "patch"]
 
+  # promptfoo, for the prompt regression tests (backend/tests/promptfoo, ADR 0035)
+  - package-ecosystem: "npm"
+    directory: "/backend/tests/promptfoo"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      prompt-tests-minor-and-patch:
+        update-types: ["minor", "patch"]
+
   # Base images in backend/Dockerfile (python, uv) and frontend/Dockerfile (node, nginx)
   - package-ecosystem: "docker"
     directories: ["/backend", "/frontend"]
