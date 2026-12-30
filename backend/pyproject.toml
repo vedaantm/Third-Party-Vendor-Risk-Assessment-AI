@@ -6,13 +6,13 @@ requires-python = ">=3.11.5"
 # Direct dependencies, pinned to the versions the test suite passes with.
 # uv.lock pins everything else; Dependabot proposes upgrades.
 dependencies = [
-    "fastapi==0.168.4",
+    "fastapi==0.168.5",
     "uvicorn[standard]==0.58.0",
     "langchain-groq==1.2.1",
-    "langchain-core==1.9.6",
+    "langchain-core==1.9.7",
     "sqlalchemy[asyncio]==2.1.10",
     "asyncpg==0.32.0",
-    "python-dotenv==1.2.4",
+    "python-dotenv==1.2.5",
     "redis[hiredis]==8.2.1",
     "requests==2.34.2",
     "yfinance==1.9.0",
