@@ -110,7 +110,40 @@ The first two drafts (Decision 3) were measured the same way: the
 paragraph rule took Salesforce from 11 to 4, and the unnumbered fence lost
 Salesforce's ISO list to misnumbering.
 
-<!-- SMOKE -->
+**The smoke set** (20 cases; only compliance and reputation changed, one
+new answer per changed request, recorded with the primary model):
+
+| | Main | This change |
+|---|---|---|
+| Decision accuracy | 55.0% (11 of 20) | 45.0% (9 of 20) |
+| False APPROVE rate | 0.0% | 0.0% |
+| OFAC recall | 100% | 100% |
+| Certification precision / recall | 72.7% / 50.0% | 72.7% / 50.0% |
+| Calibration error (ECE) | 0.29 | 0.34 |
+
+The accuracy gate (no more than 3 points below the base) fails on two
+cases, both moving from REVIEW (the label) to REJECT, both at the reject
+line of 45:
+- **Boomi** (case-029): the composite went *up*, 43.0 to 44.7. Main's
+  answer was REVIEW only because the average confidence, 0.49, was under
+  the 0.50 needed to reject below 45; this one's is 0.51.
+- **Veritone** (case-066): compliance went 95 to 65 and the composite
+  50.5 to 43.0. Both analyses say the required SOC 2 Type II is missing;
+  main's scoring step gave 95 anyway, this one applied the penalty.
+
+Across the 20 cases, compliance moved +2.0 on average (5 up, 4 down, 11
+the same), reputation +4.6, the composite +1.0 (12 up, 8 down). The large
+compliance swings (Alphabet 80 to 10, Positive Technologies 15 to 90,
+Atlassian 95 to 65) come from the scoring step applying the missing-SOC 2
+penalty inconsistently, which happens under either prompt (main's
+Veritone answer is one case). No
+new answer says the vendor's content held an instruction: the preamble
+raised no false alarm. The two flips are read as sampling noise on
+borderline cases, per ADR 0034 (one sample per changed request; no
+re-asking until the gate passes). The pull request went up with the gate
+red and this reading, for the owner to decide, instead of spending a
+day's requests measuring the spread. Phase 3's
+hybrid scoring (item 5) targets the scoring step's inconsistency.
 
 ## Consequences
 
