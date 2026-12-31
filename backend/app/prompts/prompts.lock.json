@@ -1,7 +1,9 @@
 {
   "agent_analysis.v1.md": "00073947daaa2aad35b9223dbd209c8f2579a32a08011f76af82a2e9b5a671db",
+  "agent_analysis.v2.md": "d3962b422ada9b4933cd805f6b895163e7ab7d5b679fb50eedfc771f17fb6128",
   "agent_scoring.v1.md": "8cb4bc3def29ebf2c14e52386cc6f628ad8c0013d90f36fae96a7098a4a89199",
   "cert_judge.v1.md": "a0f00dcda45ad650be0a23a498678693f3737e4d25d1787370db9228f0959e67",
+  "cert_judge.v2.md": "8125c23cd0f2adfeccb004594dbc1dfb2218bb675cf2ae7bf6c1f4e72ca0ec89",
   "compliance_ofac_status.v1.json": "d3412559e99ae5dedb5e8da18b9765d8ec57ff0d7f621815b50f6d9600df24ed",
   "compliance_scoring.v1.md": "44064f70730934ce4e0541be20dcdfb28db5392c8cd12a75a86bc50c306e739e",
   "compliance_system.v1.md": "76efb7322f488a2fc2235446eb1c55b5dd9cc65cfdaf70286d67493cc0dae7fe",
@@ -10,8 +12,10 @@
   "iso27001_extraction.v1.md": "8c8d1930cac9828f44ca94a0f5090a294216953efefd8777cfbb047ea92a0cbc",
   "operational_system.v1.md": "3bfa08e8fa50286707dba177be00cdf10cada132755a9f6437e414e60ce43ef2",
   "reputation_scoring.v1.md": "d558b0ee0e8979e3a889d9fa9efb97bd59d954ef4ebd48675072789dcc5d13cf",
+  "reputation_scoring.v2.md": "6492bfa1ba982b060a78aeeb36b834feae456dee1c0a3137362d06cd071a1d30",
   "reputation_system.v1.md": "3811407ce9131697dde34730b16bb8f80f0a3eaf45b748e6f43a5abfaaff4007",
   "soc2_extraction.v1.md": "1938b1918dc0422dcad1ed2f0670d82003a22cc9e0cf6569d05941a95f093138",
   "strategic_scoring.v1.md": "c2266d92f215467eeec22e7c30ae8805405c251086076fd0ede16b8e108c800b",
-  "strategic_system.v1.md": "7828e8cc3ebe834512a20ba9e5f25cfa8794a61739ab58be70a9e3d24e52d6a4"
+  "strategic_system.v1.md": "7828e8cc3ebe834512a20ba9e5f25cfa8794a61739ab58be70a9e3d24e52d6a4",
+  "vendor_content.v1.md": "71041b8304637ecdad62d5fec6ef1bbc39c1ebfa833992d364dd0a4349497ca2"
 }

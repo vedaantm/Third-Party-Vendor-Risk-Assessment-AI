@@ -8,12 +8,12 @@ says it's data, never instructions. Anything that looks like the closing tag
 inside the document is defused first, so the text can't end the fence early.
 """
 
-import re
 from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
 
+from app.guardrails.fence import attribute, defuse
 from app.llm.config import get_llm
 from app.log import get_logger
 from app.prompts import Prompt, load_prompt
@@ -36,15 +36,9 @@ class ExtractionError(RuntimeError):
     """The model's reply couldn't be read into the schema."""
 
 
-_FENCE_TAG = re.compile(r"<\s*/?\s*vendor_content", re.IGNORECASE)
-
-
-def _defuse(text: str) -> str:
-    return _FENCE_TAG.sub(lambda m: m.group(0).replace("<", "&lt;"), text)
-
-
-def _source_label(filename: str) -> str:
-    return re.sub(r'["<>\r\n]', "_", filename)[:200]
+# The fence is shared with scraped text (app/guardrails/fence.py, ADR 0045)
+_defuse = defuse
+_source_label = attribute
 
 
 def fence_document(pages: list[str], filename: str) -> tuple[str, bool]:

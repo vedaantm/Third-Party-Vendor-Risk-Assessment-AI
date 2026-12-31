@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.agents.retry import is_daily_limit, is_rate_limit, rate_limit_wait
 from app.agents.structured_output import _failed_generation, with_more_room
+from app.guardrails.fence import fence
 from app.llm import capacity
 from app.llm.config import ReasoningEffort, get_llm, profile
 from app.log import get_logger
@@ -54,7 +55,7 @@ from app.settings import settings
 log = get_logger(__name__)
 
 JUDGE_MODEL = "openai/gpt-oss-20b"
-PROMPT = load_prompt("cert_judge", 1)
+PROMPT = load_prompt("cert_judge", 2)
 MAX_PASSAGES = 16  # per call: about 5K input tokens at most
 # A model capped at about 1,000 output tokens (qwen3.8-27b on Groq's free
 # tier) cannot fit findings for 16 passages; 8 fit with room (ADR 0021).
@@ -109,13 +110,48 @@ def select_passages(
 
 
 def _prompt(vendor: str, passages: list[Passage]) -> str:
+    # Each passage's text fenced, its number on the fence too; the number
+    # and source stay where v1 had them, which the badge rule reads (ADR 0045)
     blocks = "\n\n".join(
-        f"[{i}] (source: {p.url})\n{p.text}" for i, p in enumerate(passages, start=1)
+        f"[{i}] (source: {p.url})\n{fence(p.text, passage=str(i))}"
+        for i, p in enumerate(passages, start=1)
     )
     return (
         f"Vendor: {vendor}\n\nAllowed certifications: {', '.join(CERTS)}"
         f"\n\nPassages:\n\n{blocks}"
     )
+
+
+def _quote(finding: Finding) -> str:
+    return normalize(finding.quote).strip(" .\"'")
+
+
+def locate(finding: Finding, passages: list[Passage]) -> Passage | None:
+    """
+    The passage the finding's quote is copied from, word for word: the one
+    it cites, or else the first other one that holds the quote. The number
+    is only a pointer, and the model sometimes gets it wrong (it cited a
+    trust page's ISO list as the passage after it, ADR 0045); the quote is
+    the evidence, and it must still come from a passage the model was given.
+    """
+    quote = _quote(finding).lower()
+    if not quote:
+        return None
+    cited = finding.passage - 1
+    order = ([cited] if 0 <= cited < len(passages) else []) + [
+        i for i in range(len(passages)) if i != cited
+    ]
+    for i in order:
+        if quote in passages[i].text.lower():
+            if i != cited:
+                log.info(
+                    "cert_judge.renumbered",
+                    certification=finding.certification,
+                    cited=finding.passage,
+                    found=i + 1,
+                )
+            return passages[i]
+    return None
 
 
 def verify(
@@ -126,11 +162,11 @@ def verify(
     otherwise. badge_pages are the vendor's own trust pages, where a bare
     name in a list of them is a badge (ADR 0028).
     """
-    if finding.status != "holds" or not 1 <= finding.passage <= len(passages):
+    if finding.status != "holds":
         return None
-    passage = passages[finding.passage - 1]
-    quote = normalize(finding.quote).strip(" .\"'")
-    if not quote or quote.lower() not in passage.text.lower():
+    passage = locate(finding, passages)
+    quote = _quote(finding)
+    if passage is None:
         _rejected(finding.certification, "not_in_passage")
         return None
     cert = finding.certification
@@ -329,9 +365,10 @@ async def judge_pages(
         verified = verify(finding, chosen, badge_pages)
         if verified and verified[0] not in found:
             cert, quote = verified
-            found[cert] = (
-                f'{cert} — "{quote[:300]}" [source: {chosen[finding.passage - 1].url}]'
-            )
+            source = locate(finding, chosen)  # found, since verify() was
+            url = source.url if source else chosen[finding.passage - 1].url
+            found[cert] = f'{cert} — "{quote[:300]}" [source: {url}]'
+
     # A Type 1 or Type 2 report already says SOC 2
     if "SOC2" in found and ({"SOC2_Type1", "SOC2_Type2"} & found.keys()):
         del found["SOC2"]

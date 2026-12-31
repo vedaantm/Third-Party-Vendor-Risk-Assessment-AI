@@ -1,4 +1,5 @@
 import json
+from app.agents import vendor_content
 from app.agents.base_agent import BaseAgent
 from app.prompts import load_prompt
 from app.orchestrator.state import VendorRiskState
@@ -7,7 +8,7 @@ from app.orchestrator.state import VendorRiskState
 class ReputationAgent(BaseAgent):
 
     system = load_prompt("reputation_system", 1)
-    scoring = load_prompt("reputation_scoring", 1)
+    scoring = load_prompt("reputation_scoring", 2)
 
     @property
     def domain_data_key(self) -> str:
@@ -23,11 +24,10 @@ class ReputationAgent(BaseAgent):
         flags   = domain_data.get("news_red_flags", [])
         certs   = domain_data.get("certifications", [])
 
-        news_text = "\n".join([
-            f"- [{a.get('source', '')}] {a.get('title', '')} | "
-            f"{a.get('snippet', '')}"
-            for a in news
-        ]) if news else "No news articles found."
+        # Fenced, as in the analysis (ADR 0045)
+        news_text = "\n".join(
+            vendor_content.news_block(a) for a in news if isinstance(a, dict)
+        ) if news else "No news articles found."
 
         return self.scoring.render(
             vendor_name=vendor_name,

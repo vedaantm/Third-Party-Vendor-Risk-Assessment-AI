@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from langchain_core.messages import SystemMessage, HumanMessage
+from app.agents import vendor_content
 from app.agents.structured_output import finish_reason, run_scoring_call, with_more_room
 from app.llm.config import current_model, get_llm
 from app.log import get_logger
@@ -19,7 +20,7 @@ SCORING_MAX_TOKENS   = 2000
 
 # The prompts every agent shares (app/prompts/, ADR 0029): Step 1's analysis
 # request, and the Step 2 request of an agent with no prompt of its own
-ANALYSIS_PROMPT = load_prompt("agent_analysis", 1)
+ANALYSIS_PROMPT = load_prompt("agent_analysis", 2)
 SCORING_PROMPT  = load_prompt("agent_scoring", 1)
 
 
@@ -51,15 +52,18 @@ def analysis_prompt(domain_data_key: str, vendor_name: str, domain_data: dict) -
             for cert, url in cert_sources.items()
         )
 
+    # Text someone outside wrote is fenced, not in the JSON (ADR 0045)
+    inside, outside = vendor_content.split(domain_data)
     return ANALYSIS_PROMPT.render(
         vendor_name=vendor_name,
         domain=domain_data_key.replace("_data", "").upper(),
         data=json.dumps(
-            {k: v for k, v in domain_data.items()
+            {k: v for k, v in inside.items()
              if not k.startswith("_") and k != "certifications_sources"},
             indent=2,
         ),
         sources=sources_text,
+        vendor_content=vendor_content.render(outside),
     )
 
 class BaseAgent(ABC):
@@ -73,7 +77,9 @@ class BaseAgent(ABC):
     @classmethod
     def prompts(cls) -> tuple[Prompt | Texts, ...]:
         """Every prompt version the agent's requests are built from."""
-        return (cls.system, ANALYSIS_PROMPT, cls.scoring, *cls.texts)
+        return (
+            cls.system, ANALYSIS_PROMPT, vendor_content.VENDOR_CONTENT, cls.scoring, *cls.texts
+        )
 
     def __init__(self, model_id: str | None = None):
         # Two LLM instances with separate token budgets, so a long analysis
