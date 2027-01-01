@@ -18,6 +18,7 @@ from app.services.certs.judge import (
     Finding,
     Judgement,
     judge_pages,
+    locate,
     select_passages,
     verify,
 )
@@ -131,10 +132,13 @@ def test_the_judge_call_uses_the_small_model_strict_schema_and_prompt(fake):
     }
     assert f.structured_kwargs == (Judgement, {"method": "json_schema", "strict": True})
     system, human = f.calls[0]
-    assert system.content == judge.PROMPT.text and judge.PROMPT.id == "cert_judge.v1"
+    assert system.content == judge.PROMPT.text and judge.PROMPT.id == "cert_judge.v2"
     assert "Vendor: Northwind" in human.content
     assert "Allowed certifications: SOC1, SOC2, SOC2_Type1" in human.content
-    assert "[1] (source: https://northwind.example/trust)" in human.content
+    assert (
+        '[1] (source: https://northwind.example/trust)\n<vendor_content passage="1">\n'
+        in human.content
+    )
 
 
 PASSAGE = [
@@ -173,14 +177,50 @@ PASSAGE = [
             None,
         ),
         (finding("ISO27001", "we are ISO 27001 certified", status="expired"), None),
-        (finding("ISO27001", "we are ISO 27001 certified", passage=2), None),
-        (finding("ISO27001", "we are ISO 27001 certified", passage=0), None),
+        # A wrong passage number: the quote is the evidence, found where it is
+        # (ADR 0045)
+        (
+            finding("ISO27001", "we are ISO 27001 certified", passage=2),
+            ("ISO27001", "we are ISO 27001 certified"),
+        ),
+        (
+            finding("ISO27001", "we are ISO 27001 certified", passage=0),
+            ("ISO27001", "we are ISO 27001 certified"),
+        ),
+        (finding("ISO27001", "we have held ISO 27001 since 2015", passage=2), None),
         (finding("ISO27001", "ISO 27001"), None),  # too short to be evidence
         (finding("CBPR", "we are ISO 27001 certified"), None),  # not a tracked name
     ],
 )
 def test_verify(item, expected):
     assert verify(Finding.model_validate(item), PASSAGE) == expected
+
+
+TWO_PAGES = [
+    Passage("https://v.example/blog", "We write about ISO 27001 a lot.", frozenset()),
+    Passage(
+        "https://v.example/trust", "soc1 SOC 1 soc2 SOC 2 iso ISO 27001", frozenset()
+    ),
+]
+
+
+def test_a_misnumbered_quote_is_located_in_the_passage_that_holds_it():
+    f = Finding.model_validate(finding("SOC1", "SOC 1", passage=1))
+    assert locate(f, TWO_PAGES) is TWO_PAGES[1]
+    # The badge rule reads the page the quote is really on
+    assert verify(f, TWO_PAGES, frozenset({"https://v.example/trust"})) is not None
+    assert verify(f, TWO_PAGES, frozenset({"https://v.example/blog"})) is None
+
+
+def test_the_cited_passage_wins_when_both_hold_the_quote():
+    both = [TWO_PAGES[1], TWO_PAGES[1]]
+    f = Finding.model_validate(finding("SOC1", "SOC 1", passage=2))
+    assert locate(f, both) is both[1]
+
+
+def test_a_quote_in_no_passage_is_located_nowhere():
+    f = Finding.model_validate(finding("ISO27001", "we hold ISO 27001", passage=7))
+    assert locate(f, TWO_PAGES) is None
 
 
 BADGE_WALL = [

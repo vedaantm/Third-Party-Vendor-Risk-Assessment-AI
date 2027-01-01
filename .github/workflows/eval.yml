@@ -19,6 +19,12 @@
 # store, the RAG eval or the dependencies) also runs the RAG gate (ADR
 # 0043): make eval-rag by the change and by its base, its deltas added to
 # the smoke set's comment. No model and no secret either.
+#
+# Record (run by hand, with record set): after a prompt change, asks the
+# model for the smoke set's and the prompt tests' new answers with the
+# nightly key, retrying as its free quota refills, and keeps the new cache
+# files as an artifact to review and commit (docs/evals.md). Nothing is
+# committed or pushed by the job.
 
 name: Eval
 
@@ -27,6 +33,11 @@ on:
   schedule:
     - cron: "23 5 * * *"   # 05:23 UTC every day
   workflow_dispatch:
+    inputs:
+      record:
+        description: "Record the smoke set's and the prompt tests' missing answers (not the nightly run)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -309,7 +320,7 @@ jobs:
 
   nightly:
     name: eval, every recorded case
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !inputs.record
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -384,3 +395,71 @@ jobs:
             1) echo "::error::An eval gate failed on main: see the report in the job summary."; exit 1 ;;
             *) echo "::error::The nightly eval could not run (exit $CODE): see the replay step's log."; exit 1 ;;
           esac
+
+  record:
+    name: record missing answers
+    if: github.event_name == 'workflow_dispatch' && inputs.record
+    runs-on: ubuntu-latest
+    timeout-minutes: 350   # under GitHub's 6-hour job limit
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/tests/promptfoo/package-lock.json
+
+      - name: Record the smoke set, retrying as the quota refills
+        id: smoke
+        working-directory: backend
+        env:
+          EVAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -z "$EVAL_GROQ_KEY" ]; then echo "::error::The GROQ_API_KEY secret is not set."; exit 1; fi
+          export GROQ_API_KEY="$EVAL_GROQ_KEY"
+          export AGENT_FALLBACK_MODELS=   # the primary model only, as make eval-smoke does
+          stop_at=$(( $(date +%s) + 300 * 60 ))
+          while :; do
+            set +e
+            uv run --locked python tests/eval/smoke.py --cache use --report "$RUNNER_TEMP/smoke-report.md"
+            code=$?
+            set -e
+            echo "smoke: exit $code at $(date -u +%H:%M)"
+            [ "$code" -ne 75 ] && break
+            if [ $(( $(date +%s) + 900 )) -gt "$stop_at" ]; then echo "::warning::Quota still short; run the job again later."; break; fi
+            sleep 900
+          done
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/smoke-report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Record the prompt tests
+        if: steps.smoke.outputs.code != '75'
+        env:
+          EVAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          export GROQ_API_KEY="$EVAL_GROQ_KEY"
+          make eval-prompts-record || echo "::warning::Some prompt tests are still unrecorded: run the job again later."
+
+      - name: Collect the new cache files
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/recorded"
+          git ls-files --others --exclude-standard -- \
+              backend/tests/eval/llm_cache backend/tests/promptfoo/llm_cache \
+            | tee "$RUNNER_TEMP/recorded/FILES.txt" \
+            | xargs -r cp --parents -t "$RUNNER_TEMP/recorded"
+          echo "$(wc -l < "$RUNNER_TEMP/recorded/FILES.txt") new cache file(s)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep them for review
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recorded-${{ github.run_id }}
+          path: ${{ runner.temp }}/recorded
+          retention-days: 7
+          if-no-files-found: ignore

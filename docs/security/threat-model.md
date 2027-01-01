@@ -272,3 +272,11 @@ the judge or any agent reads a page. Text hidden until a click or a hover
 is kept, because trust pages put real certifications there; fencing and
 the injection classifier (Phase 3, items 2 and 3) are the defence for it.
 
+**Narrowed (2026-12-30, ADR 0045):** every passage the judge reads, and
+every news item and certification quote an agent reads, sits inside a
+`<vendor_content>` fence that the text can't close. The prompt says what
+is inside is evidence, never an instruction, and an agent that meets an
+instruction must say so in its analysis. A fence is a signal to the model,
+not a guarantee; the quote check above still bounds what the judge can be
+made to claim.
+

@@ -207,8 +207,13 @@ def test_agent_output_names_the_prompt_versions_it_was_built_from(
 ):
     result = asyncio.run(run_agent(make_state()))
     assert f"{name}_system.v1" in result["prompts"]
-    assert "agent_analysis.v1" in result["prompts"]
-    scoring = "agent_scoring.v1" if name in ("financial", "operational") else f"{name}_scoring.v1"
+    assert "agent_analysis.v2" in result["prompts"]
+    assert "vendor_content.v1" in result["prompts"]
+    scoring = {
+        "financial": "agent_scoring.v1",
+        "operational": "agent_scoring.v1",
+        "reputation": "reputation_scoring.v2",
+    }.get(name, f"{name}_scoring.v1")
     assert scoring in result["prompts"]
 
 
@@ -447,7 +452,10 @@ def test_reputation_prompt_lists_its_news(fake_llm):
     state["reputation_data"]["recent_news"] = state["compliance_data"]["recent_news"]
     asyncio.run(run_reputation_agent(state))
     prompt = fake_llm.scoring_messages[1].content
-    assert "- [Reuters] TestCo wins NASA contract | Multi-year deal" in prompt
+    assert (
+        '<vendor_content kind="news" source="Reuters"' in prompt
+        and "TestCo wins NASA contract\nMulti-year deal\n</vendor_content>" in prompt
+    )
 
 
 def test_reputation_prompt_without_news_says_so(fake_llm):
@@ -546,22 +554,24 @@ def test_live_agent_output_passes_validation(real_groq_key, name, run_agent, sys
 # app/prompts/ left these unchanged. A new value here means the model is
 # asked differently, by a new prompt version or by code that formats the
 # data: treat it as a prompt change (CLAUDE.md: make eval-smoke).
+# Fencing outside text (ADR 0045) changed the compliance and reputation
+# requests on purpose; the other three are unchanged, byte for byte.
 
 REQUEST_SHA256 = {
     "financial":
         "500d47aeed59ae6e2a72a8b0381de686df5f8911498338d1102a7ac962003024",
     "compliance-clear":
-        "7ea55d39efb89762736f5e352a787dee38ee112765c2f0687937eda6a3fa8863",
+        "0be43741963f27f27fc35444c730ef6528335b235f07d7ba6a9d5e67311b0d49",
     "compliance-match":
-        "a01381f706f47579f7d372131f8ef98e280ceb5ae01dc5e95be1a620bd73a966",
+        "63a6c1fb01fdf3c215baa86db848b5b2cf91501376124b246efa5bfa6ccae3a6",
     "compliance-possible_match":
-        "5e45e060f6fbd1f28d6cc59e06823feadb660acfc6f50c7cecb5d9be861a085b",
+        "acf50b08aa435226915d158dffbef13c89fc5b53d4c5f567f1dd16cdce5c1bd3",
     "compliance-unavailable":
-        "021199aa1bd776160ba2bd2066846fa9e0afc6a406f32d98ff150ccd24067841",
+        "a49a4ddf0a14d7ae0721433eb4e6efd51fb6af78b4b96c34f0c95c75f4509e79",
     "operational":
         "524c9259fcfc8bfdbb3830e20674c4f692e1ba707eec04acbc4e129af539ff54",
     "reputation":
-        "d77b3d1d2c81d180bf0e58030ba3a83c8d8b3f4302f4d9828d718595a51d203a",
+        "3b936bb2efd274d5a424604292100ab3744818d9d098353d9c683c0f93dc775c",
     "strategic":
         "b765563476b56605a92f54cb0ed76c450be21ca6c6a9cc3e8a4fcd459e052501",
 }

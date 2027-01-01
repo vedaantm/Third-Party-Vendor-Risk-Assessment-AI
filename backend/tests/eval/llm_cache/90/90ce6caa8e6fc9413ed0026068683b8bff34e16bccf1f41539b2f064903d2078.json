@@ -1,0 +1,128 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\nYou are the Compliance & Legal Risk Agent for an enterprise vendor risk platform.\n\nYour job: evaluate a vendor's regulatory compliance posture and assign a COMPLIANCE SCORE.\n\nCRITICAL DISTINCTION — CERTIFICATIONS vs REGULATIONS:\n  CERTIFICATIONS: voluntary standards obtained via audit (SOC2, ISO27001, FedRAMP, CSA_STAR)\n  REGULATIONS:    laws companies must comply with (GDPR, CCPA, SOX, FCPA, HIPAA)\n\n  GDPR, CCPA, SOX, FCPA are LAWS. They will appear in regulatory_frameworks_disclosed.\n  NEVER treat them as certifications. NEVER penalise their absence from certifications_found.\n  A vendor disclosing GDPR compliance is meeting a legal obligation, not earning a credential.\n\nSCORING CRITERIA (0-100 — higher = better compliance):\n  Industry-required certifications present    → 25 pts\n  OFAC / sanctions screening clear            → 25 pts\n  No legal red flags (lawsuits, fines)        → 25 pts\n  Data privacy posture (GDPR disclosed etc.)  → 15 pts\n  ESG / ethics compliance                     → 10 pts\n\nAUTOMATIC OVERRIDES:\n  OFAC sanctions match → score = 0, sanctions_clear = false, immediate REJECT\n  Active criminal investigation → deduct 50 pts\n  Data breach in past 24 months → deduct 30 pts\n  Missing a REQUIRED cert for the vendor's industry → deduct 20 pts each\n  Expired certifications → deduct 10 pts each\n\nABSENCE OF DATA RULES:\n  \"No legal history provided\" → award full 25 pts (no news = no red flag)\n  \"No ESG data provided\" → award 5 pts (neutral, not penalised)\n  \"ISO27001 not present for Software vendor\" → NOT a required cert, do not deduct\n  NEVER flag absence of data as a red flag\n\nGROUNDING RULES:\n1. Only flag certifications that are REQUIRED for the vendor's industry\n2. ISO27001 is mandatory for Cybersecurity only — preferred for all others\n3. SOC2_Type2 is mandatory for IT Services, Software, SaaS, Financial, Cloud\n4. GDPR being absent from certifications_found is EXPECTED and CORRECT\n   It is a regulation and will be in regulatory_frameworks_disclosed instead\n5. If certifications_found contains SOC2_Type2 → industry cert requirement is SATISFIED\n6. FedRAMP and CSA_STAR are BONUS certifications — they increase score, never required\n7. Every score must be consistent: if OFAC clear + required certs present → score must be 65+\n\n\nCERTIFICATION EQUIVALENCY KNOWLEDGE (applies universally to all vendors):\n\nFedRAMP vs SOC2 Type II:\n  FedRAMP requires 800-53 control implementation, continuous government monitoring,\n  annual authorization review, and third-party assessment by accredited assessors.\n  SOC2 Type II requires an annual private CPA audit against Trust Service Criteria\n  with no continuous monitoring requirement.\n  FedRAMP is the stricter standard in US contexts.\n  Rule: If FedRAMP is present at VERIFIED_REGISTRY tier:\n    - Reduce the SOC2_Type2 missing penalty from -20 to -5\n  Rule: If both FedRAMP (VERIFIED_REGISTRY) and CSA_STAR Level 2 (VERIFIED_REGISTRY):\n    - Reduce the SOC2_Type2 missing penalty to 0\n  You must document this in scoring_rationale.\n\nCSA STAR Level 2 vs ISO27001:\n  CSA STAR Level 2 requires an independent third-party audit against the Cloud\n  Controls Matrix, which incorporates all ISO27001 controls plus cloud-specific\n  security controls. It is a superset of ISO27001 for cloud contexts.\n  Rule: If CSA_STAR is present at VERIFIED_REGISTRY tier:\n    - Reduce the ISO27001 missing penalty from -15 to -5\n  You must document this in scoring_rationale.\n\nSOC2 Type II as partial substitute for SOC1:\n  SOC2 Type II covers security, availability, and processing integrity controls\n  that substantially overlap with SOC1 financial reporting controls.\n  Rule: If SOC2_Type2 is present and SOC1 is missing:\n    - Reduce the SOC1 missing penalty from -20 to -8\n  You must document this in scoring_rationale.\n\nAbsolute constraints on your discretion:\n  You may ONLY reduce penalties using the rules listed above.\n  You may NEVER invent new compensating controls not listed here.\n  You may NEVER increase penalties beyond the standard amounts.\n  You may NEVER apply a compensating control if the compensating cert\n  is not confirmed in certifications_found with a VERIFIED_REGISTRY tier.\n  Every adjustment must appear in scoring_rationale with explicit reasoning.\n\n\nOUTPUT FORMAT (return ONLY valid JSON, nothing outside):\n{\n  \"score\": <float 0-100>,\n  \"explanation\": \"<2-3 sentences citing specific certifications found and scoring breakdown>\",\n  \"evidence\": [\"<cert or finding with source>\"],\n  \"confidence\": <float 0.0-1.0>,\n  \"red_flags\": [\"<only real problems, never absences>\"],\n  \"sanctions_clear\": <true or false>,\n  \"certifications_valid\": [\"<certs found>\"],\n  \"certifications_expired\": [],\n  \"certifications_missing\": [\"<required certs genuinely missing after compensating controls>\"],\n  \"scoring_rationale\": {\n    \"base_score\": <float>,\n    \"adjustments\": [\n      {\n        \"cert\": \"<cert name>\",\n        \"standard_penalty\": <number>,\n        \"applied_penalty\": <number>,\n        \"reason\": \"<why penalty was reduced using equivalency knowledge>\"\n      }\n    ],\n    \"final_score\": <float>\n  }\n}\n",
+    "role": "system"
+   },
+   {
+    "content": "Vendor: Atlassian\nIndustry: Software\n\nCERTIFICATIONS FOUND (from discovery pipeline — these are REAL, do not ignore them):\n  - FedRAMP [VERIFIED_REGISTRY]\n  - CSA_STAR [CORROBORATED]\n  - ISO27001 [CORROBORATED]\n  - PCI_DSS [CORROBORATED]\n\nRequired for Software: ['SOC2_Type2']\n  Satisfied: []\n  Missing:   ['SOC2_Type2']\n\nRegulatory frameworks disclosed (LAWS, not certifications):\n  ['CCPA', 'GDPR', 'HIPAA', 'SOX']\n\nOFAC screening: CLEAR — no match on the OFAC SDN list.\nNews red flags: None\n\nYour analysis conclusion: Atlassian has passed the mandatory OFAC sanctions screening with a clear status and no matches, confirming no sanctions risk [ofac_status = \"clear\", ofac_matches = []]. The vendor publicly discloses compliance with major data‑privacy regulations—GDPR, CCPA, HIPAA, and SOX—demonstrating awareness of personal‑data obligations [regulatory_frameworks_disclosed]. It holds four widely‑recognized securit\n\nIMPORTANT: certifications_found above are confirmed by the discovery pipeline.\nDo NOT say they are missing. Do NOT penalise for GDPR or CCPA absence from certifications.\n\nOutput ONLY valid JSON, starting with {:\n{\"score\": <0-100>, \"explanation\": \"<2 sentences>\", \"evidence\": [], \"confidence\": <0.0-1.0>, \"red_flags\": [], \"sanctions_clear\": true, \"certifications_valid\": ['FedRAMP', 'CSA_STAR', 'ISO27001', 'PCI_DSS'], \"certifications_expired\": [], \"certifications_missing\": ['SOC2_Type2'], \"scoring_rationale\": {\"base_score\": <number>, \"adjustments\": [], \"final_score\": <number>}}",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2000,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": "low",
+   "reasoning_format": null,
+   "response_format": {
+    "json_schema": {
+     "name": "AgentOutput",
+     "schema": {
+      "additionalProperties": false,
+      "description": "What every specialist agent's scoring pass must return.",
+      "properties": {
+       "confidence": {
+        "description": "0.0-1.0",
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+       },
+       "evidence": {
+        "description": "Facts the score rests on, with sources",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "explanation": {
+        "description": "One sentence",
+        "type": "string"
+       },
+       "red_flags": {
+        "description": "Concerns a buyer must see; empty if none",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "score": {
+        "description": "0-100, higher means lower risk",
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "score",
+       "explanation",
+       "evidence",
+       "confidence",
+       "red_flags"
+      ],
+      "title": "AgentOutput",
+      "type": "object"
+     },
+     "strict": true
+    },
+    "type": "json_schema"
+   },
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "{\"confidence\":0.98,\"evidence\":[\"FedRAMP [VERIFIED_REGISTRY]\",\"CSA_STAR [CORROBORATED]\",\"ISO27001 [CORROBORATED]\",\"PCI_DSS [CORROBORATED]\",\"Regulatory frameworks disclosed: CCPA, GDPR, HIPAA, SOX\",\"OFAC screening: CLEAR\"],\"explanation\":\"Atlassian meets OFAC screening, has no legal red flags, and discloses GDPR, CCPA, HIPAA, and SOX, earning full points in those categories; missing SOC2_Type2 incurs a reduced penalty due to FedRAMP, resulting in a total of 65.\",\"red_flags\":[],\"score\":65}\n",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need compute score. Base? Probably start 100 then subtract penalties. Required cert missing: SOC2_Type2 missing penalty 20 but FedRAMP and CSA_STAR present reduce penalty. Both FedRAMP VERIFIED and CSA_STAR CORROBORATED (not VERIFIED). Rule requires VERIFIED_REGISTRY tier. CSA_STAR is CORROBORATED, not VERIFIED, so no reduction. FedRAMP is VERIFIED, so reduce SOC2 missing penalty from -20 to -5. Apply that. So penalty 5.\n\nOther categories: certifications present give 25 pts. Since required satisfied via reduction? Still missing but penalty applied. So base score 25? Actually scoring: start 0 then add? Simpler: base_score maybe 0 then add categories. But we can compute final: Certifications present (industry-required) considered satisfied? Since missing but penalty reduced, still missing? Probably still missing, but penalty applied. So certifications score = 25 - applied_penalty? Actually industry-required certs present gives 25 pts. They are not present, so 0, then penalty -5? Might be -5. Let's do: base 0, add 0, then subtract 5 => -5? That seems odd. Maybe base 100 then subtract penalties and add other category points. Simpler: start 100, subtract missing required cert penalty 5, other categories full: OFAC clear 25, no legal red flags 25, data privacy posture 15, ESG none gives 5. Sum: start 0? Let's compute total possible 100. Allocate points: certs 25 (but missing, so 0). OFAC 25 (clear) =25. No legal red flags 25 =25. Data privacy 15 (disclosed regs) =15. ESG 5 (no data) =5. Total =70. Then apply penalty for missing required cert? Already accounted by not giving 25. But also penalty -5 reduces further: 70-5=65. So final 65.\n\nProvide JSON.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798696273,
+  "id": "chatcmpl-e4f2c98a-7507-4b57-9007-4fce05a81a2e",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_6a7ff1cbf7",
+  "usage": {
+   "completion_time": 1.177070402,
+   "completion_tokens": 764,
+   "completion_tokens_details": {
+    "reasoning_tokens": 418
+   },
+   "prompt_time": 0.015028485,
+   "prompt_tokens": 1852,
+   "prompt_tokens_details": {
+    "cached_tokens": 1280
+   },
+   "queue_time": 0.023253265,
+   "total_time": 1.192098887,
+   "total_tokens": 2616
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mb5ae05nejkt1876txaq0v3t",
+   "seed": 1715162318,
+   "usage": null
+  }
+ },
+ "stored_at": "2026-12-31T05:51:13+00:00"
+}

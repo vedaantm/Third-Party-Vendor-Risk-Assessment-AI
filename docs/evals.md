@@ -28,6 +28,19 @@ make eval-metrics RUN=backend/tests/eval/runs/<head> BASE=backend/tests/eval/run
 make eval-judge                              # the faithfulness judge on the newest run (before eval-metrics)
 ```
 
+**Recording without a local key or a machine left on.** After a prompt
+change, the new answers can be recorded on GitHub with the nightly key:
+
+```sh
+gh workflow run eval.yml --ref <branch> -f record=true
+gh run download <run id> -n recorded-<run id> -D /tmp/recorded   # then review and copy into backend/
+```
+
+The job retries every 15 minutes while the free quota refills, for up to
+five hours. It commits nothing: the artifact holds only the new cache
+files (`FILES.txt` lists them), to review and commit to the branch. Its
+quota is the nightly run's, so a recording day is a short nightly day.
+
 `eval-metrics` prints a table (Markdown, ready for a PR) and exits 1 when
 a gate fails. `RUN` and `BASE` take several folders each; their runs are
 scored together.
