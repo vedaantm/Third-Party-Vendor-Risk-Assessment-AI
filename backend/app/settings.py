@@ -69,6 +69,13 @@ class Settings(BaseSettings):
     # library is used instead.
     searxng_url: str | None = None
     chroma_path: str = "./chroma_db"
+    # Llama Prompt Guard 2 over outside text (ADR 0046). "on": a passage
+    # scored at or above the threshold is dropped and the evaluation goes to
+    # REVIEW; a model that can't load forces REVIEW too. "off" skips the
+    # check (development only; every result records it).
+    prompt_guard: Literal["on", "off"] = "on"
+    prompt_guard_dir: str = "./models/prompt-guard-2-86m"  # make prompt-guard writes it
+    prompt_guard_threshold: float = Field(default=0.5, gt=0, lt=1)
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
     cors_allow_origins: str | None = None
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after

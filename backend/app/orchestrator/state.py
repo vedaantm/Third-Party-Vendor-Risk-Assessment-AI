@@ -27,6 +27,8 @@ class VendorRiskState(TypedDict):
     operational_data: dict
     reputation_data: dict
     strategic_data: dict
+    # The prompt-injection check (ADR 0046): {"status", "findings"}
+    injection: dict
 
     # Gate A
     data_complete: bool

@@ -4,5 +4,6 @@ venv/
 .env
 chroma_db/
 document_storage/
+models/
 .git
 .venv/

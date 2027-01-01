@@ -31,6 +31,8 @@ env/
 *.sqlite3
 chroma_db/
 document_storage/
+# Llama Prompt Guard 2 (make prompt-guard; ADR 0046): Meta's weights, never committed
+models/
 
 # Notebooks
 .ipynb_checkpoints/

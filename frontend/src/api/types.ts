@@ -84,6 +84,19 @@ export interface Job {
 }
 
 /** response_data built at the end of routes._run_evaluation_pipeline. */
+/** A passage of outside text the prompt-injection check left out. */
+export interface InjectionFinding {
+  source: string; // "vendor page", "news", "certification evidence"
+  where: string; // a URL, an outlet, a certification
+  score: number;
+  excerpt: string;
+}
+
+export interface InjectionCheck {
+  status: "checked" | "off" | "unavailable";
+  findings: InjectionFinding[];
+}
+
 export interface EvaluationResult {
   evaluation_id: string;
   vendor_name: string;
@@ -107,6 +120,8 @@ export interface EvaluationResult {
   fallback_agents?: string[];
   /** Why an unavailable agent has no result; absent on older results. */
   agent_errors?: Record<string, string>;
+  /** The prompt-injection check (ADR 0046); absent on older results. */
+  injection_check?: InjectionCheck;
   agent_scores: Record<AgentKey, number | null>;
   red_flags: string[];
   final_explanation: string | null;

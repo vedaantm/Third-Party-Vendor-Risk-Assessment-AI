@@ -9,6 +9,7 @@ the LLM extract the facts, check them, and give it an evidence tier.
     facts = extraction.extract(kind, pages)   LLM, structured output
     facts = citations.verify_all(facts)       quotes matched to the pages (code)
     flags = injection.find_instructions(...)  text addressed to an AI model (code)
+            + prompt_guard.screen(pages)      the same, by a classifier (ADR 0046)
     tier  = assessment.assess_*(facts)        the rules in code, never the model
 
 Runs as a background task after the upload, with its own database session,
@@ -32,6 +33,7 @@ from typing import Any
 from app.db.database import AsyncSessionLocal
 from app.db.repositories import DocumentRepository, MaintenanceRepository
 from app.db.tenant import tenant_scope
+from app.guardrails import prompt_guard
 from app.log import get_logger
 from app.services import limits
 from app.services.documents import assessment, citations, extraction
@@ -93,9 +95,22 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
             },
         }
 
-    result = await extraction.extract(kind, pages, filename)
+    # A page the classifier flags never reaches the model, and counts as
+    # suspicious like a pattern hit: no top tier, and the client sees why
+    check = await prompt_guard.ascreen(
+        pages, "document", [f"page {n}" for n in range(1, len(pages) + 1)]
+    )
+    flagged = {int(f.where.split()[-1]) for f in check.findings}
+    shown = [
+        f"[page {n} left out: possible prompt injection]" if n in flagged else text
+        for n, text in enumerate(pages, start=1)
+    ]
+    result = await extraction.extract(kind, shown, filename)
     fields = citations.verify_all(result["fields"], pages)
-    suspicious = find_instructions(pages)
+    suspicious = find_instructions(pages) + [
+        {"page": int(f.where.split()[-1]), "text": f"classifier: {f.excerpt[:80]}"}
+        for f in check.findings
+    ]
     if kind == "soc2":
         verdict = assessment.assess_soc2(fields, today, suspicious)
     else:
@@ -111,6 +126,10 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
             "fields": fields,
             "assessment": verdict,
             "suspicious_instructions": suspicious,
+            "injection_check": {
+                "status": check.status,
+                "findings": [f.as_dict() for f in check.findings],
+            },
         },
     }
 

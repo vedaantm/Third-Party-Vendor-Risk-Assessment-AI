@@ -74,6 +74,10 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      {/* Required by the Llama 4 Community License (the injection check, ADR 0046) */}
+      <footer className="border-t border-gray-400 px-4 py-4 text-center text-xs text-gray-900">
+        Built with Llama
+      </footer>
     </div>
   );
 }

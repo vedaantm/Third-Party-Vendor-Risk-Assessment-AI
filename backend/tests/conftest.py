@@ -63,6 +63,11 @@ TEST_ENV = {
     "DATABASE_URL": "postgresql+asyncpg://test:test@127.0.0.1:1/test",
     "REDIS_URL": "redis://127.0.0.1:1/0",  # nothing listens on port 1
     "CHROMA_PATH": _TEST_CHROMA,
+    # Tests that screen passages install a fake (prompt_guard.classifying);
+    # the rest run with the check off, never the real model
+    "PROMPT_GUARD": "off",
+    "PROMPT_GUARD_DIR": "/nonexistent/prompt-guard",
+    "PROMPT_GUARD_THRESHOLD": "0.5",
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
     "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
     "MIGRATION_DATABASE_URL": "",  # blank → unset: Alembic uses DATABASE_URL

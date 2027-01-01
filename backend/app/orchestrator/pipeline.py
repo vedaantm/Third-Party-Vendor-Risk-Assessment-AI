@@ -28,6 +28,7 @@ from app.agents.operational_agent import OperationalAgent, run_operational_agent
 from app.agents.reputation_agent import ReputationAgent, run_reputation_agent
 from app.agents.retry import run_agent_with_retry
 from app.agents.strategic_agent import StrategicAgent, run_strategic_agent
+from app.guardrails import prompt_guard
 from app.guardrails.clean import clean_collected
 from app.llm.errors import describe_failure
 from app.log import get_logger
@@ -91,6 +92,9 @@ class Collected:
     compliance_data: dict  # sanctions and news, before certifications are merged in
     certifications: dict  # discover_certifications' result
     rag: dict[str, str]  # RAG context per agent ("" for none)
+    # The injection check (ADR 0046): {"status", "findings"}; None in run
+    # records from before it
+    injection: dict | None = None
 
 
 @dataclass
@@ -115,8 +119,11 @@ async def collect(
     RAG context are searched by its name.
 
     What each collector read from outside is cleaned as soon as it is read
-    (ADR 0044), so no prompt and no later step sees it raw. The RAG context
-    is the app's own knowledge base and is not touched.
+    (ADR 0044), so no prompt and no later step sees it raw. News and
+    certification quotes are then screened for prompt injection (ADR 0046):
+    a flagged one is dropped, and so is a certification whose only evidence
+    it was. The RAG context is the app's own knowledge base and is not
+    touched.
     """
     vendor_name = vendor.name
     await step("Scraping financial data (yfinance, Wikipedia, news)", 5)
@@ -137,13 +144,73 @@ async def collect(
 
     # Retrieval reads the shared knowledge base and this org's own past
     # evaluations only (ADR 0010); it does not depend on the agents' answers
+    injection = await screen_outside(compliance_data, certifications)
+
     rag = {
         name: await source.rag_context(vendor_name, industry, name, org_id)
         for name in AGENTS
     }
     return Collected(
-        vendor.as_dict(), financial_data, industry, compliance_data, certifications, rag
+        vendor.as_dict(),
+        financial_data,
+        industry,
+        compliance_data,
+        certifications,
+        rag,
+        injection,
     )
+
+
+def _news_text(article: dict) -> str:
+    """What the fence shows of an article (vendor_content.news_block)."""
+    return "\n".join(
+        str(article.get(k)) for k in ("title", "snippet") if article.get(k)
+    )
+
+
+async def screen_outside(compliance_data: dict, certifications: dict) -> dict:
+    """
+    Screens the news and the certification evidence in place, and returns
+    the check's outcome with the judge's own (its passages were screened
+    before it read them).
+    """
+    news = [a for a in compliance_data.get("recent_news") or [] if isinstance(a, dict)]
+    news_check = await prompt_guard.ascreen(
+        [_news_text(a) for a in news],
+        "news",
+        [str(a.get("source") or a.get("url") or "") for a in news],
+    )
+    if "recent_news" in compliance_data:
+        compliance_data["recent_news"] = [news[i] for i in news_check.kept]
+
+    evidence = [str(e) for e in certifications.get("evidence") or []]
+    evidence_check = await prompt_guard.ascreen(
+        evidence,
+        "certification evidence",
+        [e.split(" — ", 1)[0] for e in evidence],
+    )
+    if evidence_check.findings:
+        kept = [evidence[i] for i in evidence_check.kept]
+        backed = {e.split(" — ", 1)[0] for e in kept}
+        dropped = {f.where for f in evidence_check.findings} - backed
+        certifications["evidence"] = kept
+        certifications["certifications_found"] = [
+            c
+            for c in certifications.get("certifications_found") or []
+            if c not in dropped
+        ]
+        tiers = certifications.get("certification_evidence_tiers") or {}
+        certifications["certification_evidence_tiers"] = {
+            c: t for c, t in tiers.items() if c not in dropped
+        }
+
+    judge = certifications.get("injection") or {}
+    statuses = [news_check.status, evidence_check.status]
+    if judge.get("status"):
+        statuses.append(judge["status"])
+    findings = [f.as_dict() for f in news_check.findings + evidence_check.findings]
+    findings = list(judge.get("findings") or []) + findings
+    return {"status": prompt_guard.combine(*statuses), "findings": findings}
 
 
 def _untrusted(source: str, vendor_name: str, data: dict) -> dict:
@@ -228,6 +295,7 @@ def _state(
             "ofac_status": compliance_data.get("ofac_status"),
             "client_profile": client_profile,
         },
+        "injection": collected.injection or {"status": "off", "findings": []},
         "pipeline_status": "running",
         "conflict_detected": False,
         "data_complete": True,
@@ -342,6 +410,10 @@ async def assess(
         "unavailable_agents": meta.get("unavailable_agents", []),
         "truncated_agents": meta.get("truncated_agents", []),
         "fallback_agents": meta.get("fallback_agents", []),
+        # What the prompt-injection check dropped, or why it didn't run (ADR 0046)
+        "injection_check": meta.get(
+            "injection_check", {"status": "off", "findings": []}
+        ),
         "agent_errors": agent_errors,
         "prompt_hash": PROMPT_HASH,
         "model_id": models_used(agent_results),
