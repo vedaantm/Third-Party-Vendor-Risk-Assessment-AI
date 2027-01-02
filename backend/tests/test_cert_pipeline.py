@@ -742,3 +742,41 @@ def test_a_web_search_no_engine_answered_is_reported(discovery):
 def test_edgar_and_the_web_are_given_the_vendors_identity(discovery):
     discover(vendors.IBM)
     assert discovery.edgar_for is vendors.IBM and discovery.web_for is vendors.IBM
+
+
+def test_a_replayed_web_result_keeps_the_recorded_order():
+    """
+    with_web_result (the red-team's merge, ADR 0047): a recorded result's
+    tiers may be sorted while its list is not, and the list's order is part
+    of three agents' prompts. New certifications come after.
+    """
+    found = {
+        "certifications_found": ["FedRAMP", "SOC2_Type2", "CSA_STAR"],
+        "certification_evidence_tiers": {
+            "CSA_STAR": "VERIFIED_REGISTRY",
+            "FedRAMP": "VERIFIED_REGISTRY",
+            "SOC2_Type2": "CORROBORATED",
+        },
+        "evidence": ["FedRAMP — x"],
+        "sources_checked": ["FedRAMP Marketplace"],
+    }
+    web = {
+        "certifications_found": ["ISO42001", "SOC2_Type2"],
+        "evidence": ["ISO42001 — quote"],
+        "sources_checked": ["https://v/trust"],
+    }
+    merged = compliance_discovery.with_web_result(found, web)
+    assert merged["certifications_found"] == [
+        "FedRAMP",
+        "SOC2_Type2",
+        "CSA_STAR",
+        "ISO42001",
+    ]
+    assert merged["certification_evidence_tiers"]["ISO42001"] == "CORROBORATED"
+    assert merged["certification_evidence_tiers"]["FedRAMP"] == "VERIFIED_REGISTRY"
+    assert merged["sources_checked"] == ["FedRAMP Marketplace", "https://v/trust"]
+    assert compliance_discovery.with_web_result(found, {})["certifications_found"] == [
+        "FedRAMP",
+        "SOC2_Type2",
+        "CSA_STAR",
+    ]

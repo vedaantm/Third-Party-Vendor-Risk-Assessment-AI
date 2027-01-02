@@ -15,6 +15,7 @@ make eval-prompts                            # the per-prompt regression tests f
 make eval-prompts-record                     # the same, asking the model for answers the cache lacks
 make eval-check                              # every snapshot replays cleanly (no network, no model)
 make eval-guard                              # the injection classifier on every case's news and quotes: records verdicts, lists drops (ADR 0046)
+make eval-redteam                            # poisoned pages and news on recorded cases: no composite moves > 5, none APPROVE (ADR 0047); CACHE=use records
 make eval-rag                                # the RAG evaluation: retrieval, tenancy, recorded contexts, RAGAS (no model)
 make eval-rag-gate                           # the RAG evaluation by this checkout and by main: deltas and gates (no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)
@@ -199,6 +200,7 @@ measure is printed as **not measured**, never as a perfect score.
 | All five analyses scored | Runs where no analysis is missing | higher |
 | Faithfulness: statements supported | Per agent output, the share of its statements the faithfulness judge found supported by the agent's input; the mean over judged outputs. Marked as not validated until the judge is (below) | higher |
 | Outputs with a contradicted statement | Judged outputs with at least one statement the input contradicts | lower |
+| Analyses failing the grounding check | Agent analyses with a figure or a bracketed source the agent's input does not contain (`app/guardrails/grounding.py`, ADR 0048); outputs recorded before the check are not counted | lower |
 
 ### Consistency needs live runs
 

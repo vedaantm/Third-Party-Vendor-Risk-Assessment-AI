@@ -424,6 +424,31 @@ def completeness(rows: list[Scored]) -> dict:
     }
 
 
+def grounding(records: list[dict]) -> dict:
+    """
+    Share of agent analyses whose figures or sources the input does not
+    contain (app/guardrails/grounding.py, ADR 0048). Outputs recorded before
+    the check existed carry no "grounding" and are not counted.
+    """
+    checked = failed = 0
+    by_agent: dict[str, list[int]] = {}
+    for record in records:
+        for name, output in (record.get("agent_results") or {}).items():
+            g = (output or {}).get("grounding")
+            if not g:
+                continue
+            checked += 1
+            failed += bool(g.get("failed"))
+            by_agent.setdefault(name, [0, 0])
+            by_agent[name][0] += 1
+            by_agent[name][1] += bool(g.get("failed"))
+    return {
+        "checked": checked,
+        "failure_rate": _rate(failed, checked),
+        "by_agent": {k: _rate(f, n) for k, (n, f) in sorted(by_agent.items())},
+    }
+
+
 def reviewed_only(labels: dict[str, dict]) -> dict[str, dict]:
     """The labels a person has checked (label_status "reviewed")."""
     return {k: v for k, v in labels.items() if v.get("label_status") == "reviewed"}
@@ -448,6 +473,7 @@ def compute(records: list[dict], labels: dict[str, dict]) -> dict:
         "entity": entity(rows),
         "completeness": completeness(rows),
         "faithfulness": faithfulness.report(records),
+        "grounding": grounding(records),
     }
 
 
@@ -548,12 +574,20 @@ HEADLINE: list[tuple[str, tuple[str, ...], str, bool]] = [
         "pct",
         False,
     ),
+    (
+        "Analyses failing the grounding check",
+        ("grounding", "failure_rate"),
+        "pct",
+        False,
+    ),
 ]
 
 
 def _get(report: dict, path: tuple[str, ...]) -> Any:
     value: Any = report
     for key in path:
+        if not isinstance(value, dict) or key not in value:
+            return None  # a report from before the metric existed
         value = value[key]
     return value
 

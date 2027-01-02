@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from app.guardrails.clean import visible_text
 from app.log import get_logger
 from app.services.companies.identity import VendorIdentity
+from app.services.deadline import call_with_deadline
 from app.services.name_matching import names_match
 from app.services.ofac_screening import check_ofac
 
@@ -287,7 +288,7 @@ def _scrape_yfinance(vendor: VendorIdentity) -> dict:
         return {}
     try:
         ticker = yf.Ticker(ticker_symbol)
-        info   = ticker.info
+        info   = call_with_deadline(lambda: ticker.info)
 
         if not info:
             return {}
@@ -326,8 +327,9 @@ def _scrape_yfinance(vendor: VendorIdentity) -> dict:
             result["currency"] = currency
             result["currency_note"] = f"Financial figures in {currency}, not USD"
 
+        financials = None
         try:
-            financials = ticker.financials
+            financials = call_with_deadline(lambda: ticker.financials)
             if financials is not None and not financials.empty:
                 if "Total Revenue" in financials.index:
                     for date, val in financials.loc["Total Revenue"].items():
@@ -337,10 +339,11 @@ def _scrape_yfinance(vendor: VendorIdentity) -> dict:
             pass
 
         try:
-            ebit     = ticker.financials.loc["EBIT"].iloc[0] \
-                       if "EBIT" in ticker.financials.index else None
-            interest = ticker.financials.loc["Interest Expense"].iloc[0] \
-                       if "Interest Expense" in ticker.financials.index else None
+            assert financials is not None  # else the block above found nothing
+            ebit     = financials.loc["EBIT"].iloc[0] \
+                       if "EBIT" in financials.index else None
+            interest = financials.loc["Interest Expense"].iloc[0] \
+                       if "Interest Expense" in financials.index else None
             if ebit and interest and interest != 0:
                 result["interest_coverage"] = round(abs(ebit / interest), 2)
         except Exception:

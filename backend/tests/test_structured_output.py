@@ -13,7 +13,7 @@ from test_agents import AGENT_CASES, AGENT_IDS, VALID_JSON, FakeLLM, make_state
 
 from app.agents import structured_output
 from app.agents.base_agent import AgentOutputError, parse_agent_output
-from app.agents.structured_output import AgentOutput, run_scoring_call
+from app.agents.structured_output import AgentOutput, FinancialOutput, run_scoring_call
 from app.settings import settings
 
 MESSAGES = [SystemMessage(content="score it"), HumanMessage(content="Vendor: TestCo")]
@@ -56,8 +56,9 @@ def test_schema_requires_every_field_and_bounds_the_numbers():
 @pytest.mark.parametrize("name, run_agent, system_prompt", AGENT_CASES, ids=AGENT_IDS)
 def test_agents_request_the_agent_output_schema(fake_llm, name, run_agent, system_prompt):
     result = asyncio.run(run_agent(make_state()))
-    assert fake_llm.structured_requests == [(AgentOutput, "json_schema", True, True)]
-    assert result["score"] == 78.0 and result["reasoning"]
+    schema = FinancialOutput if name == "financial" else AgentOutput
+    assert fake_llm.structured_requests == [(schema, "json_schema", True, True)]
+    assert result.get("llm_score", result["score"]) == 78.0 and result["reasoning"]
 
 
 @pytest.mark.parametrize("name, run_agent, system_prompt", AGENT_CASES, ids=AGENT_IDS)
@@ -65,7 +66,8 @@ def test_text_mode_makes_the_plain_call(fake_llm, monkeypatch, name, run_agent, 
     monkeypatch.setattr(settings, "agent_structured_output", False)
     result = asyncio.run(run_agent(make_state()))
     assert fake_llm.structured_requests == []
-    assert result["score"] == 78.0 and result["confidence"] == 0.88
+    assert result.get("llm_score", result["score"]) == 78.0
+    assert result.get("llm_confidence", result["confidence"]) == 0.88
 
 
 # ── run_scoring_call ─────────────────────────────────────────────────────────

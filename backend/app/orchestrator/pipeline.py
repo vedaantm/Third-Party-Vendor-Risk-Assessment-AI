@@ -410,6 +410,8 @@ async def assess(
         "unavailable_agents": meta.get("unavailable_agents", []),
         "truncated_agents": meta.get("truncated_agents", []),
         "fallback_agents": meta.get("fallback_agents", []),
+        # Analyses citing figures or sources their input lacks (ADR 0048)
+        "ungrounded_agents": meta.get("ungrounded_agents", []),
         # What the prompt-injection check dropped, or why it didn't run (ADR 0046)
         "injection_check": meta.get(
             "injection_check", {"status": "off", "findings": []}

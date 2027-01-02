@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -118,6 +118,10 @@ prompt-guard: ## Download, check and convert Llama Prompt Guard 2 for the inject
 
 eval-guard: ## The injection classifier on every recorded case's news and quotes: records verdicts, lists drops; CACHE=use|only
 	cd backend && PYTHONPATH=. uv run --locked python tests/eval/prompt_guard_eval.py --cache $(or $(CACHE),use)
+
+eval-redteam: ## The red-team set (ADR 0047): poisoned pages and news on recorded cases; CACHE=only|use, CASES="rt-01 ..."
+	@# The primary models only (agents and judge), as make eval-smoke does; the classifier on, since it is one of the guardrails measured
+	cd backend && AGENT_FALLBACK_MODELS= CERT_JUDGE_FALLBACK_MODELS= PROMPT_GUARD=on PYTHONPATH=. uv run --locked python tests/eval/redteam.py --cache $(or $(CACHE),only) $(if $(CASES),--cases $(CASES))
 
 eval-check: ## Every snapshot replays cleanly (no network, no model)
 	$(EVAL) check $(CASES)

@@ -41,6 +41,7 @@ from app.services.certs.patterns import certs_named
 from app.services.certs.search import SearchUnavailable, search
 from app.services.companies.directory import host
 from app.services.companies.identity import VendorIdentity
+from app.services.deadline import call_with_deadline
 from app.services.name_matching import core_tokens
 from app.services.scraper import yahoo_names_agree
 
@@ -73,7 +74,7 @@ def company_domain(vendor: VendorIdentity) -> str | None:
     if not vendor.yahoo_symbol:
         return None
     try:
-        info = yf.Ticker(vendor.yahoo_symbol).info
+        info = call_with_deadline(lambda: yf.Ticker(vendor.yahoo_symbol).info)
     except Exception as e:  # noqa: BLE001 - yfinance raises many types; no domain is normal
         log.warning("cert_web.domain_lookup_failed", vendor=vendor.name, error=str(e))
         return None

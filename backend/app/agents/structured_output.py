@@ -31,6 +31,7 @@ two modes can be compared in evals.
 """
 
 from collections.abc import Callable
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -48,6 +49,22 @@ class AgentOutput(BaseModel):
     evidence: list[str] = Field(description="Facts the score rests on, with sources")
     confidence: float = Field(ge=0, le=1, description="0.0-1.0")
     red_flags: list[str] = Field(description="Concerns a buyer must see; empty if none")
+
+
+class Adjustment(BaseModel):
+    """A move of one computed financial sub-score (app/scoring/financial.py, ADR 0048)."""
+
+    sub_score: Literal["liquidity", "solvency", "profitability", "revenue_stability"]
+    points: float = Field(ge=-10, le=10, description="-10 to +10")
+    justification: str = Field(description="Why the computed figure misjudges this vendor")
+
+
+class FinancialOutput(AgentOutput):
+    """The financial agent's scoring pass: its adjustments; its score is not used."""
+
+    adjustments: list[Adjustment] = Field(
+        description="Only where a computed sub-score is wrong for this vendor; usually empty"
+    )
 
 
 def _failed_generation(error: Exception) -> str | None:
@@ -80,7 +97,8 @@ def with_more_room(llm):
 
 
 async def run_scoring_call(llm, messages: list, parse: Callable[[str], dict],
-                           agent: str = "") -> dict:
+                           agent: str = "",
+                           schema: type[AgentOutput] = AgentOutput) -> dict:
     """
     Make the scoring call and return a validated output dict.
 
@@ -97,7 +115,7 @@ async def run_scoring_call(llm, messages: list, parse: Callable[[str], dict],
 
     for attempt in (1, 2):
         structured = llm.with_structured_output(
-            AgentOutput, method="json_schema", include_raw=True, strict=True)
+            schema, method="json_schema", include_raw=True, strict=True)
         last = attempt == 2
         try:
             out = await structured.ainvoke(messages)

@@ -68,6 +68,9 @@ TEST_ENV = {
     "PROMPT_GUARD": "off",
     "PROMPT_GUARD_DIR": "/nonexistent/prompt-guard",
     "PROMPT_GUARD_THRESHOLD": "0.5",
+    "PII_REDACTION": "on",  # the production default; the small spaCy model is local
+    "MAX_PAGES_PER_VENDOR": "21",
+    "EXTERNAL_CALL_TIMEOUT": "20",
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
     "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
     "MIGRATION_DATABASE_URL": "",  # blank → unset: Alembic uses DATABASE_URL

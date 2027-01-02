@@ -168,7 +168,7 @@ def make_state():
 
 
 AGENT_CASES = [
-    ("financial",   run_financial_agent,   load_prompt("financial_system", 1).text),
+    ("financial",   run_financial_agent,   load_prompt("financial_system", 2).text),
     ("compliance",  run_compliance_agent,  load_prompt("compliance_system", 1).text),
     ("operational", run_operational_agent, load_prompt("operational_system", 1).text),
     ("reputation",  run_reputation_agent,  load_prompt("reputation_system", 1).text),
@@ -182,8 +182,10 @@ AGENT_IDS = [c[0] for c in AGENT_CASES]
 @pytest.mark.parametrize("name, run_agent, system_prompt", AGENT_CASES, ids=AGENT_IDS)
 def test_agent_returns_validated_structured_output(fake_llm, name, run_agent, system_prompt):
     result = asyncio.run(run_agent(make_state()))
-    assert result["score"] == 78.0 and isinstance(result["score"], float)
-    assert result["confidence"] == 0.88
+    # Financial and compliance scores are computed (ADR 0048); the model's is kept
+    assert result.get("llm_score", result["score"]) == 78.0
+    assert isinstance(result["score"], float)
+    assert result.get("llm_confidence", result["confidence"]) == 0.88
     assert result["evidence"] == ["current ratio 1.8"]
     assert result["red_flags"] == []
     assert result["explanation"] == "Healthy"
@@ -206,11 +208,11 @@ def test_agent_output_names_the_prompt_versions_it_was_built_from(
     fake_llm, name, run_agent, system_prompt
 ):
     result = asyncio.run(run_agent(make_state()))
-    assert f"{name}_system.v1" in result["prompts"]
+    assert f"{name}_system.v{2 if name == 'financial' else 1}" in result["prompts"]
     assert "agent_analysis.v2" in result["prompts"]
     assert "vendor_content.v1" in result["prompts"]
     scoring = {
-        "financial": "agent_scoring.v1",
+        "financial": "financial_scoring.v1",
         "operational": "agent_scoring.v1",
         "reputation": "reputation_scoring.v2",
     }.get(name, f"{name}_scoring.v1")
@@ -270,7 +272,7 @@ def test_agent_result_names_its_model(fake_llm):
 def test_empty_analysis_is_retried_with_more_room(fake_llm):
     fake_llm.reasoning_replies = ["", REASONING]
     result = asyncio.run(FinancialAgent().run(make_state()))
-    assert result["reasoning"] == REASONING and result["score"] == 78.0
+    assert result["reasoning"] == REASONING and result["llm_score"] == 78.0
     assert fake_llm.copies == [{"max_tokens": 2000, "reasoning_effort": "low"}]
 
 
@@ -556,10 +558,12 @@ def test_live_agent_output_passes_validation(real_groq_key, name, run_agent, sys
 # data: treat it as a prompt change (CLAUDE.md: make eval-smoke).
 # Fencing outside text (ADR 0045) changed the compliance and reputation
 # requests on purpose; the other three are unchanged, byte for byte.
+# Hybrid scoring (ADR 0048) changed the financial request on purpose:
+# financial_system.v2, financial_scoring.v1 and the computed sub-scores.
 
 REQUEST_SHA256 = {
     "financial":
-        "500d47aeed59ae6e2a72a8b0381de686df5f8911498338d1102a7ac962003024",
+        "c57ed47d5dd1bd29164f4f4cfaf50da99ce455fa9034663090a1a8fadf24cfd8",
     "compliance-clear":
         "0be43741963f27f27fc35444c730ef6528335b235f07d7ba6a9d5e67311b0d49",
     "compliance-match":

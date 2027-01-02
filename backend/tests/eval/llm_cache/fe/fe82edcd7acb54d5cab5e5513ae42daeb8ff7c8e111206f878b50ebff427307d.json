@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Adobe\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Adobe Inc.\",\n  \"current_ratio\": 0.801,\n  \"debt_equity_ratio\": 0.538,\n  \"ebitda\": 10204000256,\n  \"gross_margin\": 88.91,\n  \"industry\": \"Software\",\n  \"interest_coverage\": 34.21,\n  \"net_margin\": 27.37,\n  \"quick_ratio\": 0.668,\n  \"revenue_growth\": 10.8,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (Software):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (Software):\\nUniversal compliance requirements (all industries):\\nOFAC sanctions check is mandatory \\u2014 any confirmed match = immediate reject.\\nRequired certifications depend on the vendor's industry; there is no single\\ncertification required of every vendor.\\nGDPR and CCPA are regulations, not certifications: vendors handling personal\\ndata must comply with them, and they are never \\\"missing certifications\\\".\\nAnti-bribery policy (FCPA compliance) required for international vendors.\\nUBO declaration required under FinCEN Beneficial Ownership Rule.\\nBusiness registration verified via state Secretary of State database.\\nCredit rating below BB- is a financial red flag across all sectors.\\n==================================================\",\n  \"computed_sub_scores\": {\n    \"benchmark\": \"IT Services\",\n    \"liquidity\": 6.02,\n    \"solvency\": 25.0,\n    \"profitability\": 25.0,\n    \"revenue_stability\": 25.0\n  }\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - company_name: Yahoo Finance / yfinance\n  - current_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - industry: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Adobe’s current ratio of **0.801** is well below the software‑industry norm of **1.8‑2.5**, signalling tight short‑term liquidity ([Yahoo Finance / yfinance]). The quick ratio of **0.668** reinforces this weakness in cash‑or‑equivalents coverage ([Yahoo Finance / yfinance]). Conversely, its **debt‑to‑equity ratio of 0.538** sits comfortably under the acceptable ceiling of **1.5**, indicating a moderate leverage profile ([Yahoo Finance / yfinance]). The company’s **interest coverage of 34.21x** far exceeds the minimum **5x** benchmark, showing ample ability to meet debt service obligations ([Yahoo Finance / yfinance]). Profitability is strong: a **net margin of 27.37%** and **gross margin of 88.91%** both surpass the healthy thresholds of **12%** and typical industry levels respectively ([Yahoo Finance / yfinance]). Revenue is growing at **10.8% YoY**, outpacing the **8%** growth benchmark for the sector ([Yahoo Finance / yfinance]). Finally, an EBITDA of **$10.2 billion** underscores robust operating cash generation ([Yahoo Finance / yfinance]).\n\n**Verdict:** Financially solid with excellent profitability and solvency, but liquidity is a concern; proceed with caution and consider supplemental cash‑flow safeguards.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor Adobe from financial analysis perspective. Use data points with citations. Also reference benchmarks from rag_context. Provide verdict line. Must be direct. Use numbers. Provide citations as given. Provide verdict. Let's craft.\n\nSentences:\n\n1. Current ratio 0.801 vs benchmark 1.8-2.5 indicates weak liquidity. Cite source.\n\n2. Quick ratio 0.668 also low.\n\n3. Debt-to-equity 0.538 below 1.5 acceptable, okay.\n\n4. Interest coverage 34.21 far exceeds 5x, strong solvency.\n\n5. Net margin 27.37% well above 12% healthy.\n\n6. Gross margin 88.91% high.\n\n7. Revenue growth 10.8% above 8% benchmark.\n\n8. EBITDA amount 10.204B; need margin? Not given but EBITDA margin likely high; but we can note EBITDA figure.\n\nWe need 6-8 sentences, we have 8. Provide verdict: \"Overall financially strong despite liquidity concerns; recommend proceeding.\"\n\nMake sure citations: each data point with [Yahoo Finance / yfinance]. Also benchmark statements can be referenced but not required to cite. Provide verdict line.\n\nLet's craft.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798866310,
+  "id": "chatcmpl-8fb37eca-a8f6-4178-9f78-03aca808a95c",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ab8e9db042",
+  "usage": {
+   "completion_time": 0.800969402,
+   "completion_tokens": 557,
+   "completion_tokens_details": {
+    "reasoning_tokens": 260
+   },
+   "prompt_time": 0.018109851,
+   "prompt_tokens": 788,
+   "prompt_tokens_details": null,
+   "queue_time": 0.22514472,
+   "total_time": 0.819079253,
+   "total_tokens": 1345
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mback4dde9s9pmtaxttqsypw",
+   "seed": 616098754,
+   "usage": null
+  }
+ },
+ "stored_at": "2027-01-02T05:05:10+00:00"
+}
