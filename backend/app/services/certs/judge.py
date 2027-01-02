@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.agents.retry import is_daily_limit, is_rate_limit, rate_limit_wait
 from app.agents.structured_output import _failed_generation, with_more_room
+from app.guardrails import prompt_guard
 from app.guardrails.fence import fence
 from app.llm import capacity
 from app.llm.config import ReasoningEffort, get_llm, profile
@@ -339,6 +340,18 @@ async def judge_pages(
     passages = [passage for page in pages for passage in find_passages(page)]
     result = empty_result(sources)
     result["regulatory_frameworks_disclosed"] = regulations
+    # Before any passage is chosen, so a dropped one leaves room for another
+    # (ADR 0046); recorded in the result, so a cached result still says it
+    screened = await prompt_guard.ascreen(
+        [p.text for p in passages],
+        "vendor page",
+        [p.url for p in passages],
+    )
+    result["injection"] = {
+        "status": screened.status,
+        "findings": [f.as_dict() for f in screened.findings],
+    }
+    passages = [passages[i] for i in screened.kept]
     if not passages:
         log.info(
             "cert_judge.skipped", vendor=vendor, reason="no_certification_mentions"

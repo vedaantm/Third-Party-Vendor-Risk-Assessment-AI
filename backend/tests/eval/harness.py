@@ -78,6 +78,9 @@ GOLDEN = EVAL_DIR / "golden_dataset.json"
 SNAPSHOTS = EVAL_DIR / "snapshots"
 RUNS = EVAL_DIR / "runs"
 LLM_CACHE = EVAL_DIR / "llm_cache"
+# The prompt-injection classifier's scores of every replayed passage
+# (ADR 0046), so a replay and CI need no model
+GUARD_VERDICTS = EVAL_DIR / "prompt_guard_verdicts.json"
 CACHE_CHOICES = (*MODES, "off")
 # Evals run as their own organisation: no client's past evaluations reach
 # the RAG context, and nothing an eval does is stored for anyone
@@ -315,6 +318,22 @@ class CacheMisses(Exception):
     """--cache only: the case needed answers the cache does not hold."""
 
 
+def guard_verdicts(cache: ResponseCache | None, root: Path = SNAPSHOTS) -> Any:
+    """
+    The recorded classifier verdicts, in the mode the response cache is in;
+    None when PROMPT_GUARD is off, so a replay screens exactly when
+    production would. Snapshots elsewhere keep their verdicts beside them.
+    """
+    from app.guardrails import prompt_guard
+    from app.settings import settings
+
+    if settings.prompt_guard == "off":
+        return None
+    only = cache is not None and cache.mode == "only"
+    path = GUARD_VERDICTS if root == SNAPSHOTS else root / GUARD_VERDICTS.name
+    return prompt_guard.Verdicts(path, "only" if only else "use")
+
+
 async def replay(
     case: dict,
     *,
@@ -342,9 +361,18 @@ async def replay(
         source = _sibling("retrieval").TracingSource(source, store)
     if wrap is not None:
         source = wrap(source)
-    collected = await pipeline.collect(
-        source, vendor_of(case), case["client_profile"], EVAL_ORG
-    )
+    from app.guardrails import prompt_guard
+
+    verdicts = guard_verdicts(cache, root)
+    try:
+        with prompt_guard.classifying(verdicts) if verdicts else _no_cache():
+            collected = await pipeline.collect(
+                source, vendor_of(case), case["client_profile"], EVAL_ORG
+            )
+    except prompt_guard.VerdictMiss as e:
+        raise CacheMisses(f"{case['id']}: {e}") from e
+    if verdicts:
+        verdicts.save()
     evaluation_id = f"eval-{case['id']}-{uuid.uuid4().hex[:8]}"
     hold = capacity.Hold(evaluation_id, {})
     if secure:

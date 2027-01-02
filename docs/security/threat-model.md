@@ -280,3 +280,13 @@ instruction must say so in its analysis. A fence is a signal to the model,
 not a guarantee; the quote check above still bounds what the judge can be
 made to claim.
 
+
+**Narrowed (2027-01-01, ADR 0046):** Llama Prompt Guard 2 scores every such
+passage, and every page of an uploaded document, before any prompt sees
+it. A flagged passage is dropped, along with a certification that only it
+backed. The evaluation gets the red flag "possible prompt injection on
+vendor-controlled page", and its decision is REVIEW (an OFAC or dealbreaker
+REJECT stays REJECT). If the check can't run, the decision is REVIEW too.
+The classifier catches attempts to override instructions, not text that
+merely sounds official: a fake "auditor" statement can still pass it, and
+the quote check and the reviewer remain the bound on what it can claim.

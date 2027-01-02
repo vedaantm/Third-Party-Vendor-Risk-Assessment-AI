@@ -1,5 +1,6 @@
 import re
 
+from app.guardrails import prompt_guard
 from app.orchestrator.state import VendorRiskState
 
 TRACKED_CERTS = [
@@ -178,6 +179,17 @@ def _evaluate_dealbreakers(strategic_output: dict | None, compliance_output: dic
     }
 
 
+def _injection_where(findings: list[dict]) -> str:
+    """Where flagged passages came from, e.g. "news: Reuters; vendor page: https://…"."""
+    places = []
+    for f in findings:
+        place = f"{f.get('source', 'text')}: {f.get('where') or 'unknown'}"
+        if place not in places:
+            places.append(place)
+    shown = "; ".join(places[:3])
+    return shown + (f"; and {len(places) - 3} more" if len(places) > 3 else "")
+
+
 async def run_meta_agent(state: VendorRiskState) -> dict:
     """
     Aggregates all agent scores into a final decision.
@@ -256,6 +268,10 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
     # Run on the smaller fallback model after the primary's daily limit ran
     # out (ADR 0019): a usable score, but not one to decide on unreviewed.
     fallback_agents = sorted(k for k in available if (outputs[k] or {}).get("fallback"))
+    # Outside text the injection check dropped, or could not check (ADR 0046)
+    injection = state.get("injection") or {"status": "off", "findings": []}
+    injection_findings = list(injection.get("findings") or [])
+    injection_status = injection.get("status") or "off"
 
     # ── Recommendation logic ──────────────────────────────
     # Order matters: hard rejects first, then anything that blocks an
@@ -271,6 +287,21 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
     elif dealbreaker_result["status"] == "hard_reject":
         recommendation = "REJECT"
         decision_reason = dealbreaker_result["reason"]
+    # After the hard rejects, so injected text can't soften one
+    elif injection_findings:
+        recommendation = "REVIEW"
+        decision_reason = (
+            f"Possible prompt injection: {len(injection_findings)} passage(s) of "
+            f"vendor-controlled text read like instructions to an AI model "
+            f"({_injection_where(injection_findings)}). They were left out of the "
+            f"analysis. A reviewer should read them before any decision."
+        )
+    elif injection_status == "unavailable":
+        recommendation = "REVIEW"
+        decision_reason = (
+            "The prompt-injection check could not run, so text from the vendor's "
+            "pages and the news was read unchecked. Route to a human reviewer."
+        )
     elif ofac_status == "possible_match":
         recommendation = "REVIEW"
         decision_reason = (
@@ -346,6 +377,12 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
 
     # ── Collect all red flags across agents ───────────────
     all_red_flags = []
+    if injection_findings:
+        all_red_flags.append(
+            f"[GUARDRAIL] {prompt_guard.RED_FLAG} ({_injection_where(injection_findings)})"
+        )
+    elif injection_status == "unavailable":
+        all_red_flags.append(f"[GUARDRAIL] {prompt_guard.UNAVAILABLE_FLAG}")
     for k in available:
         flags = outputs[k].get("red_flags", [])
         for f in flags:
@@ -375,6 +412,7 @@ SCORES:
   Agents Missing  : {', '.join(unavailable_agents) if unavailable_agents else 'none'}
   Agents Truncated: {', '.join(truncated_agents) if truncated_agents else 'none'}
   Fallback Model  : {', '.join(fallback_agents) if fallback_agents else 'none'}
+  Injection Check : {injection_status}{f" ({len(injection_findings)} passage(s) dropped)" if injection_findings else ""}
 
 RED FLAGS ({len(all_red_flags)} total):
 {chr(10).join(f'  ⚠ {f}' for f in all_red_flags) if all_red_flags else '  None detected'}
@@ -395,6 +433,7 @@ WHAT YOU SHOULD DO:
         "unavailable_agents":  unavailable_agents,
         "truncated_agents":    truncated_agents,
         "fallback_agents":     fallback_agents,
+        "injection_check":     {"status": injection_status, "findings": injection_findings},
         "all_red_flags":       all_red_flags,
         "final_explanation":   explanation.strip(),
         "pipeline_status":     "complete"

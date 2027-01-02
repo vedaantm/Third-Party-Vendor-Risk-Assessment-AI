@@ -14,6 +14,7 @@ make eval-smoke                              # the smoke set against main, askin
 make eval-prompts                            # the per-prompt regression tests from the committed cache (what CI runs)
 make eval-prompts-record                     # the same, asking the model for answers the cache lacks
 make eval-check                              # every snapshot replays cleanly (no network, no model)
+make eval-guard                              # the injection classifier on every case's news and quotes: records verdicts, lists drops (ADR 0046)
 make eval-rag                                # the RAG evaluation: retrieval, tenancy, recorded contexts, RAGAS (no model)
 make eval-rag-gate                           # the RAG evaluation by this checkout and by main: deltas and gates (no model)
 make eval-retrieval                          # every agent's retrieval per case: chunks ranked, distances (no model)

@@ -35,6 +35,10 @@ dependencies = [
     "opentelemetry-instrumentation-redis==0.66b2",
     "pyjwt[crypto]==2.15.1",
     "httpx==0.29.0",  # OpenFGA checks (app/authz); already installed via groq
+    # Llama Prompt Guard 2 as ONNX (app/guardrails/prompt_guard.py, ADR 0046);
+    # both already installed via chromadb; onnxruntime brings numpy
+    "onnxruntime==1.32.0",
+    "tokenizers==0.23.3",
 ]
 
 [dependency-groups]

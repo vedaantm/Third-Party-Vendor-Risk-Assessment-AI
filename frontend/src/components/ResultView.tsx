@@ -4,6 +4,7 @@ import { truncatedAgentsFromRedFlags } from "../lib/agents";
 import AgentEvidence from "./AgentEvidence";
 import AgentWarnings from "./AgentWarnings";
 import CertificationTiers from "./CertificationTiers";
+import InjectionBanner from "./InjectionBanner";
 import OfacBanner from "./OfacBanner";
 import RecommendationBadge from "./RecommendationBadge";
 import RedFlagList from "./RedFlagList";
@@ -60,6 +61,7 @@ export default function ResultView({ result, report, reportError }: Props) {
       </div>
 
       <OfacBanner status={result.ofac_status} matches={result.ofac_matches} />
+      <InjectionBanner check={result.injection_check} />
       <AgentWarnings
         unavailable={result.unavailable_agents ?? []}
         truncated={truncated}
