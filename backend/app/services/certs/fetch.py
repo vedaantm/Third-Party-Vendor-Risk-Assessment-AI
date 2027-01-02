@@ -191,7 +191,15 @@ def pdf_to_text(content: bytes) -> str:
 class Fetcher:
     """One discovery run's HTTP client, robots.txt cache and visited set."""
 
-    def __init__(self, client: httpx.AsyncClient | None = None) -> None:
+    def __init__(
+        self, client: httpx.AsyncClient | None = None, max_pages: int | None = None
+    ) -> None:
+        # Pages one run may request (ADR 0048); past it, URLs are skipped
+        if max_pages is None:
+            from app.settings import settings  # not at import: scripts use this module
+
+            max_pages = settings.max_pages_per_vendor
+        self.page_budget = max_pages
         self._client = client or httpx.AsyncClient(
             headers=HEADERS, timeout=TIMEOUT, follow_redirects=False
         )
@@ -291,6 +299,15 @@ class Fetcher:
         for u in urls:
             first.setdefault(url_key(u), u)
         unique = list(first.values())
+        if len(unique) > self.page_budget:
+            log.warning(
+                "cert_web.page_budget_reached",
+                requested=len(unique),
+                allowed=self.page_budget,
+                skipped=unique[self.page_budget :],
+            )
+            unique = unique[: self.page_budget]
+        self.page_budget -= len(unique)
         results = await asyncio.gather(*(self.fetch(u) for u in unique))
         pages, seen = [], set()
         for page in results:

@@ -115,6 +115,29 @@ jobs:
           fi
           cat "$RUNNER_TEMP/eval-report.md" >> "$GITHUB_STEP_SUMMARY"
 
+      # Poisoned pages and news on recorded cases (ADR 0047), from the
+      # committed cache and classifier verdicts: no model, no key
+      - name: The red-team set
+        id: redteam
+        if: steps.scope.outputs.run == 'true'
+        working-directory: backend
+        env:
+          PROMPT_GUARD: "on"
+          AGENT_FALLBACK_MODELS: ""
+        run: |
+          set +e
+          uv run --locked python tests/eval/redteam.py --cache only \
+            --report "$RUNNER_TEMP/redteam-report.md" \
+            --json "$RUNNER_TEMP/redteam.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/redteam-report.md" ]; then
+            printf '## Red-team set\n\nThe red-team set could not run (exit %s): see the job log.\n' \
+              "$code" > "$RUNNER_TEMP/redteam-report.md"
+          fi
+          { echo; cat "$RUNNER_TEMP/redteam-report.md"; } >> "$RUNNER_TEMP/eval-report.md"
+          cat "$RUNNER_TEMP/redteam-report.md" >> "$GITHUB_STEP_SUMMARY"
+
       # The embedding model (MiniLM, ~80 MB) the eval stores use, downloaded once
       - name: Restore the embedding model
         if: steps.scope.outputs.rag == 'true'
@@ -181,6 +204,7 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         env:
           CODE: ${{ steps.smoke.outputs.code }}
+          RT_CODE: ${{ steps.redteam.outputs.code }}
           RAG: ${{ steps.scope.outputs.rag }}
           RAG_CODE: ${{ steps.rag.outputs.code }}
         run: |
@@ -189,6 +213,11 @@ jobs:
             0) echo "The smoke set's gates pass." ;;
             1) echo "::error::An eval gate failed: see the report in the job summary."; failed=1 ;;
             *) echo "::error::The smoke set could not run (exit $CODE): see the replay step's log."; failed=1 ;;
+          esac
+          case "$RT_CODE" in
+            0) echo "The red-team gate passes." ;;
+            1) echo "::error::The red-team gate failed: see its report in the job summary."; failed=1 ;;
+            *) echo "::error::The red-team set could not run (exit ${RT_CODE:-none}): see its step's log."; failed=1 ;;
           esac
           if [ "$RAG" = "true" ]; then
             case "$RAG_CODE" in
@@ -436,6 +465,23 @@ jobs:
           done
           echo "code=$code" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/smoke-report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Record the red-team set
+        if: steps.smoke.outputs.code != '75'
+        working-directory: backend
+        env:
+          EVAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+          # The classifier's verdicts are committed (prompt_guard_verdicts.json):
+          # no model download on the runner (ADR 0047)
+          PROMPT_GUARD: "on"
+          AGENT_FALLBACK_MODELS: ""
+          CERT_JUDGE_FALLBACK_MODELS: ""
+        run: |
+          export GROQ_API_KEY="$EVAL_GROQ_KEY"
+          uv run --locked python tests/eval/redteam.py --cache use \
+            --report "$RUNNER_TEMP/redteam-report.md" \
+            || echo "::warning::The red-team replay did not pass: see the report."
+          cat "$RUNNER_TEMP/redteam-report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
 
       - name: Record the prompt tests
         if: steps.smoke.outputs.code != '75'

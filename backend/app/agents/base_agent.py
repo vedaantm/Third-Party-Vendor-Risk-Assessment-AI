@@ -6,7 +6,10 @@ from typing import ClassVar
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from app.agents import vendor_content
-from app.agents.structured_output import finish_reason, run_scoring_call, with_more_room
+from app.agents.structured_output import (
+    AgentOutput, finish_reason, run_scoring_call, with_more_room,
+)
+from app.guardrails import grounding
 from app.llm.config import current_model, get_llm
 from app.log import get_logger
 from app.orchestrator.state import VendorRiskState
@@ -73,6 +76,8 @@ class BaseAgent(ABC):
     scoring: ClassVar[Prompt] = SCORING_PROMPT
     # Other registry texts the agent's prompts are built from
     texts: ClassVar[tuple[Texts, ...]] = ()
+    # The scoring pass's JSON schema
+    output_schema: ClassVar[type[AgentOutput]] = AgentOutput
 
     @classmethod
     def prompts(cls) -> tuple[Prompt | Texts, ...]:
@@ -142,10 +147,23 @@ class BaseAgent(ABC):
         # propagate here, so the retry wrapper in routes.py can retry them.
         # The call requests the AgentOutput JSON schema; see structured_output.
         result = await run_scoring_call(self.llm, messages,
-                                        parse=self._parse_json_response, agent=agent)
+                                        parse=self._parse_json_response, agent=agent,
+                                        schema=self.output_schema)
         result["reasoning"] = reasoning
         result["model"] = self.model_id
         result["prompts"] = [p.id for p in self.prompts()]
+        # Every figure and citation in the analysis against what it was shown
+        # (ADR 0048): a miss costs confidence and is flagged
+        data: dict = domain_data if isinstance(domain_data, dict) else {}
+        shown = "\n".join((self.system_prompt,
+                           analysis_prompt(self.domain_data_key, vendor_name, data),
+                           user_prompt))
+        checked = grounding.check(reasoning, shown, data)
+        result["grounding"] = checked.as_dict()
+        if checked.failed:
+            result["confidence"] = max(0.0, round(result["confidence"]
+                                                  - grounding.CONFIDENCE_PENALTY, 4))
+            result["red_flags"] = [*result.get("red_flags", []), checked.red_flag()]
         return result
 
     async def _get_reasoning(self, vendor_name: str, domain_data: dict) -> str:
@@ -168,16 +186,7 @@ class BaseAgent(ABC):
         domain_data: dict,
         reasoning: str
     ) -> str:
-        # Extract verdict line
-        lines = reasoning.split("\n")
-        verdict = ""
-        for line in reversed(lines):
-            line = line.strip().replace("**", "")
-            if line and ("verdict" in line.lower() or "recommend" in line.lower()):
-                verdict = line[:400]
-                break
-        if not verdict:
-            verdict = lines[-1].strip()[:400] if lines else "Analysis complete."
+        verdict = verdict_line(reasoning)
 
         # Include key numeric fields — essential for financial agent to score correctly
         # Keep this list short to avoid context overflow
@@ -203,6 +212,16 @@ class BaseAgent(ABC):
     def _parse_json_response(self, raw: str) -> dict:
         log.debug("agent.raw_output", agent=type(self).__name__, raw=raw)
         return parse_agent_output(raw)
+
+
+def verdict_line(reasoning: str) -> str:
+    """The analysis's verdict or recommendation line, else its last line."""
+    lines = reasoning.split("\n")
+    for line in reversed(lines):
+        line = line.strip().replace("**", "")
+        if line and ("verdict" in line.lower() or "recommend" in line.lower()):
+            return line[:400]
+    return lines[-1].strip()[:400] if lines else "Analysis complete."
 
 
 def _text(message) -> str:

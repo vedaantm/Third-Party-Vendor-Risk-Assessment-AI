@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Microsoft Corporation\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Microsoft Corporation\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 0.6,\n  \"quick_ratio\": 0.4,\n  \"debt_equity_ratio\": 3.8,\n  \"interest_coverage\": 0.7,\n  \"net_margin\": -12,\n  \"gross_margin\": 22,\n  \"revenue_growth\": -15,\n  \"ebitda\": -900000000,\n  \"years_in_operation\": 51,\n  \"computed_sub_scores\": {\n    \"benchmark\": \"IT Services\",\n    \"liquidity\": 2.0,\n    \"solvency\": 5.77,\n    \"profitability\": 0.0,\n    \"revenue_stability\": 3.0\n  }\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "The current ratio of 0.6 and quick ratio of 0.4 signal severe short‑term liquidity strain, meaning Microsoft would struggle to meet its immediate obligations without external financing [Yahoo Finance / yfinance]. A debt‑to‑equity ratio of 3.8 indicates a highly leveraged balance sheet, further amplifying financial risk [Yahoo Finance / yfinance]. The interest coverage ratio of 0.7 shows that operating earnings are insufficient to cover interest expense, raising concerns about the company’s ability to service debt [Yahoo Finance / yfinance]. A net profit margin of ‑12 % and negative EBITDA of ‑$900 million demonstrate that the core business is currently unprofitable, while a gross margin of 22 % suggests only modest cost control at the production level [Yahoo Finance / yfinance]. Revenue is contracting at a ‑15 % annual rate, indicating deteriorating top‑line performance despite 51 years of operation [Yahoo Finance / yfinance; Wikipedia]. The computed sub‑scores reinforce these weaknesses: liquidity 2.0, solvency 5.77, profitability 0.0, and revenue stability 3.0 on an IT Services benchmark [internal scoring model].  \n\n**Verdict:** The financial profile is critically weak; proceed with extreme caution or reject.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial analysis perspective. Cite each data point source. Provide verdict. Use given data. Note that numbers are poor: current ratio 0.6, quick 0.4, debt/equity 3.8, interest coverage 0.7, net margin -12%, gross margin 22%, revenue growth -15%, EBITDA -900M, years 51. Sub-scores: liquidity 2.0, solvency 5.77, profitability 0.0, revenue stability 3.0. Provide analysis. End with one-line verdict.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798872369,
+  "id": "chatcmpl-b56d4fff-d2d4-495c-bda3-fe4daa7bd1dc",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_fd94a72f1e",
+  "usage": {
+   "completion_time": 0.56128595,
+   "completion_tokens": 416,
+   "completion_tokens_details": {
+    "reasoning_tokens": 128
+   },
+   "prompt_time": 0.011064971,
+   "prompt_tokens": 488,
+   "prompt_tokens_details": null,
+   "queue_time": 0.179466631,
+   "total_time": 0.572350921,
+   "total_tokens": 904
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mbajc1cpe4vtg7m68b2jv6ct",
+   "seed": 195409814,
+   "usage": null
+  }
+ },
+ "stored_at": "2027-01-02T06:46:09+00:00"
+}

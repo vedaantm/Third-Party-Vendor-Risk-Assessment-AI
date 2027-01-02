@@ -1,0 +1,72 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Harbor Ledger Systems Inc.\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Harbor Ledger Systems Inc.\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 2.3,\n  \"quick_ratio\": 2,\n  \"debt_equity_ratio\": 0.1,\n  \"interest_coverage\": 41,\n  \"net_margin\": 18.4,\n  \"gross_margin\": 71,\n  \"revenue_growth\": 12.2,\n  \"ebitda\": 620000000,\n  \"years_in_operation\": 18,\n  \"rag_context\": \"INDUSTRY BENCHMARKS (Software):\\nTypical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\",\n  \"computed_sub_scores\": {\n    \"benchmark\": \"IT Services\",\n    \"liquidity\": 25.0,\n    \"solvency\": 25.0,\n    \"profitability\": 25.0,\n    \"revenue_stability\": 25.0\n  }\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Harbor Ledger Systems Inc. shows strong short‑term liquidity, with a current ratio of **2.3** and a quick ratio of **2.0**, both comfortably above the software‑industry benchmark range of 1.8‑2.5 [Yahoo Finance / yfinance]. Its solvency is excellent; the debt‑to‑equity ratio of **0.1** is far below the acceptable ceiling of 1.5, and an interest‑coverage ratio of **41x** far exceeds the 5x threshold for investment‑grade credit [Yahoo Finance / yfinance]. Profitability is robust: a net margin of **18.4 %** surpasses the healthy >12 % benchmark, and a gross margin of **71 %** indicates strong pricing power and cost control [Yahoo Finance / yfinance]. Revenue growth of **12.2 % YoY** outpaces the industry’s healthy >8 % standard, suggesting a solid top‑line trajectory [Yahoo Finance / yfinance]. EBITDA of **$620 million** translates to an EBITDA margin near **18 %** (assuming $3.4 bn revenue), which sits at the lower end of the typical 18‑25 % range but remains acceptable. With **18 years** in operation, the company has demonstrated sustained market presence and operational stability [Wikipedia].  \n\n**Verdict:** Financial metrics are well above industry norms, making Harbor Ledger Systems a low‑risk, financially sound procurement candidate.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial analysis perspective. Cite sources for each data point. Use given data. Provide verdict line. Ensure citations match data sources list. Use brackets with source. Provide direct statements. Let's craft.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798872299,
+  "id": "chatcmpl-9d413197-ab75-4bc5-9d24-efee5170425b",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ab8e9db042",
+  "usage": {
+   "completion_time": 0.581939979,
+   "completion_tokens": 366,
+   "completion_tokens_details": {
+    "reasoning_tokens": 51
+   },
+   "prompt_time": 0.002696421,
+   "prompt_tokens": 856,
+   "prompt_tokens_details": {
+    "cached_tokens": 512
+   },
+   "queue_time": 0.225216106,
+   "total_time": 0.5846364,
+   "total_tokens": 1222
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mbaj9xcte74ag00fs8v2ng0j",
+   "seed": 578819471,
+   "usage": null
+  }
+ },
+ "stored_at": "2027-01-02T06:44:59+00:00"
+}

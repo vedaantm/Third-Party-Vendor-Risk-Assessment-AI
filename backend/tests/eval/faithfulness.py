@@ -63,6 +63,7 @@ from app.llm.config import ReasoningEffort
 from app.llm.response_cache import ResponseCacheMiss
 from app.orchestrator.pipeline import AGENTS, Collected, agent_inputs
 from app.prompts import load_prompt
+from app.scoring import financial as financial_scoring
 
 
 def _sibling(name: str) -> Any:
@@ -302,7 +303,11 @@ def contexts(record: dict, case: dict) -> dict[str, str]:
         ) from e
     inputs = agent_inputs(collected, record["vendor_name"], case["client_profile"])
     return {
-        name: analysis_prompt(f"{name}_data", record["vendor_name"], data)
+        name: analysis_prompt(
+            f"{name}_data",
+            record["vendor_name"],
+            financial_scoring.shown(data) if name == "financial" else data,
+        )
         for name, data in inputs.items()
     }
 

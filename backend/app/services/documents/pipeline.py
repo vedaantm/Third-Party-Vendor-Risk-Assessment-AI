@@ -33,7 +33,7 @@ from typing import Any
 from app.db.database import AsyncSessionLocal
 from app.db.repositories import DocumentRepository, MaintenanceRepository
 from app.db.tenant import tenant_scope
-from app.guardrails import prompt_guard
+from app.guardrails import pii, prompt_guard
 from app.log import get_logger
 from app.services import limits
 from app.services.documents import assessment, citations, extraction
@@ -82,18 +82,23 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
             "evidence_tier": None,
             "extracted": {"kind": "other", "reason": "not a PDF; stored, not parsed"},
         }
-    pages = await asyncio.to_thread(extract_pages, data)
-    kind = classify(pages)
+    raw_pages = await asyncio.to_thread(extract_pages, data)
+    kind = classify(raw_pages)
     if kind == "other":
         return {
             "kind": "other",
             "evidence_tier": None,
             "extracted": {
                 "kind": "other",
-                "page_count": len(pages),
+                "page_count": len(raw_pages),
                 "reason": "not recognised as a SOC 2 report or an ISO 27001 certificate",
             },
         }
+
+    # Names, emails and phone numbers out before the model reads the pages
+    # (ADR 0048); every later step, citations included, sees the same text
+    redacted = await asyncio.to_thread(pii.redact_pages, raw_pages)
+    pages = redacted.pages
 
     # A page the classifier flags never reaches the model, and counts as
     # suspicious like a pattern hit: no top tier, and the client sees why
@@ -126,6 +131,7 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
             "fields": fields,
             "assessment": verdict,
             "suspicious_instructions": suspicious,
+            "pii_redaction": redacted.as_dict(),
             "injection_check": {
                 "status": check.status,
                 "findings": [f.as_dict() for f in check.findings],

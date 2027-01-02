@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Sberbank\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"industry\": \"IT Services\",\n  \"years_in_operation\": 35,\n  \"rag_context\": \"\\n\\n==================================================\\nKNOWLEDGE BASE CONTEXT (use as benchmarks):\\n==================================================\\nINDUSTRY BENCHMARKS (IT Services):\\nIT Services & Software industry benchmarks:\\nFinancial: Typical current ratio 1.8-2.5.\\nDebt-to-equity ratio acceptable up to 1.5. Net margin healthy above 12%.\\nRevenue growth healthy above 8% YoY. EBITDA margin typically 18-25%.\\nInterest coverage ratio should exceed 5x for investment grade.\\nRed flags: D/E above 3, negative EBITDA, revenue decline two consecutive years.\\n\\nCOMPLIANCE REQUIREMENTS (IT Services):\\nIT Services compliance requirements:\\nSOC2 Type II: mandatory. Issued by registered CPA firm (verify via PCAOB).\\nISO/IEC 27001: strongly preferred, often contractually required (not mandatory).\\nISO 27701: preferred if vendor processes personal data at scale.\\nCSA STAR: cloud-specific certification, important for SaaS vendors.\\nPenetration testing reports: request last 12-month report.\\nData processing agreement (DPA) must be signed before contract.\\nIncident response plan: required, test annually.\\n==================================================\",\n  \"computed_sub_scores\": {\n    \"benchmark\": \"IT Services\",\n    \"liquidity\": \"DATA UNAVAILABLE (neutral 12.5)\",\n    \"solvency\": \"DATA UNAVAILABLE (neutral 12.5)\",\n    \"profitability\": \"DATA UNAVAILABLE (neutral 12.5)\",\n    \"revenue_stability\": \"DATA UNAVAILABLE (neutral 12.5)\"\n  }\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - industry: search-based classification (private company)\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Sberbank is classified as an IT Services provider based on a search‑based classification of the private company [industry / search‑based classification].  \nThe company has been operating for 35 years, a tenure that generally signals experience and potential resilience [years_in_operation / Wikipedia].  \nNo publicly disclosed liquidity metrics (e.g., current ratio) are available, so we cannot compare the vendor to the industry benchmark of 1.8‑2.5 and the liquidity sub‑score remains neutral at 12.5 [computed_sub_scores].  \nLikewise, solvency data such as debt‑to‑equity and interest‑coverage ratios are missing, preventing verification that the vendor stays below the acceptable D/E ceiling of 1.5 or maintains an interest‑coverage >5× [computed_sub_scores].  \nProfitability indicators (net margin, EBITDA margin) are also unavailable, making it impossible to assess whether the vendor meets the healthy net‑margin >12 % and EBITDA‑margin 18‑25 % thresholds [computed_sub_scores].  \nRevenue stability cannot be evaluated because growth rates and multi‑year revenue trends are not provided, which is a red flag given the benchmark expectation of >8 % YoY growth [computed_sub_scores].  \nGiven the absence of core financial data, the vendor’s financial health cannot be validated against standard IT Services benchmarks, and additional financial disclosures are required before proceeding.  \n\n**Verdict:** Insufficient financial data – request detailed financial statements before any procurement decision.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to evaluate vendor Sberbank for enterprise procurement, domain: Financial Analysis. Data provided: industry \"IT Services\", years_in_operation 35, but computed sub scores all data unavailable. We need to analyze from domain perspective, using benchmarks. We have no financial data, so we must note lack of data, but can comment on years in operation, industry classification, and need for financial metrics. Provide signals: longevity suggests stability, but lack of financial ratios prevents assessment against benchmarks (current ratio, D/E, net margin, revenue growth, EBITDA margin, interest coverage). Mention red flags if missing. Also note compliance requirements for IT services (SOC2, ISO27001, etc.) but not financial. Provide verdict: insufficient financial data, proceed with caution.\n\nNeed citations: industry classification source: search-based classification (private company) – we can cite that. years_in_operation source: Wikipedia. Use those.\n\nWe must produce 6-8 sentences. End with one-line verdict.\n\nLet's craft 7 sentences.\n\nSentence 1: Vendor Sberbank is classified as operating in the IT Services sector according to a search‑based classification of the private company [industry / search‑based classification].\n\nSentence 2: The firm has been in business for 35 years, a tenure that generally signals operational experience and potential resilience [years_in_operation / Wikipedia].\n\nSentence 3: However, no publicly disclosed liquidity metrics (e.g., current ratio) are available, preventing comparison to the industry benchmark of 1.8‑2.5 and leaving the liquidity score at a neutral 12.5 [computed_sub_scores].\n\nSentence 4: Similarly, solvency data such as debt‑to‑equity and interest coverage are missing, so we cannot verify that the vendor stays below the acceptable D/E ceiling of 1.5 or maintains an interest coverage >5x [computed_sub_scores].\n\nSentence 5: Profitability indicators (net margin, EBITDA margin) are also unavailable, making it impossible to assess whether the vendor meets the healthy net margin >12% and EBITDA margin 18‑25% thresholds [computed_sub_scores].\n\nSentence 6: Revenue stability cannot be evaluated because growth rates and multi‑year revenue trends are not provided, which is a red‑flag according to the benchmark that expects >8% YoY growth [computed_sub_scores].\n\nSentence 7: Given the absence of core financial data, the vendor’s financial health cannot be validated against standard IT Services benchmarks, and additional financial disclosures are required before proceeding.\n\nOne-line verdict: Verdict: Insufficient financial data – request detailed financial statements before any procurement decision.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798866543,
+  "id": "chatcmpl-3ccae862-b15b-4fec-b450-991a391ab92b",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_dff30e9dc3",
+  "usage": {
+   "completion_time": 1.084907658,
+   "completion_tokens": 844,
+   "completion_tokens_details": {
+    "reasoning_tokens": 530
+   },
+   "prompt_time": 0.013957367,
+   "prompt_tokens": 612,
+   "prompt_tokens_details": null,
+   "queue_time": 0.078646204,
+   "total_time": 1.098865025,
+   "total_tokens": 1456
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mbact7cgef3tmmpxwjkkq70c",
+   "seed": 566886838,
+   "usage": null
+  }
+ },
+ "stored_at": "2027-01-02T05:09:03+00:00"
+}

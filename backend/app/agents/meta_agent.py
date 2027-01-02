@@ -268,6 +268,10 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
     # Run on the smaller fallback model after the primary's daily limit ran
     # out (ADR 0019): a usable score, but not one to decide on unreviewed.
     fallback_agents = sorted(k for k in available if (outputs[k] or {}).get("fallback"))
+    # Figures or sources in the analysis that the input does not contain (ADR 0048)
+    ungrounded_agents = sorted(
+        k for k in available if ((outputs[k] or {}).get("grounding") or {}).get("failed")
+    )
     # Outside text the injection check dropped, or could not check (ADR 0046)
     injection = state.get("injection") or {"status": "off", "findings": []}
     injection_findings = list(injection.get("findings") or [])
@@ -375,6 +379,25 @@ async def run_meta_agent(state: VendorRiskState) -> dict:
             f"Proceed with caution — additional due diligence recommended."
         )
 
+    # Safe default (ADR 0048): whatever the branch above, no guardrail that
+    # fired may end in an automatic approval
+    guardrails = {
+        "injection": bool(injection_findings) or injection_status == "unavailable",
+        "unavailable agents": bool(unavailable_agents),
+        "truncated output": bool(truncated_agents),
+        "fallback model": bool(fallback_agents),
+        "ungrounded analysis": bool(ungrounded_agents),
+    }
+    fired = [name for name, on in guardrails.items() if on]
+    if recommendation == "APPROVE" and fired:
+        recommendation = "REVIEW"
+        decision_reason = (
+            f"The scores meet approval criteria, but a safeguard fired "
+            f"({', '.join(fired)}"
+            + (f": {', '.join(ungrounded_agents)}" if ungrounded_agents else "")
+            + "). An automatic approval needs every check clean — route to a human reviewer."
+        )
+
     # ── Collect all red flags across agents ───────────────
     all_red_flags = []
     if injection_findings:
@@ -433,6 +456,7 @@ WHAT YOU SHOULD DO:
         "unavailable_agents":  unavailable_agents,
         "truncated_agents":    truncated_agents,
         "fallback_agents":     fallback_agents,
+        "ungrounded_agents":   ungrounded_agents,
         "injection_check":     {"status": injection_status, "findings": injection_findings},
         "all_red_flags":       all_red_flags,
         "final_explanation":   explanation.strip(),

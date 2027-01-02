@@ -3,6 +3,7 @@
 from app.agents.base_agent import BaseAgent
 from app.orchestrator.state import VendorRiskState
 from app.prompts import load_prompt, load_texts
+from app.scoring import compliance as compliance_score
 
 # ── Industry → Required certifications mapping ─────────────────────────────
 #
@@ -179,6 +180,21 @@ class ComplianceAgent(BaseAgent):
             sanctions_clear=ofac_json,
             certifications_valid=str(list(certs_found)),
         )
+
+
+    async def run(self, state: VendorRiskState) -> dict:
+        """
+        The score is computed from the certifications, their evidence tiers,
+        the OFAC status and the news (ADR 0048); the model's analysis,
+        evidence and red flags are kept, its own score as llm_score.
+        """
+        result = await super().run(state)
+        data = state.get("compliance_data") or {}
+        breakdown = compliance_score.score(data, get_required_certs(data.get("industry", "")))
+        result["llm_score"] = result["score"]
+        result["score"] = breakdown["score"]
+        result["score_breakdown"] = breakdown
+        return result
 
 
 async def run_compliance_agent(state: VendorRiskState) -> dict:

@@ -76,6 +76,14 @@ class Settings(BaseSettings):
     prompt_guard: Literal["on", "off"] = "on"
     prompt_guard_dir: str = "./models/prompt-guard-2-86m"  # make prompt-guard writes it
     prompt_guard_threshold: float = Field(default=0.5, gt=0, lt=1)
+    # Presidio over uploaded documents before the model reads them (ADR 0048):
+    # people's names, email addresses and phone numbers become placeholders
+    pii_redaction: Literal["on", "off"] = "on"
+    # Cost limits (ADR 0048): pages requested per vendor in one certification
+    # discovery (9 trust-page probes + 6 linked + 6 search results today), and
+    # the deadline for library calls without their own timeout (yfinance)
+    max_pages_per_vendor: int = Field(default=21, ge=1)
+    external_call_timeout: float = Field(default=20.0, gt=0)
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
     cors_allow_origins: str | None = None
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after

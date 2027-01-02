@@ -46,6 +46,57 @@ def _drop_plain_soc2(tiers: dict, evidence: list) -> None:
         evidence[:] = [e for e in evidence if not e.startswith("SOC2 — ")]
 
 
+def _add_web(tiers: dict, evidence_list: list, sources_used: list,
+             regulatory_disclosures: set, unavailable: list, web_result: dict) -> None:
+    """
+    What a web judgement adds to the registries' and the filing's findings:
+    each certification they lack, as CORROBORATED, and all its evidence.
+    """
+    if web_result.get("certifications_found"):
+        for cert in web_result["certifications_found"]:
+            if cert not in REGULATORY_ONLY and cert not in tiers:
+                tiers[cert] = "CORROBORATED"
+        evidence_list.extend(web_result.get("evidence", []))
+        sources_used.extend(web_result.get("sources_checked", []))
+
+    regulatory_disclosures.update(
+        web_result.get("regulatory_frameworks_disclosed", [])
+    )
+    if web_result.get("search_unavailable"):
+        # Not "nothing found": the search never answered (ADR 0030)
+        unavailable.append("Web search")
+
+
+def with_web_result(found: dict, web_result: dict) -> dict:
+    """
+    found, a discover_certifications result, as if web_result had been part
+    of its web step: the same merge. The red-team replays add a poisoned
+    page's judgement to a recorded result with it (ADR 0047).
+    """
+    tiers = dict(found.get("certification_evidence_tiers") or {})
+    evidence_list = list(found.get("evidence") or [])
+    sources_used = list(found.get("sources_checked") or [])
+    regulatory_disclosures = set(found.get("regulatory_frameworks_disclosed") or [])
+    unavailable = list(found.get("sources_unavailable") or [])
+    _add_web(tiers, evidence_list, sources_used, regulatory_disclosures,
+             unavailable, web_result)
+    _drop_plain_soc2(tiers, evidence_list)
+    injection = prompt_guard.merge(found.get("injection"), web_result.get("injection"))
+    # found's own order first: a recorded result may keep its tiers sorted,
+    # and the list's order is part of the agents' prompts
+    kept = [c for c in found.get("certifications_found") or [] if c in tiers]
+    return {
+        **found,
+        **({"injection": injection} if injection else {}),
+        "certifications_found": kept + [c for c in tiers if c not in kept],
+        "certification_evidence_tiers": tiers,
+        "evidence": evidence_list,
+        "regulatory_frameworks_disclosed": sorted(regulatory_disclosures),
+        "sources_checked": sources_used,
+        "sources_unavailable": unavailable,
+    }
+
+
 async def discover_certifications(vendor: VendorIdentity) -> dict:
     """
     EDGAR reads the vendor's own CIK and the web its own domain (ADR 0024);
@@ -127,19 +178,8 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
             web_result = {}
             unavailable.append("Web search")
 
-        if web_result.get("certifications_found"):
-            for cert in web_result["certifications_found"]:
-                if cert not in REGULATORY_ONLY and cert not in tiers:
-                    tiers[cert] = "CORROBORATED"
-            evidence_list.extend(web_result.get("evidence", []))
-            sources_used.extend(web_result.get("sources_checked", []))
-
-        regulatory_disclosures.update(
-            web_result.get("regulatory_frameworks_disclosed", [])
-        )
-        if web_result.get("search_unavailable"):
-            # Not "nothing found": the search never answered (ADR 0030)
-            unavailable.append("Web search")
+        _add_web(tiers, evidence_list, sources_used, regulatory_disclosures,
+                 unavailable, web_result)
 
     _drop_plain_soc2(tiers, evidence_list)
     # What the judge dropped from the filing's and the pages' passages: the
