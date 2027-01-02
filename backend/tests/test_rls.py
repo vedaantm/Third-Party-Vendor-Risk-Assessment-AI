@@ -38,6 +38,7 @@ from app.db.models import (
     AuditEvent,
     Decision,
     Evaluation,
+    EvaluationEmbedding,
     Job,
     QuestionnaireAnswer,
     VendorDocument,
@@ -155,6 +156,16 @@ def seeded(owner) -> dict[str, dict[str, str]]:
                         hash=str(n) * 64,
                     )
                 )
+                db.add(
+                    EvaluationEmbedding(
+                        id=f"eval-{n}",
+                        org_id=org,
+                        vendor_name="Okta",
+                        document="Vendor: Okta",
+                        meta={"org_id": org, "vendor_name": "Okta"},
+                        embedding=[1.0] + [0.0] * 383,
+                    )
+                )
                 ids[org] = {"engagement": eng.id, "document": doc.id}
             await db.commit()
         return ids
@@ -184,6 +195,7 @@ def test_the_migrations_cover_every_tenant_table():
         "0006_decisions",
         "0007_api_keys",
         "0008_audit_events",
+        "0012_pgvector_rag_store",
     ):
         covered |= set(import_module(f"migrations.versions.{name}").TENANT_TABLES)
     assert sorted(covered) == TENANT_TABLES
@@ -307,7 +319,8 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
 
 
 APPEND_ONLY = ("decisions", "audit_events")
-NO_DELETE = ("api_keys",)  # updated (revoked, last used), never deleted
+# Updated (revoked, last used; an evaluation saved again), never deleted
+NO_DELETE = ("api_keys", "evaluation_embeddings")
 
 
 @pytest.mark.parametrize(
@@ -321,6 +334,8 @@ NO_DELETE = ("api_keys",)  # updated (revoked, last used), never deleted
         "DELETE FROM audit_events",
         # Migration 0007: a revoked key stays on record
         "DELETE FROM api_keys",
+        # Migration 0012: a past evaluation's RAG entry is never deleted
+        "DELETE FROM evaluation_embeddings",
     ],
 )
 def test_decisions_are_append_only_even_in_the_callers_own_org(app_db, seeded, sql):

@@ -10,10 +10,13 @@ from typing import Any
 
 from temporalio.client import Client, WorkflowHandle
 from temporalio.common import WorkflowIDReusePolicy
+from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError
 
 from app.log import get_logger
 from app.settings import settings
+from app.workflows import lanes
+from app.workflows.document_workflow import NAME as PARSE_NAME
 from app.workflows.workflow import NAME, EvaluateVendorWorkflow
 
 log = get_logger(__name__)
@@ -59,14 +62,52 @@ async def start(inp: dict) -> str:
             NAME,
             inp,
             id=inp["job_id"],
-            task_queue=settings.temporal_task_queue,
+            # The lane's own queue and workers (ADR 0050)
+            task_queue=lanes.queue(inp.get("lane", lanes.DEFAULT)),
             id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
         )
     except RPCError as e:
         log.warning("workflow.start_failed", error=f"{type(e).__name__}: {e}"[:300])
         raise Unavailable(str(e)) from e
-    log.info("workflow.started", workflow_id=handle.id)
+    log.info("workflow.started", workflow_id=handle.id, lane=inp.get("lane"))
     return handle.id
+
+
+async def start_parse(document_id: str, org_id: str) -> bool:
+    """
+    Queue ParseDocumentWorkflow for the document (ADR 0050). Its id is the
+    document's: False, and nothing started, when that document's parse is
+    already queued or running. A finished one (a failed parse the vendor
+    retries) may run again.
+    """
+    c = await client()
+    try:
+        await c.start_workflow(
+            PARSE_NAME,
+            args=[document_id, org_id, settings.parse_timeout_seconds],
+            id=f"parse-document-{document_id}",
+            task_queue=lanes.queue(lanes.DEFAULT),
+            id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
+        )
+    except WorkflowAlreadyStartedError:
+        return False
+    except RPCError as e:
+        log.warning("workflow.start_failed", error=f"{type(e).__name__}: {e}"[:300])
+        raise Unavailable(str(e)) from e
+    log.info("document.parse_queued", document_id=document_id)
+    return True
+
+
+async def healthy() -> bool:
+    """Whether the Temporal server answers (GET /readyz)."""
+    try:
+        c = await client()
+        return bool(
+            await asyncio.wait_for(c.service_client.check_health(), QUERY_SECONDS)
+        )
+    except (Unavailable, TimeoutError, RPCError) as e:
+        log.info("workflow.unhealthy", error=f"{type(e).__name__}: {e}"[:200])
+        return False
 
 
 async def progress(workflow_id: str) -> dict | None:

@@ -63,7 +63,7 @@ from app.services import companies, evaluation_capacity, evaluation_jobs, limits
 from app.services.companies.directory import host as identity_host
 from app.services.companies.identity import UNLISTED, VendorIdentity
 from app.settings import settings
-from app.workflows import activities
+from app.workflows import activities, lanes
 from app.workflows import client as workflow_client
 from app.workflows.activities import EvaluationInput
 
@@ -107,6 +107,9 @@ class EvaluateRequest(BaseModel):
     # (an unlisted one, usually): where its trust pages are read
     vendor_website: str | None = None
     client_profile: ClientProfile
+    # Which queue and workers run it (ADR 0050): "interactive" when
+    # someone is waiting, "bulk" for imports, "monitoring" for re-checks
+    lane:           lanes.Lane = lanes.DEFAULT
     weights: dict[str, float] = {
         "financial":   0.30,
         "compliance":  0.25,
@@ -184,6 +187,7 @@ def _workflow_input(
     org_id:        str,
     run_by:        str | None,
     hold:          capacity.Hold | None,
+    lane:          str = lanes.DEFAULT,
 ) -> dict:
     hold = hold or capacity.Hold(evaluation_id, {})
     return EvaluationInput(
@@ -195,6 +199,7 @@ def _workflow_input(
         weights=weights,
         run_by=run_by,
         hold={"hold_id": hold.hold_id, "requests": dict(hold.requests)},
+        lane=lane,
     ).as_dict()
 
 
@@ -207,6 +212,7 @@ async def _run_evaluation_pipeline(
     org_id:        str,
     run_by:        str | None = None,
     hold:          capacity.Hold | None = None,
+    lane:          str = lanes.DEFAULT,
 ) -> None:
     """
     The evaluation's workflow steps in this process (WORKFLOW_ENGINE=inline),
@@ -217,6 +223,7 @@ async def _run_evaluation_pipeline(
     """
     await activities.run_inline(_workflow_input(
         job_id, vendor, client_profile, weights, evaluation_id, org_id, run_by, hold,
+        lane,
     ))
 
 
@@ -384,7 +391,7 @@ async def _accept_evaluation(
         try:
             workflow_id = await workflow_client.start(_workflow_input(
                 job_id, vendor, client_profile, weights, evaluation_id,
-                org_id, principal.user_id, hold,
+                org_id, principal.user_id, hold, request.lane,
             ))
         except workflow_client.Unavailable as e:
             await evaluation_jobs.fail(db, job_id, WORKFLOW_UNAVAILABLE)
@@ -406,6 +413,7 @@ async def _accept_evaluation(
             org_id        = org_id,
             run_by        = principal.user_id,
             hold          = hold,
+            lane          = request.lane,
         )
 
     # Return 202 — the job ID is how the client tracks progress
@@ -611,7 +619,7 @@ async def list_jobs(
 async def rag_stats(org_id: OrgId):
     """Collection sizes; past evaluations counted for the caller's org only."""
     from app.services.rag_service import get_collection_stats
-    return get_collection_stats(org_id=org_id)
+    return await get_collection_stats(org_id=org_id)
 
 
 # ─── GET /health (enhanced) ───────────────────────────────────────────────────

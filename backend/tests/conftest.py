@@ -19,27 +19,10 @@ import pytest
 # ── Environment — must be set before any `app.*` import ───────────────────
 # app.settings reads real environment variables before backend/.env, so
 # setting EVERY Settings field here means no value from your .env — not the
-# real DATABASE_URL, not the real CHROMA_PATH — ever reaches a test.
+# real DATABASE_URL — ever reaches a test.
 # tests/test_settings.py checks this list covers every field.
 
 
-def _fresh_test_chroma_dir() -> str:
-    """
-    A throwaway ChromaDB directory under one fixed parent. ChromaDB keeps its
-    SQLite file open until the process exits, so on Windows a run cannot
-    delete its own directory; instead each run deletes the previous runs'.
-    """
-    import shutil
-
-    parent = Path(tempfile.gettempdir()) / "vendorrisk-test-chroma"
-    if parent.exists():
-        for old in parent.iterdir():
-            shutil.rmtree(old, ignore_errors=True)
-    parent.mkdir(exist_ok=True)
-    return tempfile.mkdtemp(dir=parent)
-
-
-_TEST_CHROMA = _fresh_test_chroma_dir()
 # Uploaded documents: a throwaway directory, never ./document_storage
 _TEST_DOCUMENTS = tempfile.mkdtemp(prefix="vendorrisk-test-documents-")
 
@@ -62,7 +45,6 @@ TEST_ENV = {
     "GROQ_API_KEY": "test-key-not-used",  # live tests swap in the real key
     "DATABASE_URL": "postgresql+asyncpg://test:test@127.0.0.1:1/test",
     "REDIS_URL": "redis://127.0.0.1:1/0",  # nothing listens on port 1
-    "CHROMA_PATH": _TEST_CHROMA,
     # Tests that screen passages install a fake (prompt_guard.classifying);
     # the rest run with the check off, never the real model
     "PROMPT_GUARD": "off",
@@ -77,11 +59,18 @@ TEST_ENV = {
     "TEMPORAL_ADDRESS": "127.0.0.1:1",
     "TEMPORAL_NAMESPACE": "default",
     "TEMPORAL_TASK_QUEUE": "evaluations",
+    "ORG_MAX_RUNNING_EVALUATIONS": "3",
+    # Redis is unreachable in tests (port 1): the cache is never used
+    # unless a test installs a fake
+    "INTEL_CACHE": "true",
+    "INTEL_CACHE_FINANCIALS_TTL_SECONDS": "86400",
+    "INTEL_CACHE_COMPLIANCE_TTL_SECONDS": "3600",
     "LLM_RATE_LIMIT": "true",
     "LLM_REQUESTS_PER_MINUTE": "30",
     "LLM_TOKENS_PER_MINUTE": "8000",
     "LLM_ORG_REQUESTS_PER_MINUTE": "20",
     "LLM_MAX_WAIT_SECONDS": "180",
+    "LLM_INTERACTIVE_RESERVE": "0.3",
     "LLM_GATEWAY_URL": "",  # blank → unset: straight to Groq (which tests fake)
     "LLM_GATEWAY_KEY": "",
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
@@ -94,7 +83,13 @@ TEST_ENV = {
     "AGENT_FALLBACK_MODELS": "openai/gpt-oss-20b",  # the production default
     "CERT_JUDGE_FALLBACK_MODELS": "qwen/qwen3.8-27b",  # the production default
     "SEARXNG_URL": "",  # blank → unset: tests never reach a search engine
+    "DOCUMENT_STORAGE": "local",
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
+    "S3_ENDPOINT_URL": "",  # blank → unset
+    "S3_BUCKET": "vendoriq-documents",
+    "S3_REGION": "us-east-1",
+    "S3_ACCESS_KEY_ID": "",
+    "S3_SECRET_ACCESS_KEY": "",
     "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",
     "PARSE_TIMEOUT_SECONDS": "30",
@@ -326,8 +321,28 @@ async def make_sessionmaker(db_url: str):
 
     engine = create_async_engine(db_url, poolclass=NullPool)
     async with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            from sqlalchemy import text
+
+            # The RAG store's vector columns (migration 0012)
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
     return engine, sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+
+def use_rag_store(monkeypatch, sessions, *, seed: bool = True):
+    """
+    Point rag_service at sessions' database (a test's own), seeded with the
+    shared texts as scripts/seed_knowledge.py writes them. Returns the
+    store's collections.
+    """
+    from app.services import knowledge_base, rag_service
+
+    monkeypatch.setattr(rag_service, "AsyncSessionLocal", sessions)
+    store = knowledge_base.db_collections(sessions)
+    if seed:
+        asyncio.run(knowledge_base.seed(store))
+    return store
 
 
 # ── Real PostgreSQL for API tests (opt-in: `make test-postgres`, and CI) ──

@@ -334,12 +334,13 @@ same check runs `make eval-rag` twice: with this change, and with its base
 commit (the base's own code, knowledge base and labelled set, in a
 temporary worktree). The deltas go under the smoke set's report in the
 same comment. It touches retrieval when it changes:
-- `rag_service.py`, `knowledge_base.py` or `chroma_paths.py` in
-  `backend/app/services/`, or `backend/app/orchestrator/sources.py`;
+- `rag_service.py`, `knowledge_base.py`, `vector_store.py` or
+  `embeddings.py` in `backend/app/services/`, `backend/app/db/vectors.py`,
+  or `backend/app/orchestrator/sources.py`;
 - the labelled retrieval set or the scripts that run it
   (`retrieval*.py`, `rag_metrics.py`, `ragas_eval.py`, `rag_gate.py`,
   `smoke.py` in `backend/tests/eval/`);
-- the backend's dependencies (Chroma and the embedding model come from
+- the backend's dependencies (the embedding model's runtime comes from
   them) or the workflow.
 
 | Gate | Fails when | Measured on |

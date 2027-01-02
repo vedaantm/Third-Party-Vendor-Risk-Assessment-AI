@@ -32,13 +32,10 @@ The two sides are separate routers: client_router is registered behind
 get_principal, portal_router is not (main_api.register_routes).
 """
 
-import asyncio
 import hashlib
-import os
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
@@ -60,6 +57,7 @@ from app.db.repositories import (
     find_engagement_by_invite,
 )
 from app.log import get_logger
+from app.services import storage
 from app.services.documents import pipeline as document_pipeline
 from app.settings import settings
 
@@ -68,8 +66,6 @@ portal_router = APIRouter()
 log = get_logger(__name__)
 
 NOT_FOUND = "Not found"
-# Uploads stream here first, then move under their storage key
-INCOMING_DIR = ".incoming"
 DEFAULT_PORTAL_ORIGIN = "http://localhost:5173"  # same default as main_api CORS
 MIN_INVITE_DAYS, MAX_INVITE_DAYS = 1, 90
 LONG_EXPIRY_DAYS = 30  # longer invites need acknowledge_long_expiry
@@ -360,9 +356,25 @@ def _display_filename(raw: str | None) -> str:
     return (name or "document.pdf")[:255]
 
 
-def _move_into_place(source: Path, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    os.replace(source, target)  # same filesystem: both under the storage dir
+async def _queue_parse(
+    background_tasks: BackgroundTasks, document_id: str, org_id: str
+) -> None:
+    """
+    Parse the document outside this request. With WORKFLOW_ENGINE=temporal
+    a worker does it (ADR 0050), so no API process holds the job; if
+    Temporal can't be reached the row stays pending, and the next API or
+    worker start queues it (pipeline.requeue_pending). Inline: a
+    background task in this process, as before.
+    """
+    if settings.workflow_engine != "temporal":
+        background_tasks.add_task(document_pipeline.parse_document, document_id, org_id)
+        return
+    from app.workflows import client as workflow_client
+
+    try:
+        await workflow_client.start_parse(document_id, org_id)
+    except workflow_client.Unavailable:
+        log.error("document.parse_not_queued", document_id=document_id)
 
 
 async def _claim_failed_for_reparse(db: AsyncSession, doc: VendorDocument) -> bool:
@@ -419,9 +431,9 @@ async def upload_document(
     # Don't hold a pooled connection while a slow client uploads
     await db.commit()
 
-    storage = Path(settings.document_storage_dir)
+    store = storage.store()
     received = await uploads.receive_pdf(
-        request, limit=settings.max_upload_bytes, temp_dir=storage / INCOMING_DIR
+        request, limit=settings.max_upload_bytes, temp_dir=store.incoming_dir()
     )
     engagement_id = eng.id  # a rollback below would expire `eng`
     documents = DocumentRepository(db)
@@ -437,9 +449,8 @@ async def upload_document(
             )
             # Server-generated key; the client's filename never reaches the path
             doc.id = str(uuid.uuid4())
-            doc.storage_key = f"{org_id}/{engagement_id}/{doc.id}.pdf"
-            path = storage / doc.storage_key
-            await asyncio.to_thread(_move_into_place, received.path, path)
+            key = doc.storage_key = f"{org_id}/{engagement_id}/{doc.id}.pdf"
+            await store.put(received.path, key)
 
             documents.add(doc)  # stamps the engagement's org
             try:
@@ -460,19 +471,17 @@ async def upload_document(
                 # The same file, uploaded at the same moment, got there first
                 # (uq_vendor_documents_engagement_sha256): answer with its row
                 await db.rollback()
-                path.unlink(missing_ok=True)
+                await store.delete(key)
                 duplicate = await documents.find_duplicate(
                     engagement_id, received.sha256
                 )
                 if duplicate is None:
                     raise
             except Exception:
-                path.unlink(missing_ok=True)
+                await store.delete(key)
                 raise
             else:
-                background_tasks.add_task(
-                    document_pipeline.parse_document, doc.id, org_id
-                )
+                await _queue_parse(background_tasks, doc.id, org_id)
                 log.info(
                     "document.uploaded",
                     engagement_id=engagement_id,
@@ -490,11 +499,8 @@ async def upload_document(
         # failed) and parse it again.
         reparse = await _claim_failed_for_reparse(db, duplicate)
         if reparse:
-            target = storage / duplicate.storage_key
-            await asyncio.to_thread(_move_into_place, received.path, target)
-            background_tasks.add_task(
-                document_pipeline.parse_document, duplicate.id, org_id
-            )
+            await store.put(received.path, duplicate.storage_key)
+            await _queue_parse(background_tasks, duplicate.id, org_id)
             log.info("document.reparse_queued", document_id=duplicate.id)
         return JSONResponse(
             status_code=200,

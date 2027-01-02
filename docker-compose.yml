@@ -46,6 +46,13 @@ x-workflow-env: &workflow-env
   # make up-local-llm; without it the chain simply ends at Groq)
   AGENT_FALLBACK_MODELS: "openai/gpt-oss-20b,local"
   CERT_JUDGE_FALLBACK_MODELS: "qwen/qwen3.8-27b,local"
+  # Uploaded documents in the objects service (ADR 0050), shared by the
+  # API and the workers
+  DOCUMENT_STORAGE: s3
+  S3_ENDPOINT_URL: "http://objects:8333"
+  S3_BUCKET: vendoriq-documents
+  S3_ACCESS_KEY_ID: "${LOCAL_S3_ACCESS_KEY:-vendoriq-local}"
+  S3_SECRET_ACCESS_KEY: "${LOCAL_S3_SECRET_KEY:-vendoriq-objects-local}"
 
 services:
 
@@ -72,8 +79,9 @@ services:
     env_file:
       - ./backend/.env
     volumes:
-      - chroma_data:/app/chroma_db
-      - document_data:/app/document_storage   # vendor uploads (ADR 0005)
+      # Uploads from before the objects service; make documents-to-s3
+      # copies them into the bucket (ADR 0050)
+      - document_data:/app/document_storage
       # Llama Prompt Guard 2, written by make prompt-guard (ADR 0046); without
       # it every evaluation goes to REVIEW with "the check could not run"
       - ./backend/models:/app/models:ro
@@ -86,6 +94,8 @@ services:
         condition: service_healthy   # Permission checks (ADR 0013)
       temporal:
         condition: service_healthy   # POST /evaluate starts a workflow (ADR 0049)
+      objects:
+        condition: service_healthy   # uploaded documents (ADR 0050)
     environment:
       <<: *workflow-env
       # Local database by default; these override backend/.env. The API runs
@@ -111,6 +121,38 @@ services:
       # OpenTelemetry: off unless started with `make up-observability`
       OTEL_ENABLED: "${OTEL_ENABLED:-false}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-lgtm:4318"
+    # uvicorn gives open requests 30 s after SIGTERM (Dockerfile)
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    restart: unless-stopped
+
+  # ── Object storage (ADR 0050) ───────────────────────────────────────────────
+  # SeaweedFS's S3 gateway: uploaded vendor documents, read by the API and
+  # the workers alike, so neither keeps files of its own. MinIO no longer
+  # publishes images; any S3 service works in its place (S3_ENDPOINT_URL).
+  # The bucket is made at start; access needs the key below, no anonymous
+  # reads. Port 8333 on this machine only.
+  objects:
+    image: chrislusf/seaweedfs:4.60@sha256:0a796e4ce986c7ebe3993de8b356ef5c702fe113f18ce999b82f872170e98bae
+    command: ["mini", "-dir=/data", "-bucket=vendoriq-documents", "-admin.ui=false"]
+    environment:
+      AWS_ACCESS_KEY_ID: "${LOCAL_S3_ACCESS_KEY:-vendoriq-local}"
+      AWS_SECRET_ACCESS_KEY: "${LOCAL_S3_SECRET_KEY:-vendoriq-objects-local}"
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - objects_data:/data
+    healthcheck:
+      # Any S3 answer (403 without a signature) means the gateway is up
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/ 2>&1 | grep -q -E '403|Forbidden' || wget -q -O /dev/null http://127.0.0.1:8333/"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     restart: unless-stopped
 
   # ── Audit chain check (ADR 0016) ────────────────────────────────────────────
@@ -154,21 +196,22 @@ services:
     command: ["sh", "-c", "sleep 30; while true; do python -m scripts.refresh_companies; sleep 604800; done"]
     restart: unless-stopped
 
-  # ── Evaluation worker (ADR 0049) ────────────────────────────────────────────
-  # Runs EvaluateVendorWorkflow's steps from Temporal's "evaluations" queue.
-  # Scale on its own: docker compose up --scale worker=4. Killing one
-  # mid-evaluation moves its unfinished step to another (or to it, restarted).
-  # The RAG store is still a local Chroma folder, shared with the backend
-  # through the volume until it moves to pgvector (Phase 4 item 7).
-  worker:
+  # ── Evaluation workers (ADR 0049, lanes: ADR 0050) ──────────────────────────
+  # Each runs EvaluateVendorWorkflow's steps from one lane's Temporal queue:
+  # worker the interactive lane (someone is waiting), worker-bulk and
+  # worker-monitoring the others, so a bulk import never delays an
+  # interactive evaluation. Scale each on its own: docker compose up
+  # --scale worker-bulk=4. Killing one mid-evaluation moves its unfinished
+  # step to another (or to it, restarted).
+  # The RAG store is in Postgres (pgvector, ADR 0050): nothing on disk.
+  worker: &worker
     build:
       context: ./backend
       dockerfile: Dockerfile
-    command: ["python", "-m", "app.workflows.worker"]
+    command: ["python", "-m", "app.workflows.worker", "--lane", "interactive"]
     env_file:
       - ./backend/.env
     volumes:
-      - chroma_data:/app/chroma_db
       - ./backend/models:/app/models:ro
     depends_on:
       backend:
@@ -176,6 +219,8 @@ services:
       temporal:
         condition: service_healthy
       litellm:
+        condition: service_healthy
+      objects:
         condition: service_healthy
     environment:
       <<: *workflow-env
@@ -185,6 +230,14 @@ services:
       SEARXNG_URL: "http://searxng:8080"
     stop_grace_period: 75s   # the worker lets running steps finish (60 s)
     restart: unless-stopped
+
+  worker-bulk:
+    <<: *worker
+    command: ["python", "-m", "app.workflows.worker", "--lane", "bulk"]
+
+  worker-monitoring:
+    <<: *worker
+    command: ["python", "-m", "app.workflows.worker", "--lane", "monitoring"]
 
   # ── Temporal (durable workflows, ADR 0049) ──────────────────────────────────
   # The single-binary dev server (the Temporal CLI), with its history in a
@@ -402,12 +455,12 @@ volumes:
   postgres_data:
     # Named volume — the local database survives restarts; `down -v` wipes it
 
-  chroma_data:
-    # Named volume — survives container restarts and rebuilds
-    # ChromaDB vector embeddings live here
-
   document_data:
-    # Named volume — uploaded vendor documents survive rebuilds
+    # Named volume — vendor uploads from before the objects service
+    # (ADR 0050); copied into the bucket by make documents-to-s3
+
+  objects_data:
+    # Named volume — the objects service: uploaded vendor documents
 
   redis_data:
     # Named volume — Redis AOF persistence

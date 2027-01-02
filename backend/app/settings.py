@@ -69,7 +69,6 @@ class Settings(BaseSettings):
     # (ADR 0020); docker-compose sets http://searxng:8080. Unset: the DDGS
     # library is used instead.
     searxng_url: str | None = None
-    chroma_path: str = "./chroma_db"
     # Llama Prompt Guard 2 over outside text (ADR 0046). "on": a passage
     # scored at or above the threshold is dropped and the evaluation goes to
     # REVIEW; a model that can't load forces REVIEW too. "off" skips the
@@ -94,7 +93,12 @@ class Settings(BaseSettings):
     workflow_engine: Literal["temporal", "inline"] = "temporal"
     temporal_address: str = "localhost:7233"
     temporal_namespace: str = "default"
+    # The lanes' task queues are "<this>-interactive", "-bulk" and
+    # "-monitoring" (workflows/lanes.py)
     temporal_task_queue: str = "evaluations"
+    # Evaluations one org runs at once in each lane; the rest wait their
+    # turn without holding a worker (ADR 0050)
+    org_max_running_evaluations: int = Field(default=3, gt=0)
     # ── Model rate limiting (ADR 0049) ────────────────────
     # Every live model request waits for tokens: per model, requests and
     # tokens a minute (the token figure is replaced by the provider's own
@@ -106,6 +110,9 @@ class Settings(BaseSettings):
     # A request that would wait longer goes anyway; the provider's 429 and
     # Retry-After then decide (agents/retry.py)
     llm_max_wait_seconds: float = Field(default=180.0, gt=0)
+    # Share of each provider bucket a bulk or monitoring request must leave
+    # free, so interactive evaluations always find room (ADR 0050)
+    llm_interactive_reserve: float = Field(default=0.3, ge=0, lt=1)
     # ── LLM gateway (ADR 0049) ────────────────────────────
     # The LiteLLM proxy (docker-compose service litellm). Set, every model
     # request goes to it, never to Groq directly; it holds the provider
@@ -114,6 +121,13 @@ class Settings(BaseSettings):
     # (tests, and a laptop without the gateway).
     llm_gateway_url: str | None = None
     llm_gateway_key: SecretStr | None = None
+    # ── Shared intelligence cache (ADR 0050) ──────────────
+    # Public vendor facts in Redis, shared by every org: financials for a
+    # day; sanctions and news for an hour, since a new designation or
+    # breach should reach the next evaluation quickly
+    intel_cache: bool = True
+    intel_cache_financials_ttl_seconds: int = Field(default=24 * 60 * 60, gt=0)
+    intel_cache_compliance_ttl_seconds: int = Field(default=60 * 60, gt=0)
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
     cors_allow_origins: str | None = None
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after
@@ -126,8 +140,17 @@ class Settings(BaseSettings):
     otel_environment: str = "local"
 
     # ── Vendor document onboarding (ADR 0005) ─────────────
-    # Uploaded files live here until MinIO arrives (Phase 4).
+    # Where uploaded files are kept (app/services/storage.py, ADR 0050):
+    # "local", a folder on this machine (one API process, tests), or
+    # "s3", an S3-compatible bucket every API process and worker shares
+    # (docker-compose: SeaweedFS; in production any S3 service).
+    document_storage: Literal["local", "s3"] = "local"
     document_storage_dir: str = "./document_storage"
+    s3_endpoint_url: str | None = None  # unset: AWS S3 itself
+    s3_bucket: str = "vendoriq-documents"
+    s3_region: str = "us-east-1"
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: SecretStr | None = None
     # Largest accepted upload, in bytes (default 25 MiB).
     max_upload_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
     # How long a vendor invite link works when the client doesn't choose,
@@ -204,6 +227,7 @@ class Settings(BaseSettings):
 
     @field_validator("migration_database_url", "openfga_api_token",
                      "searxng_url", "llm_gateway_url", "llm_gateway_key",
+                     "s3_endpoint_url", "s3_access_key_id", "s3_secret_access_key",
                      mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:

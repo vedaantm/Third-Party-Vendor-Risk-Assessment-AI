@@ -31,11 +31,13 @@ WHY A JOBS TABLE?
 """
 
 import uuid
+from typing import Any
 from datetime import UTC, datetime, timezone
 from sqlalchemy import (
     JSON, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text,
     UniqueConstraint, Uuid,
 )
+from pgvector.sqlalchemy import Vector
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.database import Base
@@ -503,3 +505,54 @@ class Company(Base):
     listings:     Mapped[list] = mapped_column(JSON, nullable=False)          # [{ticker, exchange_id, exchange, mic, yahoo_symbol}]
     sources:      Mapped[list] = mapped_column(JSON, nullable=False)
     refreshed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+# ─── RAG store (ADR 0050) ─────────────────────────────────────────────────────
+# pgvector on Postgres: 384 numbers from app/services/embeddings.py, unit
+# length, searched by cosine distance (<=>) through an HNSW index. SQLite
+# (tests) keeps the numbers as a JSON list; app/services/vector_store.py
+# then ranks them itself, exactly.
+EMBEDDING = Vector(384).with_variant(JSON(), "sqlite")
+# The approximate-nearest-neighbour index, for cosine distance (<=>);
+# ignored on SQLite, which gets a plain index
+HNSW_COSINE: dict[str, Any] = {"postgresql_using": "hnsw", "postgresql_ops": {"embedding": "vector_cosine_ops"}}
+
+
+class KnowledgeChunk(Base):
+    """
+    Shared reference text (knowledge_base.BENCHMARK_DOCS, COMPLIANCE_DOCS):
+    public guidance only, no org's data, so no org_id. Written only by
+    scripts/seed_knowledge.py as the database owner; the app may only read.
+    """
+    __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        Index("ix_knowledge_chunks_collection", "collection"),
+        Index("ix_knowledge_chunks_embedding", "embedding", **HNSW_COSINE),
+    )
+
+    id:         Mapped[str] = mapped_column(String(100), primary_key=True)
+    collection: Mapped[str] = mapped_column(String(50), nullable=False)
+    document:   Mapped[str] = mapped_column(Text, nullable=False)
+    meta:       Mapped[dict] = mapped_column("metadata", JSON_DOCUMENT, nullable=False)
+    embedding:  Mapped[list] = mapped_column(EMBEDDING, nullable=False)
+
+
+class EvaluationEmbedding(Base):
+    """
+    A completed evaluation as RAG context for its own org's later
+    evaluations of other vendors (knowledge_base.evaluation_entry).
+    Tenant-owned: row-level security on org_id, like every other such table.
+    """
+    __tablename__ = "evaluation_embeddings"
+    __table_args__ = (
+        Index("ix_evaluation_embeddings_org_id", "org_id"),
+        Index("ix_evaluation_embeddings_embedding", "embedding", **HNSW_COSINE),
+    )
+
+    id:          Mapped[str] = mapped_column(String(255), primary_key=True)   # the evaluation_id
+    org_id:      Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    vendor_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    document:    Mapped[str] = mapped_column(Text, nullable=False)
+    meta:        Mapped[dict] = mapped_column("metadata", JSON_DOCUMENT, nullable=False)
+    embedding:   Mapped[list] = mapped_column(EMBEDDING, nullable=False)
+    created_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)

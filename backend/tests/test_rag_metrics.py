@@ -296,14 +296,16 @@ def test_noise_goes_inside_the_knowledge_base_block():
 def test_the_noise_is_the_benchmark_ranked_last_under_the_vendors_header():
     retrieval = _load("retrieval")
     with retrieval.eval_store() as store:
-        part = rm.noise_part(store, "IT Services", "financial")
-        got = kb.retrieve(
-            store,
-            "x",
-            "IT Services",
-            "financial",
-            kb.require_org(rm.NOISE_ORG),
-            rank=None,
+        part = asyncio.run(rm.noise_part(store, "IT Services", "financial"))
+        got = asyncio.run(
+            kb.retrieve(
+                store,
+                "x",
+                "IT Services",
+                "financial",
+                kb.require_org(rm.NOISE_ORG),
+                rank=None,
+            )
         )
     [bench] = [q for q in got.queries if q.collection == kb.BENCHMARKS]
     last = next(d["text"] for d in kb.BENCHMARK_DOCS if d["id"] == bench.hits[-1].id)
@@ -414,4 +416,4 @@ def test_the_eval_group_never_reaches_the_image_or_the_runtime_audit():
     assert names.isdisjoint(
         {"ragas", "datasets", "instructor", "langchain-openai", "openai"}
     )
-    assert {"fastapi", "langchain-groq", "chromadb"} <= names
+    assert {"fastapi", "langchain-groq", "pgvector"} <= names

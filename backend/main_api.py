@@ -21,7 +21,7 @@ from app.settings import Settings, settings
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
-from app.api import api_keys, audit, decisions, engagements
+from app.api import api_keys, audit, decisions, engagements, probes
 from app.api.routes import public_router, router
 from app.auth import get_principal
 from app.authz import AuthorizationUnavailable, get_authorizer, require
@@ -56,7 +56,14 @@ async def lifespan(app: FastAPI):
     except AuthorizationUnavailable as e:
         log.warning("authz.unavailable_at_startup", error=str(e))
     requeue: asyncio.Task | None = None
-    if settings.enable_vendor_portal:
+    if settings.enable_vendor_portal and settings.workflow_engine == "temporal":
+        # Workers parse (ADR 0050) and Temporal retries a parse whose worker
+        # died: only documents left pending need queueing
+        try:
+            await document_pipeline.requeue_pending()
+        except Exception:
+            log.exception("documents.requeue_failed")
+    elif settings.enable_vendor_portal:
         try:
             waiting = await document_pipeline.recover_stuck_documents()
         except Exception:
@@ -64,7 +71,11 @@ async def lifespan(app: FastAPI):
             waiting = []
         if waiting:
             requeue = asyncio.create_task(document_pipeline.parse_all(waiting))
+    # SIGTERM: /readyz answers 503 at once, while uvicorn drains (ADR 0050)
+    undo_sigterm = probes.on_sigterm()
     yield
+    probes.start_draining()
+    undo_sigterm()
     if requeue is not None and not requeue.done():
         # Shutting down mid-requeue: the next start recovers what's left
         requeue.cancel()
@@ -178,6 +189,7 @@ def register_routes(app: FastAPI, settings: Settings) -> None:
     route needs a verified access token (app/auth.py) except the public
     health check and the portal."""
     app.include_router(public_router, prefix="/api/v1")
+    app.include_router(probes.router)   # /healthz, /readyz (ADR 0050)
     app.include_router(router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(decisions.router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(api_keys.router, prefix="/api/v1", dependencies=SIGNED_IN)

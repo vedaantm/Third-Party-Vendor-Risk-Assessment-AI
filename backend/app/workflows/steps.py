@@ -12,6 +12,7 @@ engines:
 This module is imported inside the workflow sandbox, so it does nothing
 but order the calls: no I/O, no clock, no randomness, no app imports.
 
+    acquire_slot                            (one of the org's places in its lane)
     resolve_entity
     ├── fetch_financials ── ofac_screen     (sanctions need the industry)
     └── discover_certs                      (side by side with the above)
@@ -49,6 +50,10 @@ async def together(*steps: Awaitable[Any]) -> list[Any]:
 
 async def evaluate(call: Call, report: Report, inp: dict) -> dict:
     """The evaluation's steps; returns the response the job stores."""
+    if "lane" in inp:
+        # A workflow started before lanes has no lane and never took a
+        # place: its recorded history has no such step to replay
+        await call("acquire_slot", inp)
     await report("Starting evaluation", 2)
     inp = {**inp, "vendor": await call("resolve_entity", inp)}
 

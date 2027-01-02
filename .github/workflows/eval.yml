@@ -83,7 +83,7 @@ jobs:
             echo "No change to the agents, prompts, pipeline or eval set: the smoke set was not run." >> "$GITHUB_STEP_SUMMARY"
           fi
           # Retrieval: what the RAG gate measures. A subset of the paths above
-          if grep -qE '^(backend/app/services/(rag_service|knowledge_base|chroma_paths)\.py|backend/app/orchestrator/sources\.py|backend/tests/eval/(retrieval|retrieval_set|rag_metrics|ragas_eval|rag_gate|smoke)\.py|backend/tests/eval/retrieval_set\.json|backend/pyproject\.toml|backend/uv\.lock|\.github/workflows/eval\.yml)$' <<<"$changed"; then
+          if grep -qE '^(backend/app/services/(rag_service|knowledge_base|vector_store|embeddings)\.py|backend/app/db/vectors\.py|backend/app/orchestrator/sources\.py|backend/tests/eval/(retrieval|retrieval_set|rag_metrics|ragas_eval|rag_gate|smoke)\.py|backend/tests/eval/retrieval_set\.json|backend/pyproject\.toml|backend/uv\.lock|\.github/workflows/eval\.yml)$' <<<"$changed"; then
             echo "rag=true" >> "$GITHUB_OUTPUT"
           else
             echo "rag=false" >> "$GITHUB_OUTPUT"

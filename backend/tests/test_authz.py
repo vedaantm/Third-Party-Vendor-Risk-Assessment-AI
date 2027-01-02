@@ -79,6 +79,8 @@ ROUTE_PERMISSIONS = {
 # whose invite token is its own credential (ADR 0005)
 OPEN_ROUTES = {
     ("GET", "/health"),
+    ("GET", "/healthz"),
+    ("GET", "/readyz"),
     ("GET", "/api/v1/health"),
     ("GET", "/api/v1/portal"),
     ("POST", "/api/v1/portal/documents"),

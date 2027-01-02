@@ -256,8 +256,8 @@ async def persist(
     else:
         log.info("evaluation.already_saved", evaluation_id=evaluation_id)
 
-    # Store in ChromaDB for RAG cross-vendor context (an upsert by id)
-    store_evaluation(evaluation_id, response, org_id=org_id)
+    # Saved as RAG context for the org's later evaluations (an upsert by id)
+    await store_evaluation(evaluation_id, response, org_id=org_id)
 
     await update_job(
         job_id,

@@ -37,8 +37,10 @@ HEARTBEAT = timedelta(minutes=2)
 @dataclass(frozen=True)
 class StepOptions:
     timeout: timedelta
-    attempts: int = 3
+    attempts: int = 3  # 0: no limit but `total`
     heartbeat: bool = False
+    longest_pause: timedelta = timedelta(seconds=30)
+    total: timedelta | None = None  # every attempt and pause together
 
 
 def _minutes(n: float) -> timedelta:
@@ -46,6 +48,15 @@ def _minutes(n: float) -> timedelta:
 
 
 STEPS: dict[str, StepOptions] = {
+    # Fails fast with SlotBusy while the org's places in its lane are
+    # taken (ADR 0050); asked again every minute at most, for up to the
+    # longest an evaluation can hold a place, without holding a worker
+    "acquire_slot": StepOptions(
+        timedelta(seconds=30),
+        attempts=0,
+        longest_pause=_minutes(1),
+        total=timedelta(hours=6),
+    ),
     "resolve_entity": StepOptions(_minutes(1), attempts=5),
     "fetch_financials": StepOptions(_minutes(3), heartbeat=True),
     "ofac_screen": StepOptions(_minutes(3), heartbeat=True),
@@ -105,11 +116,12 @@ class EvaluateVendorWorkflow:
             name,
             args=list(args),
             start_to_close_timeout=options.timeout,
+            schedule_to_close_timeout=options.total,
             heartbeat_timeout=HEARTBEAT if options.heartbeat else None,
             retry_policy=RetryPolicy(
                 initial_interval=timedelta(seconds=2),
                 backoff_coefficient=2.0,
-                maximum_interval=timedelta(seconds=30),
+                maximum_interval=options.longest_pause,
                 maximum_attempts=options.attempts,
                 non_retryable_error_types=NON_RETRYABLE,
             ),

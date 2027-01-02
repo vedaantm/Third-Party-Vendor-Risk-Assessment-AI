@@ -269,6 +269,8 @@ def test_api_routes_need_a_token():
 PUBLIC_ROUTES = {
     ("/health", "GET"),  # liveness, no data
     ("/api/v1/health", "GET"),  # readiness: database and Redis status
+    ("/healthz", "GET"),  # liveness (ADR 0050)
+    ("/readyz", "GET"),  # readiness: ok / down per dependency, no data
     ("/api/v1/portal", "GET"),  # vendor portal: the invite token (ADR 0005)
     ("/api/v1/portal/documents", "POST"),
     # FastAPI's API docs
@@ -351,7 +353,11 @@ def test_the_allow_list_is_what_the_portal_flag_adds():
     off = settings.model_copy(update={"enable_vendor_portal": False})
     main_api.register_routes(bare, off)
     public = {(p, m) for p, m, guarded in walk(bare.routes) if not guarded}
-    assert public == {("/api/v1/health", "GET")}
+    assert public == {
+        ("/api/v1/health", "GET"),
+        ("/healthz", "GET"),
+        ("/readyz", "GET"),
+    }
 
 
 # ── The token never reaches logs or traces ────────────────
