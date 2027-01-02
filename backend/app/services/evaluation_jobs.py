@@ -22,6 +22,7 @@ from app.db.repositories import (
     JobRepository,
 )
 from app.log import get_logger
+from app.services import blobs
 from app.services.cache import (
     cert_cache_key,
     get_cert_cache_redis,
@@ -172,7 +173,7 @@ async def update_job(
     status: str | None = None,
     current_step: str | None = None,
     progress: int | None = None,
-    result: dict | None = None,
+    result_key: str | None = None,
     error: str | None = None,
 ) -> None:
     """
@@ -183,7 +184,7 @@ async def update_job(
     Example calls throughout the pipeline:
         await update_job(job_id, db, current_step="Scraping financial data", progress=5)
         await update_job(job_id, db, current_step="Running compliance agent", progress=52)
-        await update_job(job_id, db, status="complete", progress=100, result=response_data)
+        await update_job(job_id, db, status="complete", progress=100, result_key=key)
     """
     updates: dict[str, Any] = {"updated_at": datetime.now(UTC)}
     if status is not None:
@@ -192,8 +193,8 @@ async def update_job(
         updates["current_step"] = current_step
     if progress is not None:
         updates["progress"] = progress
-    if result is not None:
-        updates["result"] = result
+    if result_key is not None:
+        updates["result_key"] = result_key
     if error is not None:
         updates["error"] = error
 
@@ -226,6 +227,13 @@ async def persist(
         r = agent_results.get(agent_name)
         return r.get("score") if r else None
 
+    # The large parts go to object storage first (ADR 0051): a retried
+    # step writes the same keys again, and no row names a missing blob
+    outputs_key = await blobs.save(
+        blobs.agent_outputs_key(org_id, evaluation_id), agent_results
+    )
+    result_key = await blobs.save(blobs.job_result_key(org_id, job_id), response)
+
     evaluations = EvaluationRepository(db)
     if await evaluations.get(evaluation_id) is None:
         evaluations.add(  # stamps the org
@@ -247,7 +255,7 @@ async def persist(
                 final_explanation=meta.get("final_explanation"),
                 red_flags=meta.get("all_red_flags", []),
                 weights=weights,
-                agent_outputs=agent_results,
+                agent_outputs_key=outputs_key,
                 vendor_identity=vendor_identity,
                 prompt_hash=response["prompt_hash"],
                 model_id=response["model_id"],
@@ -265,7 +273,7 @@ async def persist(
         status="complete",
         current_step="Done",
         progress=100,
-        result=response,
+        result_key=result_key,
     )
     await db.commit()
     log.info(

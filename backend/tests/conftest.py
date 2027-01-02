@@ -83,6 +83,9 @@ TEST_ENV = {
     "AGENT_FALLBACK_MODELS": "openai/gpt-oss-20b",  # the production default
     "CERT_JUDGE_FALLBACK_MODELS": "qwen/qwen3.8-27b",  # the production default
     "SEARXNG_URL": "",  # blank → unset: tests never reach a search engine
+    "DATABASE_POOL_SIZE": "5",
+    "DATABASE_MAX_OVERFLOW": "10",
+    "WORKER_MAX_ACTIVITIES": "10",
     "DOCUMENT_STORAGE": "local",
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
     "S3_ENDPOINT_URL": "",  # blank → unset
@@ -167,6 +170,16 @@ def _block_network(request, monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+
+
+# ── Not draining: a test that ran the app's shutdown leaves it set ────────
+
+
+@pytest.fixture(autouse=True)
+def _not_draining(monkeypatch):
+    from app.api import probes
+
+    monkeypatch.setattr(probes, "_draining", False)
 
 
 # ── Redis: "down" unless a test installs fakeredis ────────────────────────

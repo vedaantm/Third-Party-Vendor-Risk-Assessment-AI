@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     # TLS to Postgres: Supabase requires it; the local docker-compose
     # Postgres has no certificate, so the stack sets DATABASE_SSL=disable.
     database_ssl: Literal["require", "disable"] = "require"
+    # Postgres connections per process (ADR 0051): at most pool + overflow.
+    # A worker raises its pool to worker_max_activities, one per running
+    # step. Every process's maximum, added up, must stay under the
+    # server's max_connections (docker-compose sets 200; docs/scaling.md).
+    database_pool_size: int = Field(default=5, gt=0)
+    database_max_overflow: int = Field(default=10, ge=0)
+    # Steps one worker runs at once: five agents of one evaluation, or parts
+    # of several. The rate limiter, not this, keeps model requests in bounds.
+    worker_max_activities: int = Field(default=10, gt=0)
     # Logging: one JSON object per line by default; "console" is easier to
     # read during local development.
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

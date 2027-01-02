@@ -31,6 +31,7 @@ pipeline = test_api.pipeline
 pipeline_calls = test_api.pipeline_calls
 CLIENT_PROFILE, ORG = test_api.CLIENT_PROFILE, test_api.ORG
 add_rows, call, fetch = test_api.add_rows, test_api.call, test_api.fetch
+with_blobs = test_api.with_blobs
 
 DOWNLOADS = Path(__file__).resolve().parents[1] / ".temporal"
 
@@ -83,7 +84,7 @@ def _run_workflow(Session, job_id="job-wf"):
 
     result = asyncio.run(go())
     [job] = fetch(Session, Job, job_id=job_id)
-    return job, result
+    return with_blobs(job), result
 
 
 def test_the_workflow_runs_the_evaluation_to_a_saved_result(pipeline):

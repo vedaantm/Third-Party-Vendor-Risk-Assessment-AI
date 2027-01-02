@@ -13,9 +13,11 @@ Run from backend/:  uv run alembic upgrade head
 """
 
 import asyncio
+import re
 from logging.config import fileConfig
 
 from alembic import context
+from sqlalchemy import text
 
 import app.db.models  # noqa: F401 — registers every table on Base.metadata
 from app.db.database import Base, build_engine
@@ -27,6 +29,7 @@ if config.config_file_name is not None and not config.attributes.get("skip_loggi
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+MIGRATION_LOCK = "vendoriq.migrations"
 
 
 def _url() -> str:
@@ -38,11 +41,21 @@ def _url() -> str:
     return url.get_secret_value()
 
 
+# audit_events' monthly partitions (migration 0013) are made at run time,
+# not by the models: the drift check leaves them out
+AUDIT_PARTITION = re.compile(r"^audit_events_(\d{4}_\d{2}|default)$")
+
+
+def _include_name(name, type_, parent_names) -> bool:
+    return not (type_ == "table" and name and AUDIT_PARTITION.match(name))
+
+
 def _configure(**kwargs) -> None:
     context.configure(
         target_metadata=target_metadata,
         compare_type=True,
         compare_server_default=True,
+        include_name=_include_name,
         **kwargs,
     )
 
@@ -58,6 +71,11 @@ def _run_sync(connection) -> None:
     # SQLite can't ALTER most things in place; batch mode copies the table.
     _configure(connection=connection, render_as_batch=connection.dialect.name == "sqlite")
     with context.begin_transaction():
+        if connection.dialect.name == "postgresql":
+            # Several API replicas start at once and each runs the
+            # migrations (Dockerfile): one at a time, and each after the
+            # first finds nothing left to do (ADR 0051). Held until commit.
+            connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": MIGRATION_LOCK})
         context.run_migrations()
 
 

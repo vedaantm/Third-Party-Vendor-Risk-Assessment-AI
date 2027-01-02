@@ -9,6 +9,7 @@ Every test uses a throwaway SQLite file — never Supabase.
 
 import argparse
 import asyncio
+import re
 from pathlib import Path
 
 import pytest
@@ -28,9 +29,11 @@ API_KEY_TABLES = {"api_keys"}  # 0007
 AUDIT_TABLES = {"audit_events"}  # 0008
 DIRECTORY_TABLES = {"companies"}  # 0009
 RAG_TABLES = {"knowledge_chunks", "evaluation_embeddings"}  # 0012
+SCALING_TABLES = {"audit_chain_heads"}  # 0013
 TABLES = (BASELINE_TABLES | ONBOARDING_TABLES | DECISION_TABLES | API_KEY_TABLES | AUDIT_TABLES
-          | DIRECTORY_TABLES | RAG_TABLES)
-HEAD = "0012"
+          | DIRECTORY_TABLES | RAG_TABLES | SCALING_TABLES)
+HEAD = "0013"
+AUDIT_PARTITION = re.compile(r"^audit_events_(\d{4}_\d{2}|default)$")
 
 
 def alembic_config(db_path: Path) -> Config:
@@ -70,8 +73,9 @@ def create_all(db_path: Path, tables: set[str] | None = None) -> None:
 # Added to the baseline tables after 0001 (table -> columns); their indexes
 # are named ix_<table>_<column>_… and go with them.
 ADDED_AFTER_BASELINE = {
-    "evaluations": {"org_id", "run_by", "vendor_identity", "prompt_hash", "model_id"},
-    "jobs": {"org_id", "run_by"},
+    "evaluations": {"org_id", "run_by", "vendor_identity", "prompt_hash", "model_id",
+                    "agent_outputs_key"},
+    "jobs": {"org_id", "run_by", "result_key"},
 }
 
 
@@ -550,6 +554,7 @@ def pg_schema(url: str) -> dict:
         return {
             t: {c["name"]: (str(c["type"]), c["nullable"]) for c in insp.get_columns(t)}
             for t in sorted(set(insp.get_table_names()) - {"alembic_version"})
+            if not AUDIT_PARTITION.match(t)   # audit_events' months (0013), not models
         }
     return pg_run(url, read)
 

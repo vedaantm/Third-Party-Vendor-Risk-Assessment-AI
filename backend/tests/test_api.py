@@ -24,7 +24,7 @@ import main_api
 from auth_tokens import ORG, OTHER_ORG, bearer
 from app.agents.base_agent import AgentOutputError
 from app.api import routes
-from app.services import evaluation_jobs
+from app.services import blobs, evaluation_jobs
 from app.workflows import activities
 from app.orchestrator import pipeline as pipeline_module
 from app.orchestrator import sources
@@ -132,6 +132,15 @@ def fetch(Session, model, **where):
             stmt = select(model).filter_by(**where)
             return (await s.execute(stmt)).scalars().all()
     return asyncio.run(go())
+
+
+def with_blobs(row):
+    """The row with its JSON read back from object storage (ADR 0051), as before."""
+    if getattr(row, "result_key", None):
+        row.result = asyncio.run(blobs.load(row.result_key))
+    if getattr(row, "agent_outputs_key", None):
+        row.agent_outputs = asyncio.run(blobs.load(row.agent_outputs_key))
+    return row
 
 
 def ts(minutes_ago):
@@ -653,7 +662,7 @@ def pipeline(Session, monkeypatch):
             run_by=run_by, hold=hold,
         ))
         [job] = fetch(Session, Job, job_id=job_id)
-        return job
+        return with_blobs(job)
 
     fx.run = run
     return fx
@@ -897,7 +906,7 @@ def test_pipeline_does_not_cache_csa_star_only_results(pipeline):
 def test_pipeline_merges_cert_tiers_into_compliance_output(pipeline):
     job = pipeline.run()
     [row] = fetch(pipeline.Session, Evaluation, evaluation_id="eval-job-p")
-    assert row.agent_outputs["compliance"]["certification_evidence_tiers"] == \
+    assert with_blobs(row).agent_outputs["compliance"]["certification_evidence_tiers"] == \
         DISCOVERED["certification_evidence_tiers"]
 
 

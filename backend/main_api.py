@@ -21,7 +21,7 @@ from app.settings import Settings, settings
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
-from app.api import api_keys, audit, decisions, engagements, probes
+from app.api import api_keys, audit, decisions, engagements, job_events, probes
 from app.api.routes import public_router, router
 from app.auth import get_principal
 from app.authz import AuthorizationUnavailable, get_authorizer, require
@@ -115,7 +115,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
     # The step-up 401 (app/api/decisions.py) says why in this header
-    expose_headers=["WWW-Authenticate"],
+    # and a replayed POST /evaluate says so in Idempotent-Replayed (ADR 0051)
+    expose_headers=["WWW-Authenticate", "Idempotent-Replayed"],
 )
 
 # A client-supplied X-Request-ID is kept only if it's short and plain, so a
@@ -191,6 +192,7 @@ def register_routes(app: FastAPI, settings: Settings) -> None:
     app.include_router(public_router, prefix="/api/v1")
     app.include_router(probes.router)   # /healthz, /readyz (ADR 0050)
     app.include_router(router, prefix="/api/v1", dependencies=SIGNED_IN)
+    app.include_router(job_events.router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(decisions.router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(api_keys.router, prefix="/api/v1", dependencies=SIGNED_IN)
     app.include_router(audit.router, prefix="/api/v1", dependencies=SIGNED_IN)

@@ -1,7 +1,8 @@
 # backend/app/services/storage.py
 
 """
-Where uploaded vendor documents are kept (ADR 0050).
+Where uploaded vendor documents are kept (ADR 0050), and large results
+(app/services/blobs.py, ADR 0051).
 
 The API only receives a file and hands it over; a worker, possibly on
 another machine, reads it back to parse it. So the file can't live in the
@@ -47,6 +48,10 @@ class Storage(Protocol):
         """Store the local file source under key; source is then gone."""
         ...
 
+    async def put_bytes(self, data: bytes, key: str, content_type: str) -> None:
+        """Store data under key, replacing what was there."""
+        ...
+
     async def read(self, key: str) -> bytes: ...
 
     async def delete(self, key: str) -> None:
@@ -77,6 +82,22 @@ class LocalStorage:
             os.replace(source, target)
 
         await asyncio.to_thread(move)
+
+    async def put_bytes(self, data: bytes, key: str, content_type: str) -> None:
+        target = self._path(key)
+
+        def write() -> None:
+            # A temporary file, then a rename: a reader never sees half of it
+            target.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=".put.")
+            try:
+                with os.fdopen(fd, "wb") as out:
+                    out.write(data)
+                os.replace(tmp, target)
+            finally:
+                Path(tmp).unlink(missing_ok=True)
+
+        await asyncio.to_thread(write)
 
     async def read(self, key: str) -> bytes:
         path = self._path(key)
@@ -119,6 +140,15 @@ class S3Storage:
             source.unlink(missing_ok=True)
 
         await asyncio.to_thread(upload)
+
+    async def put_bytes(self, data: bytes, key: str, content_type: str) -> None:
+        await asyncio.to_thread(
+            self._client.put_object,
+            Bucket=self.bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
 
     async def read(self, key: str) -> bytes:
         from botocore.exceptions import ClientError

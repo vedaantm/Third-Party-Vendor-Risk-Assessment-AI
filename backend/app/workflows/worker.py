@@ -18,6 +18,7 @@ from datetime import timedelta
 
 from temporalio.worker import Worker
 
+from app.db import database
 from app.log import configure_logging, get_logger
 from app.services.documents import pipeline as document_pipeline
 from app.settings import settings
@@ -30,9 +31,6 @@ from app.workflows.workflow import EvaluateVendorWorkflow
 log = get_logger(__name__)
 
 GRACEFUL_SHUTDOWN = timedelta(seconds=60)
-# Steps one worker runs at once: five agents of one evaluation, or parts
-# of several. The rate limiter, not this, keeps model requests in bounds.
-MAX_ACTIVITIES = 10
 
 
 async def main(lane: str = lanes.DEFAULT) -> None:
@@ -47,6 +45,8 @@ async def main(lane: str = lanes.DEFAULT) -> None:
         raise SystemExit(
             "LLM_GATEWAY_URL is set but LLM_GATEWAY_KEY is not: run make gateway-key"
         )
+    # One database connection for each step it may run at once (ADR 0051)
+    await database.use_pool_size(settings.worker_max_activities)
     workflows: list[type] = [EvaluateVendorWorkflow]
     activities = list(ACTIVITIES.values())
     if lane == lanes.DEFAULT:
@@ -58,7 +58,7 @@ async def main(lane: str = lanes.DEFAULT) -> None:
         task_queue=task_queue,
         workflows=workflows,
         activities=activities,
-        max_concurrent_activities=MAX_ACTIVITIES,
+        max_concurrent_activities=settings.worker_max_activities,
         graceful_shutdown_timeout=GRACEFUL_SHUTDOWN,
     )
     stop = asyncio.Event()

@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability up-local-llm worker documents-to-s3 gateway-key gateway-master-key ollama-pull
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability up-local-llm worker documents-to-s3 blobs-to-storage scale-up scale-check gateway-key gateway-master-key ollama-pull
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -194,9 +194,10 @@ eval-prompts: ## The prompt regression tests from the committed cache: no key, n
 eval-prompts-record: ## The prompt regression tests, asking the model (main model only) for answers the cache lacks
 	$(call prompt-tests,use,--list-uncommitted)
 
-migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase), then seed the RAG texts
+migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase), then seed the RAG texts and audit partitions
 	cd backend && uv run --locked alembic upgrade head
 	cd backend && uv run --locked python -m scripts.seed_knowledge
+	cd backend && uv run --locked python -m scripts.audit_partitions
 
 db-app-login: ## Let vendoriq_app sign in with DATABASE_URL's password (run after migrate)
 	cd backend && uv run --locked python -m scripts.app_db_login
@@ -260,6 +261,17 @@ up-local-llm: gateway-master-key ## Full stack plus the local fallback model (Ol
 
 documents-to-s3: ## Copy documents uploaded before the objects service into its bucket (ADR 0050)
 	docker compose exec backend python -m scripts.documents_to_s3
+
+blobs-to-storage: ## Move job results and agent outputs saved in JSON columns into object storage (ADR 0051)
+	docker compose exec backend python -m scripts.blobs_to_storage
+
+API_REPLICAS ?= 3
+WORKER_REPLICAS ?= 4
+scale-up: ## Run API_REPLICAS API processes behind the proxy and WORKER_REPLICAS interactive workers (ADR 0051)
+	docker compose up -d --build --scale backend=$(API_REPLICAS) --scale worker=$(WORKER_REPLICAS)
+
+scale-check: ## Send 30 requests through the proxy and count the API processes that answered (ADR 0051)
+	@for i in $$(seq 1 30); do curl -s -o /dev/null -D - http://127.0.0.1:8000/readyz | tr -d '\r' | awk -F': ' 'tolower($$1)=="x-upstream"{print $$2}'; done | sort | uniq -c
 
 LANE ?= interactive
 worker: ## Run an evaluation worker for LANE (interactive, bulk, monitoring) against the local Temporal (ADR 0049, 0050)

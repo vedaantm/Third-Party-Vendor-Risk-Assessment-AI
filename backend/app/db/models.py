@@ -97,6 +97,9 @@ class Evaluation(Base):
     agent_outputs: Mapped[dict | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=True
     )
+    # Where agent_outputs is kept instead, in object storage (ADR 0051,
+    # app/services/blobs.py). NULL on rows from before; those keep the column.
+    agent_outputs_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # Which company was evaluated (ADR 0024): VendorIdentity.as_dict().
     # None for evaluations from before the company directory.
     vendor_identity: Mapped[dict | None] = mapped_column(JSON, nullable=True)
@@ -221,6 +224,9 @@ class Job(Base):
 
     # The full evaluation result JSON (only populated when status == complete)
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Where that result is kept instead, in object storage (ADR 0051); NULL
+    # on jobs from before, which keep the column
+    result_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     # Error message if the pipeline failed (only populated when status == failed)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -251,13 +257,13 @@ class Job(Base):
             "updated_at":   self.updated_at.isoformat(),
         }
 
-    def to_complete_dict(self) -> dict:
+    def to_complete_dict(self, result: dict | None) -> dict:
         """
         What the GET /jobs/{job_id} endpoint returns when status == complete.
-        Includes the full evaluation result.
+        Includes the full evaluation result (blobs.column_or_blob reads it).
         """
         d = self.to_status_dict()
-        d["result"] = self.result
+        d["result"] = result
         return d
 
 
@@ -462,11 +468,16 @@ class AuditEvent(Base):
     in a fixed JSON form (app/services/audit.py). Editing, removing or
     reordering a row breaks every hash after it. The app's database role may
     insert and read, never update or delete (migration 0008).
+
+    On Postgres the table is partitioned by month of created_at (ADR 0051),
+    so its primary key there is (id, created_at) and no constraint can span
+    the partitions: AuditChainHead, not a unique (org_id, seq), keeps each
+    chain free of gaps and forks.
     """
     __tablename__ = "audit_events"
     __table_args__ = (
-        # One chain per org, with no gaps or forks
-        UniqueConstraint("org_id", "seq", name="uq_audit_events_org_id_seq"),
+        Index("ix_audit_events_org_id_seq", "org_id", "seq"),
+        Index("ix_audit_events_org_id_created_at", "org_id", "created_at"),
     )
 
     id:          Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)
@@ -480,6 +491,21 @@ class AuditEvent(Base):
     created_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
     prev_hash:   Mapped[str] = mapped_column(String(64), nullable=False)   # 64 zeros for seq 1
     hash:        Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class AuditChainHead(Base):
+    """
+    The last event of an org's audit chain (ADR 0051). Appending moves it
+    from seq n to n + 1 only if it is still at n, in the same transaction
+    as the event: two appends of the same seq can't both commit, whichever
+    partitions their events went to. One row per org; the app may insert
+    and update it, never delete it.
+    """
+    __tablename__ = "audit_chain_heads"
+
+    org_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True)
+    seq:    Mapped[int] = mapped_column(Integer, nullable=False)
+    hash:   Mapped[str] = mapped_column(String(64), nullable=False)
 
 
 class Company(Base):
@@ -545,7 +571,7 @@ class EvaluationEmbedding(Base):
     """
     __tablename__ = "evaluation_embeddings"
     __table_args__ = (
-        Index("ix_evaluation_embeddings_org_id", "org_id"),
+        Index("ix_evaluation_embeddings_org_id_created_at", "org_id", "created_at"),
         Index("ix_evaluation_embeddings_embedding", "embedding", **HNSW_COSINE),
     )
 

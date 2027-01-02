@@ -40,6 +40,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import tenant
 from app.db.models import (
     ApiKey,
+    AuditChainHead,
     AuditEvent,
     CertCache,
     Company,
@@ -251,8 +252,10 @@ class AuditRepository(_TenantRepository):
     record() is called in the same transaction as the action it records.
     On Postgres it first takes a transaction-scoped advisory lock for the
     org, so two requests appending at once take turns: each reads the last
-    event, then adds the next, and the chain never forks. The unique
-    (org_id, seq) constraint backs that up.
+    event, then adds the next, and the chain never forks. The org's
+    AuditChainHead backs that up (ADR 0051): it moves from seq n to n + 1
+    only if it is still at n, so of two appends of the same seq only one
+    can commit.
     """
 
     async def record(
@@ -273,14 +276,26 @@ class AuditRepository(_TenantRepository):
                 text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
                 {"k": f"vendoriq.audit:{self.org_id}"},
             )
-        last = (
+        head = (
             await self.session.execute(
-                select(AuditEvent.seq, AuditEvent.hash)
-                .where(AuditEvent.org_id == self.org_id)
-                .order_by(desc(AuditEvent.seq))
-                .limit(1)
+                select(AuditChainHead.seq, AuditChainHead.hash).where(
+                    AuditChainHead.org_id == self.org_id
+                )
             )
         ).one_or_none()
+        # No head yet: the org's first event, or events written before heads
+        # were kept (a database made without migration 0013's backfill)
+        last = (
+            head
+            or (
+                await self.session.execute(
+                    select(AuditEvent.seq, AuditEvent.hash)
+                    .where(AuditEvent.org_id == self.org_id)
+                    .order_by(desc(AuditEvent.seq))
+                    .limit(1)
+                )
+            ).one_or_none()
+        )
         seq, prev_hash = (last.seq + 1, last.hash) if last else (1, audit.GENESIS)
         # Microseconds kept as Postgres stores them, so the hash re-checks
         created_at = datetime.now(UTC)
@@ -310,6 +325,22 @@ class AuditRepository(_TenantRepository):
             ),
         )
         self.session.add(event)
+        if head is None:
+            # A second first head for this org fails on its primary key
+            self.session.add(
+                AuditChainHead(org_id=self.org_id, seq=seq, hash=event.hash)
+            )
+        else:
+            moved = await self.session.execute(
+                update(AuditChainHead)
+                .where(
+                    AuditChainHead.org_id == self.org_id, AuditChainHead.seq == seq - 1
+                )
+                .values(seq=seq, hash=event.hash)
+                .execution_options(synchronize_session=False)
+            )
+            if getattr(moved, "rowcount", 0) != 1:
+                raise RuntimeError("the audit chain moved while this event was added")
         await self.session.flush()
         return event
 

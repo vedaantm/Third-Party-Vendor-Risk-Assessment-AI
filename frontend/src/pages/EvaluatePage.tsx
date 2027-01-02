@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ApiError, submitEvaluation } from "../api/client";
+import { ApiError, newIdempotencyKey, submitEvaluation } from "../api/client";
 import { UNLISTED, type EvaluateRequest, type Weights } from "../api/types";
 import CompanySearch, { type VendorChoice } from "../components/CompanySearch";
 import ListInput from "../components/ListInput";
@@ -100,6 +100,12 @@ export default function EvaluatePage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  // One key per submission (ADR 0051): a double click or a retry of the same
+  // form gets the same job back; any edit makes it a new submission
+  const idempotencyKey = useRef("");
+  useEffect(() => {
+    idempotencyKey.current = newIdempotencyKey();
+  }, [form]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -114,7 +120,7 @@ export default function EvaluatePage() {
 
     setSubmitting(true);
     try {
-      const accepted = await submitEvaluation(toRequest(form));
+      const accepted = await submitEvaluation(toRequest(form), idempotencyKey.current);
       navigate(`/jobs/${accepted.job_id}`);
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
