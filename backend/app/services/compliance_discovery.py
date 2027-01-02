@@ -167,9 +167,9 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
     web_result: dict = {}
 
     if should_run_web:
-        import asyncio
+        # No cooldown before the web extraction calls: the model rate
+        # limiter paces every request (app/llm/ratelimit.py, ADR 0049)
         log.info("cert_discovery.web_fallback_started", vendor=company_name)
-        await asyncio.sleep(5)  # cooldown between EDGAR and web extraction calls
         try:
             web_result = await discover_via_web(vendor)
         except Exception as e:  # noqa: BLE001 - registries' results stand without the web

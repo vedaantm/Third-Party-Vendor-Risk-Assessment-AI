@@ -71,6 +71,19 @@ TEST_ENV = {
     "PII_REDACTION": "on",  # the production default; the small spaCy model is local
     "MAX_PAGES_PER_VENDOR": "21",
     "EXTERNAL_CALL_TIMEOUT": "20",
+    # The workflow steps run in-process; test_workflows.py runs them on a
+    # Temporal test server
+    "WORKFLOW_ENGINE": "inline",
+    "TEMPORAL_ADDRESS": "127.0.0.1:1",
+    "TEMPORAL_NAMESPACE": "default",
+    "TEMPORAL_TASK_QUEUE": "evaluations",
+    "LLM_RATE_LIMIT": "true",
+    "LLM_REQUESTS_PER_MINUTE": "30",
+    "LLM_TOKENS_PER_MINUTE": "8000",
+    "LLM_ORG_REQUESTS_PER_MINUTE": "20",
+    "LLM_MAX_WAIT_SECONDS": "180",
+    "LLM_GATEWAY_URL": "",  # blank → unset: straight to Groq (which tests fake)
+    "LLM_GATEWAY_KEY": "",
     "CORS_ALLOW_ORIGINS": "",  # blank → default; tests assert it
     "CERT_CACHE_VALID_AFTER": "",  # blank → no cutoff
     "MIGRATION_DATABASE_URL": "",  # blank → unset: Alembic uses DATABASE_URL

@@ -256,10 +256,6 @@ def test_snapshot_files_are_stable_and_written_whole(tmp_path, monkeypatch):
 
 
 def fake_agents(monkeypatch, seen):
-    async def sleep(_):
-        return None
-
-    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
 
     def agent(name):
         async def run_agent(state):
@@ -614,10 +610,6 @@ class FakeGroqServer:
 def fake_groq(monkeypatch):
     import groq
 
-    async def sleep(_):
-        return None
-
-    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
     FakeGroqServer.calls = 0
     monkeypatch.setattr(groq, "AsyncGroq", FakeGroqServer)
     return FakeGroqServer
@@ -686,45 +678,21 @@ def test_prune_needs_every_case(tmp_path):
     assert harness.main(["replay", "--all", "--prune", "--cache", "off"]) == 2
 
 
-def test_assess_paces_model_requests_unless_told_none_are_sent(monkeypatch):
+def test_the_pipeline_has_no_fixed_pauses(monkeypatch):
+    """The rate limiter paces model requests (ADR 0049): no sleep between steps."""
     waits: list[float] = []
+    real_sleep = asyncio.sleep
 
-    async def sleep(seconds):
-        waits.append(seconds)
+    async def sleep(seconds, *args, **kwargs):
+        if seconds:
+            waits.append(seconds)
+        return await real_sleep(0)
 
     fake_agents(monkeypatch, {})
-    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(asyncio, "sleep", sleep)
     snap, _ = recorded()
     collected = run(
         pipeline.collect(ReplaySource(snap), OKTA, PROFILE, harness.EVAL_ORG)
     )
     run(pipeline.assess(collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e"))
-    assert waits == [pipeline.COOLDOWN_SECONDS] + [
-        pipeline.AGENT_SPACING_SECONDS
-    ] * len(pipeline.AGENTS)
-    waits.clear()
-    run(
-        pipeline.assess(
-            collected, "Okta", PROFILE, harness.DEFAULT_WEIGHTS, "e", pace=False
-        )
-    )
     assert waits == []
-
-
-def test_only_a_cache_only_replay_skips_the_pacing(tmp_path, fake_groq, monkeypatch):
-    paced: list[bool] = []
-    assess = pipeline.assess
-
-    async def spy(*args, pace=True, **kwargs):
-        paced.append(pace)
-        return await assess(*args, pace=pace, **kwargs)
-
-    monkeypatch.setattr(pipeline, "assess", spy)
-    run(harness.record(CASE, root=tmp_path, live=FakeLive()))
-    root = tmp_path / "c"
-    for mode in ("use", "only", "refresh"):
-        run(
-            harness.replay(CASE, root=tmp_path, cache=harness.ResponseCache(root, mode))
-        )
-    run(harness.replay(CASE, root=tmp_path))
-    assert paced == [True, False, True, True]

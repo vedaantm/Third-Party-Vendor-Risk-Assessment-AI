@@ -9,9 +9,13 @@ Two halves, so an eval runs exactly the code production runs:
              DataSource: live in production, a snapshot in evals.
   assess()   the agents and the meta-agent over what was collected.
 
-The API's background task (api/routes.py) adds the job's progress, the
-saved Evaluation row and the RAG copy around them. The eval harness
-(tests/eval/harness.py) replays a snapshot through the same two calls.
+Each half is made of steps (read_financials, read_compliance,
+read_certifications, prepare; build_state, run_agent, decide). collect()
+and assess() compose them in-process, side by side where they don't
+depend on each other; the evaluation workflow (app/workflows, ADR 0049)
+runs the same steps as durable activities, in the same order. The eval
+harness (tests/eval/harness.py) replays a snapshot through collect() and
+assess().
 """
 
 import asyncio
@@ -66,9 +70,8 @@ def models_used(agent_results: dict[str, Any]) -> str | None:
     return ",".join(sorted(models)) or None
 
 
-# Pacing between model calls (Phase 4 replaces it with real rate limiting)
-COOLDOWN_SECONDS = 15
-AGENT_SPACING_SECONDS = 12
+# No fixed pauses between model calls: the rate limiter makes each request
+# wait for its provider's and its org's tokens (app/llm/ratelimit.py, ADR 0049)
 
 
 def _runners() -> dict[str, Any]:
@@ -118,36 +121,96 @@ async def collect(
     certifications are read for its identifiers; sanctions, news and the
     RAG context are searched by its name.
 
-    What each collector read from outside is cleaned as soon as it is read
-    (ADR 0044), so no prompt and no later step sees it raw. News and
-    certification quotes are then screened for prompt injection (ADR 0046):
-    a flagged one is dropped, and so is a certification whose only evidence
-    it was. The RAG context is the app's own knowledge base and is not
-    touched.
+    Financials then sanctions (which need the industry the financials
+    give) run alongside certification discovery (ADR 0049).
     """
-    vendor_name = vendor.name
-    await step("Scraping financial data (yfinance, Wikipedia, news)", 5)
-    financial_data = _untrusted(
-        "financials", vendor_name, await source.financials(vendor)
-    )
-    industry = financial_data.get("industry", client_profile["industry"])
+    await step("Collecting financial data, sanctions and certifications", 5)
 
-    await step("Checking OFAC sanctions and compliance signals", 10)
-    compliance_data = _untrusted(
+    async def financials_then_sanctions() -> tuple[dict, dict]:
+        financial_data = await read_financials(source, vendor)
+        compliance_data = await read_compliance(
+            source, vendor.name, industry_of(financial_data, client_profile)
+        )
+        return financial_data, compliance_data
+
+    (financial_data, compliance_data), certifications = await together(
+        financials_then_sanctions(), read_certifications(source, vendor, step)
+    )
+    await step("Screening outside text and retrieving context", 24)
+    return await prepare(
+        source,
+        vendor,
+        client_profile,
+        org_id,
+        financial_data,
+        compliance_data,
+        certifications,
+    )
+
+
+async def together(*steps: Any) -> list[Any]:
+    """
+    The steps' results, run side by side. The first failure is raised as
+    itself (not an ExceptionGroup, so the job's message names it) and the
+    other steps are cancelled.
+    """
+    tasks = [asyncio.ensure_future(s) for s in steps]
+    try:
+        return list(await asyncio.gather(*tasks))
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+
+
+def industry_of(financial_data: dict, client_profile: dict) -> str | None:
+    return financial_data.get("industry", client_profile["industry"])
+
+
+async def read_financials(source: DataSource, vendor: VendorIdentity) -> dict:
+    """Market data for the vendor's identifiers, cleaned as soon as it is read (ADR 0044)."""
+    return _untrusted("financials", vendor.name, await source.financials(vendor))
+
+
+async def read_compliance(
+    source: DataSource, vendor_name: str, industry: str | None
+) -> dict:
+    """Sanctions and news, cleaned as soon as they are read."""
+    return _untrusted(
         "compliance", vendor_name, await source.compliance(vendor_name, industry)
     )
 
-    await step("Checking certification registry cache", 15)
-    certifications = _untrusted(
-        "certifications", vendor_name, await source.certifications(vendor, step)
+
+async def read_certifications(
+    source: DataSource, vendor: VendorIdentity, step: Step = no_step
+) -> dict:
+    """Certification discovery's result, cleaned as soon as it is read."""
+    return _untrusted(
+        "certifications", vendor.name, await source.certifications(vendor, step)
     )
 
-    # Retrieval reads the shared knowledge base and this org's own past
-    # evaluations only (ADR 0010); it does not depend on the agents' answers
-    injection = await screen_outside(compliance_data, certifications)
 
+async def prepare(
+    source: DataSource,
+    vendor: VendorIdentity,
+    client_profile: dict,
+    org_id: str,
+    financial_data: dict,
+    compliance_data: dict,
+    certifications: dict,
+) -> Collected:
+    """
+    News and certification quotes are screened for prompt injection
+    (ADR 0046): a flagged one is dropped, and so is a certification whose
+    only evidence it was. The RAG context is the app's own knowledge base
+    and is not touched; retrieval reads the shared knowledge base and this
+    org's own past evaluations only (ADR 0010).
+    """
+    industry = industry_of(financial_data, client_profile)
+    injection = await screen_outside(compliance_data, certifications)
     rag = {
-        name: await source.rag_context(vendor_name, industry, name, org_id)
+        name: await source.rag_context(vendor.name, industry, name, org_id)
         for name in AGENTS
     }
     return Collected(
@@ -325,6 +388,36 @@ def agent_inputs(
     return {name: state[f"{name}_data"] for name in AGENTS}
 
 
+def build_state(
+    collected: Collected,
+    vendor_name: str,
+    client_profile: dict,
+    weights: dict,
+    evaluation_id: str,
+) -> dict:
+    """The agents' shared input. collected is not changed."""
+    state, _ = _state(
+        copy.deepcopy(collected), vendor_name, client_profile, weights, evaluation_id
+    )
+    return state
+
+
+async def run_agent(name: str, state: dict) -> tuple[dict | None, str | None]:
+    """
+    One specialist agent over its own copy of state: (its output, None),
+    or (None, why it has no score, in words a user can act on). No agent
+    reads another's output, so the five run side by side.
+    """
+    try:
+        result = await run_agent_with_retry(
+            _runners()[name], copy.deepcopy(state), name
+        )
+        return result, None
+    except Exception as e:
+        log.warning("agent.failed", agent=name, error=str(e), exc_info=True)
+        return None, describe_failure(e)
+
+
 async def assess(
     collected: Collected,
     vendor_name: str,
@@ -332,47 +425,43 @@ async def assess(
     weights: dict,
     evaluation_id: str,
     step: Step = no_step,
-    pace: bool = True,
 ) -> Outcome:
-    """
-    The agents and the meta-agent. collected is not changed.
-
-    pace=False skips the waits that keep model requests under Groq's
-    per-minute limits: only for a run that sends no requests (an eval
-    replay answered from the response cache, ADR 0026).
-    """
+    """The agents, side by side, and the meta-agent. collected is not changed."""
     await step("Preparing agent context", 28)
-    state, compliance_data = _state(
-        copy.deepcopy(collected), vendor_name, client_profile, weights, evaluation_id
+    state = build_state(collected, vendor_name, client_profile, weights, evaluation_id)
+
+    await step("Running the five analysis agents", 40)
+    outputs = await asyncio.gather(*(run_agent(name, state) for name in AGENTS))
+    agent_results = {name: out[0] for name, out in zip(AGENTS, outputs, strict=True)}
+    agent_errors = {
+        name: out[1] for name, out in zip(AGENTS, outputs, strict=True) if out[1]
+    }
+
+    await step("Synthesising recommendation (meta-agent)", 92)
+    meta, response = await decide(
+        state, collected.vendor, agent_results, agent_errors, vendor_name, evaluation_id
     )
-    industry = collected.industry
+    return Outcome(collected, agent_results, agent_errors, meta, response)
 
-    # Brief cooldown before agents to let cert extraction window clear
-    if pace:
-        log.info("pipeline.cooldown", seconds=COOLDOWN_SECONDS)
-        await asyncio.sleep(COOLDOWN_SECONDS)
 
-    runners = _runners()
-    agent_results: dict[str, Any] = {}  # an output dict, or None if it failed
-    agent_errors: dict[
-        str, str
-    ] = {}  # why an agent has no score, in words a user can act on
+async def decide(
+    state: dict,
+    vendor: dict,
+    agent_results: dict[str, Any],
+    agent_errors: dict[str, str],
+    vendor_name: str,
+    evaluation_id: str,
+) -> tuple[dict, dict]:
+    """
+    The meta-agent over the agents' outputs: (its result, the response the
+    job and the API return). state is build_state()'s; vendor is
+    Collected.vendor.
+    """
+    state = copy.deepcopy(state)
+    compliance_data = state["compliance_data"]
+    industry = state["operational_data"]["industry"]
     for name in AGENTS:
-        try:
-            if pace:
-                await asyncio.sleep(
-                    AGENT_SPACING_SECONDS
-                )  # spacing between agent calls
-            await step(f"Running {name} analysis agent...", AGENT_PROGRESS[name])
-            result = await run_agent_with_retry(runners[name], state, name)
-            state[f"{name}_output"] = result
-            agent_results[name] = result
-
-        except Exception as e:
-            log.warning("agent.failed", agent=name, error=str(e), exc_info=True)
-            state[f"{name}_output"] = None
-            agent_results[name] = None
-            agent_errors[name] = describe_failure(e)
+        state[f"{name}_output"] = agent_results.get(name)
 
     # Ensure compliance output has cert tiers for meta-agent.
     # Sanctions status is NOT taken from here by the meta-agent — it
@@ -391,14 +480,13 @@ async def assess(
                 compliance_data.get("certification_evidence_tiers", {})
             )
 
-    await step("Synthesising recommendation (meta-agent)", 92)
     meta = await run_meta_agent(state)  # type: ignore[arg-type]
 
     response = {
         "evaluation_id": evaluation_id,
         "vendor_name": vendor_name,
         # Which company this is, as the user chose it: "Evaluated as …"
-        "vendor_identity": collected.vendor,
+        "vendor_identity": vendor,
         "recommendation": meta.get("final_recommendation"),
         "composite_score": meta.get("composite_score"),
         "risk_score": meta.get("risk_score"),
@@ -422,10 +510,12 @@ async def assess(
         "agent_models": {
             name: agent_results[name].get("model")
             for name in AGENTS
-            if agent_results[name]
+            if agent_results.get(name)
         },
         "agent_scores": {
-            name: (agent_results[name].get("score") if agent_results[name] else None)
+            name: (
+                agent_results[name].get("score") if agent_results.get(name) else None
+            )
             for name in AGENTS
         },
         "red_flags": meta.get("all_red_flags", []),
@@ -441,4 +531,4 @@ async def assess(
         "edgar_cik": compliance_data.get("edgar_cik"),
         "industry": industry,
     }
-    return Outcome(collected, agent_results, agent_errors, meta, response)
+    return meta, response

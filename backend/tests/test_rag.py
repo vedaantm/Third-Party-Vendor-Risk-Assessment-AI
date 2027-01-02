@@ -370,13 +370,13 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     import test_api
     from sqlalchemy import select
 
-    from app.api import routes
     from app.db.models import Evaluation, Job
     from app.orchestrator import pipeline as pipeline_module
     from app.orchestrator import sources
+    from app.workflows import activities
 
     seeded = _seeded_shared_state()
-    monkeypatch.setattr(routes, "AsyncSessionLocal", Session)
+    monkeypatch.setattr(activities, "AsyncSessionLocal", Session)
 
     agents = {
         name: test_api.agent_output(
@@ -391,9 +391,6 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
             "strategic",
         )
     }
-
-    async def sleep(_s):
-        return None
 
     async def discover(_name):
         return dict(test_api.DISCOVERED)
@@ -415,9 +412,6 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
             "all_red_flags": [f"[HIGH] {MARKERS['red_flag']}"],
         }
 
-    monkeypatch.setattr(
-        pipeline_module, "asyncio", type("A", (), {"sleep": staticmethod(sleep)})
-    )
     monkeypatch.setattr(
         sources,
         "scrape_vendor_financials",

@@ -40,3 +40,5 @@ models/
 # OS
 .DS_Store
 Thumbs.db
+# Temporal test server binary (tests/test_workflows.py downloads it)
+.temporal/

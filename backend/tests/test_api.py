@@ -24,6 +24,8 @@ import main_api
 from auth_tokens import ORG, OTHER_ORG, bearer
 from app.agents.base_agent import AgentOutputError
 from app.api import routes
+from app.services import evaluation_jobs
+from app.workflows import activities
 from app.orchestrator import pipeline as pipeline_module
 from app.orchestrator import sources
 from app.services import rag_service
@@ -84,7 +86,7 @@ def _session(db_url, monkeypatch, *, inspect_url=None):
                 raise
 
     app.dependency_overrides[get_db] = override_get_db
-    monkeypatch.setattr(routes, "AsyncSessionLocal", AppSession)
+    monkeypatch.setattr(activities, "AsyncSessionLocal", AppSession)
     yield Session
     app.dependency_overrides.clear()
     asyncio.run(engine.dispose())
@@ -641,7 +643,6 @@ def pipeline(Session, monkeypatch):
             return dict(result)
         return agent
 
-    monkeypatch.setattr(pipeline_module, "asyncio", SimpleNamespace(sleep=sleep))
     monkeypatch.setattr(sources, "scrape_vendor_financials", lambda vendor: dict(fx.financial))
     monkeypatch.setattr(sources, "scrape_vendor_compliance",
                         lambda name, industry=None: dict(fx.compliance, industry=industry))
@@ -651,7 +652,7 @@ def pipeline(Session, monkeypatch):
         return fx.rag_context
 
     monkeypatch.setattr(rag_service, "retrieve_context", retrieve)
-    monkeypatch.setattr(routes, "store_evaluation",
+    monkeypatch.setattr(evaluation_jobs, "store_evaluation",
                         lambda eid, data, *, org_id: fx.stored.append((eid, data, org_id)))
     for name in fx.agents:
         monkeypatch.setattr(pipeline_module, f"run_{name}_agent", make_agent(name))

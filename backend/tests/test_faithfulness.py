@@ -484,10 +484,6 @@ def replayed(tmp_path, monkeypatch):
     """A case recorded and replayed through the production pipeline; its run folder."""
     import groq
 
-    async def no_wait(_):
-        return None
-
-    monkeypatch.setattr(pipeline, "asyncio", SimpleNamespace(sleep=no_wait))
     FakeGroq.requests = []
     monkeypatch.setattr(groq, "AsyncGroq", FakeGroq)
     snap = Snapshot(

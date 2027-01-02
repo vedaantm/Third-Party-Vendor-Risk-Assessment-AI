@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability up-local-llm worker gateway-key gateway-master-key ollama-pull
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -256,11 +256,30 @@ test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
 test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context, row-level security and decision tests against the local Postgres (needs Docker)
 	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py tests/test_companies.py -q
 
-up: backend/.env ## Start the full stack on the local Postgres (never Supabase)
+# The LLM gateway needs its admin key before it starts (ADR 0049); the app's
+# own key is made by the running gateway: make gateway-key, once
+gateway-master-key: backend/.env
+	@cd backend && uv run --locked python -m scripts.gateway_key --master-only
+
+up: gateway-master-key ## Start the full stack on the local Postgres (never Supabase); first time, then make gateway-key
 	docker compose up --build
 
-up-observability: backend/.env ## Full stack plus tracing: Grafana on http://localhost:3000
+up-observability: gateway-master-key ## Full stack plus tracing: Grafana on http://localhost:3000
 	OTEL_ENABLED=true docker compose --profile observability up --build
+
+up-local-llm: gateway-master-key ## Full stack plus the local fallback model (Ollama) behind the LLM gateway
+	docker compose --profile local-llm up --build
+
+worker: ## Run an evaluation worker on this machine against the local Temporal (ADR 0049)
+	cd backend && uv run --locked python -m app.workflows.worker
+
+gateway-key: ## Make the LLM gateway's admin key, then the app's budgeted key, into backend/.env (ADR 0049)
+	cd backend && uv run --locked python -m scripts.gateway_key
+
+OLLAMA_MODEL ?= qwen2.5:3b
+
+ollama-pull: ## Download the local fallback model into the running ollama container (about 2 GB)
+	docker compose --profile local-llm exec ollama ollama pull $(OLLAMA_MODEL)
 
 KEYCLOAK_ADMIN_PASSWORD ?= vendoriq-local
 

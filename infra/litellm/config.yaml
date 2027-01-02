@@ -1,0 +1,63 @@
+# The LLM gateway (LiteLLM proxy, ADR 0049). The only service that holds
+# the provider key; the app sends it the same request body it sent Groq.
+#
+# Model groups are named as the app names its models, so every request
+# body (and every recorded eval answer keyed on it) is unchanged.
+# "reasoning" and "extraction" are aliases for other clients and for ops.
+
+model_list:
+  - model_name: openai/gpt-oss-120b          # the agents (alias: reasoning)
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: openai/gpt-oss-20b           # agents' fallback; the cert judge (alias: extraction)
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: qwen/qwen3.8-27b             # the cert judge's fallback
+    litellm_params:
+      model: groq/qwen/qwen3.8-27b
+      api_key: os.environ/GROQ_API_KEY
+  # The last model of the app's fallback chains when Groq's daily limits
+  # are used up: a small model on this machine (make up-local-llm, then
+  # make ollama-pull). Its answers are marked "fallback" by the app, so the
+  # evaluation always goes to human review.
+  - model_name: local
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b
+      api_base: os.environ/OLLAMA_API_BASE
+      drop_params: true                      # it takes no reasoning_effort
+
+router_settings:
+  model_group_alias:
+    reasoning: openai/gpt-oss-120b
+    extraction: openai/gpt-oss-20b
+  # No retries and no fallbacks here: the app owns both (agents/retry.py,
+  # ADR 0019/0021). It tells a per-minute limit (wait) from a daily one
+  # (the next model in its chain, ending with "local") and a schema
+  # refusal (retry on the same model with more room), and marks a fallback
+  # answer so a person reviews it. Measured: this LiteLLM falls back even
+  # on Groq's 400 json_validate_failed, which would swap that retry for
+  # another model's answer. Cooldowns off: each group has one deployment,
+  # and a cooldown would refuse every request to it.
+  num_retries: 0
+  disable_cooldowns: true
+
+litellm_settings:
+  # Identical requests within a day are answered from Redis: the agents run
+  # at temperature 0, so the answer would be the same, and it costs nothing
+  cache: true
+  cache_params:
+    type: redis
+    host: os.environ/REDIS_HOST
+    port: os.environ/REDIS_PORT
+    namespace: "vendoriq:litellm"
+    ttl: 86400
+  # Forward the provider's rate-limit headers (as llm_provider-x-ratelimit-…)
+  # for the app's capacity tracking and rate limiter
+  return_response_headers: true
+  request_timeout: 120
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL     # keys and their budgets

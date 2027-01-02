@@ -42,6 +42,7 @@ from typing import Any
 import httpx
 from redis.exceptions import RedisError
 
+from app.llm.ratelimit import header, observe
 from app.log import get_logger
 
 log = get_logger(__name__)
@@ -49,6 +50,8 @@ log = get_logger(__name__)
 DAY_SECONDS = 24 * 60 * 60
 PREFIX = "vendoriq:llm"
 RESERVATION_TTL_SECONDS = 30 * 60  # a crashed evaluation's hold expires
+# Sent by the LLM gateway (LiteLLM) only on an answer from its cache (measured)
+GATEWAY_CACHE_HIT = "x-litellm-cache-key"
 
 
 @dataclass(frozen=True)
@@ -79,9 +82,10 @@ _local_holds: dict[tuple[str, str], int] = {}  # (model, hold id) -> requests
 
 
 def parse(headers: Any, now: float) -> Observation | None:
+    # Read directly from Groq, or as the LLM gateway forwards them (ADR 0049)
     try:
-        limit = int(headers["x-ratelimit-limit-requests"])
-        remaining = int(headers["x-ratelimit-remaining-requests"])
+        limit = int(header(headers, "x-ratelimit-limit-requests"))  # type: ignore[arg-type]
+        remaining = int(header(headers, "x-ratelimit-remaining-requests"))  # type: ignore[arg-type]
     except (KeyError, TypeError, ValueError):
         return None
     if limit <= 0:
@@ -139,8 +143,11 @@ async def on_response(response: httpx.Response) -> None:
         return
     model = model_of(response.request)
     observation = parse(response.headers, time.time())
+    if GATEWAY_CACHE_HIT in response.headers:
+        return  # the LLM gateway answered from its cache: nothing was spent
     if model:
         await _consume(model)
+        await observe(model, response.headers)
     if model and observation:
         await record(model, observation)
         if observation.remaining == 0:
@@ -247,12 +254,44 @@ async def holding(hold: Hold) -> AsyncIterator[None]:
         await release(hold)
 
 
+@asynccontextmanager
+async def spending(hold: Hold) -> AsyncIterator[None]:
+    """
+    Like holding(), but the hold is not released at the end: one step of
+    an evaluation workflow spends from the hold its later steps still use
+    (ADR 0049); the last step releases it.
+    """
+    token = _current_hold.set(hold)
+    try:
+        yield
+    finally:
+        _current_hold.reset(token)
+
+
+# KEYS[1] a hold; one request spent. Atomic, so steps running side by side
+# in different workers each take their own request off the shared figure.
+_TAKE_ONE = """
+local left = redis.call('DECR', KEYS[1])
+if left <= 0 then
+  redis.call('DEL', KEYS[1])
+end
+return left
+"""
+
+
 async def _consume(model: str) -> None:
     hold = _current_hold.get()
     if hold is None or hold.requests.get(model, 0) <= 0:
         return
     hold.requests[model] -= 1
-    await _set_hold(model, hold.hold_id, hold.requests[model])
+    redis = await _redis()
+    if redis is None:
+        await _set_hold(model, hold.hold_id, hold.requests[model])
+        return
+    try:
+        await redis.eval(_TAKE_ONE, 1, _hold_key(model, hold.hold_id))
+    except (RedisError, OSError) as e:
+        log.warning("capacity.unavailable", action="hold", error=str(e))
 
 
 # ─── Planning an evaluation ───────────────────────────────────────────────────
