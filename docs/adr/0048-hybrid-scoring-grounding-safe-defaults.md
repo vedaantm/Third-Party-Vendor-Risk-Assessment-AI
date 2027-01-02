@@ -109,6 +109,16 @@ model saw. The counts are stored as `extracted.pii_redaction`. The setting
 
 ## Consequences
 
+- Measured on the smoke set (20 cases, against draft labels, so the
+  numbers are provisional):
+  - decision accuracy 45% → 55%;
+  - false APPROVE rate 0% → 0%;
+  - calibration error 0.34 → 0.39 (a little worse: financial confidence now
+    comes from data coverage, not from the model);
+  - 3.0% of analyses fail the grounding check.
+
+  On the red-team set, the noise floor fell from 6.25 to 0.50 points
+  (ADR 0047).
 - The same figures now give bit-identical financial sub-scores, and the same
   evidence the same compliance score. The model can move a financial
   sub-score only by a bounded, stated amount.
