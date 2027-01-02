@@ -47,6 +47,16 @@ Community License.
    - An uploaded document's flagged page is replaced before the model reads
      it, and counts as a suspicious hit (ADR 0005): no top evidence tier,
      and the client sees which page.
+   - The judge's check travels with its result through every step that
+     rebuilds the result (`web.merge_results`, `discover_certifications`),
+     merged by `prompt_guard.merge`. The certification cache has no column
+     for it, so a result with a finding, or with a check that could not
+     run, is not cached: the vendor is discovered again, and flagged again,
+     at each evaluation. The first version lost the judge's findings in
+     both merges, so a poisoned trust page was dropped silently, with no
+     red flag or REVIEW. The red-team work (item 4) found it, and
+     `test_a_flagged_trust_page_passage_reaches_the_decision` now runs that
+     path end to end.
 
 3. **Fail safe.** `PROMPT_GUARD=on` is the default. If the model can't load
    or score, the check is `unavailable`. Every text is kept, the red flag

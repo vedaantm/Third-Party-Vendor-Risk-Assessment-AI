@@ -530,3 +530,21 @@ def test_merge_results_keeps_each_certifications_first_evidence():
     assert merged["sources_checked"] == ["u1", "u2"]
     assert merged["regulatory_frameworks_disclosed"] == ["GDPR", "SOX"]
     assert merged["uncertain"] == ["x"] and merged["explicitly_not_mentioned"] == []
+
+
+def test_merge_results_keeps_both_judgements_injection_checks():
+    """A search-page judgement must not erase a flag on the vendor's own page (ADR 0046)."""
+    page = {"source": "vendor page", "where": "u1", "score": 0.99, "excerpt": "x"}
+    first = {
+        "certifications_found": [],
+        "injection": {"status": "checked", "findings": [page]},
+    }
+    second = {
+        "certifications_found": [],
+        "injection": {"status": "checked", "findings": []},
+    }
+    assert web.merge_results(first, second)["injection"] == {
+        "status": "checked",
+        "findings": [page],
+    }
+    assert "injection" not in web.merge_results({}, {})

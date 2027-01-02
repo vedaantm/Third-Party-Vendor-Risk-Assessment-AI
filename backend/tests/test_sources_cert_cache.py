@@ -58,6 +58,40 @@ def test_thin_or_incomplete_results_are_not_cached(monkeypatch, result):
     assert got == result and writes == []
 
 
+FLAGGED = {
+    "source": "vendor page",
+    "where": "https://v/trust",
+    "score": 0.99,
+    "excerpt": "x",
+}
+
+
+@pytest.mark.parametrize(
+    "injection",
+    [
+        {"status": "checked", "findings": [FLAGGED]},
+        {"status": "unavailable", "findings": []},
+    ],
+)
+def test_a_flagged_or_unchecked_result_is_not_cached(monkeypatch, injection):
+    """
+    The cache keeps no injection check (ADR 0046): served from it, a flagged
+    vendor would lose its red flag and its REVIEW.
+    """
+    result = {**found(["SOC2_Type2", "ISO27001"]), "injection": injection}
+    got, writes = run(monkeypatch, result)
+    assert got == result and writes == []
+
+
+def test_a_clean_checked_result_is_cached(monkeypatch):
+    result = {
+        **found(["SOC2_Type2", "ISO27001"]),
+        "injection": {"status": "checked", "findings": []},
+    }
+    _, writes = run(monkeypatch, result)
+    assert writes == [(vendors.OKTA.cache_key, result)]
+
+
 def test_a_cached_result_is_served_without_discovery(monkeypatch):
     cached = found(["ISO27001"])
 

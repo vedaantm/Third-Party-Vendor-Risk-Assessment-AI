@@ -253,3 +253,18 @@ def combine(*statuses: Status) -> Status:
         if status in statuses:
             return status  # type: ignore[return-value]
     return "checked"
+
+
+def merge(*checks: dict | None) -> dict | None:
+    """
+    Several results' "injection" entries ({status, findings}) as one, so a
+    finding survives every step that rebuilds a result (web and filing
+    judgements, discover_certifications). None when no check ran.
+    """
+    ran = [c for c in checks if c]
+    if not ran:
+        return None
+    return {
+        "status": combine(*(c.get("status") or "off" for c in ran)),
+        "findings": [f for c in ran for f in c.get("findings") or []],
+    }
