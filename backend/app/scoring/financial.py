@@ -46,7 +46,13 @@ PROMPT_FIELDS = (
 MIN_JUSTIFICATION = 20  # characters: "liquidity is fine" is not a reason
 
 # Confidence by how many of the four sub-scores had data
-CONFIDENCE = {4: 0.95, 3: 0.8, 2: 0.6, 1: 0.4, 0: 0.2}
+# By sub-scores with data, as the prompt's confidence rules say: all four
+# high, three medium, fewer than three low (under 0.5)
+CONFIDENCE = {4: 0.95, 3: 0.8, 2: 0.45, 1: 0.3, 0: 0.2}
+# ... and one level lower for negative EBITDA, D/E above 3x or revenue
+# concentration above 50% (the prompt's "drop confidence one level")
+RISKY_DEBT_EQUITY = 3.0
+RISKY_CONCENTRATION = 50.0
 
 
 @dataclass(frozen=True)
@@ -188,6 +194,7 @@ def revenue_stability(data: dict, b: Benchmark) -> float | None:
 class Computed:
     benchmark: str
     sub_scores: dict[str, float | None]  # None: no data
+    risky: bool = False  # a figure that drops confidence one level
 
     @property
     def available(self) -> int:
@@ -195,7 +202,8 @@ class Computed:
 
     @property
     def confidence(self) -> float:
-        return CONFIDENCE[self.available]
+        level = max(0, self.available - 1) if self.risky else self.available
+        return CONFIDENCE[level]
 
     def points(self, name: str) -> float:
         value = self.sub_scores[name]
@@ -219,8 +227,17 @@ def compute(data: dict) -> Computed:
         "profitability": profitability(data, b),
         "revenue_stability": revenue_stability(data, b),
     }
+    ebitda, de = _number(data, "ebitda"), _number(data, "debt_equity_ratio")
+    concentration = _number(data, "revenue_concentration")
+    if concentration is None:
+        concentration = _number(data, "top_customer_revenue_pct")
+    risky = (
+        (ebitda is not None and ebitda < 0)
+        or (de is not None and de > RISKY_DEBT_EQUITY)
+        or (concentration is not None and concentration > RISKY_CONCENTRATION)
+    )
     return Computed(
-        b.name, {k: None if v is None else round(v, 2) for k, v in raw.items()}
+        b.name, {k: None if v is None else round(v, 2) for k, v in raw.items()}, risky
     )
 
 

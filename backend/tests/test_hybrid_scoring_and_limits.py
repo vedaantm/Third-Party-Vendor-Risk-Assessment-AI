@@ -67,6 +67,12 @@ def test_adjustments_are_capped_and_need_a_reason():
     assert len(out["refused_adjustments"]) == 1
 
 
+def test_confidence_follows_the_prompts_rules():
+    two = {"current_ratio": 1.8, "net_margin": 20.0}
+    assert financial.compute(two).confidence < 0.5  # fewer than three: low
+    assert financial.compute({**HEALTHY, "debt_equity_ratio": 3.5}).confidence < 0.85
+
+
 def test_numeric_red_flags():
     flags = financial.red_flags({**HEALTHY, "ebitda": -1.0, "debt_equity_ratio": 5.0})
     assert "Negative EBITDA" in flags and any("Debt/equity" in f for f in flags)

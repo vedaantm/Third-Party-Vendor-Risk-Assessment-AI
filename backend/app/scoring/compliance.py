@@ -9,7 +9,7 @@ The compliance score, from the evidence tiers (Phase 3, item 5; ADR 0048).
                             required gets all 55.
   other certifications      6 × each one's tier weight, at most 25
   OFAC screening            clear 20; possible match or unavailable 5; a
-                            match 0, and the whole score at most 10
+                            match makes the whole score 0
   compliance news           -5 for each news red flag, at most -15
 
 The agent's model still writes the analysis, the explanation and the red
@@ -32,7 +32,7 @@ DEFAULT_WEIGHT = TIER_WEIGHT["CORROBORATED"]  # a certification with no tier rec
 REQUIRED_POINTS = 55.0
 OTHER_POINTS_EACH, OTHER_POINTS_MAX = 6.0, 25.0
 OFAC_POINTS = {"clear": 20.0, "possible_match": 5.0, "unavailable": 5.0, "match": 0.0}
-MATCH_CAP = 10.0
+MATCH_CAP = 0.0  # a sanctions match scores 0, as the prompt's automatic override did
 NEWS_FLAG_PENALTY, NEWS_PENALTY_MAX = 5.0, 15.0
 PLAIN_SOC2_SHARE = 0.75
 REGULATIONS = {"GDPR", "CCPA", "SOX", "FCPA", "HIPAA", "PCI"}

@@ -1,0 +1,70 @@
+{
+ "error": null,
+ "format": 1,
+ "model": "openai/gpt-oss-120b",
+ "request": {
+  "messages": [
+   {
+    "content": "\n    You are a senior analyst evaluating a vendor for enterprise procurement.\n\n    Vendor: Harbor Ledger Systems Inc.\n    Domain: FINANCIAL ANALYSIS\n\n    Data provided:\n    {\n  \"company_name\": \"Harbor Ledger Systems Inc.\",\n  \"industry\": \"Software\",\n  \"current_ratio\": 2.1,\n  \"debt_equity_ratio\": 0.4,\n  \"net_margin\": 12.5,\n  \"revenue_growth\": 30,\n  \"years_in_operation\": 1,\n  \"computed_sub_scores\": {\n    \"benchmark\": \"IT Services\",\n    \"liquidity\": 25.0,\n    \"solvency\": 25.0,\n    \"profitability\": 25.0,\n    \"revenue_stability\": 25.0\n  }\n}\n    \n\nDATA SOURCES (cite these in your reasoning):\n  - current_ratio: Yahoo Finance / yfinance\n  - quick_ratio: Yahoo Finance / yfinance\n  - debt_equity_ratio: Yahoo Finance / yfinance\n  - interest_coverage: Yahoo Finance / yfinance\n  - net_margin: Yahoo Finance / yfinance\n  - gross_margin: Yahoo Finance / yfinance\n  - revenue_growth: Yahoo Finance / yfinance\n  - ebitda: Yahoo Finance / yfinance\n  - years_in_operation: Wikipedia\n\n    Analyze this vendor strictly from your domain perspective.\n    In 6-8 sentences cover the most important signals in your data.\n\n    IMPORTANT: For every data point you mention, cite its source in brackets.\n    Example: \"The current ratio of 1.4 [Yahoo Finance / yfinance] indicates...\"\n    Example: \"ISO27001 certification [verified at trust.microsoft.com] confirms...\"\n\n    Be direct. Cite actual numbers with their sources.\n    End with a one-line verdict for the CPO.\n    ",
+    "role": "user"
+   }
+  ],
+  "params": {
+   "max_tokens": 2500,
+   "model": "openai/gpt-oss-120b",
+   "n": 1,
+   "reasoning_effort": null,
+   "reasoning_format": null,
+   "service_tier": "on_demand",
+   "stop": null,
+   "stream": false,
+   "temperature": 1e-08
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": null,
+     "content": "Harbor Ledger Systems Inc. shows strong short‑term liquidity, with a current ratio of 2.1, well above the typical 1.5 threshold for healthy cash coverage of current liabilities [Yahoo Finance / yfinance]. Its solvency is also solid; a debt‑to‑equity ratio of 0.4 indicates modest leverage and ample equity cushion [Yahoo Finance / yfinance]. Profitability is respectable for a startup, as the net margin stands at 12.5 %—a level that exceeds the average for many IT services firms [Yahoo Finance / yfinance]. The company is growing rapidly, posting a 30 % year‑over‑year revenue growth, which signals strong market traction but may also introduce scaling risk [Yahoo Finance / yfinance]. However, the firm has only been operating for 1 year, so its financial track record is limited and historical volatility cannot be assessed [Wikipedia]. The computed sub‑scores (liquidity, solvency, profitability, revenue stability) are each 25 / 25, reflecting a balanced but untested performance profile against the IT Services benchmark.  \n\n**Verdict:** High growth and solid fundamentals, but the one‑year operating history warrants cautious onboarding.",
+     "executed_tools": null,
+     "function_call": null,
+     "reasoning": "We need to produce 6-8 sentences analyzing vendor from financial analysis perspective. Use data provided and cite sources. Must cite each data point with source. Use given sources: current_ratio, debt_equity_ratio, net_margin, revenue_growth, years_in_operation. Also computed_sub_scores maybe not needed. Provide verdict line.\n\nWe need to be direct, mention most important signals: liquidity (current ratio 2.1), solvency (debt/equity 0.4), profitability (net margin 12.5%), revenue growth 30% (likely %), years in operation 1 year (very new). Also mention benchmark IT Services sub-scores all 25 (maybe indicating balanced). Provide citations: [Yahoo Finance / yfinance] for financial metrics, [Wikipedia] for years_in_operation.\n\nMake 6-8 sentences. End with one-line verdict.\n\nLet's craft.",
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798872323,
+  "id": "chatcmpl-635d842f-3dc9-4868-9457-4a9592bd9711",
+  "mcp_list_tools": null,
+  "model": "openai/gpt-oss-120b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_8ac3539e6c",
+  "usage": {
+   "completion_time": 0.634233604,
+   "completion_tokens": 440,
+   "completion_tokens_details": {
+    "reasoning_tokens": 181
+   },
+   "prompt_time": 0.011121927,
+   "prompt_tokens": 455,
+   "prompt_tokens_details": null,
+   "queue_time": 0.004819182,
+   "total_time": 0.645355531,
+   "total_tokens": 895
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "debug": null,
+   "id": "req_01mbajan13e1jsd0bs6v0dme7m",
+   "seed": 1402556207,
+   "usage": null
+  }
+ },
+ "stored_at": "2027-01-02T06:45:23+00:00"
+}

@@ -62,8 +62,21 @@ class Redacted:
         return {"status": self.status, "counts": dict(sorted(self.counts.items()))}
 
 
+def _offline_domains() -> None:
+    """
+    Presidio's email recognizer checks the domain with tldextract, which
+    downloads the public suffix list on first use. Use the copy shipped in
+    the package instead: no network call from a document parse.
+    """
+    import tldextract
+    import tldextract.tldextract as tld
+
+    tld.TLD_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+
+
 @lru_cache(maxsize=1)
 def _engines() -> tuple[Any, Any]:
+    _offline_domains()
     from presidio_analyzer import AnalyzerEngine
     from presidio_analyzer.nlp_engine import NlpEngineProvider
     from presidio_anonymizer import AnonymizerEngine

@@ -37,7 +37,9 @@ decision. Phase 3 items 5–9 address these points.
   - a justification under 20 characters is refused;
   - each sub-score stays in 0–25.
 
-  Confidence depends on how many sub-scores had data (4 → 0.95 … 0 → 0.2).
+  Confidence follows the prompt's own rules: all four sub-scores with data
+  0.95, three 0.8, fewer than three under 0.5. It drops one level for
+  negative EBITDA, D/E above 3× or revenue concentration above 50%.
   The model's own score and confidence are kept as `llm_score` and
   `llm_confidence`. The numeric red flags (negative EBITDA, high debt/equity,
   a low current ratio, under 2 years operating) come from Python, not the
@@ -47,8 +49,8 @@ decision. Phase 3 items 5–9 address these points.
     CORROBORATED 0.85, SELF_REPORTED 0.4, CONTRADICTED or EXPIRED 0; a
     plain SOC 2 counts at 3/4 toward a required Type II);
   - other certifications: 6 × weight each, at most 25;
-  - OFAC: clear 20; possible match or unavailable 5; a match caps the whole
-    score at 10;
+  - OFAC: clear 20; possible match or unavailable 5; a match makes the
+    whole score 0 (the old prompt's automatic override);
   - news red flags: −5 each, at most −15.
 
   The model still writes the analysis, evidence and red flags.
@@ -113,7 +115,7 @@ model saw. The counts are stored as `extracted.pii_redaction`. The setting
   numbers are provisional):
   - decision accuracy 45% → 55%;
   - false APPROVE rate 0% → 0%;
-  - calibration error 0.34 → 0.39 (a little worse: financial confidence now
+  - calibration error 0.34 → 0.36 (a little worse: financial confidence now
     comes from data coverage, not from the model);
   - 3.0% of analyses fail the grounding check.
 
