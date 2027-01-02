@@ -330,7 +330,7 @@ services:
   # ── Ollama: the local fallback model (ADR 0049) ─────────────────────────────
   # Only with `make up-local-llm`; make ollama-pull downloads the model once.
   ollama:
-    image: ollama/ollama:0.13.5@sha256:2c9595c555fd70a28363489ac03bd5bf9e7c5bdf2890373c3a830ffd7252ce6d
+    image: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
     profiles: ["local-llm"]
     ports:
       - "127.0.0.1:11434:11434"
