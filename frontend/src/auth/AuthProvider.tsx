@@ -20,6 +20,16 @@ export interface Auth {
 
 export const AuthContext = createContext<Auth | null>(null);
 
+/**
+ * The sign-in client itself, on every page: the vendor portal is public,
+ * but a vendor contact signs in there with it (ADR 0052).
+ */
+export const AuthClientContext = createContext<AuthClient | null>(null);
+
+export function useAuthClient(): AuthClient | null {
+  return useContext(AuthClientContext);
+}
+
 /** The signed-in user; null on public pages such as the vendor portal. */
 export function useAuth(): Auth | null {
   return useContext(AuthContext);
@@ -137,7 +147,7 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
     };
   }, [client, publicPage, signedInUser]);
 
-  if (publicPage) return <>{children}</>;
+  if (publicPage) return <AuthClientContext.Provider value={client}>{children}</AuthClientContext.Provider>;
   if (status.kind === "error") {
     return (
       <AuthScreen>
@@ -175,7 +185,7 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
   };
   return (
     <AuthContext.Provider value={auth}>
-      {children}
+      <AuthClientContext.Provider value={client}>{children}</AuthClientContext.Provider>
       {idle.kind === "warning" && (
         <IdleWarning secondsLeft={idle.secondsLeft} onStay={() => tracker.current?.touch()} />
       )}

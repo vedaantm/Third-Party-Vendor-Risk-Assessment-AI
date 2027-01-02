@@ -1,8 +1,15 @@
-"""Text per page from a PDF, with pypdf. No OCR: scanned PDFs have no text."""
+"""
+Text per page from a PDF (ADR 0052): pdfplumber, which lays characters out
+by position, so a table's row (a control, its test, the result) reads as
+one line, where a reader that follows the content stream can give the
+table column by column. pypdf only tells an encrypted file apart. No OCR:
+scanned PDFs have no text.
+"""
 
 import io
 import re
 
+import pdfplumber
 from pypdf import PdfReader
 
 PDF_MAGIC = b"%PDF-"
@@ -20,13 +27,16 @@ def is_pdf(data: bytes) -> bool:
 def extract_pages(data: bytes) -> list[str]:
     """One string per page, whitespace tidied. Raises DocumentTextError."""
     try:
-        reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
+        if PdfReader(io.BytesIO(data)).is_encrypted:
             raise DocumentTextError("the PDF is password-protected")
-        pages = [_tidy(page.extract_text() or "") for page in reader.pages]
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            pages = []
+            for page in pdf.pages:
+                pages.append(_tidy(page.extract_text() or ""))
+                page.close()  # frees the page's parsed objects as it goes
     except DocumentTextError:
         raise
-    except Exception as e:  # pypdf raises many types for a broken file
+    except Exception as e:  # pypdf and pdfminer raise many types for a broken file
         raise DocumentTextError(
             f"the PDF could not be read ({type(e).__name__})"
         ) from e

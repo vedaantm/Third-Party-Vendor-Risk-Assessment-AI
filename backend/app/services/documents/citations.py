@@ -22,6 +22,14 @@ the quote, in code, and the citation is verified only when the two agree:
   needs a document with no qualified, adverse or disclaimed opinion anywhere
   in it.
 
+A quote the model shortened with an ellipsis ("In our opinion, ... operated
+effectively throughout the period ...") is not verbatim, but each piece may
+be. It counts only if every piece is on one page, in order, with at most
+MAX_ELIDED_GAP characters left out between two, and then the stored quote
+becomes the full text of the page from the first piece to the last
+(`model_quote` keeps what the model wrote). Every later check reads that
+full text, so whatever the ellipsis hid ("except for ...") is seen.
+
 The model can misread a page number; it can't invent a quote that survives
 this check, nor attach a value the quote doesn't state. What the check can't
 catch is a document that states something false about itself: the facts are
@@ -63,6 +71,34 @@ def _locate(quote: str, page: int | None, pages: list[str]) -> int | None:
     return None
 
 
+ELLIPSIS = re.compile(r"\s*(?:\.\s?\.\s?\.|\u2026)\s*")
+MAX_ELIDED_GAP = 200  # characters one ellipsis may stand for
+MAX_ELIDED_PIECES = 6
+MIN_PIECE_CHARS = 4
+
+
+def _expand_elided(quote: str, page: int | None, pages: list[str]) -> str | None:
+    """The page's own text an elided quote stands for, or None (see the docstring)."""
+    pieces = [p.strip() for p in ELLIPSIS.split(quote) if p.strip(" ,;:.")]
+    if len(pieces) < 2 or len(pieces) > MAX_ELIDED_PIECES:
+        return None
+    if any(len(_norm(p)) < MIN_PIECE_CHARS for p in pieces):
+        return None
+    if len(_norm("".join(pieces))) < MIN_QUOTE_CHARS:
+        return None
+    words = [r"\s+".join(re.escape(w) for w in piece.split()) for piece in pieces]
+    pattern = re.compile(rf"[\s\S]{{0,{MAX_ELIDED_GAP}}}?".join(words), re.IGNORECASE)
+    order = list(range(1, len(pages) + 1))
+    if page is not None and 1 <= page <= len(pages):
+        order.remove(page)
+        order.insert(0, page)
+    for number in order:
+        found = pattern.search(pages[number - 1])
+        if found:
+            return re.sub(r"\s+", " ", found.group(0)).strip()
+    return None
+
+
 def _unverified(out: dict[str, Any], reason: str) -> dict[str, Any]:
     out["verified"] = False
     out["unverified_reason"] = reason
@@ -75,7 +111,16 @@ def verify_citation(cited: dict[str, Any], pages: list[str]) -> dict[str, Any]:
     out.pop("unverified_reason", None)
     quote = out.get("quote")
     if isinstance(quote, str):
-        quote = quote.strip()[:MAX_QUOTE_CHARS]
+        quote = quote.strip()
+        page_hint = out.get("page") if isinstance(out.get("page"), int) else None
+        expanded = (
+            _expand_elided(quote, page_hint, pages) if ELLIPSIS.search(quote) else None
+        )
+        if expanded is not None:
+            out["model_quote"] = quote[:MAX_QUOTE_CHARS]
+            quote = expanded[: 2 * MAX_QUOTE_CHARS]
+        else:
+            quote = quote[:MAX_QUOTE_CHARS]
         out["quote"] = quote or None
     page = out.get("page") if isinstance(out.get("page"), int) else None
     if not isinstance(quote, str) or not quote:

@@ -60,6 +60,9 @@ has to rewrite.
   the server stores files under keys it generates (never the uploaded file
   name) and never serves them back to the browser as active content. Only
   SOC 2 and ISO 27001 PDFs are parsed; other files are stored as they are.
+  *Update (Phase 5, ADR 0052):* every upload is now scanned by ClamAV before
+  it is kept, and the scan fails closed. Vendor contacts can also sign in
+  with Keycloak instead of using an invite link.
 - **Extracted text goes to Groq**, the LLM the agents already use, to read the
   report into structured facts (`vendor_documents.extracted`) and an evidence
   tier.

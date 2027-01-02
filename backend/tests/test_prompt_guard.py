@@ -412,7 +412,7 @@ def test_a_flagged_document_page_is_left_out_and_counts_as_suspicious(
 
     seen: dict = {}
 
-    async def extract(kind, pages, filename):
+    async def extract(kind, pages, filename, order=None):
         seen["pages"] = pages
         return {"prompt": "soc2_extraction.v1", "truncated": False, "fields": {}}
 

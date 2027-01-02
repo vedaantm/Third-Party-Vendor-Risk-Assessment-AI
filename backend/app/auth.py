@@ -205,6 +205,24 @@ async def _api_key_principal(key: str, db: AsyncSession) -> Principal:
     return principal
 
 
+async def verified_person(token: str) -> Principal:
+    """
+    The person behind a Keycloak access token: 401 if it isn't valid, 503
+    if Keycloak's keys can't be fetched. Binds no org: get_principal does,
+    and the vendor portal enters the contact's engagement org itself.
+    """
+    try:
+        return await asyncio.to_thread(verify_token, token)
+    except _Unauthorized as e:
+        log.info("auth.refused", reason=str(e))
+        raise _unauthorized() from None
+    except jwt.PyJWKClientConnectionError as e:
+        log.warning("auth.jwks_unavailable", error=str(e))
+        raise HTTPException(
+            status_code=503, detail="Sign-in is unavailable; try again shortly"
+        ) from None
+
+
 async def get_principal(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -215,16 +233,7 @@ async def get_principal(
         raise _unauthorized()
     if api_keys.looks_like_api_key(credentials.credentials):
         return await _api_key_principal(credentials.credentials, db)
-    try:
-        principal = await asyncio.to_thread(verify_token, credentials.credentials)
-    except _Unauthorized as e:
-        log.info("auth.refused", reason=str(e))
-        raise _unauthorized() from None
-    except jwt.PyJWKClientConnectionError as e:
-        log.warning("auth.jwks_unavailable", error=str(e))
-        raise HTTPException(
-            status_code=503, detail="Sign-in is unavailable; try again shortly"
-        ) from None
+    principal = await verified_person(credentials.credentials)
     structlog.contextvars.bind_contextvars(org_id=principal.org_id)
     # The org every repository in this request uses (ADR 0011)
     tenant.bind_org(principal.org_id)

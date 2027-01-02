@@ -273,6 +273,11 @@ PUBLIC_ROUTES = {
     ("/readyz", "GET"),  # readiness: ok / down per dependency, no data
     ("/api/v1/portal", "GET"),  # vendor portal: the invite token (ADR 0005)
     ("/api/v1/portal/documents", "POST"),
+    # The portal's own credential: an invite, or a vendor contact (ADR 0052)
+    ("/api/v1/portal/documents/upload-url", "POST"),
+    ("/api/v1/portal/documents/uploads/{upload_id}/complete", "POST"),
+    ("/api/v1/portal/questionnaire", "GET"),
+    ("/api/v1/portal/questionnaire/answers", "PUT"),
     # FastAPI's API docs
     ("/openapi.json", "GET"),
     ("/docs", "GET"),

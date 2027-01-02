@@ -115,6 +115,25 @@ jobs:
           fi
           cat "$RUNNER_TEMP/eval-report.md" >> "$GITHUB_STEP_SUMMARY"
 
+      # The SOC 2 parser on its ten synthetic reports (ADR 0052), from the
+      # committed cache and classifier verdicts: no model, no key. A wrong
+      # tier or a field under 90% fails the job.
+      - name: The SOC 2 parser eval
+        id: documents
+        if: steps.scope.outputs.run == 'true'
+        working-directory: backend
+        env:
+          AGENT_FALLBACK_MODELS: ""
+        run: |
+          set +e
+          uv run --locked python tests/eval/documents_eval.py --cache only
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -s tests/eval/runs/documents-report.md ]; then
+            { echo; cat tests/eval/runs/documents-report.md; } >> "$RUNNER_TEMP/eval-report.md"
+            cat tests/eval/runs/documents-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # Poisoned pages and news on recorded cases (ADR 0047), from the
       # committed cache and classifier verdicts: no model, no key
       - name: The red-team set
@@ -205,6 +224,7 @@ jobs:
         env:
           CODE: ${{ steps.smoke.outputs.code }}
           RT_CODE: ${{ steps.redteam.outputs.code }}
+          DOC_CODE: ${{ steps.documents.outputs.code }}
           RAG: ${{ steps.scope.outputs.rag }}
           RAG_CODE: ${{ steps.rag.outputs.code }}
         run: |
@@ -218,6 +238,11 @@ jobs:
             0) echo "The red-team gate passes." ;;
             1) echo "::error::The red-team gate failed: see its report in the job summary."; failed=1 ;;
             *) echo "::error::The red-team set could not run (exit ${RT_CODE:-none}): see its step's log."; failed=1 ;;
+          esac
+          case "$DOC_CODE" in
+            0) echo "The SOC 2 parser eval passes." ;;
+            1) echo "::error::The SOC 2 parser eval failed: see its report in the job summary."; failed=1 ;;
+            *) echo "::error::The SOC 2 parser eval could not run (exit ${DOC_CODE:-none}): see its step's log."; failed=1 ;;
           esac
           if [ "$RAG" = "true" ]; then
             case "$RAG_CODE" in

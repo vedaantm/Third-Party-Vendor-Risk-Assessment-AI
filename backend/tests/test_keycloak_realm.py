@@ -79,7 +79,32 @@ def test_api_client_obtains_no_tokens_and_ships_no_secret(realm):
     ):
         assert api[flow] is False, flow
     assert "secret" not in api  # Keycloak generates one; none is committed
-    assert all("secret" not in c for c in realm["clients"])
+    # The one exception is the admin client, whose secret is read from the
+    # environment at import; the default only works on a local stack.
+    secrets = {c["clientId"]: c["secret"] for c in realm["clients"] if "secret" in c}
+    assert secrets == {
+        "vendoriq-admin": "${VENDORIQ_ADMIN_CLIENT_SECRET:vendoriq-admin-local}"
+    }
+
+
+def test_admin_client_may_only_manage_users(realm):
+    admin = _client(realm, "vendoriq-admin")
+    assert admin["publicClient"] is False
+    assert admin["serviceAccountsEnabled"] is True
+    assert admin["standardFlowEnabled"] is False
+    assert admin["fullScopeAllowed"] is False
+    account = next(
+        u for u in realm["users"] if u.get("serviceAccountClientId") == "vendoriq-admin"
+    )
+    assert "realmRoles" not in account or not set(account["realmRoles"]) - {
+        "default-roles-vendoriq"
+    }
+    assert set(account["clientRoles"]) == {"realm-management"}
+    assert set(account["clientRoles"]["realm-management"]) == {
+        "manage-users",
+        "view-users",
+        "view-realm",
+    }
 
 
 def test_access_tokens_carry_audience_org_id_and_roles(realm):

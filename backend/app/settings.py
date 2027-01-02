@@ -162,6 +162,22 @@ class Settings(BaseSettings):
     s3_secret_access_key: SecretStr | None = None
     # Largest accepted upload, in bytes (default 25 MiB).
     max_upload_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
+    # Where the vendor's browser sends a direct (presigned) upload
+    # (ADR 0052): the bucket as the browser reaches it, when that isn't
+    # S3_ENDPOINT_URL (the backend container reaches SeaweedFS at
+    # http://seaweedfs:8333, a browser at http://localhost:8333). Unset:
+    # S3_ENDPOINT_URL. Only with DOCUMENT_STORAGE=s3.
+    s3_public_endpoint_url: str | None = None
+    # How long a presigned upload form stays valid, in seconds.
+    direct_upload_ttl_seconds: int = Field(default=900, ge=60, le=3600)
+    # Every uploaded file is scanned for malware before it is kept
+    # (app/services/malware.py, ADR 0052): "clamav" sends it to clamd;
+    # "off" skips the scan (tests, and a machine with no clamd). A scan
+    # that can't run refuses the upload (503), never lets it through.
+    malware_scan: Literal["clamav", "off"] = "clamav"
+    clamd_host: str = "localhost"
+    clamd_port: int = Field(default=3310, gt=0, lt=65536)
+    clamd_timeout_seconds: float = Field(default=60.0, gt=0)
     # How long a vendor invite link works when the client doesn't choose,
     # in hours (default 7 days).
     invite_ttl_hours: int = Field(default=7 * 24, gt=0)
@@ -210,6 +226,19 @@ class Settings(BaseSettings):
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
 
+    # ── Vendor contacts: Keycloak's admin API (ADR 0052) ──
+    # A confidential client with a service account (realm-management
+    # manage-users and view-users only) makes a vendor contact's user and
+    # sends the set-password email. Unset secret: inviting a contact by
+    # email is off (503); invite links keep working.
+    keycloak_admin_url: str = "http://localhost:8080"
+    keycloak_realm: str = "vendoriq"
+    keycloak_admin_client_id: str = "vendoriq-admin"
+    keycloak_admin_client_secret: SecretStr | None = None
+    # The client the set-password email sends the contact back to
+    keycloak_contact_client_id: str = "vendoriq-web"
+    keycloak_timeout_seconds: float = Field(default=5.0, gt=0)
+
     # "local" (the gateway's Ollama model, ADR 0049) exists only behind the
     # gateway: without one it is left out of the chains, never sent to Groq
     @property
@@ -237,6 +266,7 @@ class Settings(BaseSettings):
     @field_validator("migration_database_url", "openfga_api_token",
                      "searxng_url", "llm_gateway_url", "llm_gateway_key",
                      "s3_endpoint_url", "s3_access_key_id", "s3_secret_access_key",
+                     "s3_public_endpoint_url", "keycloak_admin_client_secret",
                      mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:

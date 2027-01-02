@@ -169,6 +169,9 @@ eval-smoke: ## The smoke set against main, asking the model for what the cache l
 	@# The primary model only: a fallback answer would be stored and compared as if it were the main model's
 	cd backend && AGENT_FALLBACK_MODELS= PYTHONPATH=. uv run --locked python tests/eval/smoke.py --base $(SMOKE_BASE) --cache use --report tests/eval/runs/smoke-report.md
 
+eval-documents: ## The SOC 2 parser on 10 synthetic reports vs ground truth (ADR 0052); CACHE=only|use, PRUNE=1
+	cd backend && AGENT_FALLBACK_MODELS= PYTHONPATH=. uv run --locked python tests/eval/documents_eval.py --cache $(or $(CACHE),only) $(if $(PRUNE),--prune)
+
 eval-all: ## Every recorded case from the cache (the nightly run); BASE=ref to compare
 	$(SMOKE) --all-recorded $(if $(BASE),--base $(BASE))
 
@@ -243,7 +246,7 @@ LOCAL_POSTGRES_URL ?= postgresql+asyncpg://vendoriq:vendoriq-local@127.0.0.1:543
 
 test-postgres: export TEST_POSTGRES_URL := $(LOCAL_POSTGRES_URL)
 test-postgres: db-up ## Migration, engagement, tenant-isolation API, tenant-context, row-level security and decision tests against the local Postgres (needs Docker)
-	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py tests/test_companies.py -q
+	cd backend && uv run --locked pytest tests/test_migrations.py tests/test_engagements.py tests/test_api.py tests/test_tenant.py tests/test_rls.py tests/test_decisions.py tests/test_api_keys.py tests/test_audit.py tests/test_limits.py tests/test_isolation.py tests/test_companies.py tests/test_vendor_portal_v2.py -q
 
 # The LLM gateway needs its admin key before it starts (ADR 0049); the app's
 # own key is made by the running gateway: make gateway-key, once
@@ -264,6 +267,9 @@ documents-to-s3: ## Copy documents uploaded before the objects service into its 
 
 blobs-to-storage: ## Move job results and agent outputs saved in JSON columns into object storage (ADR 0051)
 	docker compose exec backend python -m scripts.blobs_to_storage
+
+uploads-setup: ## The bucket's CORS rule for direct uploads, and a sweep of uncompleted ones (ADR 0052; also at every start)
+	docker compose exec backend python -m scripts.direct_uploads
 
 API_REPLICAS ?= 3
 WORKER_REPLICAS ?= 4

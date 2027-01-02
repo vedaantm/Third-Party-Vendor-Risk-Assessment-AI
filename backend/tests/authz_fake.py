@@ -11,6 +11,7 @@ TEST_OPENFGA_URL is set (make test-openfga, and CI), which keeps the two in
 step.
 """
 
+from collections.abc import Sequence
 from typing import Any
 
 from app.auth import Principal
@@ -45,11 +46,25 @@ class LocalAuthorizer:
     async def aclose(self) -> None:
         return None
 
-    async def check(self, principal: Principal, permission: str, obj: str) -> bool:
+    async def check(
+        self,
+        principal: Principal,
+        permission: str,
+        obj: str,
+        extra: Sequence[dict[str, str]] = (),
+    ) -> bool:
         self.calls.append((principal.user_id, permission, obj))
         if self.unavailable:
             raise AuthorizationUnavailable("stand-in told to be down")
         kind, _, object_id = obj.partition(":")
+        if (kind, permission) == ("vendor_relationship", "can_answer_questionnaire"):
+            # The model: can_answer_questionnaire = vendor_contact, direct only
+            wanted = {
+                "user": f"user:{principal.user_id}",
+                "relation": "vendor_contact",
+                "object": obj,
+            }
+            return wanted in list(extra)
         if kind != "organization":
             raise NotImplementedError(
                 f"the stand-in answers org checks only, not {obj}"

@@ -1,9 +1,11 @@
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth/AuthProvider";
+import { isPublicPath } from "./auth/oidc";
 import { LogoMark } from "./components/Icons";
 import EvaluatePage from "./pages/EvaluatePage";
 import HistoryPage from "./pages/HistoryPage";
 import JobPage from "./pages/JobPage";
+import PortalPage from "./pages/PortalPage";
 import ReportPage from "./pages/ReportPage";
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -33,6 +35,9 @@ function NotFound() {
 
 export default function App() {
   const auth = useAuth();
+  const location = useLocation();
+  // The vendor portal has its own page and no app navigation (ADR 0052)
+  if (isPublicPath(location.pathname)) return <PortalPage />;
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-gray-400 bg-background-100/85 backdrop-blur">

@@ -16,7 +16,8 @@ running several API processes.
 Redis is reported but never makes the process unready: every use of it
 degrades without it (caches miss, limits allow), and taking every API
 process out of rotation because a cache is down would turn a slower
-service into no service.
+service into no service. ClamAV (MALWARE_SCAN=clamav) is reported the
+same way: without it uploads are refused (503) but every evaluation runs.
 
 No sign-in and no org data: each check says only ok or down.
 """
@@ -115,6 +116,13 @@ async def _bucket() -> bool:
     return True
 
 
+async def _clamav() -> bool:
+    from app.services import malware
+
+    await malware.ping()
+    return True
+
+
 @router.get("/healthz", include_in_schema=False)
 async def healthz() -> dict:
     return {"status": "ok"}
@@ -127,8 +135,13 @@ async def readyz() -> JSONResponse:
         required["temporal"] = _temporal
     if settings.document_storage == "s3":
         required["storage"] = _bucket
-    names = [*required, "redis"]
-    results = await asyncio.gather(*(_check(p) for p in [*required.values(), _redis]))
+    reported: dict[str, Callable[[], Any]] = {"redis": _redis}
+    if settings.malware_scan == "clamav":
+        reported["clamav"] = _clamav
+    names = [*required, *reported]
+    results = await asyncio.gather(
+        *(_check(p) for p in [*required.values(), *reported.values()])
+    )
     checks = {n: "ok" if up else "down" for n, up in zip(names, results, strict=True)}
     ready = not _draining and all(checks[n] == "ok" for n in required)
     body: dict[str, Any] = {"status": "ready" if ready else "unready", "checks": checks}

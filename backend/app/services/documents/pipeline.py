@@ -4,13 +4,14 @@
 Parse one uploaded vendor document: read its text, decide what it is, have
 the LLM extract the facts, check them, and give it an evidence tier.
 
-    pages = text.extract_pages(file)          pypdf, no OCR
+    pages = text.extract_pages(file)          pdfplumber, no OCR
     kind  = classify.classify(pages)          soc2 / iso27001 / other (code)
     facts = extraction.extract(kind, pages)   LLM, structured output
     facts = citations.verify_all(facts)       quotes matched to the pages (code)
     flags = injection.find_instructions(...)  text addressed to an AI model (code)
             + prompt_guard.screen(pages)      the same, by a classifier (ADR 0046)
     tier  = assessment.assess_*(facts)        the rules in code, never the model
+    then  autofill_questionnaire()            suggested answers, from verified quotes
 
 Runs after the upload, with its own database session, inside
 tenant_scope(org_id): the request that queued it is gone, so the upload
@@ -36,12 +37,23 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from app.db.database import AsyncSessionLocal
-from app.db.repositories import DocumentRepository, MaintenanceRepository
+from app.db.repositories import (
+    AnswerRepository,
+    AuditRepository,
+    DocumentRepository,
+    MaintenanceRepository,
+)
 from app.db.tenant import tenant_scope
 from app.guardrails import pii, prompt_guard
 from app.log import get_logger
-from app.services import limits, storage
-from app.services.documents import assessment, citations, extraction
+from app.services import limits, questionnaire, storage
+from app.services.documents import (
+    assessment,
+    citations,
+    extraction,
+    registries,
+    sections,
+)
 from app.services.documents.classify import classify
 from app.services.documents.injection import find_instructions
 from app.services.documents.text import DocumentTextError, extract_pages, is_pdf
@@ -114,7 +126,10 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
         f"[page {n} left out: possible prompt injection]" if n in flagged else text
         for n, text in enumerate(pages, start=1)
     ]
-    result = await extraction.extract(kind, shown, filename)
+    # A long SOC 2 report keeps its decisive sections when cut (sections.py)
+    found_sections = sections.sections(pages) if kind == "soc2" else []
+    order = sections.reading_order(pages) if kind == "soc2" else None
+    result = await extraction.extract(kind, shown, filename, order)
     fields = citations.verify_all(result["fields"], pages)
     suspicious = find_instructions(pages) + [
         {"page": int(f.where.split()[-1]), "text": f"classifier: {f.excerpt[:80]}"}
@@ -140,6 +155,17 @@ async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
                 "status": check.status,
                 "findings": [f.as_dict() for f in check.findings],
             },
+            **(
+                {"sections": [x.as_dict() for x in found_sections]}
+                if found_sections
+                else {}
+            ),
+            # Where an analyst can check the certificate (ADR 0052)
+            **(
+                {"registry_lookups": registries.lookups(fields)}
+                if kind == "iso27001"
+                else {}
+            ),
         },
     }
 
@@ -182,7 +208,7 @@ async def _parse(document_id: str) -> None:
                 analyse(data, filename, _today()), timeout=timeout
             )
         except TimeoutError:
-            # The awaited steps stop here. A pypdf call already running in
+            # The awaited steps stop here. A pdfplumber call already running in
             # its thread can't be killed and finishes on its own; its result
             # is dropped.
             raise ParseError(
@@ -203,6 +229,7 @@ async def _parse(document_id: str) -> None:
             kind=outcome["kind"],
             evidence_tier=outcome["evidence_tier"],
         )
+        await autofill_questionnaire(document_id)
     except Exception as e:
         # Known failures carry a message for the client; anything else only
         # its type, so internals and provider responses never reach the UI.
@@ -222,6 +249,48 @@ async def _parse(document_id: str) -> None:
             log.exception(
                 "documents.parse_failure_not_recorded", document_id=document_id
             )
+
+
+async def autofill_questionnaire(document_id: str) -> list[str]:
+    """
+    Suggest questionnaire answers from the engagement's parsed documents
+    (app/services/questionnaire.py, ADR 0052), after one of them parses.
+    Which questions changed. A failure here is logged, never raised: the
+    parse itself succeeded and stays recorded.
+    """
+    try:
+        async with AsyncSessionLocal() as db:
+            doc = await DocumentRepository(db).get(document_id)
+            if doc is None or doc.parse_status != "parsed":
+                return []
+            documents = await DocumentRepository(db).for_engagement(doc.engagement_id)
+            answers = AnswerRepository(db)
+            existing = await answers.for_engagement(doc.engagement_id)
+            new, changed = questionnaire.apply_suggestions(
+                existing, questionnaire.suggestions(documents)
+            )
+            if not changed:
+                return []
+            for row in new:
+                row.engagement_id = doc.engagement_id
+                answers.add(row)
+            await AuditRepository(db).record(
+                actor="system:autofill",
+                action="questionnaire.autofilled",
+                target_type="engagement",
+                target_id=doc.engagement_id,
+                details={"document_id": document_id, "questions": changed},
+            )
+            await db.commit()
+            log.info(
+                "questionnaire.autofilled",
+                document_id=document_id,
+                questions=len(changed),
+            )
+            return changed
+    except Exception:
+        log.exception("questionnaire.autofill_failed", document_id=document_id)
+        return []
 
 
 async def recover_stuck_documents() -> list[tuple[str, str]]:

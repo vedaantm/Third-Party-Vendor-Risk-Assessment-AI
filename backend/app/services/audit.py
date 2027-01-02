@@ -43,6 +43,15 @@ ACTIONS = frozenset(
         "engagement.created",
         "engagement.invite_reissued",
         "document.uploaded",
+        # The vendor portal (ADR 0052)
+        "document.malware_detected",
+        "document.registry_checked",
+        "engagement.contact_invited",
+        "engagement.contact_revoked",
+        "questionnaire.answered",
+        "questionnaire.autofilled",
+        "questionnaire.answer_accepted",
+        "questionnaire.answer_edited",
     }
 )
 

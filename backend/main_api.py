@@ -21,7 +21,15 @@ from app.settings import Settings, settings
 # Before importing the rest of the app: some modules log at import time
 configure_logging(settings.log_level, settings.log_format)
 
-from app.api import api_keys, audit, decisions, engagements, job_events, probes
+from app.api import (
+    api_keys,
+    audit,
+    decisions,
+    engagements,
+    job_events,
+    probes,
+    questionnaires,
+)
 from app.api.routes import public_router, router
 from app.auth import get_principal
 from app.authz import AuthorizationUnavailable, get_authorizer, require
@@ -201,6 +209,10 @@ def register_routes(app: FastAPI, settings: Settings) -> None:
             engagements.client_router, prefix="/api/v1", dependencies=SIGNED_IN
         )
         app.include_router(engagements.portal_router, prefix="/api/v1")
+        app.include_router(
+            questionnaires.client_router, prefix="/api/v1", dependencies=SIGNED_IN
+        )
+        app.include_router(questionnaires.portal_router, prefix="/api/v1")
 
 
 register_routes(app, settings)

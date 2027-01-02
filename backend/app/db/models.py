@@ -35,7 +35,7 @@ from typing import Any
 from datetime import UTC, datetime, timezone
 from sqlalchemy import (
     JSON, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text,
-    UniqueConstraint, Uuid,
+    UniqueConstraint, Uuid, text,
 )
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.dialects.postgresql import JSONB
@@ -277,7 +277,10 @@ class Job(Base):
 ENGAGEMENT_STATUSES = ("invited", "submitted", "closed")
 DOCUMENT_KINDS = ("soc2", "iso27001", "other", "unknown")
 PARSE_STATUSES = ("pending", "parsing", "parsed", "failed")
-ANSWER_STATUSES = ("suggested", "accepted", "edited", "unanswered")
+# suggested: autofill, from a document; answered: the vendor's own;
+# accepted / edited: the client's review of either (ADR 0052)
+ANSWER_STATUSES = ("suggested", "answered", "accepted", "edited", "unanswered")
+CONTACT_STATUSES = ("active", "revoked")
 
 # JSONB on Postgres, plain JSON elsewhere (SQLite tests), like agent_outputs
 JSON_DOCUMENT = JSON().with_variant(JSONB(), "postgresql")
@@ -348,7 +351,41 @@ class VendorDocument(Base):
     parse_error:   Mapped[str | None] = mapped_column(Text, nullable=True)
     extracted:     Mapped[dict | None] = mapped_column(JSON_DOCUMENT, nullable=True)
     evidence_tier: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # An analyst's check of an ISO certificate on the public register
+    # (ADR 0052): who, when, where, what they saw. Set: VERIFIED_REGISTRY.
+    registry_check: Mapped[dict | None] = mapped_column(JSON_DOCUMENT, nullable=True)
     created_at:    Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+
+
+class EngagementContact(Base):
+    """
+    A vendor contact (ADR 0052): a Keycloak user with the vendor_contact
+    role, who may answer for this one engagement. At most one active row
+    per user, so a contact is limited to one vendor relationship; revoking
+    keeps the row, for the record.
+    """
+    __tablename__ = "engagement_contacts"
+    __table_args__ = (
+        CheckConstraint(_one_of("status", CONTACT_STATUSES), name="ck_engagement_contacts_status"),
+        Index("ix_engagement_contacts_org_id_created_at", "org_id", "created_at"),
+        Index("ix_engagement_contacts_engagement_id", "engagement_id"),
+        Index(
+            "uq_engagement_contacts_active_user", "keycloak_user_id", unique=True,
+            postgresql_where=text("status = 'active'"), sqlite_where=text("status = 'active'"),
+        ),
+    )
+
+    id:               Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid_str)
+    org_id:           Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    engagement_id:    Mapped[str] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("vendor_engagements.id", ondelete="CASCADE"), nullable=False
+    )
+    keycloak_user_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    email:            Mapped[str] = mapped_column(String(320), nullable=False)
+    status:           Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    invited_by:       Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at:       Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    revoked_at:       Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class QuestionnaireAnswer(Base):
@@ -378,6 +415,8 @@ class QuestionnaireAnswer(Base):
     source_quote:       Mapped[str | None] = mapped_column(Text, nullable=True)
     confidence:         Mapped[float | None] = mapped_column(Float, nullable=True)
     status:             Mapped[str] = mapped_column(String(20), nullable=False, default="unanswered")
+    reviewed_by:        Mapped[str | None] = mapped_column(String(255), nullable=True)
+    reviewed_at:        Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at:         Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
     updated_at:         Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now, onupdate=_now

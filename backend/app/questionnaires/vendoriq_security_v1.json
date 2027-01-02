@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vendoriq:questionnaire:vendoriq_security:1",
+  "title": "VendorIQ security questionnaire",
+  "description": "Written for VendorIQ in the style of a cloud security questionnaire (yes / no / not applicable, with a comment). Its wording is original; it is not the CSA CAIQ. One object per question; a vendor may answer any subset, and save as they go.",
+  "x-questionnaire": {
+    "id": "vendoriq_security",
+    "version": 1
+  },
+  "x-sections": [
+    {
+      "id": "GRC",
+      "title": "Governance, risk and compliance"
+    },
+    {
+      "id": "IAM",
+      "title": "Identity and access"
+    },
+    {
+      "id": "DSP",
+      "title": "Data protection"
+    },
+    {
+      "id": "TPM",
+      "title": "Third parties"
+    },
+    {
+      "id": "LOG",
+      "title": "Logging and monitoring"
+    },
+    {
+      "id": "TVM",
+      "title": "Vulnerability management"
+    },
+    {
+      "id": "SEF",
+      "title": "Security incidents"
+    },
+    {
+      "id": "BCR",
+      "title": "Resilience"
+    },
+    {
+      "id": "HRS",
+      "title": "People"
+    },
+    {
+      "id": "AIS",
+      "title": "Application security"
+    },
+    {
+      "id": "AAC",
+      "title": "Audit findings"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "GRC-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you have a current SOC 2 Type 2 report that covers the services you provide to us?",
+      "x-section": "GRC",
+      "x-autofill": "soc2_type2_current"
+    },
+    "GRC-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Was the service auditor's opinion in your most recent SOC 2 report unqualified?",
+      "x-section": "GRC",
+      "x-autofill": "soc2_opinion_unqualified"
+    },
+    "GRC-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you hold a current ISO/IEC 27001 certificate?",
+      "x-section": "GRC",
+      "x-autofill": "iso27001_current"
+    },
+    "GRC-04": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you have a written information security policy, approved by management and reviewed at least once a year?",
+      "x-section": "GRC"
+    },
+    "GRC-05": {
+      "$ref": "#/$defs/answer",
+      "title": "Is one named person accountable for information security?",
+      "x-section": "GRC"
+    },
+    "GRC-06": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you assess information security risks at least once a year and track how each one is treated?",
+      "x-section": "GRC"
+    },
+    "IAM-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Is multi-factor authentication required for all staff access to systems that store or process our data?",
+      "x-section": "IAM"
+    },
+    "IAM-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Are access rights to systems holding our data reviewed at least every three months?",
+      "x-section": "IAM"
+    },
+    "IAM-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Is a leaver's access removed within one business day?",
+      "x-section": "IAM"
+    },
+    "IAM-04": {
+      "$ref": "#/$defs/answer",
+      "title": "Are administrator accounts kept separate from everyday accounts, and is their use logged?",
+      "x-section": "IAM"
+    },
+    "IAM-05": {
+      "$ref": "#/$defs/answer",
+      "title": "Do staff sign in to internal applications through single sign-on?",
+      "x-section": "IAM"
+    },
+    "DSP-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Is our data encrypted at rest?",
+      "x-section": "DSP"
+    },
+    "DSP-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Is our data encrypted in transit with TLS 1.2 or later?",
+      "x-section": "DSP"
+    },
+    "DSP-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Are encryption keys held in a key management service or hardware security module, with access limited and logged?",
+      "x-section": "DSP"
+    },
+    "DSP-04": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you keep a record of where our data is stored, including the country?",
+      "x-section": "DSP"
+    },
+    "DSP-05": {
+      "$ref": "#/$defs/answer",
+      "title": "When the contract ends, is our data returned or deleted, and will you confirm it in writing on request?",
+      "x-section": "DSP"
+    },
+    "DSP-06": {
+      "$ref": "#/$defs/answer",
+      "title": "Is production data kept out of development and test environments?",
+      "x-section": "DSP"
+    },
+    "TPM-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you use subservice organisations (sub-processors) to deliver the service?",
+      "x-section": "TPM",
+      "x-autofill": "soc2_subservice_organisations"
+    },
+    "TPM-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you assess each sub-processor's security before using it and at least once a year after that?",
+      "x-section": "TPM"
+    },
+    "TPM-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Does your SOC 2 report list complementary user entity controls that customers must operate?",
+      "x-section": "TPM",
+      "x-autofill": "soc2_cuecs"
+    },
+    "LOG-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Are security events from production systems collected in one place and kept for at least 12 months?",
+      "x-section": "LOG"
+    },
+    "LOG-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Are security alerts looked at around the clock?",
+      "x-section": "LOG"
+    },
+    "LOG-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Are audit logs protected from being changed or deleted?",
+      "x-section": "LOG"
+    },
+    "TVM-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you scan production systems for vulnerabilities at least once a month?",
+      "x-section": "TVM"
+    },
+    "TVM-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Are critical vulnerabilities fixed within 15 days of being found?",
+      "x-section": "TVM"
+    },
+    "TVM-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Does an independent firm test the service for security weaknesses (a penetration test) at least once a year?",
+      "x-section": "TVM"
+    },
+    "TVM-04": {
+      "$ref": "#/$defs/answer",
+      "title": "Can outside researchers report a vulnerability to you through a published channel, such as security.txt?",
+      "x-section": "TVM"
+    },
+    "SEF-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you have a written incident response plan, rehearsed at least once a year?",
+      "x-section": "SEF"
+    },
+    "SEF-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Will you tell us about a security incident affecting our data within 72 hours of finding it?",
+      "x-section": "SEF"
+    },
+    "SEF-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Have you had a security incident affecting customer data in the past 24 months?",
+      "x-section": "SEF"
+    },
+    "BCR-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Does your SOC 2 report cover the Availability trust services criterion?",
+      "x-section": "BCR",
+      "x-autofill": "soc2_availability"
+    },
+    "BCR-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Are backups taken at least daily, encrypted, and test-restored at least once a year?",
+      "x-section": "BCR"
+    },
+    "BCR-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Do you have a business continuity and disaster recovery plan, tested at least once a year?",
+      "x-section": "BCR"
+    },
+    "BCR-04": {
+      "$ref": "#/$defs/answer",
+      "title": "Does the service run in more than one data centre or availability zone?",
+      "x-section": "BCR"
+    },
+    "HRS-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Are staff with access to customer data background-checked where the law allows?",
+      "x-section": "HRS"
+    },
+    "HRS-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Does every member of staff complete security awareness training at least once a year?",
+      "x-section": "HRS"
+    },
+    "HRS-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Do staff sign a confidentiality agreement?",
+      "x-section": "HRS"
+    },
+    "AIS-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Is every code change reviewed by a second person before release?",
+      "x-section": "AIS"
+    },
+    "AIS-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Are code and third-party libraries scanned for known vulnerabilities before each release?",
+      "x-section": "AIS"
+    },
+    "AIS-03": {
+      "$ref": "#/$defs/answer",
+      "title": "Are changes to production approved, tested and logged?",
+      "x-section": "AIS"
+    },
+    "AAC-01": {
+      "$ref": "#/$defs/answer",
+      "title": "Did your most recent SOC 2 audit find any control exceptions?",
+      "x-section": "AAC",
+      "x-autofill": "soc2_control_exceptions"
+    },
+    "AAC-02": {
+      "$ref": "#/$defs/answer",
+      "title": "Does your SOC 2 report cover the Confidentiality trust services criterion?",
+      "x-section": "AAC",
+      "x-autofill": "soc2_confidentiality"
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer"
+      ],
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "no",
+            "not_applicable"
+          ]
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

@@ -30,9 +30,10 @@ AUDIT_TABLES = {"audit_events"}  # 0008
 DIRECTORY_TABLES = {"companies"}  # 0009
 RAG_TABLES = {"knowledge_chunks", "evaluation_embeddings"}  # 0012
 SCALING_TABLES = {"audit_chain_heads"}  # 0013
+PORTAL_TABLES = {"engagement_contacts"}  # 0014
 TABLES = (BASELINE_TABLES | ONBOARDING_TABLES | DECISION_TABLES | API_KEY_TABLES | AUDIT_TABLES
-          | DIRECTORY_TABLES | RAG_TABLES | SCALING_TABLES)
-HEAD = "0013"
+          | DIRECTORY_TABLES | RAG_TABLES | SCALING_TABLES | PORTAL_TABLES)
+HEAD = "0014"
 AUDIT_PARTITION = re.compile(r"^audit_events_(\d{4}_\d{2}|default)$")
 
 
@@ -380,10 +381,11 @@ def test_onboarding_columns(db):
     assert set(s["vendor_documents"]["columns"]) == {
         "id", "org_id", "engagement_id", "kind", "filename", "content_type", "size_bytes",
         "sha256", "storage_key", "parse_status", "parse_error", "extracted", "evidence_tier",
-        "created_at"}
+        "registry_check", "created_at"}
     assert set(s["questionnaire_answers"]["columns"]) == {
         "id", "org_id", "engagement_id", "question_id", "value", "source_document_id",
-        "source_page", "source_quote", "confidence", "status", "created_at", "updated_at"}
+        "source_page", "source_quote", "confidence", "status", "reviewed_by", "reviewed_at",
+        "created_at", "updated_at"}
     assert ("invite_token_hash",) in s["vendor_engagements"]["unique"]
     assert ("engagement_id", "question_id") in s["questionnaire_answers"]["unique"]
 

@@ -74,6 +74,18 @@ ROUTE_PERMISSIONS = {
     ("GET", "/api/v1/engagements"): VIEW,
     ("GET", "/api/v1/engagements/{engagement_id}"): VIEW,
     ("POST", "/api/v1/engagements/{engagement_id}/invite"): RUN,
+    ("POST", "/api/v1/engagements/{engagement_id}/contacts"): RUN,
+    ("GET", "/api/v1/engagements/{engagement_id}/contacts"): VIEW,
+    ("DELETE", "/api/v1/engagements/{engagement_id}/contacts/{contact_id}"): RUN,
+    (
+        "POST",
+        "/api/v1/engagements/{engagement_id}/documents/{document_id}/registry-check",
+    ): RUN,
+    ("GET", "/api/v1/engagements/{engagement_id}/questionnaire"): VIEW,
+    (
+        "PATCH",
+        "/api/v1/engagements/{engagement_id}/questionnaire/answers/{question_id}",
+    ): RUN,
 }
 
 # No token and no permission: the health checks, and the vendor portal,
@@ -85,6 +97,10 @@ OPEN_ROUTES = {
     ("GET", "/api/v1/health"),
     ("GET", "/api/v1/portal"),
     ("POST", "/api/v1/portal/documents"),
+    ("POST", "/api/v1/portal/documents/upload-url"),
+    ("POST", "/api/v1/portal/documents/uploads/{upload_id}/complete"),
+    ("GET", "/api/v1/portal/questionnaire"),
+    ("PUT", "/api/v1/portal/questionnaire/answers"),
 }
 
 
