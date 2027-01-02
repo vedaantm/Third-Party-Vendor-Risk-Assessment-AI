@@ -68,6 +68,14 @@ jobs:
         run: |
           make fga-model-check
           make fga-test
+      # Temporal's test server binary (tests/test_workflows.py), downloaded
+      # once per SDK version rather than on every run
+      - name: Cache the Temporal test server
+        uses: actions/cache@v6
+        with:
+          path: backend/.temporal
+          key: temporal-test-server-${{ runner.os }}-${{ hashFiles('backend/uv.lock') }}
+          restore-keys: temporal-test-server-${{ runner.os }}-
       - name: Tests, including the Postgres migration and OpenFGA tests
         env:
           TEST_POSTGRES_URL: ${{ env.CI_POSTGRES_URL }}

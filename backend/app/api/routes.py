@@ -10,22 +10,24 @@ THE BIG CHANGE FROM THE OLD VERSION:
     After:  POST /evaluate returns a job_id in < 100ms (202 Accepted).
             The pipeline runs as a background task.
             GET /jobs/{job_id} returns real-time status as the pipeline progresses.
-            Result persists in PostgreSQL — survives server restarts.
+            Result persists in PostgreSQL; the run itself is a durable
+            workflow, so a restart resumes it (ADR 0049).
 
 THE ASYNC JOB PATTERN:
     1. POST /evaluate
        → Creates a Job record in PostgreSQL (status: pending)
-       → Starts _run_evaluation_pipeline() as background task
-       → Returns { job_id, poll_url } immediately with HTTP 202
+       → Starts EvaluateVendorWorkflow on Temporal (ADR 0049), or with
+         WORKFLOW_ENGINE=inline the same steps as a background task
+       → Returns { job_id, workflow_id, poll_url } immediately with HTTP 202
 
-    2. Background task runs (_run_evaluation_pipeline)
+    2. A worker runs the workflow's steps (app/workflows)
        → Updates Job.status = "running"
-       → Updates Job.progress + Job.current_step at each stage
        → Saves result when done (Job.status = "complete")
        → Saves error if it fails (Job.status = "failed")
+       → A crashed worker's step is retried; finished steps are not rerun
 
     3. GET /jobs/{job_id} (called every 3 seconds from frontend)
-       → Returns { status, progress, current_step }
+       → Returns { status, progress, current_step } (live from the workflow)
        → When status == "complete", also returns { result }
 
 REDIS INTEGRATION:
@@ -38,10 +40,8 @@ import dataclasses
 import math
 import re
 import uuid
-from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-import structlog
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
@@ -49,33 +49,28 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentPrincipal, OrgId, Principal
 from app.authz import require
-from app.db import tenant
-from app.db.database import AsyncSessionLocal, get_db
-from app.db.models import CertCache, Evaluation, Job
+from app.db.database import get_db
+from app.db.models import Job
 from app.db.repositories import (
     AuditRepository,
-    CertCacheRepository,
     EvaluationRepository,
     JobRepository,
     ping,
 )
 from app.llm import capacity
-from app.llm.errors import describe_failure
 from app.log import get_logger
-from app.orchestrator import pipeline
-from app.orchestrator.sources import LiveSource
-from app.services import companies, evaluation_capacity, limits
-
-# Redis cache layer — gracefully falls back to Supabase if Redis is down
-from app.services.cache import (
-    cert_cache_key,
-    get_cert_cache_redis,
-    set_cert_cache_redis,
-)
+from app.services import companies, evaluation_capacity, evaluation_jobs, limits
 from app.services.companies.directory import host as identity_host
 from app.services.companies.identity import UNLISTED, VendorIdentity
-from app.services.rag_service import store_evaluation
 from app.settings import settings
+from app.workflows import activities
+from app.workflows import client as workflow_client
+from app.workflows.activities import EvaluationInput
+
+WORKFLOW_UNAVAILABLE = (
+    "The evaluation service is unavailable (the workflow server could not be "
+    "reached); try again shortly."
+)
 
 router = APIRouter()          # registered behind get_principal (main_api)
 public_router = APIRouter()   # no sign-in: health checks only
@@ -174,158 +169,34 @@ class EvaluateRequest(BaseModel):
         return weights
 
 
-# ─── Cache Helpers (Three-Tier: Redis → Supabase → Pipeline) ─────────────────
+# ─── The evaluation (ADR 0049) ────────────────────────────────────────────────
+#
+# WORKFLOW_ENGINE=temporal: POST /evaluate starts EvaluateVendorWorkflow and
+# a worker runs its steps (app/workflows). WORKFLOW_ENGINE=inline: the same
+# steps run here, after the response, as a background task.
 
-CERT_CACHE_TTL_DAYS = 7
+def _workflow_input(
+    job_id:        str,
+    vendor:        VendorIdentity,
+    client_profile: dict,
+    weights:       dict,
+    evaluation_id: str,
+    org_id:        str,
+    run_by:        str | None,
+    hold:          capacity.Hold | None,
+) -> dict:
+    hold = hold or capacity.Hold(evaluation_id, {})
+    return EvaluationInput(
+        job_id=job_id,
+        evaluation_id=evaluation_id,
+        org_id=org_id,
+        vendor=vendor.as_dict(),
+        client_profile=client_profile,
+        weights=weights,
+        run_by=run_by,
+        hold={"hold_id": hold.hold_id, "requests": dict(hold.requests)},
+    ).as_dict()
 
-def _parse_cert_cache_valid_after(raw: str | None) -> datetime | None:
-    """
-    CERT_CACHE_VALID_AFTER (env, ISO date or datetime, UTC if no offset):
-    Supabase cert_cache rows cached before this instant are treated as
-    expired. Set it to the deploy date whenever cert discovery logic changes
-    in a way that invalidates cached results. Unset → no cutoff.
-
-    An unparseable value fails at startup rather than being silently ignored.
-    """
-    if not raw or not raw.strip():
-        return None
-    try:
-        parsed = datetime.fromisoformat(raw.strip())
-    except ValueError as e:
-        raise ValueError(
-            f"CERT_CACHE_VALID_AFTER={raw!r} is not an ISO date/datetime "
-            f"(expected e.g. 2026-10-20 or 2026-10-20T09:00:00+00:00)"
-        ) from e
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
-
-
-# DEPLOY NOTE — a change to cert discovery or registry name matching bumps
-# CERT_CACHE_VERSION in app/services/cache.py: it is part of the key in
-# both tiers, so results from the old logic are never read again. Rows
-# under old keys are left behind; DELETE FROM cert_cache WHERE vendor_name
-# NOT LIKE 'v<N>:%' clears them. CERT_CACHE_VALID_AFTER remains for
-# expiring rows of the current version.
-CERT_CACHE_VALID_AFTER = _parse_cert_cache_valid_after(
-    settings.cert_cache_valid_after
-)
-
-
-async def _read_cert_cache(cache_key: str, db: AsyncSession) -> dict | None:
-    """
-    Three-tier cert cache read:
-        Tier 1: Redis       (< 1ms, in-memory)
-        Tier 2: Supabase    (80ms, PostgreSQL)
-        Tier 3: None        (must run the discovery pipeline)
-
-    BEFORE: every read went to Supabase = 80ms network round trip
-    AFTER:  Redis hit = < 1ms (60-100x faster)
-    """
-    # Tier 1: Try Redis first (fast path)
-    redis_result = await get_cert_cache_redis(cache_key)
-    if redis_result is not None:
-        return redis_result
-
-    # Tier 2: Try Supabase (persistent fallback)
-    key = cert_cache_key(cache_key)
-    row = await CertCacheRepository(db).get(key)
-
-    if not row:
-        return None   # Cache miss — must run pipeline
-
-    cached_at = row.cached_at.replace(tzinfo=UTC)
-    if CERT_CACHE_VALID_AFTER and cached_at < CERT_CACHE_VALID_AFTER:
-        log.info("cert_cache.stale", cache_key=cache_key, reason="before_valid_after")
-        return None
-
-    age = datetime.now(UTC) - cached_at
-    if age > timedelta(days=CERT_CACHE_TTL_DAYS):
-        log.info("cert_cache.expired", cache_key=cache_key, age_days=age.days)
-        return None
-
-    log.info("cert_cache.db_hit", cache_key=cache_key, age_days=age.days)
-
-    # Found in Supabase — warm the Redis cache for next time
-    cert_data = {
-        "certifications_found":            row.certifications_found or [],
-        "certification_evidence_tiers":    row.certification_evidence_tiers or {},
-        "regulatory_frameworks_disclosed": row.regulatory_frameworks_disclosed or [],
-        "evidence":                        row.evidence or [],
-        "sources_checked":                 row.sources_checked or [],
-        "edgar_cik":                       row.edgar_cik,
-    }
-    await set_cert_cache_redis(cache_key, cert_data)   # Warm Redis for next read
-    return cert_data
-
-
-async def _write_cert_cache(cache_key: str, cert_result: dict, db: AsyncSession) -> None:
-    """
-    Write cert result to both Redis (fast) and Supabase (persistent).
-    Both caches are always in sync.
-    """
-    # Write to Redis first (fast)
-    await set_cert_cache_redis(cache_key, cert_result)
-
-    # Write to Supabase (persistent backup)
-    key = cert_cache_key(cache_key)
-    cache = CertCacheRepository(db)
-    row = await cache.get(key)
-
-    if row:
-        row.certifications_found            = cert_result.get("certifications_found", [])
-        row.certification_evidence_tiers    = cert_result.get("certification_evidence_tiers", {})
-        row.regulatory_frameworks_disclosed = cert_result.get("regulatory_frameworks_disclosed", [])
-        row.evidence                        = cert_result.get("evidence", [])
-        row.sources_checked                 = cert_result.get("sources_checked", [])
-        row.edgar_cik                       = cert_result.get("edgar_cik")
-        row.cached_at                       = datetime.now(UTC)
-    else:
-        cache.add(CertCache(
-            vendor_name                     = key,
-            certifications_found            = cert_result.get("certifications_found", []),
-            certification_evidence_tiers    = cert_result.get("certification_evidence_tiers", {}),
-            regulatory_frameworks_disclosed = cert_result.get("regulatory_frameworks_disclosed", []),
-            evidence                        = cert_result.get("evidence", []),
-            sources_checked                 = cert_result.get("sources_checked", []),
-            edgar_cik                       = cert_result.get("edgar_cik"),
-        ))
-
-    await db.flush()
-    log.info("cert_cache.written", cache_key=cache_key)
-
-
-# ─── Job Status Helpers ───────────────────────────────────────────────────────
-
-async def _update_job(
-    job_id:       str,
-    db:           AsyncSession,
-    status:       str | None = None,
-    current_step: str | None = None,
-    progress:     int | None = None,
-    result:       dict | None = None,
-    error:        str | None = None,
-) -> None:
-    """
-    Update a job's status in PostgreSQL.
-    Called at each meaningful step of the pipeline so the frontend
-    always has current state to display.
-
-    Example calls throughout the pipeline:
-        await _update_job(job_id, db, current_step="Scraping financial data", progress=5)
-        await _update_job(job_id, db, current_step="Running compliance agent", progress=52)
-        await _update_job(job_id, db, status="complete", progress=100, result=response_data)
-    """
-    updates = {"updated_at": datetime.now(UTC)}
-    if status       is not None: updates["status"]       = status
-    if current_step is not None: updates["current_step"] = current_step
-    if progress     is not None: updates["progress"]     = progress
-    if result       is not None: updates["result"]       = result
-    if error        is not None: updates["error"]        = error
-
-    await JobRepository(db).update(job_id, **updates)
-    await db.commit()
-
-
-# ─── The Evaluation Pipeline (Background Task) ────────────────────────────────
 
 async def _run_evaluation_pipeline(
     job_id:        str,
@@ -338,138 +209,15 @@ async def _run_evaluation_pipeline(
     hold:          capacity.Hold | None = None,
 ) -> None:
     """
-    Runs the pipeline for org_id: bound to every log line, and the tenant
-    context every repository reads (ADR 0011). A background task outlives
-    its request, so the org is passed in, not inherited. hold is the model
-    capacity POST /evaluate secured; it is spent as requests are made and
-    released at the end, however the run ends (ADR 0021).
+    The evaluation's workflow steps in this process (WORKFLOW_ENGINE=inline),
+    for org_id: a background task outlives its request, so the org is
+    passed in, not inherited. hold is the model capacity POST /evaluate
+    secured; the last step gives back what is left of it, however the run
+    ends (ADR 0021).
     """
-    hold = hold or capacity.Hold(evaluation_id, {})
-    with (
-        structlog.contextvars.bound_contextvars(
-            job_id=job_id, vendor=vendor.name, company_id=vendor.company_id, org_id=org_id
-        ),
-        tenant.tenant_scope(org_id),
-    ):
-        log.info("job.started")
-        async with (
-            capacity.holding(hold),
-            limits.metering(org_id),  # model tokens count against the org (ADR 0017)
-        ):
-            await _run_pipeline_steps(job_id, vendor, client_profile,
-                                      weights, evaluation_id, org_id, run_by)
-
-
-async def _run_pipeline_steps(
-    job_id:        str,
-    vendor:        VendorIdentity,
-    client_profile: dict,
-    weights:       dict,
-    evaluation_id: str,
-    org_id:        str,
-    run_by:        str | None = None,
-) -> None:
-    """
-    The full evaluation pipeline — now runs as a background task.
-
-    KEY DIFFERENCES FROM THE OLD SYNCHRONOUS VERSION:
-        1. Runs independently of the HTTP request that created it
-        2. Updates Job status at each step → real progress on frontend
-        3. Catches ALL exceptions → failures are recorded, never silently lost
-        4. Has its own database session (background tasks need their own)
-        5. Uses the three-tier cert cache (Redis → Supabase → Pipeline)
-
-    This function is called by POST /evaluate and runs in the background.
-    The HTTP response (202) was already sent before this starts.
-    """
-    # Background tasks need their own database session.
-    # The request's session has already been closed by the time this runs.
-    async with AsyncSessionLocal() as db:
-        try:
-            await _update_job(job_id, db, status="running",
-                              current_step="Starting evaluation", progress=2)
-
-            async def step(text: str, progress: int) -> None:
-                await _update_job(job_id, db, current_step=text, progress=progress)
-
-            async def read_cache(name: str) -> dict | None:
-                return await _read_cert_cache(name, db)
-
-            async def write_cache(name: str, found: dict) -> None:
-                await _write_cert_cache(name, found, db)
-
-            # Collect, then assess: the same two calls the eval harness
-            # replays from a snapshot (ADR 0022)
-            source = LiveSource(read_cache=read_cache, write_cache=write_cache)
-            vendor_name = vendor.name
-            collected = await pipeline.collect(source, vendor, client_profile, org_id, step)
-            outcome = await pipeline.assess(
-                collected, vendor_name, client_profile, weights, evaluation_id, step
-            )
-            meta_result, agent_results = outcome.meta, outcome.agent_results
-            response_data = outcome.response
-
-            # ── Persist evaluation ────────────────────────────────────────────
-            await step("Saving evaluation results", 96)
-
-            def safe_score(agent_name):
-                r = agent_results.get(agent_name)
-                return r.get("score") if r else None
-
-            eval_row = Evaluation(
-                evaluation_id=     evaluation_id,
-                run_by=            run_by,
-                vendor_name=       vendor_name,
-                company_name=      client_profile["company_name"],
-                financial_score=   safe_score("financial"),
-                compliance_score=  safe_score("compliance"),
-                operational_score= safe_score("operational"),
-                reputation_score=  safe_score("reputation"),
-                strategic_score=   safe_score("strategic"),
-                composite_score=   meta_result.get("composite_score"),
-                risk_score=        meta_result.get("risk_score"),
-                fit_score=         meta_result.get("fit_score"),
-                confidence=        meta_result.get("aggregate_confidence"),
-                recommendation=    meta_result.get("final_recommendation"),
-                final_explanation= meta_result.get("final_explanation"),
-                red_flags=         meta_result.get("all_red_flags", []),
-                weights=           weights,
-                agent_outputs=     agent_results,
-                vendor_identity=   collected.vendor,
-                prompt_hash=       response_data["prompt_hash"],
-                model_id=          response_data["model_id"],
-            )
-            EvaluationRepository(db).add(eval_row)  # stamps the org
-
-            # Store in ChromaDB for RAG cross-vendor context
-            store_evaluation(evaluation_id, response_data, org_id=org_id)
-
-            # ── Mark job complete ─────────────────────────────────────────────
-            await _update_job(job_id, db,
-                              status="complete",
-                              current_step="Done",
-                              progress=100,
-                              result=response_data)
-
-            await db.commit()
-            log.info("job.completed",
-                     recommendation=meta_result.get("final_recommendation"),
-                     composite_score=meta_result.get("composite_score"))
-
-        except Exception as e:
-            # Record failure — never silently lose work
-            # The job shows a readable reason; the log keeps the exception
-            error_msg = describe_failure(e)
-            log.exception("job.failed", error=f"{type(e).__name__}: {e}")
-
-            try:
-                await _update_job(job_id, db,
-                                  status="failed",
-                                  current_step="Pipeline failed",
-                                  error=error_msg)
-                await db.commit()
-            except Exception as inner_e:
-                log.exception("job.failure_not_recorded", error=str(inner_e))
+    await activities.run_inline(_workflow_input(
+        job_id, vendor, client_profile, weights, evaluation_id, org_id, run_by, hold,
+    ))
 
 
 # ─── POST /evaluate — Returns 202 Immediately ────────────────────────────────
@@ -630,19 +378,35 @@ async def _accept_evaluation(
     )
     await db.commit()
 
-    # Queue the pipeline as a background task
-    # This returns immediately — the pipeline starts after the HTTP response is sent
-    background_tasks.add_task(
-        _run_evaluation_pipeline,
-        job_id        = job_id,
-        vendor        = vendor,
-        client_profile = client_profile,
-        weights       = weights,
-        evaluation_id = evaluation_id,
-        org_id        = org_id,
-        run_by        = principal.user_id,
-        hold          = hold,
-    )
+    if settings.workflow_engine == "temporal":
+        # A durable workflow: a worker runs it, and a restart of either
+        # resumes it from its last finished step (ADR 0049)
+        try:
+            workflow_id = await workflow_client.start(_workflow_input(
+                job_id, vendor, client_profile, weights, evaluation_id,
+                org_id, principal.user_id, hold,
+            ))
+        except workflow_client.Unavailable as e:
+            await evaluation_jobs.fail(db, job_id, WORKFLOW_UNAVAILABLE)
+            raise HTTPException(
+                status_code=503,
+                detail=WORKFLOW_UNAVAILABLE,
+                headers={"Retry-After": "30"},
+            ) from e
+    else:
+        # The same steps in this process, after the response is sent
+        workflow_id = None
+        background_tasks.add_task(
+            _run_evaluation_pipeline,
+            job_id        = job_id,
+            vendor        = vendor,
+            client_profile = client_profile,
+            weights       = weights,
+            evaluation_id = evaluation_id,
+            org_id        = org_id,
+            run_by        = principal.user_id,
+            hold          = hold,
+        )
 
     # Return 202 — the job ID is how the client tracks progress
     return JSONResponse(
@@ -653,6 +417,7 @@ async def _accept_evaluation(
             "vendor_name":   vendor_name,
             "vendor_identity": vendor.as_dict(),
             "status":        "pending",
+            "workflow_id":   workflow_id,
             "message":       "Evaluation started. Poll /api/v1/jobs/{job_id} for progress.",
             "poll_url":      f"/api/v1/jobs/{job_id}",
         }
@@ -701,8 +466,17 @@ async def get_job_status(
             "error": job.error,
         }
 
-    # pending or running — return status without result
-    return job.to_status_dict()
+    # pending or running — return status without result; while a workflow
+    # runs, its own progress is the live figure (ADR 0049)
+    status = job.to_status_dict()
+    if settings.workflow_engine == "temporal":
+        live = await workflow_client.progress(job_id)
+        if live:
+            status.update(
+                current_step=live["current_step"],
+                progress=max(live["progress"], job.progress or 0),
+            )
+    return status
 
 
 # ─── GET /companies/search ────────────────────────────────────────────────────

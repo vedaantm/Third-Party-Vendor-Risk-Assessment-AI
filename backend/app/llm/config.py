@@ -17,9 +17,8 @@ from langchain_core.outputs import ChatResult
 from langchain_groq import ChatGroq
 from langchain_groq.chat_models import _handle_groq_invalid_request
 
-from app.llm import capacity, response_cache
+from app.llm import capacity, gateway, ratelimit, response_cache
 from app.services.limits import usage_meter
-from app.settings import settings
 
 # PRIMARY_MODEL = "llama-3.3-70b-versatile"   # same model, same capability
 PRIMARY_MODEL = "openai/gpt-oss-120b"
@@ -79,7 +78,10 @@ def _http_client() -> httpx.AsyncClient | None:
     if client is None or client.is_closed:
         client = httpx.AsyncClient(
             timeout=httpx.Timeout(60.0, connect=10.0),
-            event_hooks={"response": [capacity.on_response]},
+            event_hooks={
+                "request": [gateway.rewrite],
+                "response": [capacity.on_response, gateway.on_response],
+            },
         )
         _clients[loop] = client
     return client
@@ -125,7 +127,14 @@ class CachingChatGroq(ChatGroq):
     ) -> ChatResult:
         cache = response_cache.active()
         if cache is None or self.streaming:
-            return await super()._agenerate(messages, stop=stop, run_manager=run_manager, **kwargs)
+            message_dicts, params = self._create_message_dicts(messages, stop)
+            await self._wait_for_tokens(message_dicts, {**params, **kwargs})
+            try:
+                return await super()._agenerate(
+                    messages, stop=stop, run_manager=run_manager, **kwargs
+                )
+            except groq.APIStatusError as e:
+                raise await self._provider_error(e) from None
 
         message_dicts, params = self._create_message_dicts(messages, stop)
         params = self._filter_gateway_headers({**params, **kwargs})
@@ -155,16 +164,42 @@ class CachingChatGroq(ChatGroq):
         if cache.mode == "only":
             raise cache.refuse(key, request)
 
+        await self._wait_for_tokens(message_dicts, params)
         try:
             response = await self.async_client.create(messages=message_dicts, **params)
         except groq.BadRequestError as e:
+            e = gateway.unwrap(e)
             if response_cache.is_output_error(e.status_code, e.body):
                 cache.store(key, request, error={
                     "status_code": e.status_code, "message": str(e), "body": e.body})
             _handle_groq_invalid_request(e)
+        except groq.APIStatusError as e:
+            raise await self._provider_error(e) from None
         stored = response.model_dump(mode="json") if hasattr(response, "model_dump") else response
         cache.store(key, request, response=stored)
         return self._create_chat_result(stored, params)
+
+
+    async def _wait_for_tokens(self, message_dicts: list, params: dict) -> None:
+        """Before a live request: the provider's and the org's tokens (llm/ratelimit.py)."""
+        body = {"messages": message_dicts, **params}
+        await ratelimit.acquire(self.model_name, ratelimit.estimate_tokens(body))
+
+    async def _provider_error(self, error: groq.APIStatusError) -> groq.APIStatusError:
+        """
+        The provider's error as the Groq client would have raised it (the
+        gateway's wrapping removed). After a 429 every worker holds off the
+        model for the Retry-After the provider gave.
+        """
+        error = gateway.unwrap(error)
+        if error.status_code == 429:
+            headers = error.response.headers if error.response is not None else {}
+            try:
+                wait = float(ratelimit.header(headers, "retry-after") or 0)
+            except ValueError:
+                wait = 0.0
+            await ratelimit.block(self.model_name, wait)
+        return error
 
 
 def get_llm(
@@ -184,7 +219,9 @@ def get_llm(
     model = model_id or current_model()
     return CachingChatGroq(
         model=model,
-        api_key=settings.groq_api_key,
+        # Through the LLM gateway when one is configured, never around it (ADR 0049)
+        api_key=gateway.api_key(),
+        base_url=gateway.base_url(),
         temperature=temperature,
         max_tokens=output_budget(model, max_tokens),
         # Counts tokens against the org's daily budget (ADR 0017)

@@ -21,6 +21,7 @@ A recorded answer is passed through JSON before the pipeline sees it, so
 the recording run and every replay get exactly the same values.
 """
 
+import asyncio
 import copy
 import datetime as dt
 import json
@@ -79,11 +80,15 @@ class LiveSource:
         self._read_cache = read_cache
         self._write_cache = write_cache
 
+    # The scrapers block (yfinance, HTTP): each runs in a thread, so the
+    # collectors really run side by side (ADR 0049)
     async def financials(self, vendor: VendorIdentity) -> dict:
-        return scrape_vendor_financials(vendor)
+        return await asyncio.to_thread(scrape_vendor_financials, vendor)
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict:
-        return scrape_vendor_compliance(vendor_name, industry=industry)
+        return await asyncio.to_thread(
+            scrape_vendor_compliance, vendor_name, industry=industry
+        )
 
     async def certifications(self, vendor: VendorIdentity, step: Step) -> dict:
         if self._read_cache is not None:
@@ -135,8 +140,12 @@ class LiveSource:
         # (which never retrieves) must not do
         from app.services import rag_service
 
-        return rag_service.retrieve_context(
-            vendor_name=vendor_name, industry=industry, domain=domain, org_id=org_id
+        return await asyncio.to_thread(
+            rag_service.retrieve_context,
+            vendor_name=vendor_name,
+            industry=industry,
+            domain=domain,
+            org_id=org_id,
         )
 
 

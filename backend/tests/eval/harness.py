@@ -391,8 +391,6 @@ async def replay(
                 case["client_profile"],
                 DEFAULT_WEIGHTS,
                 evaluation_id,
-                # Nothing reaches the model, so nothing to space out
-                pace=not (cache and cache.mode == "only"),
             )
     calls = _calls_since(before, cache) if cache else {"mode": "off"}
     if calls.get("refused"):

@@ -1,6 +1,6 @@
 """
 Cache behaviour: Redis L1 (fakeredis), Supabase L2 (SQLite stand-in) and the
-three-tier read/write path in routes.py, plus the auxiliary Redis features
+three-tier read/write path in services/evaluation_jobs.py, plus the auxiliary Redis features
 (OFAC cache, Groq token tracking, health check).
 """
 
@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import func, select
 
-from app.api import routes
+from app.services import evaluation_jobs
 from app.db.models import CertCache
 from app.services import cache
 from conftest import install_fake_redis, make_sessionmaker
@@ -256,7 +256,7 @@ def test_health_error(monkeypatch):
     assert health["status"] == "error" and health["mode"] == "supabase_only"
 
 
-# ── Supabase L2 and the three-tier path (routes.py) ───────
+# ── Supabase L2 and the three-tier path (evaluation_jobs) ─
 
 async def seed_row(Session, vendor_key, cached_at, data=CERT):
     async with Session() as s:
@@ -279,7 +279,7 @@ def test_l2_hit_returns_data_and_warms_redis(monkeypatch, db_url):
         _, Session = await make_sessionmaker(db_url)
         await seed_row(Session, "v4:okta", now() - timedelta(days=1))
         async with Session() as s:
-            data = await routes._read_cert_cache("Okta", s)
+            data = await evaluation_jobs.read_cert_cache("Okta", s)
         return data, await client.get("cert:v4:okta")
     data, warmed = asyncio.run(body())
     assert data == CERT
@@ -291,7 +291,7 @@ def test_l2_hit_works_with_redis_down(db_url):
         _, Session = await make_sessionmaker(db_url)
         await seed_row(Session, "v4:okta", now() - timedelta(days=1))
         async with Session() as s:
-            return await routes._read_cert_cache("Okta", s)
+            return await evaluation_jobs.read_cert_cache("Okta", s)
     assert asyncio.run(body()) == CERT
 
 
@@ -303,7 +303,7 @@ def test_l1_hit_skips_database(monkeypatch):
     async def body():
         install_fake_redis(monkeypatch)
         await cache.set_cert_cache_redis("Okta", CERT)
-        return await routes._read_cert_cache("Okta", NoDB())
+        return await evaluation_jobs.read_cert_cache("Okta", NoDB())
     assert asyncio.run(body()) == CERT
 
 
@@ -313,20 +313,20 @@ def test_l2_rows_older_than_7_days_are_expired(db_url, age_days, expect_hit):
         _, Session = await make_sessionmaker(db_url)
         await seed_row(Session, "v4:okta", now() - timedelta(days=age_days))
         async with Session() as s:
-            return await routes._read_cert_cache("Okta", s)
+            return await evaluation_jobs.read_cert_cache("Okta", s)
     assert (asyncio.run(body()) is not None) is expect_hit
 
 
 @pytest.mark.parametrize("offset_hours, expect_hit", [(-1, False), (1, True)])
 def test_l2_rows_before_cert_cache_valid_after_are_expired(monkeypatch, db_url, offset_hours, expect_hit):
     cutoff = now() - timedelta(days=2)
-    monkeypatch.setattr(routes, "CERT_CACHE_VALID_AFTER", cutoff)
+    monkeypatch.setattr(evaluation_jobs, "CERT_CACHE_VALID_AFTER", cutoff)
 
     async def body():
         _, Session = await make_sessionmaker(db_url)
         await seed_row(Session, "v4:okta", cutoff + timedelta(hours=offset_hours))
         async with Session() as s:
-            return await routes._read_cert_cache("Okta", s)
+            return await evaluation_jobs.read_cert_cache("Okta", s)
     assert (asyncio.run(body()) is not None) is expect_hit
 
 
@@ -337,7 +337,7 @@ def test_rows_of_an_older_discovery_version_are_not_served(monkeypatch, db_url):
         _, Session = await make_sessionmaker(db_url)
         await seed_row(Session, "okta", now() - timedelta(hours=1))  # v3 keys had no prefix
         async with Session() as s:
-            return await routes._read_cert_cache("Okta", s)
+            return await evaluation_jobs.read_cert_cache("Okta", s)
     assert asyncio.run(body()) is None
 
 
@@ -349,7 +349,7 @@ def test_l2_miss_returns_none(db_url):
     async def body():
         _, Session = await make_sessionmaker(db_url)
         async with Session() as s:
-            return await routes._read_cert_cache("Nobody", s)
+            return await evaluation_jobs.read_cert_cache("Nobody", s)
     assert asyncio.run(body()) is None
 
 
@@ -360,10 +360,10 @@ def test_write_goes_to_both_tiers_and_upserts(monkeypatch, db_url):
         client = install_fake_redis(monkeypatch)
         _, Session = await make_sessionmaker(db_url)
         async with Session() as s:
-            await routes._write_cert_cache("Okta", CERT, s)
+            await evaluation_jobs.write_cert_cache("Okta", CERT, s)
             await s.commit()
         async with Session() as s:
-            await routes._write_cert_cache("  OKTA ", updated, s)
+            await evaluation_jobs.write_cert_cache("  OKTA ", updated, s)
             await s.commit()
         async with Session() as s:
             count = await s.scalar(select(func.count()).select_from(CertCache))
@@ -376,7 +376,7 @@ def test_write_goes_to_both_tiers_and_upserts(monkeypatch, db_url):
 
 
 def test_cert_cache_valid_after_parsing():
-    parse = routes._parse_cert_cache_valid_after
+    parse = evaluation_jobs.parse_cert_cache_valid_after
     assert parse(None) is None and parse("") is None and parse("  ") is None
     assert parse("2026-10-20") == datetime(2026, 10, 20, tzinfo=timezone.utc)
     assert parse("2026-10-20T09:00:00+05:30").utcoffset() == timedelta(hours=5, minutes=30)

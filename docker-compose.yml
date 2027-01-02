@@ -10,6 +10,12 @@
 #   openfga  — permission checks (ADR 0013), HTTP API on 127.0.0.1:8082
 #   otel-lgtm — traces, metrics and dashboards (Grafana on 127.0.0.1:3000);
 #              only with `make up-observability` (profile "observability")
+#   temporal — durable workflows (ADR 0049): every evaluation is one;
+#              web UI on 127.0.0.1:8233
+#   worker   — runs the evaluation workflows (scale: --scale worker=N)
+#   litellm  — the LLM gateway (ADR 0049): the only thing that calls Groq
+#   ollama   — the local model at the end of the fallback chain; only with
+#              `make up-local-llm` (profile "local-llm")
 #
 # Why Redis?
 #   Cert cache reads currently go to Supabase (80ms network round trip).
@@ -29,6 +35,17 @@
 # wanted), set COMPOSE_DATABASE_URL (as vendoriq_app),
 # COMPOSE_MIGRATION_DATABASE_URL (as the owner, postgres) and
 # COMPOSE_DATABASE_SSL=require in your shell before `docker compose up`.
+
+# What the API and the worker share (ADR 0049): where workflows run and how
+# model requests leave (through the gateway only)
+x-workflow-env: &workflow-env
+  WORKFLOW_ENGINE: temporal
+  TEMPORAL_ADDRESS: "temporal:7233"
+  LLM_GATEWAY_URL: "http://litellm:4000"
+  # Groq first, then the local model through the gateway (it needs
+  # make up-local-llm; without it the chain simply ends at Groq)
+  AGENT_FALLBACK_MODELS: "openai/gpt-oss-20b,local"
+  CERT_JUDGE_FALLBACK_MODELS: "qwen/qwen3.8-27b,local"
 
 services:
 
@@ -67,7 +84,10 @@ services:
         condition: service_healthy   # Migrations run as soon as it accepts connections
       openfga:
         condition: service_healthy   # Permission checks (ADR 0013)
+      temporal:
+        condition: service_healthy   # POST /evaluate starts a workflow (ADR 0049)
     environment:
+      <<: *workflow-env
       # Local database by default; these override backend/.env. The API runs
       # as vendoriq_app, held to row-level security; migrations run as the
       # tables' owner (ADR 0012).
@@ -132,6 +152,117 @@ services:
       MIGRATION_DATABASE_URL: "${COMPOSE_MIGRATION_DATABASE_URL:-postgresql+asyncpg://vendoriq:${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}@postgres:5432/vendoriq}"
       DATABASE_SSL: "${COMPOSE_DATABASE_SSL:-disable}"
     command: ["sh", "-c", "sleep 30; while true; do python -m scripts.refresh_companies; sleep 604800; done"]
+    restart: unless-stopped
+
+  # ── Evaluation worker (ADR 0049) ────────────────────────────────────────────
+  # Runs EvaluateVendorWorkflow's steps from Temporal's "evaluations" queue.
+  # Scale on its own: docker compose up --scale worker=4. Killing one
+  # mid-evaluation moves its unfinished step to another (or to it, restarted).
+  # The RAG store is still a local Chroma folder, shared with the backend
+  # through the volume until it moves to pgvector (Phase 4 item 7).
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["python", "-m", "app.workflows.worker"]
+    env_file:
+      - ./backend/.env
+    volumes:
+      - chroma_data:/app/chroma_db
+      - ./backend/models:/app/models:ro
+    depends_on:
+      backend:
+        condition: service_started   # the backend runs the migrations
+      temporal:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+    environment:
+      <<: *workflow-env
+      DATABASE_URL: "${COMPOSE_DATABASE_URL:-postgresql+asyncpg://vendoriq_app:${LOCAL_APP_DB_PASSWORD:-vendoriq-app-local}@postgres:5432/vendoriq}"
+      DATABASE_SSL: "${COMPOSE_DATABASE_SSL:-disable}"
+      REDIS_URL: "redis://redis:6379"
+      SEARXNG_URL: "http://searxng:8080"
+    stop_grace_period: 75s   # the worker lets running steps finish (60 s)
+    restart: unless-stopped
+
+  # ── Temporal (durable workflows, ADR 0049) ──────────────────────────────────
+  # The single-binary dev server (the Temporal CLI), with its history in a
+  # SQLite file on a volume, so a restart keeps every running evaluation.
+  # Web UI on http://127.0.0.1:8233.
+  temporal:
+    image: temporalio/temporal:1.11.0@sha256:6a61f3ebaed5f315cec908d140fc2837d2f81ff8bacd006cbbcb9ad7285ed1fa   # CLI 1.11.0, server 1.33.0
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--ui-ip", "0.0.0.0",
+              "--db-filename", "/home/temporal/temporal.db"]
+    ports:
+      - "127.0.0.1:7233:7233"   # gRPC, this machine only
+      - "127.0.0.1:8233:8233"   # web UI
+    volumes:
+      # The image runs as "temporal": its home folder (which a new volume
+      # copies, owner included) is where it can write
+      - temporal_home:/home/temporal
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── LLM gateway: LiteLLM proxy (ADR 0049) ───────────────────────────────────
+  # The only service with the Groq key. Model groups, the fallback to the
+  # local Ollama model, the Redis response cache: infra/litellm/config.yaml.
+  # Keys and their budgets live in its own database ("litellm", made by
+  # litellm-db); make gateway-key makes the app's key.
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31   # litellm 1.116.0
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file:
+      - ./backend/.env        # GROQ_API_KEY and LITELLM_MASTER_KEY
+    environment:
+      DATABASE_URL: "postgresql://vendoriq:${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}@postgres:5432/litellm"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      OLLAMA_API_BASE: "http://ollama:11434"
+      STORE_MODEL_IN_DB: "false"
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    ports:
+      - "127.0.0.1:4000:4000"   # this machine only
+    depends_on:
+      litellm-db:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  # The gateway's database, made once if missing (LiteLLM creates its tables,
+  # not the database). Runs and exits.
+  litellm-db:
+    image: pgvector/pgvector:1.0.0-pg16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: "${LOCAL_POSTGRES_PASSWORD:-vendoriq-local}"
+    command: ["sh", "-c", "psql -h postgres -U vendoriq -d vendoriq -tc \"SELECT 1 FROM pg_database WHERE datname = 'litellm'\" | grep -q 1 || psql -h postgres -U vendoriq -d vendoriq -c 'CREATE DATABASE litellm'"]
+    restart: "no"
+
+  # ── Ollama: the local fallback model (ADR 0049) ─────────────────────────────
+  # Only with `make up-local-llm`; make ollama-pull downloads the model once.
+  ollama:
+    image: ollama/ollama:0.13.5@sha256:2c9595c555fd70a28363489ac03bd5bf9e7c5bdf2890373c3a830ffd7252ce6d
+    profiles: ["local-llm"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
     restart: unless-stopped
 
   # ── Postgres (local) ────────────────────────────────────────────────────────
@@ -287,3 +418,10 @@ volumes:
 
   otel_lgtm_data:
     # Named volume — traces, metrics and logs kept by the otel-lgtm container
+
+  temporal_home:
+    # Named volume — Temporal's workflow histories: running evaluations
+    # survive a restart of the temporal container
+
+  ollama_data:
+    # Named volume — the local fallback model's weights (make ollama-pull)

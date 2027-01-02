@@ -298,20 +298,27 @@ def test_install_fake_redis_also_feeds_limits(monkeypatch):
 
 
 def test_an_evaluations_model_tokens_count_against_its_org(redis, monkeypatch):
-    async def steps(*args):
-        limits.usage_meter.on_llm_end(llm_result(total=321))
+    """Each workflow step that calls a model meters its tokens for the job's org (ADR 0049)."""
+    from app.orchestrator import pipeline
+    from app.workflows import activities
 
-    monkeypatch.setattr(routes, "_run_pipeline_steps", steps)
+    async def agent(name, state):
+        limits.usage_meter.on_llm_end(llm_result(total=321))
+        return {"score": 80.0}, None
+
+    monkeypatch.setattr(pipeline, "run_agent", agent)
+    inp = {
+        "job_id": "j",
+        "evaluation_id": "e",
+        "org_id": ORG,
+        "vendor": identity.unlisted("Okta").as_dict(),
+        "client_profile": {},
+        "weights": {},
+        "hold": {},
+    }
 
     async def go():
-        await routes._run_evaluation_pipeline(
-            job_id="j",
-            vendor=identity.unlisted("Okta"),
-            client_profile={},
-            weights={},
-            evaluation_id="e",
-            org_id=ORG,
-        )
+        await activities.run_agent(inp, "financial", {})
         return await limits.llm_tokens_used(ORG)
 
     assert run(go()) == 321

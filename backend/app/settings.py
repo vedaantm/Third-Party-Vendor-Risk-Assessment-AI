@@ -21,6 +21,7 @@ from pydantic import AliasChoices, Field, SecretStr, ValidationError, field_vali
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+LOCAL_MODEL = "local"  # the LLM gateway's model group for the Ollama model
 
 
 class Settings(BaseSettings):
@@ -84,6 +85,35 @@ class Settings(BaseSettings):
     # the deadline for library calls without their own timeout (yfinance)
     max_pages_per_vendor: int = Field(default=21, ge=1)
     external_call_timeout: float = Field(default=20.0, gt=0)
+    # ── Evaluation workflows (ADR 0049) ───────────────────
+    # "temporal": POST /evaluate starts EvaluateVendorWorkflow on the
+    # Temporal server and a worker (python -m app.workflows.worker) runs
+    # it; a restart resumes it from its last finished step. "inline": the
+    # same steps run in the API process (tests, and a laptop without
+    # Temporal); a restart loses the job.
+    workflow_engine: Literal["temporal", "inline"] = "temporal"
+    temporal_address: str = "localhost:7233"
+    temporal_namespace: str = "default"
+    temporal_task_queue: str = "evaluations"
+    # ── Model rate limiting (ADR 0049) ────────────────────
+    # Every live model request waits for tokens: per model, requests and
+    # tokens a minute (the token figure is replaced by the provider's own
+    # x-ratelimit-limit-tokens once seen), and per org, requests a minute.
+    llm_rate_limit: bool = True
+    llm_requests_per_minute: int = Field(default=30, gt=0)
+    llm_tokens_per_minute: int = Field(default=8000, gt=0)
+    llm_org_requests_per_minute: int = Field(default=20, gt=0)
+    # A request that would wait longer goes anyway; the provider's 429 and
+    # Retry-After then decide (agents/retry.py)
+    llm_max_wait_seconds: float = Field(default=180.0, gt=0)
+    # ── LLM gateway (ADR 0049) ────────────────────────────
+    # The LiteLLM proxy (docker-compose service litellm). Set, every model
+    # request goes to it, never to Groq directly; it holds the provider
+    # key, the fallback to the local Ollama model, the Redis response cache
+    # and this key's budget. Unset: requests go to Groq with GROQ_API_KEY
+    # (tests, and a laptop without the gateway).
+    llm_gateway_url: str | None = None
+    llm_gateway_key: SecretStr | None = None
     # Comma-separated; parsed by main_api._cors_origins (blank → default origin)
     cors_allow_origins: str | None = None
     # ISO date/datetime; parsed by routes._parse_cert_cache_valid_after
@@ -148,13 +178,20 @@ class Settings(BaseSettings):
         "http://localhost:8080/realms/vendoriq/protocol/openid-connect/certs"
     )
 
+    # "local" (the gateway's Ollama model, ADR 0049) exists only behind the
+    # gateway: without one it is left out of the chains, never sent to Groq
     @property
     def agent_fallback_chain(self) -> tuple[str, ...]:
-        return _models(self.agent_fallback_models)
+        return self._reachable(_models(self.agent_fallback_models))
 
     @property
     def cert_judge_fallback_chain(self) -> tuple[str, ...]:
-        return _models(self.cert_judge_fallback_models)
+        return self._reachable(_models(self.cert_judge_fallback_models))
+
+    def _reachable(self, models: tuple[str, ...]) -> tuple[str, ...]:
+        if self.llm_gateway_url:
+            return models
+        return tuple(m for m in models if m != LOCAL_MODEL)
 
     @field_validator("groq_api_key")
     @classmethod
@@ -166,7 +203,8 @@ class Settings(BaseSettings):
         return value
 
     @field_validator("migration_database_url", "openfga_api_token",
-                     "searxng_url", mode="before")
+                     "searxng_url", "llm_gateway_url", "llm_gateway_key",
+                     mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         # .env.example ships these blank
