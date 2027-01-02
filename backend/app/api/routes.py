@@ -37,12 +37,13 @@ REDIS INTEGRATION:
 """
 
 import dataclasses
+import json
 import math
 import re
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -59,7 +60,15 @@ from app.db.repositories import (
 )
 from app.llm import capacity
 from app.log import get_logger
-from app.services import companies, evaluation_capacity, evaluation_jobs, limits
+from app.services import (
+    blobs,
+    companies,
+    evaluation_capacity,
+    evaluation_jobs,
+    idempotency,
+    job_status,
+    limits,
+)
 from app.services.companies.directory import host as identity_host
 from app.services.companies.identity import UNLISTED, VendorIdentity
 from app.settings import settings
@@ -236,13 +245,19 @@ async def evaluate_vendor(
     org_id:           OrgId,
     principal:        CurrentPrincipal,
     db:               AsyncSession = Depends(get_db),
+    idempotency_key:  Annotated[str | None, Header(alias=idempotency.HEADER)] = None,
 ):
     """
     Submit a vendor evaluation request.
 
     RETURNS IMMEDIATELY with job_id (202 Accepted).
     The 2-minute pipeline runs in the background.
-    Poll GET /jobs/{job_id} for status and result.
+    Follow GET /jobs/{job_id}/events (or poll GET /jobs/{job_id}) for
+    status and result.
+
+    An Idempotency-Key header makes a repeat of the same request, for 24
+    hours, return the first one's response instead of starting another
+    evaluation (ADR 0051).
 
     WHY 202 AND NOT 200?
         HTTP 200 means "I finished the work."
@@ -250,6 +265,47 @@ async def evaluate_vendor(
         The work is not done when this endpoint responds — hence 202.
         This is the correct semantics, not pedantry.
     """
+    if idempotency_key is None:
+        return await _evaluate(request, background_tasks, org_id, principal, db)
+    try:
+        idempotency.check(idempotency_key)
+    except idempotency.InvalidKey as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+    # Checked before anything else: a repeat costs nothing
+    request_hash = idempotency.body_hash(request.model_dump(mode="json"))
+    try:
+        seen = await idempotency.begin(org_id, principal.user_id, idempotency_key, request_hash)
+    except idempotency.InProgress as e:
+        raise HTTPException(status_code=409, detail=str(e), headers={"Retry-After": "1"}) from e
+    except idempotency.Mismatch as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    if isinstance(seen, idempotency.Replay):
+        return JSONResponse(
+            status_code=seen.status,
+            content=seen.body,
+            headers={"Idempotent-Replayed": "true"},
+        )
+
+    try:
+        response = await _evaluate(request, background_tasks, org_id, principal, db)
+    except BaseException:
+        # Refused (429, 503, 409…): a retry with this key may run
+        if seen is not None:
+            await idempotency.release(seen)
+        raise
+    if seen is not None:
+        await idempotency.complete(seen, response.status_code, json.loads(bytes(response.body)))
+    return response
+
+
+async def _evaluate(
+    request:          EvaluateRequest,
+    background_tasks: BackgroundTasks,
+    org_id:           str,
+    principal:        Principal,
+    db:               AsyncSession,
+) -> JSONResponse:
     # Which company, before anything is spent on it: a request that does
     # not say, or names one that does not exist, costs no capacity
     vendor = await _identify_vendor(request, db)
@@ -426,8 +482,9 @@ async def _accept_evaluation(
             "vendor_identity": vendor.as_dict(),
             "status":        "pending",
             "workflow_id":   workflow_id,
-            "message":       "Evaluation started. Poll /api/v1/jobs/{job_id} for progress.",
+            "message":       "Evaluation started. Follow /api/v1/jobs/{job_id}/events for progress.",
             "poll_url":      f"/api/v1/jobs/{job_id}",
+            "events_url":    f"/api/v1/jobs/{job_id}/events",
         }
     )
 
@@ -444,46 +501,15 @@ async def get_job_status(
 
     Another org's job is 404, exactly like a job that doesn't exist.
 
-    Poll this every 3 seconds from the frontend.
     When status == "complete", the full evaluation result is in response.result.
     When status == "failed", the error message is in response.error.
-
-    Frontend polling pattern (JavaScript):
-        const poll = async (jobId) => {
-            while (true) {
-                const res  = await fetch(`/api/v1/jobs/${jobId}`)
-                const job  = await res.json()
-                updateUI(job.current_step, job.progress)
-                if (job.status === 'complete') { showResult(job.result); break }
-                if (job.status === 'failed')   { showError(job.error);   break }
-                await sleep(3000)  // wait 3 seconds, then poll again
-            }
-        }
+    GET /jobs/{job_id}/events streams the same object each time it changes
+    (app/api/job_events.py); this is for one look, or a client that can't
+    read a stream.
     """
-    job = await JobRepository(db).get(job_id)
-
-    if not job:
+    status = await job_status.snapshot(db, job_id)
+    if status is None:
         raise HTTPException(status_code=404, detail="Job not found")
-
-    if job.status == "complete":
-        return job.to_complete_dict()
-
-    if job.status == "failed":
-        return {
-            **job.to_status_dict(),
-            "error": job.error,
-        }
-
-    # pending or running — return status without result; while a workflow
-    # runs, its own progress is the live figure (ADR 0049)
-    status = job.to_status_dict()
-    if settings.workflow_engine == "temporal":
-        live = await workflow_client.progress(job_id)
-        if live:
-            status.update(
-                current_step=live["current_step"],
-                progress=max(live["progress"], job.progress or 0),
-            )
     return status
 
 
@@ -550,7 +576,7 @@ async def get_evaluation_report(
     if not row:
         raise HTTPException(status_code=404, detail="Evaluation not found")
 
-    agent_outputs = row.agent_outputs or {}
+    agent_outputs = await blobs.column_or_blob(row.agent_outputs, row.agent_outputs_key) or {}
     agent_breakdown = {}
     for agent_name in ["financial", "compliance", "operational", "reputation", "strategic"]:
         output = agent_outputs.get(agent_name)

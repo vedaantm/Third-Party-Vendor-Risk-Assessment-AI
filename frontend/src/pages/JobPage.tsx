@@ -4,7 +4,7 @@ import { getReport } from "../api/client";
 import type { EvaluationReport, EvaluationResult, Job } from "../api/types";
 import { ErrorIcon, Spinner, WarningIcon } from "../components/Icons";
 import ResultView from "../components/ResultView";
-import { useJobPolling } from "../hooks/useJobPolling";
+import { useJobEvents } from "../hooks/useJobEvents";
 
 /** The job result has no per-agent evidence; the saved report does. */
 function CompletedJob({ result }: { result: EvaluationResult }) {
@@ -58,7 +58,7 @@ function ProgressPanel({ job }: { job: Job | null }) {
 
 export default function JobPage() {
   const { jobId } = useParams<{ jobId: string }>();
-  const { job, error, warning } = useJobPolling(jobId);
+  const { job, error, warning } = useJobEvents(jobId);
 
   if (error) {
     return (

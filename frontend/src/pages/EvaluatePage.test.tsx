@@ -41,7 +41,7 @@ const companySearch = on("GET", "/api/v1/companies/search", () =>
 
 const accepted = on("POST", "/api/v1/evaluate", () =>
   json(202, { job_id: "job-abc", evaluation_id: "eval-1", vendor_name: "Okta, Inc.", status: "pending",
-              message: "", poll_url: "/api/v1/jobs/job-abc" }));
+              message: "", poll_url: "/api/v1/jobs/job-abc", events_url: "/api/v1/jobs/job-abc/events" }));
 
 function postedBody(fetchMock: ReturnType<typeof mockFetch>) {
   const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
@@ -244,4 +244,28 @@ test("a server that asks for a choice is shown its message", async () => {
   await fillValidForm(user);
   await user.click(screen.getByRole("button", { name: "Start evaluation" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("'Okta' matches 1 company"));
+});
+
+test("a resubmitted form sends the same Idempotency-Key, and an edit a new one", async () => {
+  const fetchMock = mockFetch(
+    companySearch,
+    on("POST", "/api/v1/evaluate", () => json(503, { detail: "The evaluation service is unavailable" })),
+  );
+  const user = userEvent.setup({ delay: null });
+  renderPage();
+  await fillValidForm(user);
+  const submit = screen.getByRole("button", { name: "Start evaluation" });
+  await user.click(submit);
+  await screen.findByText(/unavailable/);
+  await user.click(submit);
+  await user.type(screen.getByLabelText("Company name"), " Ltd");
+  await user.click(submit);
+
+  const keys = fetchMock.mock.calls
+    .filter(([, init]) => init?.method === "POST")
+    .map(([, init]) => (init!.headers as Record<string, string>)["Idempotency-Key"]);
+  expect(keys).toHaveLength(3);
+  expect(keys[0]).toMatch(/^[0-9a-f]{32}$/);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
 });

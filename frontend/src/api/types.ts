@@ -55,6 +55,8 @@ export interface EvaluateAccepted {
   status: "pending";
   message: string;
   poll_url: string;
+  /** GET it for server-sent progress events (ADR 0051). */
+  events_url: string;
 }
 
 /** FastAPI / pydantic 422 detail entry. */

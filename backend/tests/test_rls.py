@@ -35,6 +35,7 @@ from sqlalchemy.pool import NullPool
 from app.db import rls, tenant
 from app.db.models import (
     ApiKey,
+    AuditChainHead,
     AuditEvent,
     Decision,
     Evaluation,
@@ -156,6 +157,7 @@ def seeded(owner) -> dict[str, dict[str, str]]:
                         hash=str(n) * 64,
                     )
                 )
+                db.add(AuditChainHead(org_id=org, seq=1, hash=str(n) * 64))
                 db.add(
                     EvaluationEmbedding(
                         id=f"eval-{n}",
@@ -196,6 +198,7 @@ def test_the_migrations_cover_every_tenant_table():
         "0007_api_keys",
         "0008_audit_events",
         "0012_pgvector_rag_store",
+        "0013_database_scaling",
     ):
         covered |= set(import_module(f"migrations.versions.{name}").TENANT_TABLES)
     assert sorted(covered) == TENANT_TABLES
@@ -320,7 +323,7 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
 
 APPEND_ONLY = ("decisions", "audit_events")
 # Updated (revoked, last used; an evaluation saved again), never deleted
-NO_DELETE = ("api_keys", "evaluation_embeddings")
+NO_DELETE = ("api_keys", "evaluation_embeddings", "audit_chain_heads")
 
 
 @pytest.mark.parametrize(
@@ -336,6 +339,8 @@ NO_DELETE = ("api_keys", "evaluation_embeddings")
         "DELETE FROM api_keys",
         # Migration 0012: a past evaluation's RAG entry is never deleted
         "DELETE FROM evaluation_embeddings",
+        # Migration 0013: nor a chain's head
+        "DELETE FROM audit_chain_heads",
     ],
 )
 def test_decisions_are_append_only_even_in_the_callers_own_org(app_db, seeded, sql):
@@ -616,5 +621,5 @@ def test_downgrade_turns_it_off_and_upgrade_runs_again(rls_urls, owner):
     command.upgrade(cfg, "head")  # the roles already exist
     assert run(state()) == (
         True,
-        5,
-    )  # 0005's three, 0007's key lookup, 0008's audit orgs
+        6,
+    )  # 0005's three, 0007's key lookup, 0008's audit orgs, 0013's partitions

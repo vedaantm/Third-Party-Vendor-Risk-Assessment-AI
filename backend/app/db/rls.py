@@ -46,8 +46,25 @@ _TABLES = text(
     SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
            pg_has_role(current_user, c.relowner, 'MEMBER')
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = current_schema() AND c.relkind = 'r'
+    WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
       AND c.relname = ANY(:tables)
+    """
+)
+# Row-level security is checked on the table a query names: a partition
+# of a tenant table (audit_events by month, ADR 0051) read directly would
+# skip it, so the app must have no access to any partition
+_OPEN_PARTITIONS = text(
+    """
+    SELECT c.relname FROM pg_inherits i
+    JOIN pg_class c ON c.oid = i.inhrelid
+    JOIN pg_class p ON p.oid = i.inhparent
+    JOIN pg_namespace n ON n.oid = p.relnamespace
+    WHERE n.nspname = current_schema() AND p.relname = ANY(:tables)
+      AND (has_table_privilege(current_user, c.oid, 'SELECT')
+           OR has_table_privilege(current_user, c.oid, 'INSERT')
+           OR has_table_privilege(current_user, c.oid, 'UPDATE')
+           OR has_table_privilege(current_user, c.oid, 'DELETE'))
+    ORDER BY c.relname
     """
 )
 
@@ -69,6 +86,9 @@ async def problems(engine: AsyncEngine) -> list[str]:
             await conn.execute(_ROLE, {"system_role": SYSTEM_ROLE})
         ).one()
         found = (await conn.execute(_TABLES, {"tables": tables})).all()
+        open_partitions = (
+            (await conn.execute(_OPEN_PARTITIONS, {"tables": tables})).scalars().all()
+        )
 
     found_problems = []
     if superuser:
@@ -86,6 +106,8 @@ async def problems(engine: AsyncEngine) -> list[str]:
             found_problems.append(f"{name} has row-level security off")
     for name in sorted(set(tables) - seen):
         found_problems.append(f"table {name} is missing: run the migrations")
+    for name in open_partitions:
+        found_problems.append(f"{user} can use partition {name} directly")
     return found_problems
 
 

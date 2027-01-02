@@ -61,14 +61,14 @@ async function authHeader(path: string): Promise<Record<string, string>> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+async function send(path: string, init: RequestInit | undefined, accept: string): Promise<Response> {
   try {
-    response = await fetch(`${API}${path}`, {
+    return await fetch(`${API}${path}`, {
       ...init,
       headers: {
-        Accept: "application/json",
+        Accept: accept,
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(init?.headers as Record<string, string> | undefined),
         ...(await authHeader(path)),
       },
     });
@@ -76,8 +76,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new ApiError(0, `Could not reach the VendorIQ API at ${API_BASE_URL}.`);
   }
+}
 
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init, "application/json");
   if (response.ok) return (await response.json()) as T;
+  throw await errorFrom(response, path);
+}
+
+/** The ApiError for a non-2xx response (and a sign-out on a plain 401). */
+async function errorFrom(response: Response, path: string): Promise<ApiError> {
   // A step-up is the caller's to handle: the token is fine, the sign-in is old
   const stepUp = isStepUpChallenge(response);
   if (response.status === 401 && !stepUp && !isPortalPath(path)) onUnauthorized();
@@ -90,7 +98,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (response.status === 422 && Array.isArray(detail)) {
-    throw new ApiError(422, "Some fields are invalid.", detail as ValidationErrorItem[]);
+    return new ApiError(422, "Some fields are invalid.", detail as ValidationErrorItem[]);
   }
   // Structured details (e.g. 409 company_choice_required) carry a message
   const structured = (detail as { message?: unknown } | null | undefined)?.message;
@@ -100,19 +108,86 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       : typeof structured === "string"
         ? structured
         : `Request failed (${response.status}).`;
-  throw new ApiError(response.status, message, [], stepUp);
+  return new ApiError(response.status, message, [], stepUp);
 }
 
 export function searchCompanies(q: string, signal?: AbortSignal) {
   return request<CompanySearchResult>(`/companies/search?q=${encodeURIComponent(q)}`, { signal });
 }
 
-export function submitEvaluation(body: EvaluateRequest) {
-  return request<EvaluateAccepted>("/evaluate", { method: "POST", body: JSON.stringify(body) });
+/**
+ * idempotencyKey: the same key for the same submission (a double click, a
+ * retry) gets the first one's job back instead of a second evaluation.
+ */
+export function submitEvaluation(body: EvaluateRequest, idempotencyKey?: string) {
+  return request<EvaluateAccepted>("/evaluate", {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+  });
+}
+
+/** A random key for one form submission; works on plain http too (no randomUUID there). */
+export function newIdempotencyKey(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function getJob(jobId: string, signal?: AbortSignal) {
   return request<Job>(`/jobs/${encodeURIComponent(jobId)}`, { signal });
+}
+
+/**
+ * Follow GET /jobs/{id}/events (server-sent events), calling onJob with
+ * each `job` event. Resolves when the server ends the stream (the job
+ * finished, or the server asks for a reconnect); rejects like request()
+ * on an error response, or when the connection drops.
+ */
+export async function streamJob(jobId: string, onJob: (job: Job) => void, signal: AbortSignal): Promise<void> {
+  const path = `/jobs/${encodeURIComponent(jobId)}/events`;
+  const response = await send(path, { signal }, "text/event-stream");
+  if (!response.ok) throw await errorFrom(response, path);
+  if (!response.body) throw new ApiError(0, "This browser can't read the progress stream.");
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const job = parseEvent(block);
+        if (job) onJob(job);
+      }
+    }
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new ApiError(0, "The connection to the progress stream dropped.");
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** A `job` event's data; null for comments, retry hints and other events. */
+export function parseEvent(block: string): Job | null {
+  let event = "message";
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (line.startsWith(":")) continue;
+    const colon = line.indexOf(":");
+    const field = colon < 0 ? line : line.slice(0, colon);
+    const value = colon < 0 ? "" : line.slice(colon + 1).replace(/^ /, "");
+    if (field === "event") event = value;
+    else if (field === "data") data.push(value);
+  }
+  if (event !== "job" || data.length === 0) return null;
+  return JSON.parse(data.join("\n")) as Job;
 }
 
 /** The backend caps limit at 100. */
