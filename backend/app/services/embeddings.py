@@ -27,10 +27,10 @@ import os
 import tarfile
 import tempfile
 import threading
-import urllib.request
 from pathlib import Path
 from typing import Any
 
+import httpx
 import numpy as np
 import structlog
 
@@ -86,9 +86,12 @@ def download() -> Path:
         try:
             with (
                 os.fdopen(fd, "wb") as out,
-                urllib.request.urlopen(MODEL_URL, timeout=DOWNLOAD_SECONDS) as resp,
+                httpx.stream(
+                    "GET", MODEL_URL, timeout=DOWNLOAD_SECONDS, follow_redirects=True
+                ) as resp,
             ):
-                for block in iter(lambda: resp.read(1 << 20), b""):
+                resp.raise_for_status()
+                for block in resp.iter_bytes(1 << 20):
                     out.write(block)
             if _sha256(Path(tmp)) != MODEL_SHA256:
                 raise RuntimeError(f"{MODEL_URL}: the download's SHA-256 is wrong")

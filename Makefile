@@ -47,7 +47,8 @@ audit: frontend/node_modules ## Known vulnerabilities in runtime dependencies (p
 
 test: test-backend test-frontend ## Backend and frontend tests (offline)
 
-test-backend: ## Backend tests: no network, no Supabase, no real chroma_db
+test-backend: ## Backend tests: no network (after the one-time embedding model fetch), no Supabase
+	cd backend && uv run --locked python -m app.services.embeddings
 	cd backend && uv run --locked pytest tests -q
 
 test-frontend: frontend/node_modules ## Frontend tests (Vitest)
