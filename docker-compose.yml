@@ -7,6 +7,8 @@
 #              so `docker compose up` never touches Supabase
 #   redis    — In-memory cache for cert results + rate limit tracking
 #   keycloak — identity provider (OIDC) on 127.0.0.1:8080, realm "vendoriq"
+#   clamav   — scans every uploaded document for malware (ADR 0052)
+#   mailpit  — catches Keycloak's emails in development; UI on 127.0.0.1:8025
 #   openfga  — permission checks (ADR 0013), HTTP API on 127.0.0.1:8082
 #   otel-lgtm — traces, metrics and dashboards (Grafana on 127.0.0.1:3000);
 #              only with `make up-observability` (profile "observability")
@@ -116,6 +118,10 @@ services:
         condition: service_healthy   # POST /evaluate starts a workflow (ADR 0049)
       objects:
         condition: service_healthy   # uploaded documents (ADR 0050)
+      clamav:
+        # Not healthy: its first start downloads the signatures (minutes);
+        # until then uploads get 503 and everything else works
+        condition: service_started
     environment:
       <<: *workflow-env
       # Local database by default; these override backend/.env. The API runs
@@ -133,6 +139,16 @@ services:
       # browser's view); the container fetches keys from Keycloak directly.
       OIDC_ISSUER: "http://localhost:8080/realms/vendoriq"
       OIDC_JWKS_URL: "http://keycloak:8080/realms/vendoriq/protocol/openid-connect/certs"
+      # The vendor portal (ADR 0052): every upload is scanned by the clamav
+      # service; a browser sends direct uploads to the bucket at
+      # localhost:8333; vendor contacts are made through Keycloak's admin
+      # API as the vendoriq-admin client (its secret is set in the realm
+      # import from the same variable)
+      MALWARE_SCAN: clamav
+      CLAMD_HOST: clamav
+      S3_PUBLIC_ENDPOINT_URL: "http://localhost:8333"
+      KEYCLOAK_ADMIN_URL: "http://keycloak:8080"
+      KEYCLOAK_ADMIN_CLIENT_SECRET: "${LOCAL_KEYCLOAK_ADMIN_SECRET:-vendoriq-admin-local}"
       # Permissions (ADR 0013): the openfga service below
       OPENFGA_API_URL: "http://openfga:8080"
       OPENFGA_API_TOKEN: "${LOCAL_OPENFGA_KEY:-vendoriq-fga-local}"
@@ -173,6 +189,35 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
+
+  # ── Malware scanning (ADR 0052) ─────────────────────────────────────────────
+  # clamd, which the API sends every uploaded file to before keeping it
+  # (TCP 3310, on the compose network only). It fetches its signatures at
+  # start and then refreshes them (freshclam, in the image); they are kept
+  # in the volume. The Debian build: the plain clamav/clamav image has no
+  # arm64 variant. ClamAV is GPL-2.0: it runs as its own program, and the
+  # backend only talks to it over its socket protocol.
+  clamav:
+    image: clamav/clamav-debian:1.5@sha256:e5e9d956ed5e67841bb82c082f65ffd0057b15d70cbcf3a4524ce2f2ce8fd72e
+    volumes:
+      - clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    restart: unless-stopped
+
+  # ── Email in development (ADR 0052) ─────────────────────────────────────────
+  # Keycloak sends a vendor contact's set-password email here; read it at
+  # http://localhost:8025. Nothing leaves this machine. In production the
+  # realm's SMTP settings point at a real mail service instead.
+  mailpit:
+    image: axllent/mailpit:v1.29@sha256:757f22b56c1da03570afdb3d259effe5091018008a81bbedc8158cee7e16fdbc
+    ports:
+      - "127.0.0.1:8025:8025"   # the web UI, this machine only
     restart: unless-stopped
 
   # ── Audit chain check (ADR 0016) ────────────────────────────────────────────
@@ -420,6 +465,12 @@ services:
       KC_HOSTNAME: http://localhost:8080
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
+      # Read by the realm import (${...} in vendoriq-realm.json): the
+      # vendoriq-admin client's secret, the backend's copy above, and the
+      # SMTP server for the vendor contacts' emails
+      VENDORIQ_ADMIN_CLIENT_SECRET: "${LOCAL_KEYCLOAK_ADMIN_SECRET:-vendoriq-admin-local}"
+      VENDORIQ_SMTP_HOST: mailpit
+      VENDORIQ_SMTP_PORT: "1025"
     ports:
       - "127.0.0.1:8080:8080"   # this machine only
     volumes:
@@ -490,6 +541,9 @@ volumes:
 
   keycloak_data:
     # Named volume — Keycloak's dev database (realm, users, TOTP secrets)
+
+  clamav_data:
+    # Named volume — ClamAV's signature database, so a restart needn't fetch it again
 
   otel_lgtm_data:
     # Named volume — traces, metrics and logs kept by the otel-lgtm container

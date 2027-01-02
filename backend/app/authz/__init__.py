@@ -28,6 +28,7 @@ the store and writes the model if the latest one differs.
 """
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -91,6 +92,24 @@ def contextual_tuples(principal: Principal) -> list[dict[str, str]]:
         }
         for relation in relations
     ]
+
+
+def relationship_object(engagement_id: str) -> str:
+    """An engagement is a vendor_relationship in the model."""
+    return f"vendor_relationship:{engagement_id}"
+
+
+def vendor_contact_tuple(user_id: str, engagement_id: str) -> dict[str, str]:
+    """
+    A vendor contact's one relationship, as a contextual tuple (ADR 0052).
+    Built per request from the active engagement_contacts row, never
+    stored: the database decides, and OpenFGA only applies the model.
+    """
+    return {
+        "user": f"user:{user_id}",
+        "relation": "vendor_contact",
+        "object": relationship_object(engagement_id),
+    }
 
 
 class AuthorizationUnavailable(RuntimeError):
@@ -235,7 +254,11 @@ class OpenFGAAuthorizer:
         self._ready = _Ready(store_id, model_id)
 
     async def _check_once(
-        self, principal: Principal, permission: str, obj: str
+        self,
+        principal: Principal,
+        permission: str,
+        obj: str,
+        extra: Sequence[dict[str, str]] = (),
     ) -> bool:
         if self._ready is None:
             await self.ensure_ready()
@@ -250,21 +273,33 @@ class OpenFGAAuthorizer:
                     "relation": permission,
                     "object": obj,
                 },
-                "contextual_tuples": {"tuple_keys": contextual_tuples(principal)},
+                "contextual_tuples": {
+                    "tuple_keys": [*contextual_tuples(principal), *extra]
+                },
             },
         )
         return body.get("allowed") is True
 
-    async def check(self, principal: Principal, permission: str, obj: str) -> bool:
-        """Whether principal has permission on obj. AuthorizationUnavailable if unknown."""
+    async def check(
+        self,
+        principal: Principal,
+        permission: str,
+        obj: str,
+        extra: Sequence[dict[str, str]] = (),
+    ) -> bool:
+        """
+        Whether principal has permission on obj. AuthorizationUnavailable if
+        unknown. extra: more contextual tuples, built from database rows
+        (a vendor contact's relationship, vendor_contact_tuple).
+        """
         try:
-            return await self._check_once(principal, permission, obj)
+            return await self._check_once(principal, permission, obj, extra)
         except _NotFound:
             # The store or model went away: find or recreate it, once
             log.warning("authz.store_missing_retrying", store=self.store_name)
             self._ready = None
             try:
-                return await self._check_once(principal, permission, obj)
+                return await self._check_once(principal, permission, obj, extra)
             except _NotFound:
                 raise AuthorizationUnavailable(
                     "OpenFGA store or model not found"

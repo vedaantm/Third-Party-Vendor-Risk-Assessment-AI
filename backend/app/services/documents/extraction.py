@@ -41,16 +41,41 @@ _defuse = defuse
 _source_label = attribute
 
 
-def fence_document(pages: list[str], filename: str) -> tuple[str, bool]:
-    """The pages as one fenced block, and whether it had to be cut short."""
-    body, used, truncated = [], 0, False
-    for number, text in enumerate(pages, start=1):
-        chunk = f"[page {number}]\n{_defuse(text)}\n"
+def fence_document(
+    pages: list[str], filename: str, order: list[int] | None = None
+) -> tuple[str, bool]:
+    """
+    The pages as one fenced block, and whether it had to be cut short.
+
+    A document over MAX_DOCUMENT_CHARS is cut. Which pages stay follows
+    `order` (1-based page numbers, most important first; sections.py's
+    reading_order for a SOC 2 report), else the pages as they come. The
+    kept pages are still sent in page order, each under its own number,
+    with one line saying which were left out, so every citation keeps
+    pointing at the right page.
+    """
+    chunks = {n: f"[page {n}]\n{_defuse(t)}\n" for n, t in enumerate(pages, start=1)}
+    kept: set[int] = set()
+    used, truncated = 0, False
+    for number in order or list(chunks):
+        chunk = chunks.get(number)
+        if chunk is None or number in kept:
+            continue
         if used + len(chunk) > MAX_DOCUMENT_CHARS:
             truncated = True
-            break
-        body.append(chunk)
+            if order is None:
+                break  # as before: the rest of the document goes
+            continue  # a later, shorter page of a lower section may still fit
+        kept.add(number)
         used += len(chunk)
+    truncated = truncated or len(kept) < len(chunks)
+    body = [chunks[n] for n in sorted(kept)]
+    if truncated:
+        left_out = [n for n in chunks if n not in kept]
+        body.append(
+            f"[pages left out, the document is too long to read whole: "
+            f"{_ranges(left_out)}]\n"
+        )
     fenced = (
         f'<vendor_content source="{_source_label(filename)}">\n'
         + "".join(body)
@@ -59,14 +84,27 @@ def fence_document(pages: list[str], filename: str) -> tuple[str, bool]:
     return fenced, truncated
 
 
-async def extract(kind: str, pages: list[str], filename: str) -> dict[str, Any]:
+def _ranges(numbers: list[int]) -> str:
+    """[3, 4, 5, 9] -> "3-5, 9"."""
+    out: list[str] = []
+    for n in numbers:
+        if out and n == int(out[-1].split("-")[-1]) + 1:
+            out[-1] = f"{out[-1].split('-')[0]}-{n}"
+        else:
+            out.append(str(n))
+    return ", ".join(out)
+
+
+async def extract(
+    kind: str, pages: list[str], filename: str, order: list[int] | None = None
+) -> dict[str, Any]:
     """
     {"prompt": "<name>.v<N>", "truncated": bool, "fields": <schema dump>}.
     Raises ExtractionError when the reply doesn't fit the schema; API errors
     propagate to the caller, which records the failure.
     """
     prompt, schema = PROMPTS[kind]
-    fenced, truncated = fence_document(pages, filename)
+    fenced, truncated = fence_document(pages, filename, order)
     messages = [
         SystemMessage(content=prompt.text),
         HumanMessage(content=fenced),

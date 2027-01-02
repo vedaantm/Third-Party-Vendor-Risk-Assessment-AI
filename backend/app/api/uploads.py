@@ -51,7 +51,7 @@ class ReceivedFile:
     sha256: str
 
 
-def _too_large(limit: int) -> HTTPException:
+def too_large(limit: int) -> HTTPException:
     return HTTPException(status_code=413, detail=f"File is larger than {limit} bytes")
 
 
@@ -145,7 +145,7 @@ class _Receiver:
         chunk = data[start:end]
         self.size += len(chunk)
         if self.size > self.limit:
-            raise _too_large(self.limit)
+            raise too_large(self.limit)
         if len(self.head) < len(PDF_MAGIC):
             self.head += chunk[: len(PDF_MAGIC) - len(self.head)]
             if not PDF_MAGIC.startswith(self.head):
@@ -197,7 +197,7 @@ async def receive_pdf(request: Request, *, limit: int, temp_dir: Path) -> Receiv
     body_limit = limit + MULTIPART_OVERHEAD
     declared = _declared_length(request)
     if declared is not None and declared > body_limit:
-        raise _too_large(limit)
+        raise too_large(limit)
     boundary = _boundary(request)
 
     receiver = _Receiver(limit, temp_dir / f"{uuid.uuid4().hex}.part")
@@ -207,7 +207,7 @@ async def receive_pdf(request: Request, *, limit: int, temp_dir: Path) -> Receiv
         async for chunk in request.stream():
             received += len(chunk)
             if received > body_limit:
-                raise _too_large(limit)
+                raise too_large(limit)
             parser.write(chunk)
             await asyncio.to_thread(receiver.flush)
         parser.finalize()

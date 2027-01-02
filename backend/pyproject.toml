@@ -19,6 +19,7 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "lxml==6.2.1",
     "pypdf==7.4.2",
+    "pdfplumber==0.11.9",  # vendor document text, tables kept in rows (ADR 0052)
     "ddgs==9.16.1",
     "pydantic-settings==2.16.4",
     "alembic==1.20.1",
@@ -47,6 +48,7 @@ dependencies = [
     "temporalio>=1.38,<2",  # durable evaluation workflows (ADR 0049)
     "boto3==1.45.11",  # uploaded documents in S3-compatible storage (ADR 0050)
     "pgvector==0.5.1",  # the vector column type for the RAG store (ADR 0050)
+    "jsonschema==4.26.0",  # the vendor questionnaire is a JSON Schema (ADR 0052)
 ]
 
 [dependency-groups]

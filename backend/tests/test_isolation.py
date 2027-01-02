@@ -47,6 +47,9 @@ RESOURCES = {
     "evaluation_id": "eval-of-org-b",
     "engagement_id": "e0000000-0000-4000-8000-00000000e00b",
     "key_id": "c0000000-0000-4000-8000-00000000c00b",
+    "contact_id": "c0000000-0000-4000-8000-00000000c10b",
+    "document_id": "d0000000-0000-4000-8000-00000000d00b",
+    "question_id": "IAM-01",
     # Public reference data (ADR 0023): no org owns a company, so an unknown
     # id is a 404 for everyone; test_companies checks both orgs see the same
     "company_id": "wd:Q0",
@@ -57,6 +60,15 @@ B_MARK = "GlobexOnlyVendor"  # in org B's rows; never in org A's answers
 BODIES = {
     ("POST", "/api/v1/evaluations/{evaluation_id}/decisions"): {"decision": "reject"},
     ("POST", "/api/v1/engagements/{engagement_id}/invite"): {},
+    ("POST", "/api/v1/engagements/{engagement_id}/contacts"): {"email": "a@b.example"},
+    (
+        "POST",
+        "/api/v1/engagements/{engagement_id}/documents/{document_id}/registry-check",
+    ): {"registry": "iaf", "outcome": "confirmed"},
+    (
+        "PATCH",
+        "/api/v1/engagements/{engagement_id}/questionnaire/answers/{question_id}",
+    ): {"action": "accept"},
 }
 
 # Lists of shared public data, not of anyone's org

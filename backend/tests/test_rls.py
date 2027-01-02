@@ -38,6 +38,7 @@ from app.db.models import (
     AuditChainHead,
     AuditEvent,
     Decision,
+    EngagementContact,
     Evaluation,
     EvaluationEmbedding,
     Job,
@@ -49,6 +50,7 @@ from app.db.repositories import (
     DocumentRepository,
     EngagementRepository,
     MaintenanceRepository,
+    find_contact_by_user,
     find_engagement_by_invite,
 )
 from app.db.tenant import tenant_scope
@@ -159,6 +161,15 @@ def seeded(owner) -> dict[str, dict[str, str]]:
                 )
                 db.add(AuditChainHead(org_id=org, seq=1, hash=str(n) * 64))
                 db.add(
+                    EngagementContact(
+                        org_id=org,
+                        engagement_id=eng.id,
+                        keycloak_user_id=f"contact-{n}",
+                        email=f"contact-{n}@vendor.example",
+                        invited_by=f"analyst-{n}",
+                    )
+                )
+                db.add(
                     EvaluationEmbedding(
                         id=f"eval-{n}",
                         org_id=org,
@@ -199,6 +210,7 @@ def test_the_migrations_cover_every_tenant_table():
         "0008_audit_events",
         "0012_pgvector_rag_store",
         "0013_database_scaling",
+        "0014_vendor_portal_contacts",
     ):
         covered |= set(import_module(f"migrations.versions.{name}").TENANT_TABLES)
     assert sorted(covered) == TENANT_TABLES
@@ -323,7 +335,12 @@ def test_another_orgs_rows_cannot_be_updated_or_deleted(app_db, owner, seeded):
 
 APPEND_ONLY = ("decisions", "audit_events")
 # Updated (revoked, last used; an evaluation saved again), never deleted
-NO_DELETE = ("api_keys", "evaluation_embeddings", "audit_chain_heads")
+NO_DELETE = (
+    "api_keys",
+    "evaluation_embeddings",
+    "audit_chain_heads",
+    "engagement_contacts",
+)
 
 
 @pytest.mark.parametrize(
@@ -450,6 +467,25 @@ def test_an_invite_opens_its_engagement_in_any_org(app_db, seeded):
     assert run(go(_hash(1))) == (OTHER_ORG, True, 1)
     assert run(go(_hash(0))) == (ORG, True, 1)
     assert run(go("f" * 64)) is None
+
+
+def test_a_contact_finds_their_engagement_in_any_org_and_nothing_else(app_db, seeded):
+    """The contact lookup (migration 0014) reads across orgs, by user id only."""
+
+    async def go():
+        async with app_db() as db:
+            mine = await find_contact_by_user(db, "contact-1")
+            nobody = await find_contact_by_user(db, "contact-9")
+            # Without an org the table itself still looks empty
+            rows = (
+                await db.execute(text("SELECT count(*) FROM engagement_contacts"))
+            ).scalar()
+            return mine, nobody, rows
+
+    mine, nobody, rows = run(go())
+    assert mine is not None and mine.org_id == OTHER_ORG
+    assert mine.engagement_id == seeded[OTHER_ORG]["engagement"]
+    assert nobody is None and rows == 0
 
 
 def test_without_the_function_the_app_cannot_find_an_invite(app_db, seeded):
@@ -621,5 +657,6 @@ def test_downgrade_turns_it_off_and_upgrade_runs_again(rls_urls, owner):
     command.upgrade(cfg, "head")  # the roles already exist
     assert run(state()) == (
         True,
-        6,
-    )  # 0005's three, 0007's key lookup, 0008's audit orgs, 0013's partitions
+        7,
+    )  # 0005's three, 0007's key lookup, 0008's audit orgs, 0013's partitions,
+    # 0014's contact lookup

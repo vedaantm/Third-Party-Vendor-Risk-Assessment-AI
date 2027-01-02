@@ -16,11 +16,13 @@ caller, and every query and every new row gets it here:
 
 A tenant repository built with no org set raises NoTenantError.
 
-Three things are deliberately not scoped to one org, and are named so:
+Four things are deliberately not scoped to one org, and are named so:
 
     CertCacheRepository           shared public data (ADR 0010), no org_id
     find_engagement_by_invite()   the portal's lookup: the invite token,
                                   unique across orgs, is what names the org
+    find_contact_by_user()        the same for a signed-in vendor contact:
+                                  their Keycloak user id names the org
     MaintenanceRepository         startup recovery, which spans every org
 
 On Postgres, row-level security (migration 0005, ADR 0012) enforces the
@@ -45,8 +47,10 @@ from app.db.models import (
     CertCache,
     Company,
     Decision,
+    EngagementContact,
     Evaluation,
     Job,
+    QuestionnaireAnswer,
     VendorDocument,
     VendorEngagement,
 )
@@ -462,6 +466,88 @@ class DocumentRepository(_TenantRepository):
             .values(parse_status="pending", parse_error=None)
         )
         return bool(getattr(result, "rowcount", 0))
+
+
+class ContactRepository(_TenantRepository):
+    """Vendor contacts (ADR 0052): who may answer for which engagement."""
+
+    def add(self, contact: EngagementContact) -> EngagementContact:
+        return self._own(contact)
+
+    async def for_engagement(self, engagement_id: str) -> list[EngagementContact]:
+        result = await self.session.execute(
+            select(EngagementContact)
+            .where(
+                EngagementContact.org_id == self.org_id,
+                EngagementContact.engagement_id == engagement_id,
+            )
+            .order_by(EngagementContact.created_at)
+        )
+        return list(result.scalars())
+
+    async def get(self, contact_id: str) -> EngagementContact | None:
+        contact_id_ = _canonical_uuid(contact_id)
+        if contact_id_ is None:
+            return None
+        result = await self.session.execute(
+            select(EngagementContact).where(
+                EngagementContact.org_id == self.org_id,
+                EngagementContact.id == contact_id_,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def active_for_user(self, keycloak_user_id: str) -> EngagementContact | None:
+        """This org's active row for the user, if any."""
+        result = await self.session.execute(
+            select(EngagementContact).where(
+                EngagementContact.org_id == self.org_id,
+                EngagementContact.keycloak_user_id == keycloak_user_id,
+                EngagementContact.status == "active",
+            )
+        )
+        return result.scalar_one_or_none()
+
+
+class AnswerRepository(_TenantRepository):
+    """One engagement's questionnaire answers (ADR 0052)."""
+
+    def add(self, answer: QuestionnaireAnswer) -> QuestionnaireAnswer:
+        return self._own(answer)
+
+    async def for_engagement(
+        self, engagement_id: str
+    ) -> dict[str, QuestionnaireAnswer]:
+        result = await self.session.execute(
+            select(QuestionnaireAnswer).where(
+                QuestionnaireAnswer.org_id == self.org_id,
+                QuestionnaireAnswer.engagement_id == engagement_id,
+            )
+        )
+        return {a.question_id: a for a in result.scalars()}
+
+
+async def find_contact_by_user(
+    session: AsyncSession, keycloak_user_id: str
+) -> EngagementContact | None:
+    """
+    A signed-in vendor contact's active engagement, in any org: the other
+    cross-org read, beside the invite lookup. The token's sub names at most
+    one active row (uq_engagement_contacts_active_user), whose org the
+    caller then enters. On Postgres it goes through a SECURITY DEFINER
+    function (migration 0014) that matches on the user id alone.
+    """
+    if _is_postgres(session):
+        statement: Any = select(EngagementContact).from_statement(
+            text("SELECT * FROM vendoriq_engagement_for_contact(:user_id)")
+        )
+    else:
+        statement = select(EngagementContact).where(
+            EngagementContact.keycloak_user_id == keycloak_user_id,
+            EngagementContact.status == "active",
+        )
+    result = await session.execute(statement, {"user_id": keycloak_user_id})
+    return result.scalar_one_or_none()
 
 
 async def find_engagement_by_invite(

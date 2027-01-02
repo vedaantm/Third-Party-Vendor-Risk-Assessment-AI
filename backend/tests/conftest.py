@@ -87,11 +87,23 @@ TEST_ENV = {
     "DATABASE_MAX_OVERFLOW": "10",
     "WORKER_MAX_ACTIVITIES": "10",
     "DOCUMENT_STORAGE": "local",
+    "MALWARE_SCAN": "off",  # no clamd in tests; test_vendor_portal_v2 fakes one
+    "DIRECT_UPLOAD_TTL_SECONDS": "900",
+    "CLAMD_HOST": "127.0.0.1",
+    "CLAMD_PORT": "1",  # nothing listens: a test that scans fakes clamd
+    "CLAMD_TIMEOUT_SECONDS": "5",
+    "KEYCLOAK_ADMIN_URL": "http://127.0.0.1:1",
+    "KEYCLOAK_REALM": "vendoriq",
+    "KEYCLOAK_ADMIN_CLIENT_ID": "vendoriq-admin",
+    "KEYCLOAK_ADMIN_CLIENT_SECRET": "",  # blank: contact invites off unless a test sets it
+    "KEYCLOAK_CONTACT_CLIENT_ID": "vendoriq-web",
+    "KEYCLOAK_TIMEOUT_SECONDS": "5",
     "DOCUMENT_STORAGE_DIR": _TEST_DOCUMENTS,
     "S3_ENDPOINT_URL": "",  # blank → unset
     "S3_BUCKET": "vendoriq-documents",
     "S3_REGION": "us-east-1",
     "S3_ACCESS_KEY_ID": "",
+    "S3_PUBLIC_ENDPOINT_URL": "",
     "S3_SECRET_ACCESS_KEY": "",
     "MAX_UPLOAD_BYTES": "1048576",  # 1 MiB keeps oversize tests cheap
     "INVITE_TTL_HOURS": "24",
