@@ -18,7 +18,8 @@ Every activity:
 
 inp, the workflow's input, is EvaluationInput.as_dict():
   job_id, evaluation_id, org_id, run_by, vendor (VendorIdentity.as_dict()),
-  client_profile, weights, hold ({"hold_id", "requests"}).
+  client_profile, weights, hold ({"hold_id", "requests"}), lane
+  (workflows/lanes.py; missing from a workflow started before lanes).
 """
 
 import asyncio
@@ -34,18 +35,22 @@ from temporalio.exceptions import ApplicationError
 
 from app.db import tenant
 from app.db.database import AsyncSessionLocal
-from app.llm import capacity, gateway
+from app.llm import capacity, gateway, ratelimit
 from app.llm.errors import describe_failure
 from app.log import get_logger
 from app.orchestrator import pipeline
 from app.orchestrator.sources import LiveSource, plain
 from app.services import evaluation_jobs, limits
 from app.services.companies.identity import VendorIdentity
-from app.workflows import steps
+from app.services.documents import pipeline as document_pipeline
+from app.settings import settings
+from app.workflows import lanes, steps
 
 log = get_logger(__name__)
 
 HEARTBEAT_SECONDS = 10
+# Inline engine: how often a job with no free place asks again
+SLOT_RETRY_SECONDS = 5.0
 
 
 @dataclass
@@ -58,6 +63,7 @@ class EvaluationInput:
     weights: dict
     run_by: str | None = None
     hold: dict = field(default_factory=dict)
+    lane: str = lanes.DEFAULT
 
     def as_dict(self) -> dict:
         return plain(asdict(self))
@@ -108,6 +114,7 @@ def step(name: str, models: bool = False) -> Callable:
                     step=name,
                 ),
                 tenant.tenant_scope(org_id),
+                ratelimit.lane_scope(inp.get("lane")),
             ):
                 try:
                     async with _heartbeats():
@@ -121,6 +128,9 @@ def step(name: str, models: bool = False) -> Callable:
                 except Exception as e:
                     if not activity.in_activity():
                         raise  # inline: the caller describes it
+                    if isinstance(e, lanes.SlotBusy):
+                        # Waiting its turn, not failing: Temporal asks again
+                        raise ApplicationError(str(e), type="SlotBusy") from e
                     # The readable reason travels with the failure, worked
                     # out here where the exception's type is known
                     log.warning("step.failed", error=f"{type(e).__name__}: {e}"[:300])
@@ -148,7 +158,25 @@ def _source(db: Any) -> LiveSource:
     return LiveSource(read_cache=read_cache, write_cache=write_cache)
 
 
+async def _give_back_slot(inp: dict) -> None:
+    if "lane" in inp:
+        await lanes.give_back(inp["org_id"], inp["lane"], inp["job_id"])
+
+
 # ─── The activities ───────────────────────────────────────────────────────────
+
+
+@step("acquire_slot")
+async def acquire_slot(inp: dict) -> None:
+    """
+    One of the org's places in the job's lane (ADR 0050), or SlotBusy:
+    the org already runs its most evaluations there.
+    """
+    if not await lanes.take(inp["org_id"], inp["lane"], inp["job_id"]):
+        raise lanes.SlotBusy(
+            f"{settings.org_max_running_evaluations} evaluations of this "
+            f"organisation are already running in the {inp['lane']} lane"
+        )
 
 
 @step("resolve_entity")
@@ -175,13 +203,15 @@ async def resolve_entity(inp: dict) -> dict:
 
 @step("fetch_financials")
 async def fetch_financials(inp: dict) -> dict:
-    return await pipeline.read_financials(LiveSource(), _vendor(inp))
+    return await pipeline.read_financials(LiveSource(shared_cache=True), _vendor(inp))
 
 
 @step("ofac_screen")
 async def ofac_screen(inp: dict, financial_data: dict) -> dict:
     industry = pipeline.industry_of(financial_data, inp["client_profile"])
-    return await pipeline.read_compliance(LiveSource(), _vendor(inp).name, industry)
+    return await pipeline.read_compliance(
+        LiveSource(shared_cache=True), _vendor(inp).name, industry
+    )
 
 
 @step("discover_certs", models=True)
@@ -258,6 +288,7 @@ async def persist(inp: dict, prepared: dict, decided: dict) -> None:
             org_id=inp["org_id"],
         )
     await capacity.release(_hold(inp))
+    await _give_back_slot(inp)
 
 
 @step("mark_failed")
@@ -268,9 +299,31 @@ async def mark_failed(inp: dict, error: str) -> None:
             await evaluation_jobs.fail(db, inp["job_id"], error)
     finally:
         await capacity.release(_hold(inp))
+        await _give_back_slot(inp)
+
+
+# ─── Document parsing (ParseDocumentWorkflow, ADR 0050) ───────────────────────
+
+
+@activity.defn(name="parse_document")
+async def parse_document(document_id: str, org_id: str) -> None:
+    with structlog.contextvars.bound_contextvars(
+        document_id=document_id, org_id=org_id, step="parse_document"
+    ):
+        async with _heartbeats():
+            await document_pipeline.parse_document(document_id, org_id)
+
+
+@activity.defn(name="document_interrupted")
+async def document_interrupted(document_id: str, org_id: str) -> None:
+    await document_pipeline.mark_interrupted(document_id, org_id)
+
+
+DOCUMENT_ACTIVITIES = [parse_document, document_interrupted]
 
 
 ACTIVITIES = {
+    "acquire_slot": acquire_slot,
     "resolve_entity": resolve_entity,
     "fetch_financials": fetch_financials,
     "ofac_screen": ofac_screen,
@@ -296,7 +349,12 @@ async def run_inline(inp: dict) -> dict | None:
     shown = {"progress": 0}
 
     async def call(name: str, *args: Any) -> Any:
-        return await ACTIVITIES[name](*args)
+        while True:
+            try:
+                return await ACTIVITIES[name](*args)
+            except lanes.SlotBusy:
+                # What Temporal's retry does for the worker: wait a turn
+                await asyncio.sleep(SLOT_RETRY_SECONDS)
 
     async def report(text: str, progress: int) -> None:
         # Steps run side by side: the bar never moves backwards

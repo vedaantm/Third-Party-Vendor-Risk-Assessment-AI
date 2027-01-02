@@ -12,7 +12,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability up-local-llm worker gateway-key gateway-master-key ollama-pull
+.PHONY: help install hooks audit-verify keycloak-dev-users fga-model fga-model-check fga-test test-openfga check lint lint-baseline audit test test-backend test-frontend typecheck prompts-lock eval eval-smoke eval-all eval-prompts eval-prompts-record eval-record eval-retrieval eval-retrieval-set eval-retrieval-metrics eval-rag eval-rag-gate eval-rag-noise eval-rag-judge ragas-agreement eval-rag-ablation prompt-guard eval-guard eval-redteam eval-check eval-replay eval-metrics eval-judge judge-sheet judge-agreement label-packet label-agreement label-review label-apply migrate db-app-login companies-refresh db-up test-postgres up up-observability up-local-llm worker documents-to-s3 gateway-key gateway-master-key ollama-pull
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -36,23 +36,9 @@ lint-baseline: ## Re-record the lint baseline after fixing findings
 # when to remove it, in docs/security/audit-exceptions.md;
 # tests/test_audit_exceptions.py keeps that table and this list in step.
 #
-# ChromaDB advisories with no fixed release. All four are in Chroma's HTTP
-# server and its auth providers; VendorIQ embeds Chroma in-process
-# (PersistentClient) and never runs that server. Phase 4 removes Chroma.
-#
-# orjson heap overflow in orjson.dumps, no fixed release. The app never
-# imports orjson; chromadb calls it only in its HTTP client and server, and
-# langsmith only when tracing is on, which it is not. Remove as soon as a
-# fixed orjson ships.
-PIP_AUDIT_IGNORE := \
-	--ignore-vuln PYSEC-2026-311 \
-	--ignore-vuln PYSEC-2026-3813 \
-	--ignore-vuln PYSEC-2026-3814 \
-	--ignore-vuln PYSEC-2026-3815 \
-	--ignore-vuln PYSEC-2026-4403 \
-	--ignore-vuln PYSEC-2026-4404 \
-	--ignore-vuln PYSEC-2026-4405 \
-	--ignore-vuln PYSEC-2026-4406
+# None at present: the ChromaDB and orjson advisories went with Chroma
+# (ADR 0050). Add an ignore flag only with its row in the doc.
+PIP_AUDIT_IGNORE :=
 
 audit: frontend/node_modules ## Known vulnerabilities in runtime dependencies (pip-audit, npm audit)
 	cd backend && uv export --locked --no-default-groups --no-hashes --format requirements-txt -q -o .audit-requirements.txt
@@ -61,7 +47,8 @@ audit: frontend/node_modules ## Known vulnerabilities in runtime dependencies (p
 
 test: test-backend test-frontend ## Backend and frontend tests (offline)
 
-test-backend: ## Backend tests: no network, no Supabase, no real chroma_db
+test-backend: ## Backend tests: no network (after the one-time embedding model fetch), no Supabase
+	cd backend && uv run --locked python -m app.services.embeddings
 	cd backend && uv run --locked pytest tests -q
 
 test-frontend: frontend/node_modules ## Frontend tests (Vitest)
@@ -207,8 +194,9 @@ eval-prompts: ## The prompt regression tests from the committed cache: no key, n
 eval-prompts-record: ## The prompt regression tests, asking the model (main model only) for answers the cache lacks
 	$(call prompt-tests,use,--list-uncommitted)
 
-migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase)
+migrate: ## Apply migrations as MIGRATION_DATABASE_URL (else DATABASE_URL) from backend/.env (Supabase), then seed the RAG texts
 	cd backend && uv run --locked alembic upgrade head
+	cd backend && uv run --locked python -m scripts.seed_knowledge
 
 db-app-login: ## Let vendoriq_app sign in with DATABASE_URL's password (run after migrate)
 	cd backend && uv run --locked python -m scripts.app_db_login
@@ -270,8 +258,12 @@ up-observability: gateway-master-key ## Full stack plus tracing: Grafana on http
 up-local-llm: gateway-master-key ## Full stack plus the local fallback model (Ollama) behind the LLM gateway
 	docker compose --profile local-llm up --build
 
-worker: ## Run an evaluation worker on this machine against the local Temporal (ADR 0049)
-	cd backend && uv run --locked python -m app.workflows.worker
+documents-to-s3: ## Copy documents uploaded before the objects service into its bucket (ADR 0050)
+	docker compose exec backend python -m scripts.documents_to_s3
+
+LANE ?= interactive
+worker: ## Run an evaluation worker for LANE (interactive, bulk, monitoring) against the local Temporal (ADR 0049, 0050)
+	cd backend && uv run --locked python -m app.workflows.worker --lane $(LANE)
 
 gateway-key: ## Make the LLM gateway's admin key, then the app's budgeted key, into backend/.env (ADR 0049)
 	cd backend && uv run --locked python -m scripts.gateway_key

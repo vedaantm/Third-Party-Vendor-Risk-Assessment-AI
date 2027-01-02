@@ -82,7 +82,6 @@ def test_defaults_and_unrelated_keys_are_ignored(clean_env, tmp_path):
                               CSA_STAR_API_KEY="no longer read (ADR 0028)")
     s = Settings(_env_file=env_file)
     assert s.redis_url == "redis://localhost:6379"
-    assert s.chroma_path == "./chroma_db"
     assert s.cors_allow_origins is None
     assert s.cert_cache_valid_after is None
     assert s.document_storage_dir == "./document_storage"
@@ -149,7 +148,6 @@ def test_conftest_overrides_every_setting():
 def test_test_process_uses_test_values_only():
     assert settings.database_url.get_secret_value() == TEST_ENV["DATABASE_URL"]
     assert settings.groq_api_key.get_secret_value() == TEST_ENV["GROQ_API_KEY"]
-    assert settings.chroma_path == TEST_ENV["CHROMA_PATH"]
     assert settings.redis_url == TEST_ENV["REDIS_URL"]
     assert settings.document_storage_dir == TEST_ENV["DOCUMENT_STORAGE_DIR"]
     assert str(settings.default_org_id) == TEST_ENV["DEFAULT_ORG_ID"]

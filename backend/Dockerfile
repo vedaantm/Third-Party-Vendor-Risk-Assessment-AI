@@ -25,6 +25,13 @@ ENV UV_PROJECT_ENVIRONMENT=/usr/local \
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-default-groups
 
+# The RAG embedding model (ADR 0050), checked against its SHA-256 and baked
+# into the image: a container never downloads it. Its own layer, rebuilt
+# only when embeddings.py changes.
+ENV EMBEDDING_MODEL_DIR=/opt/embeddings/all-MiniLM-L6-v2
+COPY app/services/embeddings.py /tmp/embeddings.py
+RUN python /tmp/embeddings.py && rm /tmp/embeddings.py
+
 # Now copy your actual code
 COPY . .
 
@@ -33,5 +40,10 @@ EXPOSE 8000
 # Apply migrations (as MIGRATION_DATABASE_URL, the tables' owner), let the
 # app's role sign in, then start the API as that role (ADR 0012). A database
 # created by the old create_all startup step is refused until stamped (see
-# migrations/versions/0001_baseline.py).
-CMD ["sh", "-c", "alembic upgrade head && python -m scripts.app_db_login && exec uvicorn main_api:app --host 0.0.0.0 --port 8000 --loop asyncio"]
+# migrations/versions/0001_baseline.py). Then the RAG store (ADR 0050): the
+# shared texts (as the owner) and any evaluation still without its entry
+# (as the app). Either failing is logged and the API starts anyway: an
+# evaluation then gets less context, never an error. On SIGTERM uvicorn stops taking
+# connections and gives open requests 30 s; /readyz says 503 meanwhile
+# (ADR 0050).
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.app_db_login && { python -m scripts.seed_knowledge || echo 'seed_knowledge failed: see the log above'; } && { python -m scripts.backfill_evaluation_embeddings || echo 'backfill failed: see the log above'; } && exec uvicorn main_api:app --host 0.0.0.0 --port 8000 --loop asyncio --timeout-graceful-shutdown 30"]

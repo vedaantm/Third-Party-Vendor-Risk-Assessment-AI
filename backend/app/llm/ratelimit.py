@@ -28,6 +28,12 @@ The token-per-minute limit is the one Groq reports in
 x-ratelimit-limit-tokens; observe() keeps the latest figure, so a
 configured default is only used until the first response.
 
+Priority lanes (ADR 0050): a request from a bulk or monitoring
+evaluation goes only while the provider buckets keep
+LLM_INTERACTIVE_RESERVE of their size free after it, so a person waiting
+on an interactive evaluation always finds room. The lane comes from
+lane_scope(), which every workflow step enters.
+
 If Redis is down, requests go straight through and log
 ratelimit.unavailable: the provider's own limit is still the final word.
 """
@@ -36,7 +42,9 @@ import asyncio
 import math
 import random
 import time
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from redis.exceptions import RedisError
@@ -54,7 +62,8 @@ CHARS_PER_TOKEN = 4
 MAX_SLEEP_SECONDS = 5.0
 
 # KEYS: the block key, then one hash per bucket.
-# ARGV: now (seconds), then capacity, refill per second, cost for each bucket.
+# ARGV: now (seconds), then capacity, refill per second, cost and reserve
+# (what must stay in the bucket after this request) for each bucket.
 # Returns the seconds to wait as a string (Lua numbers reach Redis as
 # integers): "0" when every bucket was charged.
 _ACQUIRE = """
@@ -67,25 +76,25 @@ local n = #KEYS - 1
 local levels = {}
 local wait = 0
 for i = 1, n do
-  local capacity = tonumber(ARGV[2 + (i - 1) * 3])
-  local rate = tonumber(ARGV[3 + (i - 1) * 3])
-  local cost = tonumber(ARGV[4 + (i - 1) * 3])
+  local capacity = tonumber(ARGV[2 + (i - 1) * 4])
+  local rate = tonumber(ARGV[3 + (i - 1) * 4])
+  local need = tonumber(ARGV[4 + (i - 1) * 4]) + tonumber(ARGV[5 + (i - 1) * 4])
   local state = redis.call('HMGET', KEYS[i + 1], 'tokens', 'ts')
   local tokens = tonumber(state[1]) or capacity
   local ts = tonumber(state[2]) or now
   tokens = math.min(capacity, tokens + math.max(0, now - ts) * rate)
   levels[i] = tokens
-  if tokens < cost then
-    wait = math.max(wait, (cost - tokens) / rate)
+  if tokens < need then
+    wait = math.max(wait, (need - tokens) / rate)
   end
 end
 if wait > 0 then
   return tostring(wait)
 end
 for i = 1, n do
-  local capacity = tonumber(ARGV[2 + (i - 1) * 3])
-  local rate = tonumber(ARGV[3 + (i - 1) * 3])
-  local cost = tonumber(ARGV[4 + (i - 1) * 3])
+  local capacity = tonumber(ARGV[2 + (i - 1) * 4])
+  local rate = tonumber(ARGV[3 + (i - 1) * 4])
+  local cost = tonumber(ARGV[4 + (i - 1) * 4])
   redis.call('HSET', KEYS[i + 1], 'tokens', tostring(levels[i] - cost), 'ts', tostring(now))
   redis.call('EXPIRE', KEYS[i + 1], math.ceil(capacity / rate) + 60)
 end
@@ -156,18 +165,45 @@ def header(headers: Mapping[str, str], name: str) -> str | None:
     return value
 
 
+# The lane of the evaluation whose step is running (ADR 0050); None
+# outside a workflow step, which counts as interactive
+_lane: ContextVar[str | None] = ContextVar("ratelimit_lane", default=None)
+
+
+@contextmanager
+def lane_scope(lane: str | None) -> Iterator[None]:
+    token = _lane.set(lane)
+    try:
+        yield
+    finally:
+        _lane.reset(token)
+
+
+def _reserve(capacity: float) -> float:
+    """What a bulk or monitoring request must leave in a provider bucket."""
+    if _lane.get() in (None, "interactive"):
+        return 0.0
+    return capacity * settings.llm_interactive_reserve
+
+
 def _buckets(
     model: str, org: str | None, tpm: int, cost: int
 ) -> tuple[list[str], list[float]]:
     rpm = settings.llm_requests_per_minute
     keys = [_block_key(model), f"{PREFIX}:rpm:{model}", f"{PREFIX}:tokens:{model}"]
-    # A request larger than the whole minute's tokens could never be
-    # covered: it waits for a full bucket, and the provider decides
-    args: list[float] = [rpm, rpm / 60, 1, tpm, tpm / 60, min(cost, tpm)]
+    rpm_reserve, tpm_reserve = _reserve(rpm), _reserve(tpm)
+    # A request larger than the whole minute's tokens (less the reserve)
+    # could never be covered: it waits for a full bucket, and the provider
+    # decides
+    args: list[float] = [
+        rpm, rpm / 60, 1, min(rpm_reserve, rpm - 1),
+        tpm, tpm / 60, min(cost, tpm - tpm_reserve), tpm_reserve,
+    ]  # fmt: skip
     if org:
+        # The org's own bucket keeps no reserve: it is the org's to spend
         org_rpm = settings.llm_org_requests_per_minute
         keys.append(f"{PREFIX}:org:{org}")
-        args += [org_rpm, org_rpm / 60, 1]
+        args += [org_rpm, org_rpm / 60, 1, 0]
     return keys, args
 
 

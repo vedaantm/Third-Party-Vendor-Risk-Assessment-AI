@@ -2,8 +2,8 @@
 Retrieval traces for eval runs (ADR 0036): knowledge_base.retrieve, the
 eval store and tests/eval/retrieval.py, and the harness's retrieval command.
 
-The eval store is a throwaway Chroma folder; the real backend/chroma_db is
-never opened (rag_service runs on the test folder conftest sets).
+The eval store is in memory (vector_store.MemoryCollection); production's
+store is a test database of its own (conftest.use_rag_store).
 """
 
 import asyncio
@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 from auth_tokens import ORG, OTHER_ORG
+from conftest import make_sessionmaker, use_rag_store
 from test_eval_harness import CASE, FakeLive, fake_agents
 
 from app.services import knowledge_base as kb
@@ -40,6 +41,10 @@ def run(coro):
     return asyncio.run(coro)
 
 
+def retrieve(*args, **kwargs):
+    return run(kb.retrieve(*args, **kwargs))
+
+
 @pytest.fixture(scope="module")
 def shared_store():
     """A seeded eval store; tests that write past evaluations use `store`."""
@@ -54,17 +59,19 @@ def store():
 
 
 def past(store, eval_id, org, vendor, score=70.0):
-    store.evaluations.upsert(
-        ids=[eval_id],
-        documents=[f"Vendor: {vendor}\nIT Services risk evaluation"],
-        metadatas=[
-            {
-                "org_id": org,
-                "vendor_name": vendor,
-                "recommendation": "REVIEW",
-                "composite_score": score,
-            }
-        ],
+    run(
+        store.evaluations.upsert(
+            ids=[eval_id],
+            documents=[f"Vendor: {vendor}\nIT Services risk evaluation"],
+            metadatas=[
+                {
+                    "org_id": org,
+                    "vendor_name": vendor,
+                    "recommendation": "REVIEW",
+                    "composite_score": score,
+                }
+            ],
+        )
     )
 
 
@@ -76,7 +83,7 @@ def by_collection(result):
 
 
 def test_the_trace_ranks_every_chunk_and_marks_the_one_in_the_prompt(shared_store):
-    got = kb.retrieve(shared_store, "Okta", "IT Services", "financial", ORG, rank=None)
+    got = retrieve(shared_store, "Okta", "IT Services", "financial", ORG, rank=None)
     queries = by_collection(got)
     bench = queries[kb.BENCHMARKS]
     assert bench.text == "IT Services financial financial benchmarks scores averages"
@@ -96,8 +103,8 @@ def test_the_trace_ranks_every_chunk_and_marks_the_one_in_the_prompt(shared_stor
 
 def test_the_context_does_not_depend_on_how_many_chunks_are_ranked(shared_store):
     for domain in ("financial", "operational", "strategic"):
-        one = kb.retrieve(shared_store, "Okta", "Healthcare", domain, ORG)
-        every = kb.retrieve(shared_store, "Okta", "Healthcare", domain, ORG, rank=None)
+        one = retrieve(shared_store, "Okta", "Healthcare", domain, ORG)
+        every = retrieve(shared_store, "Okta", "Healthcare", domain, ORG, rank=None)
         assert one.context == every.context
         assert len(by_collection(one)[kb.BENCHMARKS].hits) == 1
         assert len(by_collection(every)[kb.BENCHMARKS].hits) == len(kb.BENCHMARK_DOCS)
@@ -114,30 +121,33 @@ def test_the_context_does_not_depend_on_how_many_chunks_are_ranked(shared_store)
     ],
 )
 def test_the_eval_store_retrieves_what_production_retrieves(
-    shared_store, industry, domain
+    shared_store, industry, domain, db_url, monkeypatch
 ):
     """The eval measures production: same texts, same retrieval, same block."""
+    engine, sessions = run(make_sessionmaker(db_url))
+    use_rag_store(monkeypatch, sessions)
     org = str(uuid.uuid4())  # no past evaluations in either store
-    production = rag_service.retrieve_context(
-        vendor_name="Okta", industry=industry, domain=domain, org_id=org
+    production = run(
+        rag_service.retrieve_context(
+            vendor_name="Okta", industry=industry, domain=domain, org_id=org
+        )
     )
-    assert (
-        production == kb.retrieve(shared_store, "Okta", industry, domain, org).context
-    )
+    run(engine.dispose())
+    assert production == retrieve(shared_store, "Okta", industry, domain, org).context
 
 
 def test_compliance_requirements_reach_only_their_domains(shared_store):
     for domain in ("financial", "compliance", "operational", "reputation", "strategic"):
-        got = kb.retrieve(shared_store, "Okta", "IT Services", domain, ORG)
+        got = retrieve(shared_store, "Okta", "IT Services", domain, ORG)
         asked = kb.COMPLIANCE in by_collection(got)
         assert asked == (domain in kb.COMPLIANCE_DOMAINS), domain
         assert ("COMPLIANCE REQUIREMENTS" in got.context) == asked
 
 
 def test_an_org_with_no_past_evaluations_asks_nothing_and_says_so(shared_store):
-    q = by_collection(
-        kb.retrieve(shared_store, "Okta", "IT Services", "financial", ORG)
-    )[kb.PAST_EVALUATIONS]
+    q = by_collection(retrieve(shared_store, "Okta", "IT Services", "financial", ORG))[
+        kb.PAST_EVALUATIONS
+    ]
     assert q.hits == [] and q.used == []
     assert q.note == "this org has no past evaluations"
 
@@ -146,7 +156,7 @@ def test_past_evaluations_come_from_the_org_only_and_never_the_vendor_itself(sto
     past(store, "mine-1", ORG, "Initech")
     past(store, "mine-2", ORG, "Okta")  # the vendor being evaluated
     past(store, "theirs-1", OTHER_ORG, "Globex")
-    got = kb.retrieve(store, "okta ", "IT Services", "financial", ORG)
+    got = retrieve(store, "okta ", "IT Services", "financial", ORG)
     q = by_collection(got)[kb.PAST_EVALUATIONS]
     assert q.where == {"org_id": ORG}
     assert {h.id for h in q.hits} == {"mine-1", "mine-2"}  # never another org's
@@ -159,7 +169,7 @@ def test_past_evaluations_come_from_the_org_only_and_never_the_vendor_itself(sto
 def test_past_evaluations_keep_at_most_the_limit(store):
     for i in range(kb.PAST_EVAL_LIMIT + 3):
         past(store, f"e{i}", ORG, f"Vendor {i}")
-    q = by_collection(kb.retrieve(store, "Okta", "IT Services", "financial", ORG))[
+    q = by_collection(retrieve(store, "Okta", "IT Services", "financial", ORG))[
         kb.PAST_EVALUATIONS
     ]
     assert len(q.hits) == kb.PAST_EVAL_LIMIT + 3
@@ -169,11 +179,11 @@ def test_past_evaluations_keep_at_most_the_limit(store):
 def test_a_failed_query_is_traced_and_the_prompt_goes_without_that_part(
     store, monkeypatch
 ):
-    def broken(**_):
+    async def broken(*_a, **_k):
         raise RuntimeError("index unreadable")
 
     monkeypatch.setattr(store.benchmarks, "query", broken)
-    got = kb.retrieve(store, "Okta", "IT Services", "financial", ORG)
+    got = retrieve(store, "Okta", "IT Services", "financial", ORG)
     bench, comp = by_collection(got)[kb.BENCHMARKS], by_collection(got)[kb.COMPLIANCE]
     assert bench.error == "index unreadable" and bench.used == []
     assert "INDUSTRY BENCHMARKS" not in got.context
@@ -181,9 +191,12 @@ def test_a_failed_query_is_traced_and_the_prompt_goes_without_that_part(
 
 
 def test_nothing_found_gives_an_empty_block(store, monkeypatch):
+    async def nothing(*_a, **_k):
+        return []
+
     for part in (store.benchmarks, store.compliance):
-        monkeypatch.setattr(part, "query", lambda **_: {"ids": [[]], "documents": [[]]})
-    got = kb.retrieve(store, "Okta", "IT Services", "financial", ORG)
+        monkeypatch.setattr(part, "query", nothing)
+    got = retrieve(store, "Okta", "IT Services", "financial", ORG)
     assert got.context == ""
     assert [q.collection for q in got.queries] == [
         kb.BENCHMARKS,
@@ -193,7 +206,7 @@ def test_nothing_found_gives_an_empty_block(store, monkeypatch):
 
 
 def test_retrieval_traces_are_plain_json(shared_store):
-    got = kb.retrieve(shared_store, "Okta", "IT Services", "strategic", ORG, rank=None)
+    got = retrieve(shared_store, "Okta", "IT Services", "strategic", ORG, rank=None)
     assert json.loads(json.dumps(got.as_dict())) == got.as_dict()
     for q in got.as_dict()["queries"]:
         for hit in q["hits"]:
@@ -221,8 +234,10 @@ def test_tracing_answers_from_the_snapshot_and_says_when_today_differs(
 
 
 def test_a_reproduced_context_has_no_second_copy(shared_store):
-    today = kb.retrieve(shared_store, "Okta", "IT Services", "compliance", ORG).context
-    t = retrieval.trace(shared_store, today, "Okta", "IT Services", "compliance", ORG)
+    today = retrieve(shared_store, "Okta", "IT Services", "compliance", ORG).context
+    t = run(
+        retrieval.trace(shared_store, today, "Okta", "IT Services", "compliance", ORG)
+    )
     assert t["reproduced"] is True and "retrieved_context" not in t
     assert t["context"] == today
 
@@ -311,7 +326,7 @@ def test_the_cli_fails_when_a_context_is_not_reproduced(tmp_path, monkeypatch, c
 
 
 def test_the_retrieval_command_never_opens_the_production_store(tmp_path):
-    """rag_service opens and seeds backend/chroma_db; the eval uses its own store."""
+    """rag_service is the production store, in the database; the eval uses its own."""
     from conftest import TEST_ENV
 
     cases = harness.load_cases()

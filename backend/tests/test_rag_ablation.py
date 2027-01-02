@@ -43,6 +43,10 @@ def run(coro):
     return asyncio.run(coro)
 
 
+def retrieve(*args, **kwargs):
+    return run(kb.retrieve(*args, **kwargs))
+
+
 @pytest.fixture(scope="module")
 def store():
     with retrieval.eval_store() as s:
@@ -53,9 +57,9 @@ def store():
 
 
 def test_top_k_1_is_production_and_more_adds_chunks_nearest_first(store):
-    one = kb.retrieve(store, "Acme", "IT Services", "compliance", ORG)
-    assert kb.retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=1) == one
-    three = kb.retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=3)
+    one = retrieve(store, "Acme", "IT Services", "compliance", ORG)
+    assert retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=1) == one
+    three = retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=3)
     bench, comp = three.queries[0], three.queries[1]
     assert bench.n_results == comp.n_results == 3
     assert bench.used == [h.id for h in bench.hits[:3]]
@@ -68,11 +72,11 @@ def test_top_k_1_is_production_and_more_adds_chunks_nearest_first(store):
 
 
 def test_top_k_is_capped_by_the_collection_and_never_below_one(store):
-    five = kb.retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=5)
+    five = retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=5)
     assert len(five.queries[0].used) == 5  # every benchmark
     assert len(five.queries[1].used) == 3  # every compliance text
     with pytest.raises(ValueError, match="at least 1"):
-        kb.retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=0)
+        retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=0)
 
 
 # ── Settings ──────────────────────────────────────────────────────────────────
@@ -99,7 +103,9 @@ class Recorded:
     async def rag_context(self, vendor_name, industry, domain, org_id):
         if self.recorded is not None:
             return self.recorded
-        return kb.retrieve(self.store, vendor_name, industry, domain, org_id).context
+        return (
+            await kb.retrieve(self.store, vendor_name, industry, domain, org_id)
+        ).context
 
     async def financials(self, vendor):
         return {"from": "inner"}
@@ -112,13 +118,13 @@ def test_the_source_sets_each_agents_context(store):
     async def context(domain):
         return await src.rag_context("Acme", "IT Services", domain, ORG)
 
-    recorded = kb.retrieve(store, "Acme", "IT Services", "operational", ORG).context
+    recorded = retrieve(store, "Acme", "IT Services", "operational", ORG).context
     assert run(context("financial")) == ""
     assert run(context("operational")) == recorded
     three = run(context("compliance"))
     assert (
         three
-        == kb.retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=3).context
+        == retrieve(store, "Acme", "IT Services", "compliance", ORG, top_k=3).context
     )
     assert run(src.financials(None)) == {"from": "inner"}  # the rest is passed through
 
@@ -233,13 +239,13 @@ def fake(store, monkeypatch):
     # The same query embeds the same: memoised here only, for speed
     real_retrieve, seen = kb.retrieve, {}
 
-    def retrieve(*args, **kwargs):
+    async def memo(*args, **kwargs):
         key = (args[1:], tuple(sorted(kwargs.items())))
         if key not in seen:
-            seen[key] = real_retrieve(*args, **kwargs)
+            seen[key] = await real_retrieve(*args, **kwargs)
         return seen[key]
 
-    monkeypatch.setattr(kb, "retrieve", retrieve)
+    monkeypatch.setattr(kb, "retrieve", memo)
 
     @contextlib.contextmanager
     def shared_store():

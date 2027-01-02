@@ -2,13 +2,14 @@
 
 """
 The RAG knowledge base itself: the seed texts, and retrieval over a set of
-Chroma collections (ADR 0010, ADR 0036). Importing this module opens and
-writes nothing.
+collections (ADR 0010, ADR 0036; since ADR 0050 in Postgres with pgvector,
+app/services/vector_store.py). Importing this module opens and writes
+nothing.
 
 rag_service opens the production store and answers the agents through
-retrieve(); the eval harness opens a throwaway store of its own with the
-same texts and the same retrieve(), so what it measures is what production
-retrieves. retrieve() returns the context block the agent's prompt gets and
+retrieve(); the eval harness opens a throwaway store of its own
+(vector_store.MemoryCollection) with the same texts and the same
+retrieve(), so what it measures is what production retrieves. retrieve() returns the context block the agent's prompt gets and
 a trace of every query behind it: the collection, the query text, the chunk
 ids ranked with their distances, and which of them reached the prompt.
 """
@@ -18,6 +19,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, NamedTuple
 
 from app.log import get_logger
+from app.services.vector_store import Collection, MemoryCollection
 
 log = get_logger(__name__)
 
@@ -39,7 +41,7 @@ COMPLIANCE_DOMAINS = ("compliance", "financial", "strategic")
 # agent prompt: regulations (GDPR, CCPA, HIPAA, SOX) are never described as
 # certifications, and no text gives platform scores for named vendors (that
 # anchors the agents on a remembered number).
-BENCHMARK_DOCS = [
+BENCHMARK_DOCS: list[dict[str, Any]] = [
     {
         "id": "bench_it_services",
         "text": """IT Services & Software industry benchmarks:
@@ -97,7 +99,7 @@ Red flags: Delivery rate below 90%, no BCP documentation, key-person dependency.
     },
 ]
 
-COMPLIANCE_DOCS = [
+COMPLIANCE_DOCS: list[dict[str, Any]] = [
     {
         "id": "comp_universal",
         "text": """Universal compliance requirements (all industries):
@@ -143,32 +145,39 @@ Supply chain audit rights clause in contract recommended.""",
 
 
 class Collections(NamedTuple):
-    benchmarks: Any  # chromadb Collection: shared, seeded text
-    compliance: Any  # chromadb Collection: shared, seeded text
-    evaluations: Any  # chromadb Collection: tenant-owned, every entry has org_id
+    benchmarks: Collection  # shared, seeded text
+    compliance: Collection  # shared, seeded text
+    evaluations: Collection  # tenant-owned, every entry has org_id
 
 
-def open_collections(client: Any, embedding_function: Any) -> Collections:
-    """The three collections of a Chroma client, created if missing."""
-
-    def get(name: str) -> Any:
-        return client.get_or_create_collection(
-            name=name,
-            embedding_function=embedding_function,
-            metadata={"hnsw:space": "cosine"},
-        )
-
-    return Collections(get(BENCHMARKS), get(COMPLIANCE), get(PAST_EVALUATIONS))
+def memory_collections() -> Collections:
+    """A throwaway store in this process (the eval harness, tests)."""
+    return Collections(
+        MemoryCollection(BENCHMARKS),
+        MemoryCollection(COMPLIANCE),
+        MemoryCollection(PAST_EVALUATIONS),
+    )
 
 
-def seed(store: Collections) -> None:
+def db_collections(sessions: Any) -> Collections:
+    """The store in the database sessions opens (production: the app's)."""
+    from app.db.vectors import DbCollection
+
+    return Collections(
+        DbCollection(BENCHMARKS, sessions),
+        DbCollection(COMPLIANCE, sessions),
+        DbCollection(PAST_EVALUATIONS, sessions, tenant_owned=True),
+    )
+
+
+async def seed(store: Collections) -> None:
     """Upsert the seed texts; ids are stable, so this is idempotent."""
-    store.benchmarks.upsert(
+    await store.benchmarks.upsert(
         ids=[d["id"] for d in BENCHMARK_DOCS],
         documents=[d["text"] for d in BENCHMARK_DOCS],
         metadatas=[d["metadata"] for d in BENCHMARK_DOCS],
     )
-    store.compliance.upsert(
+    await store.compliance.upsert(
         ids=[d["id"] for d in COMPLIANCE_DOCS],
         documents=[d["text"] for d in COMPLIANCE_DOCS],
         metadatas=[d["metadata"] for d in COMPLIANCE_DOCS],
@@ -196,8 +205,8 @@ def org_filter(org: str) -> dict:
     return {"org_id": org}
 
 
-def count_for_org(evaluations: Any, org: str) -> int:
-    return len(evaluations.get(where=org_filter(org), include=[])["ids"])
+async def count_for_org(evaluations: Collection, org: str) -> int:
+    return await evaluations.count(where=org_filter(org))
 
 
 def evaluation_entry(result: dict, org: str) -> tuple[str, dict]:
@@ -270,38 +279,30 @@ class Retrieval:
         return asdict(self)
 
 
-def _ask(collection: Any, query: Query) -> tuple[list, list]:
+async def _ask(collection: Collection, query: Query) -> tuple[list, list]:
     """Run query on collection; fills its hits. Returns (documents, metadatas)."""
-    kwargs: dict[str, Any] = {"query_texts": [query.text], "n_results": query.n_results}
-    if query.where is not None:
-        kwargs["where"] = query.where
-    result = collection.query(**kwargs)
-    ids = (result.get("ids") or [[]])[0]
-    distances = (result.get("distances") or [[]])[0] or [None] * len(ids)
-    query.hits = [
-        Hit(i, None if d is None else round(float(d), DISTANCE_DIGITS))
-        for i, d in zip(ids, distances)
-    ]
-    return (result.get("documents") or [[]])[0], (result.get("metadatas") or [[]])[0]
+    found = await collection.query(query.text, query.n_results, query.where)
+    query.hits = [Hit(m.id, round(m.distance, DISTANCE_DIGITS)) for m in found]
+    return [m.document for m in found], [m.metadata for m in found]
 
 
-def _top(
-    store_part: Any, query: Query, header: str, parts: list[str], top_k: int = 1
+async def _top(
+    store_part: Collection, query: Query, header: str, parts: list[str], top_k: int = 1
 ) -> None:
     """The top_k nearest chunks of a shared collection, under header, nearest first."""
     try:
-        docs, _ = _ask(store_part, query)
+        docs, _ = await _ask(store_part, query)
         if docs:
             query.used = [h.id for h in query.hits[:top_k]]
             parts.append(header + "\n" + "\n\n".join(docs[:top_k]))
-    # Any failure (Chroma raises many types): the prompt goes without this
+    # Any failure (the database, the model): the prompt goes without this
     # part, and the evaluation goes on, as it always has
     except Exception as e:  # noqa: BLE001
         query.error = str(e)
         log.warning("rag.retrieval_failed", collection=query.collection, error=str(e))
 
 
-def retrieve(
+async def retrieve(
     store: Collections,
     vendor_name: str,
     industry: str | None,
@@ -328,35 +329,43 @@ def retrieve(
     parts: list[str] = []
     queries: list[Query] = []
 
-    def size(collection: Any) -> int:
-        return max(rank, top_k) if rank is not None else max(1, collection.count())
+    async def size(collection: Collection) -> int:
+        if rank is not None:
+            return max(rank, top_k)
+        return max(1, await collection.count())
 
     # 1. Industry benchmarks
     q = Query(
         BENCHMARKS,
         f"{industry} {domain} financial benchmarks scores averages",
-        size(store.benchmarks),
+        await size(store.benchmarks),
         {"type": "financial_benchmark"},
     )
     queries.append(q)
-    _top(store.benchmarks, q, f"INDUSTRY BENCHMARKS ({industry}):", parts, top_k)
+    await _top(store.benchmarks, q, f"INDUSTRY BENCHMARKS ({industry}):", parts, top_k)
 
     # 2. Compliance requirements
     if domain in COMPLIANCE_DOMAINS:
         q = Query(
             COMPLIANCE,
             f"{industry} compliance requirements certifications",
-            size(store.compliance),
+            await size(store.compliance),
         )
         queries.append(q)
-        _top(
+        await _top(
             store.compliance, q, f"COMPLIANCE REQUIREMENTS ({industry}):", parts, top_k
         )
 
     # 3. Past evaluations of OTHER vendors, from this org only. The query is
     #    industry/domain only, and the vendor's own evaluations are dropped,
     #    so a run never anchors on the vendor's last score.
-    org_evals = count_for_org(store.evaluations, org)
+    try:
+        org_evals = await count_for_org(store.evaluations, org)
+    except Exception as e:  # noqa: BLE001 (as in _top)
+        log.warning("rag.retrieval_failed", collection=PAST_EVALUATIONS, error=str(e))
+        org_evals, count_error = 0, str(e)
+    else:
+        count_error = ""
     q = Query(
         PAST_EVALUATIONS,
         f"{industry} {domain} risk evaluation",
@@ -365,11 +374,13 @@ def retrieve(
         org_filter(org),
     )
     queries.append(q)
-    if org_evals == 0:
+    if count_error:
+        q.error = count_error
+    elif org_evals == 0:
         q.note = "this org has no past evaluations"
     else:
         try:
-            docs, metas = _ask(store.evaluations, q)
+            docs, metas = await _ask(store.evaluations, q)
             key = vendor_name.lower().strip()
             kept = [
                 (hit.id, meta or {})

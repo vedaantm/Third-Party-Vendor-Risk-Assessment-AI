@@ -20,7 +20,6 @@
     "app/services/fedramp_connector.py",
     "app/services/name_matching.py",
     "app/services/ofac_screening.py",
-    "app/services/rag_service.py",
     "app/services/scraper.py",
     "app/settings.py",
     "main_api.py",

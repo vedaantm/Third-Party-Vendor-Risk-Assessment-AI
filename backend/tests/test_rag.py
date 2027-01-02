@@ -1,50 +1,44 @@
 """
-RAG data split by tenant (Phase 1 items 6 and 7, ADR 0010).
+RAG data split by tenant (Phase 1 items 6 and 7, ADR 0010; in Postgres
+with pgvector since ADR 0050).
 
   - past evaluations carry org_id, and every read filters on it; a read or
     write without an org raises instead of falling back to unfiltered;
   - industry_benchmarks and compliance_requirements stay shared;
-  - the one-off backfill tags pre-tenancy entries;
+  - the backfill gives saved evaluations their entries, each in its own org;
   - the shared stores (both shared collections, cert_cache in SQL and Redis)
     never receive tenant-only data.
 
-Each test gets its own Chroma directory under tmp_path, never backend/chroma_db.
+Each test gets its own temporary database (conftest.use_rag_store).
 """
 
 import asyncio
 import json
 
-import chromadb
 import fakeredis
 import pytest
 from auth_tokens import ORG, OTHER_ORG, bearer
+from conftest import make_sessionmaker, use_rag_store
+from sqlalchemy import select
 
+from app.db.models import EvaluationEmbedding, KnowledgeChunk
+from app.db.vectors import DbCollection
 from app.services import cache, rag_service
 from app.services.companies import identity
 from app.services.rag_service import MissingOrgError
 
-SHARED = {
-    "_benchmarks": "industry_benchmarks",
-    "_compliance_kb": "compliance_requirements",
-}
 
-
-def _collection(client, name):
-    return client.get_or_create_collection(
-        name=name,
-        embedding_function=rag_service._embedding_fn,
-        metadata={"hnsw:space": "cosine"},
-    )
+@pytest.fixture
+def Session(db_url):
+    engine, Session = asyncio.run(make_sessionmaker(db_url))
+    yield Session
+    asyncio.run(engine.dispose())
 
 
 @pytest.fixture
-def store(tmp_path, monkeypatch):
-    """rag_service on a fresh, seeded Chroma directory of its own."""
-    client = chromadb.PersistentClient(path=str(tmp_path / "chroma"))
-    for attr, name in {**SHARED, "_evaluations": rag_service.PAST_EVALUATIONS}.items():
-        monkeypatch.setattr(rag_service, attr, _collection(client, name))
-    rag_service._seed_benchmarks()
-    return client
+def store(Session, monkeypatch):
+    """rag_service on a fresh, seeded database of its own."""
+    return use_rag_store(monkeypatch, Session)
 
 
 def result(vendor, score=70.0, **extra):
@@ -62,17 +56,31 @@ def result(vendor, score=70.0, **extra):
     }
 
 
+def save(eval_id, res, org_id):
+    asyncio.run(rag_service.store_evaluation(eval_id, res, org_id=org_id))
+
+
 def context(org_id, vendor="Okta", industry="IT Services", domain="financial"):
-    return rag_service.retrieve_context(
-        vendor_name=vendor, industry=industry, domain=domain, org_id=org_id
+    return asyncio.run(
+        rag_service.retrieve_context(
+            vendor_name=vendor, industry=industry, domain=domain, org_id=org_id
+        )
     )
+
+
+def rows(Session, model):
+    async def go():
+        async with Session() as s:
+            return (await s.execute(select(model).order_by(model.id))).scalars().all()
+
+    return asyncio.run(go())
 
 
 # ── Item 6: past evaluations are per org ──────────────────
 
 
 def test_one_orgs_evaluation_is_never_retrieved_for_another(store):
-    rag_service.store_evaluation("eval-a", result("Initech Cloud"), org_id=ORG)
+    save("eval-a", result("Initech Cloud"), ORG)
     ours = context(ORG)
     theirs = context(OTHER_ORG)
     assert "Initech Cloud" in ours and "PAST EVALUATIONS" in ours
@@ -82,52 +90,66 @@ def test_one_orgs_evaluation_is_never_retrieved_for_another(store):
 def test_an_org_gets_its_own_evaluations_even_when_others_have_more(store):
     # Without the filter, OTHER_ORG's 12 nearer entries would fill the top 10
     for i in range(12):
-        rag_service.store_evaluation(
-            f"eval-b{i}", result(f"Globex Vendor {i}"), org_id=OTHER_ORG
-        )
-    rag_service.store_evaluation("eval-a", result("Initech Cloud"), org_id=ORG)
+        save(f"eval-b{i}", result(f"Globex Vendor {i}"), OTHER_ORG)
+    save("eval-a", result("Initech Cloud"), ORG)
     ours = context(ORG)
     assert "Initech Cloud" in ours and "Globex Vendor" not in ours
     assert "Initech Cloud" not in context(OTHER_ORG)
 
 
-def test_every_stored_entry_carries_its_org(store):
-    rag_service.store_evaluation("eval-a", result("A"), org_id=ORG)
-    rag_service.store_evaluation("eval-b", result("B"), org_id=OTHER_ORG.upper())
-    got = rag_service._evaluations.get(include=["metadatas"])
-    orgs = dict(zip(got["ids"], [m["org_id"] for m in got["metadatas"]], strict=True))
-    assert orgs == {"eval-a": ORG, "eval-b": OTHER_ORG}  # canonical spelling
+def test_every_stored_entry_carries_its_org(store, Session):
+    save("eval-a", result("A"), ORG)
+    save("eval-b", result("B"), OTHER_ORG.upper())
+    got = {
+        r.id: (r.org_id, r.meta["org_id"]) for r in rows(Session, EvaluationEmbedding)
+    }
+    # canonical spelling, in the column and the metadata alike
+    assert got == {"eval-a": (ORG, ORG), "eval-b": (OTHER_ORG, OTHER_ORG)}
+
+
+def test_saving_again_updates_the_one_entry(store, Session):
+    save("eval-a", result("A", score=40.0), ORG)
+    save("eval-a", result("A", score=90.0), ORG)
+    [entry] = rows(Session, EvaluationEmbedding)
+    assert entry.meta["composite_score"] == 90.0 and "90" in entry.document
 
 
 @pytest.mark.parametrize("org_id", [None, "", "not-a-uuid", 123])
 def test_retrieval_without_a_valid_org_raises_and_queries_nothing(
     store, monkeypatch, org_id
 ):
-    rag_service.store_evaluation("eval-a", result("Initech Cloud"), org_id=ORG)
+    save("eval-a", result("Initech Cloud"), ORG)
 
-    def no_query(*a, **kw):
+    async def no_query(*a, **kw):
         raise AssertionError("queried without an org")
 
-    for attr in ("_benchmarks", "_compliance_kb", "_evaluations"):
-        monkeypatch.setattr(getattr(rag_service, attr), "query", no_query)
+    monkeypatch.setattr(DbCollection, "query", no_query)
+    monkeypatch.setattr(DbCollection, "count", no_query)
     with pytest.raises(MissingOrgError):
         context(org_id)
 
 
+def test_a_past_evaluations_read_without_an_org_filter_is_refused(store):
+    with pytest.raises(ValueError, match="one org_id"):
+        asyncio.run(store.evaluations.query("anything", 5))
+
+
 def test_retrieval_requires_the_org_argument(store):
     with pytest.raises(TypeError):
-        rag_service.retrieve_context(
-            vendor_name="Okta",
-            industry="IT Services",  # type: ignore[call-arg]
-            domain="financial",
+        asyncio.run(
+            rag_service.retrieve_context(
+                vendor_name="Okta",
+                industry="IT Services",  # type: ignore[call-arg]
+                domain="financial",
+            )
         )
 
 
 @pytest.mark.parametrize("org_id", [None, "", "not-a-uuid"])
-def test_storing_without_a_valid_org_raises_and_writes_nothing(store, org_id):
+def test_storing_without_a_valid_org_raises_and_writes_nothing(store, Session, org_id):
     with pytest.raises(MissingOrgError):
-        rag_service.store_evaluation("eval-x", result("X"), org_id=org_id)
-    assert rag_service._evaluations.count() == 0
+        save("eval-x", result("X"), org_id)
+    assert rows(Session, EvaluationEmbedding) == []
 
 
 def test_shared_benchmarks_are_returned_for_both_orgs(store):
@@ -138,14 +160,28 @@ def test_shared_benchmarks_are_returned_for_both_orgs(store):
     assert context(ORG, domain="compliance") == context(OTHER_ORG, domain="compliance")
 
 
+def test_a_database_failure_costs_the_context_not_the_evaluation(store, monkeypatch):
+    async def down(*a, **kw):
+        raise OSError("database unreachable")
+
+    monkeypatch.setattr(DbCollection, "query", down)
+    monkeypatch.setattr(DbCollection, "count", down)
+    assert context(ORG) == ""
+    save("eval-a", result("A"), ORG)  # logged, not raised
+
+
 def test_stats_count_only_the_callers_evaluations(store):
-    rag_service.store_evaluation("eval-a", result("A"), org_id=ORG)
+    save("eval-a", result("A"), ORG)
     for i in range(3):
-        rag_service.store_evaluation(f"eval-b{i}", result(f"B{i}"), org_id=OTHER_ORG)
-    assert rag_service.get_collection_stats(org_id=ORG)["vendor_evaluations"] == 1
-    assert rag_service.get_collection_stats(org_id=OTHER_ORG)["vendor_evaluations"] == 3
+        save(f"eval-b{i}", result(f"B{i}"), OTHER_ORG)
+
+    def stats(org):
+        return asyncio.run(rag_service.get_collection_stats(org_id=org))
+
+    assert stats(ORG)["vendor_evaluations"] == 1
+    assert stats(OTHER_ORG)["vendor_evaluations"] == 3
     with pytest.raises(MissingOrgError):
-        rag_service.get_collection_stats(org_id=None)
+        stats(None)
 
 
 def test_rag_stats_endpoint_is_per_org(store):
@@ -153,7 +189,7 @@ def test_rag_stats_endpoint_is_per_org(store):
 
     import main_api
 
-    rag_service.store_evaluation("eval-b", result("B"), org_id=OTHER_ORG)
+    save("eval-b", result("B"), OTHER_ORG)
 
     async def get(org):
         transport = httpx.ASGITransport(app=main_api.app)
@@ -164,131 +200,68 @@ def test_rag_stats_endpoint_is_per_org(store):
     assert asyncio.run(get(OTHER_ORG))["vendor_evaluations"] == 1
 
 
-# ── Item 6: backfill of pre-tenancy entries ───────────────
+# ── The backfill from the evaluations table (ADR 0050) ────
 
 
-@pytest.fixture
-def legacy_store(tmp_path):
-    """A store as the app left it before item 6: entries without org_id."""
-    path = tmp_path / "legacy-chroma"
-    col = _collection(
-        chromadb.PersistentClient(path=str(path)), rag_service.PAST_EVALUATIONS
-    )
-    col.upsert(
-        ids=["eval-old1", "eval-old2"],
-        documents=["Vendor: Old1", "Vendor: Old2"],
-        metadatas=[
-            {"vendor_name": "Old1", "composite_score": 70.0},
-            {"vendor_name": "Old2", "composite_score": 55.0},
-        ],
-    )
-    col.upsert(
-        ids=["eval-new"],
-        documents=["Vendor: New"],
-        metadatas=[{"vendor_name": "New", "org_id": OTHER_ORG}],
-    )
-    return path
+def test_the_backfill_gives_each_saved_evaluation_its_entry_once(store, Session):
+    from app.db.models import AuditEvent, Evaluation
+    from scripts import backfill_evaluation_embeddings as backfill
+
+    async def setup():
+        async with Session() as s:
+            for org, eid, vendor in (
+                (ORG, "eval-1", "Initech"),
+                (ORG, "eval-2", "Hooli"),
+                (OTHER_ORG, "eval-3", "Globex"),
+            ):
+                s.add(
+                    Evaluation(
+                        org_id=org,
+                        evaluation_id=eid,
+                        vendor_name=vendor,
+                        company_name="Acme",
+                        composite_score=70.0,
+                        recommendation="REVIEW",
+                        red_flags=["late filings"],
+                        final_explanation=f"{vendor} explained",
+                    )
+                )
+                s.add(
+                    AuditEvent(
+                        org_id=org,
+                        seq=1 if eid != "eval-2" else 2,
+                        actor="x",
+                        action="evaluation.requested",
+                        target_type="job",
+                        details={},
+                        prev_hash="0" * 64,
+                        hash=eid.ljust(64, "0"),
+                    )
+                )
+            await s.commit()
+
+    asyncio.run(setup())
+    save("eval-1", result("Initech"), ORG)  # already has its entry
+    assert asyncio.run(backfill.backfill(Session)) == 2
+    got = {r.id: r.org_id for r in rows(Session, EvaluationEmbedding)}
+    assert got == {"eval-1": ORG, "eval-2": ORG, "eval-3": OTHER_ORG}
+    assert "- Globex: REVIEW | Score: 70/100" in context(OTHER_ORG, vendor="Other")
+    assert asyncio.run(backfill.backfill(Session)) == 0  # nothing left to do
 
 
-def _metas(path):
-    col = chromadb.PersistentClient(path=str(path)).get_collection(
-        rag_service.PAST_EVALUATIONS
-    )
-    got = col.get(include=["metadatas"])
-    return dict(zip(got["ids"], got["metadatas"], strict=True))
+def test_the_seed_script_removes_texts_the_code_no_longer_has(Session):
+    from app.services import knowledge_base as kb
+    from scripts import seed_knowledge
 
+    async def go():
+        await kb.db_collections(Session).benchmarks.upsert(
+            ids=["bench_retired"], documents=["old text"], metadatas=[{"type": "x"}]
+        )
+        return await seed_knowledge.seed(Session)
 
-def test_backfill_dry_run_changes_nothing(legacy_store):
-    from scripts.tag_past_evaluations import main
-
-    before = _metas(legacy_store)
-    assert main(["--path", str(legacy_store)]) == {
-        "total": 3,
-        "untagged": 2,
-        "tagged": 0,
-    }
-    assert _metas(legacy_store) == before
-
-
-def test_backfill_tags_only_untagged_entries_with_the_default_org(legacy_store):
-    from app.settings import settings
-    from scripts.tag_past_evaluations import main
-
-    assert main(["--path", str(legacy_store), "--apply"]) == {
-        "total": 3,
-        "untagged": 2,
-        "tagged": 2,
-    }
-    metas = _metas(legacy_store)
-    default = str(settings.default_org_id)
-    assert metas["eval-old1"] == {
-        "vendor_name": "Old1",
-        "composite_score": 70.0,
-        "org_id": default,
-    }
-    assert (
-        metas["eval-old2"]["org_id"] == default
-        and metas["eval-old2"]["vendor_name"] == "Old2"
-    )
-    assert metas["eval-new"] == {"vendor_name": "New", "org_id": OTHER_ORG}  # untouched
-    # Idempotent: a second run finds nothing to do
-    assert main(["--path", str(legacy_store), "--apply"]) == {
-        "total": 3,
-        "untagged": 0,
-        "tagged": 0,
-    }
-
-
-NOTHING = {"total": 0, "untagged": 0, "tagged": 0}
-
-
-@pytest.mark.parametrize("apply", [[], ["--apply"]])
-def test_backfill_on_a_missing_path_creates_nothing(tmp_path, monkeypatch, apply):
-    # A wrong path (e.g. CHROMA_PATH=./chroma_db run from the wrong folder)
-    # must not leave an empty store behind, or open a client at all
-    from scripts.tag_past_evaluations import main
-
-    def no_client(*a, **kw):
-        raise AssertionError("opened a Chroma client")
-
-    monkeypatch.setattr(chromadb, "PersistentClient", no_client)
-    missing = tmp_path / "chroma_db"
-    assert main(["--path", str(missing), *apply]) == NOTHING
-    assert not missing.exists()
-
-
-def test_backfill_on_an_empty_directory_leaves_it_empty(tmp_path):
-    from scripts.tag_past_evaluations import main
-
-    empty = tmp_path / "chroma_db"
-    empty.mkdir()
-    assert main(["--path", str(empty), "--apply"]) == NOTHING
-    assert list(empty.iterdir()) == []
-
-
-def test_backfill_on_a_store_without_the_collection_is_a_no_op(tmp_path):
-    from scripts.tag_past_evaluations import main
-
-    path = tmp_path / "chroma_db"
-    _collection(chromadb.PersistentClient(path=str(path)), "industry_benchmarks")
-    assert main(["--path", str(path), "--apply"]) == NOTHING
-    names = {
-        c.name for c in chromadb.PersistentClient(path=str(path)).list_collections()
-    }
-    assert names == {"industry_benchmarks"}
-
-
-def test_backfill_refuses_the_real_store_before_opening_it(monkeypatch):
-    # The guard runs before chromadb is touched: the real directory is never opened
-    from app.services.chroma_paths import REAL_CHROMA_DIR
-    from scripts.tag_past_evaluations import main
-
-    def no_client(*a, **kw):
-        raise AssertionError("opened a Chroma client")
-
-    monkeypatch.setattr(chromadb, "PersistentClient", no_client)
-    with pytest.raises(RuntimeError, match="Refusing to open the real ChromaDB"):
-        main(["--path", str(REAL_CHROMA_DIR), "--apply"])
+    assert asyncio.run(go()) == len(kb.BENCHMARK_DOCS) + len(kb.COMPLIANCE_DOCS)
+    ids = {r.id for r in rows(Session, KnowledgeChunk)}
+    assert "bench_retired" not in ids and "bench_it_services" in ids
 
 
 # ── Item 7: shared stores never receive tenant-only data ──
@@ -305,19 +278,14 @@ MARKERS = {
 }
 
 
-def _shared_chroma_dump() -> str:
-    parts = []
-    for attr in SHARED:
-        got = getattr(rag_service, attr).get(include=["documents", "metadatas"])
-        parts.append(json.dumps(got, default=str))
-    return "\n".join(parts)
+def _shared_state(Session) -> list:
+    return [
+        (r.id, r.collection, r.document, r.meta) for r in rows(Session, KnowledgeChunk)
+    ]
 
 
-def _seeded_shared_state() -> dict:
-    return {
-        attr: getattr(rag_service, attr).get(include=["documents", "metadatas"])
-        for attr in SHARED
-    }
+def _shared_dump(Session) -> str:
+    return json.dumps(_shared_state(Session), default=str)
 
 
 @pytest.fixture
@@ -331,15 +299,6 @@ def shared_redis(monkeypatch):
     )
     monkeypatch.setattr(cache, "_redis_available", True)
     return fakeredis.FakeRedis(server=server, decode_responses=True)
-
-
-@pytest.fixture
-def Session(db_url):
-    from conftest import make_sessionmaker
-
-    engine, Session = asyncio.run(make_sessionmaker(db_url))
-    yield Session
-    asyncio.run(engine.dispose())
 
 
 def _cert_cache_dump(Session) -> str:
@@ -375,7 +334,7 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     from app.orchestrator import sources
     from app.workflows import activities
 
-    seeded = _seeded_shared_state()
+    seeded = _shared_state(Session)
     monkeypatch.setattr(activities, "AsyncSessionLocal", Session)
 
     agents = {
@@ -465,9 +424,9 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
     assert job.status == "complete", job.error
     assert [e.org_id for e in evals] == [ORG]
     assert MARKERS["explanation"] in (evals[0].final_explanation or "")
-    tenant = rag_service._evaluations.get(include=["documents", "metadatas"])
-    assert tenant["ids"] == ["eval-iso"] and tenant["metadatas"][0]["org_id"] == ORG
-    assert MARKERS["explanation"] in tenant["documents"][0]
+    [tenant] = rows(Session, EvaluationEmbedding)
+    assert tenant.id == "eval-iso" and tenant.org_id == tenant.meta["org_id"] == ORG
+    assert MARKERS["explanation"] in tenant.document
 
     # cert_cache (SQL and Redis) holds the public discovery result and nothing else
     cert_row = _cert_cache_dump(Session)
@@ -481,8 +440,8 @@ def test_an_evaluation_writes_no_tenant_data_to_shared_stores(
         assert json.dumps(value) in cert_row, field
     for marker in MARKERS.values():
         assert marker not in cert_row and marker not in redis_dump
-        assert marker not in _shared_chroma_dump()
-    assert _seeded_shared_state() == seeded  # shared collections unchanged
+        assert marker not in _shared_dump(Session)
+    assert _shared_state(Session) == seeded  # shared collections unchanged
 
 
 def test_documents_and_answers_write_nothing_to_shared_stores(
@@ -498,7 +457,7 @@ def test_documents_and_answers_write_nothing_to_shared_stores(
     from app.services.documents import extraction, pipeline
     from app.settings import settings
 
-    seeded = _seeded_shared_state()
+    seeded = _shared_state(Session)
     root = tmp_path / "documents"
     monkeypatch.setattr(settings, "document_storage_dir", str(root))
     monkeypatch.setattr(pipeline, "AsyncSessionLocal", Session)
@@ -563,12 +522,12 @@ def test_documents_and_answers_write_nothing_to_shared_stores(
 
     tenant_strings = [*MARKERS.values(), auditor, page_text]
     shared = (
-        _shared_chroma_dump() + _cert_cache_dump(Session) + _redis_dump(shared_redis)
+        _shared_dump(Session) + _cert_cache_dump(Session) + _redis_dump(shared_redis)
     )
     for text in tenant_strings:
         assert text not in shared, text
-    assert _seeded_shared_state() == seeded
-    assert rag_service._evaluations.count() == 0  # documents never enter RAG
+    assert _shared_state(Session) == seeded
+    assert rows(Session, EvaluationEmbedding) == []  # documents never enter RAG
     assert _cert_cache_dump(Session) == "[]" and _redis_dump(shared_redis) == "{}"
 
 
@@ -581,10 +540,65 @@ def test_shared_collections_are_written_only_by_the_seed():
 
     # rag_service never writes to them itself
     assert not re.findall(
-        r"(_benchmarks|_compliance_kb)\.(add|upsert|update|delete)\(",
+        r"\.(benchmarks|compliance)\.(add|upsert|update|delete)\(",
         inspect.getsource(rag_service),
     )
     shared = r"\.(benchmarks|compliance)\.(add|upsert|update|delete)\("
     writes = re.findall(shared, inspect.getsource(knowledge_base))
     seed = re.findall(shared, inspect.getsource(knowledge_base.seed))
     assert writes and len(writes) == len(seed)
+
+
+# ── On Postgres: pgvector, as the app role, under row-level security ──
+
+
+def test_pgvector_ranks_as_the_exact_store_does_and_keeps_orgs_apart(
+    rls_urls, monkeypatch
+):
+    """make test-postgres / CI: the `<=>` query path, not the SQLite fallback."""
+    from app.services import knowledge_base as kb
+
+    owner_url, app_url = rls_urls
+
+    async def go():
+        owner_engine, owner = await make_sessionmaker(owner_url)
+        app_engine, app_sessions = await make_sessionmaker(app_url)
+        try:
+            await kb.seed(kb.db_collections(owner))  # the owner seeds
+            use_rag_store(monkeypatch, app_sessions, seed=False)
+            await rag_service.store_evaluation("eval-a", result("Initech"), org_id=ORG)
+            await rag_service.store_evaluation(
+                "eval-b", result("Globex"), org_id=OTHER_ORG
+            )
+            memory = kb.memory_collections()
+            await kb.seed(memory)
+            db_trace = await kb.retrieve(
+                kb.db_collections(app_sessions),
+                "Okta",
+                "Healthcare",
+                "compliance",
+                ORG,
+                rank=None,
+            )
+            mem_trace = await kb.retrieve(
+                memory, "Okta", "Healthcare", "compliance", ORG, rank=None
+            )
+            ours = await rag_service.retrieve_context(
+                vendor_name="Okta",
+                industry="IT Services",
+                domain="financial",
+                org_id=ORG,
+            )
+            return db_trace, mem_trace, ours
+        finally:
+            await owner_engine.dispose()
+            await app_engine.dispose()
+
+    db_trace, mem_trace, ours = asyncio.run(go())
+    shared = (kb.BENCHMARKS, kb.COMPLIANCE)
+    for db_q, mem_q in zip(db_trace.queries, mem_trace.queries, strict=True):
+        if db_q.collection in shared:
+            assert [h.id for h in db_q.hits] == [h.id for h in mem_q.hits]
+            for a, b in zip(db_q.hits, mem_q.hits, strict=True):
+                assert abs(a.distance - b.distance) < 1e-3
+    assert "Initech" in ours and "Globex" not in ours

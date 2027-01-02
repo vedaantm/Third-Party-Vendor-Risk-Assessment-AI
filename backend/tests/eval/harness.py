@@ -8,7 +8,7 @@ The eval harness: record each golden case's input once, then replay it
     make eval-replay ALL=1 CACHE=only            # the same, every answer from the cache
 
 record  runs the real collectors (yfinance, EDGAR, OFAC, the web, the
-        certification judge, Chroma) for a case, with no certification
+        certification judge, the RAG store) for a case, with no certification
         cache, and saves every call and its answer in
         tests/eval/snapshots/<case>.json. An existing snapshot is kept
         unless --force: a snapshot is the case's fixed input. --missing

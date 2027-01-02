@@ -8,7 +8,7 @@ it reads from the outside world: financials, sanctions and news,
 certifications, and the RAG context for each agent. Three sources:
 
   LiveSource       the real collectors (yfinance, EDGAR, OFAC, the web,
-                   Chroma). Production uses it, with the certification
+                   the RAG store). Production uses it, with the certification
                    cache; recording uses it without.
   RecordingSource  wraps a source and keeps every call and its answer: a
                    Snapshot, saved once per eval case.
@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from app.log import get_logger
+from app.services import intel_cache
 from app.services.companies.identity import VendorIdentity
 from app.services.compliance_discovery import discover_certifications
 from app.services.scraper import scrape_vendor_compliance, scrape_vendor_financials
@@ -72,22 +73,50 @@ CacheWrite = Callable[[str, dict], Awaitable[None]]
 
 
 class LiveSource:
-    """The real collectors. Without cache functions, certifications are always discovered fresh."""
+    """
+    The real collectors. Without cache functions, certifications are always
+    discovered fresh; with shared_cache, financials and compliance go
+    through the shared intelligence cache (ADR 0050). Recording uses
+    neither: a snapshot is of the world as it is now.
+    """
 
     def __init__(
-        self, read_cache: CacheRead | None = None, write_cache: CacheWrite | None = None
+        self,
+        read_cache: CacheRead | None = None,
+        write_cache: CacheWrite | None = None,
+        *,
+        shared_cache: bool = False,
     ):
         self._read_cache = read_cache
         self._write_cache = write_cache
+        self._shared_cache = shared_cache
 
-    # The scrapers block (yfinance, HTTP): each runs in a thread, so the
-    # collectors really run side by side (ADR 0049)
+    async def _through_cache(
+        self, kind: str, cache_key: str, collect: Callable[[], dict]
+    ) -> dict:
+        if self._shared_cache:
+            cached = await intel_cache.read(kind, cache_key)
+            if cached is not None:
+                return cached
+        # The scrapers block (yfinance, HTTP): each runs in a thread, so the
+        # collectors really run side by side (ADR 0049)
+        value = plain(await asyncio.to_thread(collect))
+        if self._shared_cache:
+            await intel_cache.write(kind, cache_key, value)
+        return value
+
     async def financials(self, vendor: VendorIdentity) -> dict:
-        return await asyncio.to_thread(scrape_vendor_financials, vendor)
+        return await self._through_cache(
+            intel_cache.FINANCIALS,
+            intel_cache.key(intel_cache.FINANCIALS, vendor.cache_key),
+            lambda: scrape_vendor_financials(vendor),
+        )
 
     async def compliance(self, vendor_name: str, industry: str | None) -> dict:
-        return await asyncio.to_thread(
-            scrape_vendor_compliance, vendor_name, industry=industry
+        return await self._through_cache(
+            intel_cache.COMPLIANCE,
+            intel_cache.key(intel_cache.COMPLIANCE, vendor_name, industry),
+            lambda: scrape_vendor_compliance(vendor_name, industry=industry),
         )
 
     async def certifications(self, vendor: VendorIdentity, step: Step) -> dict:
@@ -136,12 +165,10 @@ class LiveSource:
     async def rag_context(
         self, vendor_name: str, industry: str | None, domain: str, org_id: str
     ) -> str:
-        # Imported here: opening the RAG store seeds it, which a replay
-        # (which never retrieves) must not do
+        # Imported here: a replay never retrieves, and needs no database
         from app.services import rag_service
 
-        return await asyncio.to_thread(
-            rag_service.retrieve_context,
+        return await rag_service.retrieve_context(
             vendor_name=vendor_name,
             industry=industry,
             domain=domain,

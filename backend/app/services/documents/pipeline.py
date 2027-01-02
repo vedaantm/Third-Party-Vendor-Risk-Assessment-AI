@@ -12,22 +12,27 @@ the LLM extract the facts, check them, and give it an evidence tier.
             + prompt_guard.screen(pages)      the same, by a classifier (ADR 0046)
     tier  = assessment.assess_*(facts)        the rules in code, never the model
 
-Runs as a background task after the upload, with its own database session,
-inside tenant_scope(org_id): the request that queued it is gone, so the
-upload hands over the engagement's org (ADR 0011).
+Runs after the upload, with its own database session, inside
+tenant_scope(org_id): the request that queued it is gone, so the upload
+hands over the engagement's org (ADR 0011). With WORKFLOW_ENGINE=temporal
+a worker runs it, as ParseDocumentWorkflow (ADR 0050); inline, it is a
+background task in the API process. The file is read from the document
+storage (app/services/storage.py), not from the API's own disk.
 The outcome is written to the document row (parse_status, kind, extracted,
 evidence_tier, parse_error). Failures are recorded there and logged, never
 raised: the upload request has already returned. A parse that runs past
 PARSE_TIMEOUT_SECONDS is stopped and recorded as failed.
 
-Parses are in-process background tasks (ADR 0005: one API process), so a
-restart loses the ones in flight. At startup, recover_stuck_documents()
-deals with what the last process left behind; main_api's lifespan runs it.
+Inline, parses are in-process background tasks, so a restart loses the
+ones in flight: at startup, recover_stuck_documents() deals with what the
+last process left behind; main_api's lifespan runs it. Under Temporal a
+parse cut off by a dying worker is retried by Temporal, and only pending
+documents (Temporal was unreachable at upload) need queueing again:
+requeue_pending(), at every API and worker start.
 """
 
 import asyncio
 from datetime import UTC, date, datetime
-from pathlib import Path
 from typing import Any
 
 from app.db.database import AsyncSessionLocal
@@ -35,7 +40,7 @@ from app.db.repositories import DocumentRepository, MaintenanceRepository
 from app.db.tenant import tenant_scope
 from app.guardrails import pii, prompt_guard
 from app.log import get_logger
-from app.services import limits
+from app.services import limits, storage
 from app.services.documents import assessment, citations, extraction
 from app.services.documents.classify import classify
 from app.services.documents.injection import find_instructions
@@ -58,16 +63,15 @@ def _today() -> date:
     return datetime.now(UTC).date()
 
 
-def _read_file(storage_key: str) -> bytes:
-    root = Path(settings.document_storage_dir).resolve()
-    path = (root / storage_key).resolve()
-    if not path.is_relative_to(root):
+async def _read_file(storage_key: str) -> bytes:
+    try:
+        return await storage.store().read(storage_key)
+    except ValueError as e:
         raise ParseError(
             "the document's storage key points outside the storage directory"
-        )
-    if not path.is_file():
-        raise ParseError("the uploaded file is missing from storage")
-    return path.read_bytes()
+        ) from e
+    except storage.Missing as e:
+        raise ParseError("the uploaded file is missing from storage") from e
 
 
 async def analyse(data: bytes, filename: str, today: date) -> dict[str, Any]:
@@ -171,7 +175,7 @@ async def _parse(document_id: str) -> None:
             storage_key, filename = doc.storage_key, doc.filename
             await db.commit()
 
-        data = await asyncio.to_thread(_read_file, storage_key)
+        data = await _read_file(storage_key)
         timeout = settings.parse_timeout_seconds
         try:
             outcome = await asyncio.wait_for(
@@ -244,6 +248,48 @@ async def recover_stuck_documents() -> list[tuple[str, str]]:
             "documents.recovered", interrupted=len(interrupted), requeued=len(waiting)
         )
     return waiting
+
+
+async def pending_documents() -> list[tuple[str, str]]:
+    """(id, org_id) of every document still waiting to be parsed, in every org."""
+    async with AsyncSessionLocal() as db:
+        rows = await MaintenanceRepository(db).unfinished_documents()
+    return [(doc_id, org) for doc_id, org, status in rows if status == "pending"]
+
+
+async def mark_interrupted(document_id: str, org_id: str) -> None:
+    """A parse Temporal gave up on (its worker died on every attempt): failed, retryable."""
+    with tenant_scope(org_id):
+        async with AsyncSessionLocal() as db:
+            doc = await DocumentRepository(db).get(document_id)
+            if doc is None or doc.parse_status != "parsing":
+                return
+            doc.parse_status, doc.parse_error = "failed", INTERRUPTED
+            doc.evidence_tier = None
+            await db.commit()
+    log.warning("documents.parse_interrupted", document_id=document_id)
+
+
+async def requeue_pending() -> int:
+    """
+    Under Temporal: start ParseDocumentWorkflow for every pending document.
+    Its id is the document's, so one already queued or running is not
+    started twice, and any number of API processes and workers may run this
+    at once. Returns how many were queued; Temporal down queues none.
+    """
+    from app.workflows import client as workflow_client
+
+    queued = 0
+    for document_id, org_id in await pending_documents():
+        try:
+            if await workflow_client.start_parse(document_id, org_id):
+                queued += 1
+        except workflow_client.Unavailable:
+            log.warning("documents.requeue_unavailable")
+            break
+    if queued:
+        log.warning("documents.requeued", requeued=queued)
+    return queued
 
 
 async def parse_all(documents: list[tuple[str, str]]) -> None:

@@ -1,9 +1,10 @@
 """
 The retrieval test set (ADR 0037): tests/eval/retrieval_set.json and
-tests/eval/retrieval_set.py. Runs on throwaway eval stores; the real
-backend/chroma_db is never opened.
+tests/eval/retrieval_set.py. Runs on throwaway in-memory eval stores; the
+production database is never opened.
 """
 
+import asyncio
 import copy
 import dataclasses
 import importlib.util
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from auth_tokens import ORG
+from conftest import make_sessionmaker, use_rag_store
 
 from app.services import knowledge_base as kb
 from app.services import rag_service
@@ -183,7 +185,7 @@ def test_an_unreadable_set_is_refused(tmp_path):
 # ── Past evaluations in the production format ─────────────────────────────────
 
 
-def test_evaluation_entry_is_what_production_stores():
+def test_evaluation_entry_is_what_production_stores(db_url, monkeypatch):
     result = {
         "vendor_name": "Initech",
         "recommendation": "REVIEW",
@@ -217,15 +219,16 @@ def test_evaluation_entry_is_what_production_stores():
         "red_flag_count": 1,
     }
     eval_id = f"entry-{uuid.uuid4().hex}"
-    rag_service.store_evaluation(eval_id, result, org_id=ORG)
-    try:
-        stored = rag_service._evaluations.get(
-            ids=[eval_id], include=["documents", "metadatas"]
-        )
-        assert stored["documents"] == [document]
-        assert stored["metadatas"] == [metadata]
-    finally:
-        rag_service._evaluations.delete(ids=[eval_id])
+    engine, sessions = asyncio.run(make_sessionmaker(db_url))
+    store = use_rag_store(monkeypatch, sessions, seed=False)
+    asyncio.run(rag_service.store_evaluation(eval_id, result, org_id=ORG))
+    [stored] = asyncio.run(store.evaluations.query("Initech", 1, {"org_id": ORG}))
+    asyncio.run(engine.dispose())
+    assert (stored.id, stored.document, stored.metadata) == (
+        eval_id,
+        document,
+        metadata,
+    )
 
 
 # ── Running it ────────────────────────────────────────────────────────────────
@@ -259,7 +262,7 @@ def test_a_tenant_filter_that_lets_other_orgs_through_fails_the_run(
     committed, monkeypatch
 ):
     """The check itself works: without the org filter, leaks are caught."""
-    monkeypatch.setattr(kb, "org_filter", lambda org: {"org_id": {"$ne": ""}})
+    monkeypatch.setattr(kb, "org_filter", lambda org: {})  # no filter at all
     leaky = rset.run(dataclasses.replace(committed, entries=committed.entries[:1]))
     t = leaky["summary"]["tenancy"]
     assert {"tenant-01", "tenant-05", "tenant-07"} <= set(t["other_org_returned"])

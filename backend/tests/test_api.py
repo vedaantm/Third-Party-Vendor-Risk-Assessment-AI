@@ -35,7 +35,7 @@ from app.db.database import get_db
 from app.db.models import CertCache, Evaluation, Job
 from app.log import configure_logging, get_logger
 from app.settings import settings
-from conftest import install_fake_redis, make_sessionmaker
+from conftest import install_fake_redis, make_sessionmaker, use_rag_store
 
 app = main_api.app
 REAL_PIPELINE = routes._run_evaluation_pipeline
@@ -547,28 +547,12 @@ def test_rows_with_legacy_ids_still_resolve(Session):
 
 # ── /rag/stats ────────────────────────────────────────────
 
-def test_rag_stats_uses_test_chroma_and_reports_counts():
+def test_rag_stats_reports_the_test_databases_counts(Session, monkeypatch):
+    use_rag_store(monkeypatch, Session)
     body = call("GET", "/api/v1/rag/stats").json()
-    assert body["status"] == "ok"
-    assert "vendorrisk-test-chroma" in body["chroma_path"]   # never the real chroma_db
+    assert body["status"] == "ok" and body["store"] == "postgres"
     assert body["industry_benchmarks"] == 5 and body["compliance_requirements"] == 3
-
-
-# The guard is tested by calling it directly with the real path — no test
-# ever opens backend/chroma_db, even to prove that it can't.
-
-def test_chroma_guard_refuses_real_store_under_pytest():
-    from app.services.rag_service import REAL_CHROMA_DIR, _guard_chroma_path
-    for path in (str(REAL_CHROMA_DIR), str(REAL_CHROMA_DIR / "sub"), f"{REAL_CHROMA_DIR}/../chroma_db"):
-        with pytest.raises(RuntimeError, match="Refusing to open the real ChromaDB"):
-            _guard_chroma_path(path, under_pytest=True)
-
-
-def test_chroma_guard_allows_other_paths_and_production(tmp_path):
-    from app.services.rag_service import REAL_CHROMA_DIR, _guard_chroma_path
-    _guard_chroma_path(str(tmp_path / "chroma"), under_pytest=True)
-    _guard_chroma_path(str(REAL_CHROMA_DIR.parent / "chroma_db_backup"), under_pytest=True)
-    _guard_chroma_path(str(REAL_CHROMA_DIR), under_pytest=False)
+    assert body["vendor_evaluations"] == 0
 
 
 # ── Stuck jobs after restart ──────────────────────────────
@@ -647,13 +631,15 @@ def pipeline(Session, monkeypatch):
     monkeypatch.setattr(sources, "scrape_vendor_compliance",
                         lambda name, industry=None: dict(fx.compliance, industry=industry))
     monkeypatch.setattr(sources, "discover_certifications", discover)
-    def retrieve(**kw):
+    async def retrieve(**kw):
         fx.rag_calls.append(kw)
         return fx.rag_context
 
+    async def store(eid, data, *, org_id):
+        fx.stored.append((eid, data, org_id))
+
     monkeypatch.setattr(rag_service, "retrieve_context", retrieve)
-    monkeypatch.setattr(evaluation_jobs, "store_evaluation",
-                        lambda eid, data, *, org_id: fx.stored.append((eid, data, org_id)))
+    monkeypatch.setattr(evaluation_jobs, "store_evaluation", store)
     for name in fx.agents:
         monkeypatch.setattr(pipeline_module, f"run_{name}_agent", make_agent(name))
 

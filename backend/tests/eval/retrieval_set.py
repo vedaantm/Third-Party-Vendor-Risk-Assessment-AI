@@ -228,14 +228,14 @@ def _row(query: kb.Query, relevant: tuple[str, ...], **about: Any) -> dict:
     }
 
 
-def run_shared(
+async def run_shared(
     entries: tuple[Entry, ...], store: kb.Collections, org: str
 ) -> list[dict]:
     """Every industry, once per agent; org must have no past evaluations in store."""
     rows = []
     for e in entries:
         for domain in AGENTS:
-            got = kb.retrieve(store, VENDOR, e.industry, domain, org, rank=None)
+            got = await kb.retrieve(store, VENDOR, e.industry, domain, org, rank=None)
             labels = {kb.BENCHMARKS: e.benchmark, kb.COMPLIANCE: e.compliance}
             for q in got.queries:
                 if q.collection in labels:
@@ -252,20 +252,22 @@ def run_shared(
     return rows
 
 
-def store_evaluations(store: kb.Collections, evaluations: tuple[dict, ...]) -> None:
+async def store_evaluations(
+    store: kb.Collections, evaluations: tuple[dict, ...]
+) -> None:
     for e in evaluations:
         document, metadata = kb.evaluation_entry(e["result"], e["org"])
-        store.evaluations.upsert(
+        await store.evaluations.upsert(
             ids=[e["id"]], documents=[document], metadatas=[metadata]
         )
 
 
-def run_tenancy(rs: RetrievalSet, store: kb.Collections) -> list[dict]:
+async def run_tenancy(rs: RetrievalSet, store: kb.Collections) -> list[dict]:
     """The tenant queries; store must hold rs.evaluations and nothing else."""
     org_of = {e["id"]: e["org"] for e in rs.evaluations}
     rows = []
     for t in rs.queries:
-        got = kb.retrieve(store, t.vendor_name, t.industry, t.domain, t.org)
+        got = await kb.retrieve(store, t.vendor_name, t.industry, t.domain, t.org)
         [q] = [q for q in got.queries if q.collection == kb.PAST_EVALUATIONS]
         returned = [h.id for h in q.hits]
         row = _row(
@@ -339,12 +341,18 @@ def summary(shared: list[dict], tenancy: list[dict]) -> dict:
 
 def run(rs: RetrievalSet) -> dict:
     """The whole set, each part on a fresh eval store."""
-    eval_store = _sibling("retrieval").eval_store
-    with eval_store() as store:
-        shared = run_shared(rs.entries, store, kb.require_org(SHARED_ORG))
-    with eval_store() as store:
-        store_evaluations(store, rs.evaluations)
-        tenancy = run_tenancy(rs, store)
+    retrieval = _sibling("retrieval")
+
+    async def tenancy_part(store: kb.Collections) -> list[dict]:
+        await store_evaluations(store, rs.evaluations)
+        return await run_tenancy(rs, store)
+
+    with retrieval.eval_store() as store:
+        shared = retrieval.blocking(
+            run_shared(rs.entries, store, kb.require_org(SHARED_ORG))
+        )
+    with retrieval.eval_store() as store:
+        tenancy = retrieval.blocking(tenancy_part(store))
     return {
         "set": {
             "industries": len(rs.entries),

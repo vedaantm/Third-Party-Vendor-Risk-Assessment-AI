@@ -349,9 +349,9 @@ def with_noise(context: str, noise: str) -> str:
     return context[: -len(end)] + "\n\n" + noise + end
 
 
-def noise_part(store: kb.Collections, industry: str | None, domain: str) -> str:
+async def noise_part(store: kb.Collections, industry: str | None, domain: str) -> str:
     """The benchmark that ranks last for this agent's query, under the vendor's header."""
-    got = kb.retrieve(
+    got = await kb.retrieve(
         store, "noise", industry, domain, kb.require_org(NOISE_ORG), rank=None
     )
     [bench] = [q for q in got.queries if q.collection == kb.BENCHMARKS]
@@ -384,7 +384,7 @@ class NoisySource:
         self, vendor_name: str, industry: str | None, domain: str, org_id: str
     ) -> str:
         context = await self.inner.rag_context(vendor_name, industry, domain, org_id)
-        noise = noise_part(self.store, industry, domain)
+        noise = await noise_part(self.store, industry, domain)
         self.added[domain] = noise
         return with_noise(context, noise)
 

@@ -12,7 +12,7 @@ strict structured answers and room for them. Its calls go through the eval
 response cache (tests/eval/llm_cache), like the Phase 2 judge's: a sample
 judged once is judged the same way, with no model call, ever after.
 
-The embeddings (for answer relevancy) are the MiniLM model Chroma already
+The embeddings (for answer relevancy) are the MiniLM model the RAG store
 uses, run locally: no network after its first download, no key.
 
 A judge's day running out stops the run (exit 75) with what was judged
@@ -122,14 +122,15 @@ def make_judge() -> Any:
 
 
 def make_embeddings() -> Any:
-    """RAGAS embeddings from the local MiniLM model Chroma uses."""
-    from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
+    """RAGAS embeddings from the local MiniLM model the RAG store uses."""
     from ragas.embeddings.base import BaseRagasEmbedding
+
+    from app.services import embeddings
 
     class LocalEmbeddings(BaseRagasEmbedding):
         def __init__(self) -> None:
             super().__init__()
-            self._fn = ONNXMiniLM_L6_V2()
+            self._fn = embeddings.embed
 
         def embed_text(self, text: str, **_: Any) -> list[float]:
             return self.embed_texts([text])[0]

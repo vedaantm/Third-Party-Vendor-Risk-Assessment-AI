@@ -76,6 +76,13 @@ jobs:
           path: backend/.temporal
           key: temporal-test-server-${{ runner.os }}-${{ hashFiles('backend/uv.lock') }}
           restore-keys: temporal-test-server-${{ runner.os }}-
+      # The RAG embedding model (about 80 MB), fetched once and checked
+      # against its SHA-256 by make test-backend; tests never download it
+      - name: Cache the embedding model
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/chroma/onnx_models
+          key: embedding-model-${{ hashFiles('backend/app/services/embeddings.py') }}
       - name: Tests, including the Postgres migration and OpenFGA tests
         env:
           TEST_POSTGRES_URL: ${{ env.CI_POSTGRES_URL }}

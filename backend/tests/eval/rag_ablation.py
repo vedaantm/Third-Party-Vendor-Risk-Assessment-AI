@@ -146,17 +146,16 @@ class AblationSource:
             return recorded
         org = kb.require_org(org_id)
         if (
-            kb.retrieve(self.store, vendor_name, industry, domain, org).context
-            != recorded
-        ):
+            await kb.retrieve(self.store, vendor_name, industry, domain, org)
+        ).context != recorded:
             # k3 and k5 extend what was recorded: a store that ranks
             # differently would compare another context, not more of it
             raise AblationError(
                 f"{vendor_name} {domain}: the eval store does not reproduce the "
                 "recorded context (make eval-retrieval shows which)"
             )
-        return kb.retrieve(
-            self.store, vendor_name, industry, domain, org, top_k=k
+        return (
+            await kb.retrieve(self.store, vendor_name, industry, domain, org, top_k=k)
         ).context
 
 

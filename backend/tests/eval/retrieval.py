@@ -5,9 +5,10 @@ A replay answers each agent's RAG context from the snapshot: the text the
 agent saw when the case was recorded. That text does not say which chunks
 it came from, or how near they were to the query. TracingSource replays as
 usual and, for every rag_context call, also runs knowledge_base.retrieve,
-the production retrieval, on an eval store: a throwaway Chroma folder
-seeded with the production texts and holding no past evaluations (evals
-run as their own organisation, which has none).
+the production retrieval, on an eval store: a throwaway in-memory store
+(vector_store.MemoryCollection, exact cosine ranking, the production
+embeddings) seeded with the production texts and holding no past
+evaluations (evals run as their own organisation, which has none).
 
 Each trace holds, for one agent of one case:
 
@@ -22,39 +23,60 @@ Each trace holds, for one agent of one case:
                  the case was recorded: the ranking then describes today's
                  retrieval, and retrieved_context holds today's block.
 
-Nothing here is written to a database or to backend/chroma_db, and
-rag_service (which opens and seeds the production store) is never imported.
+Nothing here is written to a database, and rag_service (the production
+store) is never imported.
 The local embedding model (MiniLM) is downloaded once on first use; after
 that no network and no model key are needed.
 """
 
+import asyncio
 import contextlib
-import tempfile
+import threading
 from collections import Counter
-from collections.abc import Iterator
-from typing import Any
+from collections.abc import Coroutine, Iterator
+from typing import Any, TypeVar
 
 from app.services import knowledge_base as kb
 from app.services.companies.identity import VendorIdentity
 
+T = TypeVar("T")
+
+
+def blocking(coro: Coroutine[Any, Any, T]) -> T:
+    """
+    The coroutine's result, from sync code: retrieval is async (it runs
+    on the database in production), and some eval entry points are not.
+    Inside a running event loop it runs on a thread of its own.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    out: dict[str, Any] = {}
+
+    def run() -> None:
+        try:
+            out["value"] = asyncio.run(coro)
+        except BaseException as e:  # noqa: BLE001 (raised again below)
+            out["error"] = e
+
+    worker = threading.Thread(target=run)
+    worker.start()
+    worker.join()
+    if "error" in out:
+        raise out["error"]
+    return out["value"]
+
 
 @contextlib.contextmanager
 def eval_store() -> Iterator[kb.Collections]:
-    """A seeded store in a temporary folder, deleted afterwards."""
-    import chromadb
-    from chromadb.config import Settings
-    from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
-
-    with tempfile.TemporaryDirectory(prefix="vendoriq-eval-chroma-") as folder:
-        client = chromadb.PersistentClient(
-            path=folder, settings=Settings(anonymized_telemetry=False)
-        )
-        store = kb.open_collections(client, ONNXMiniLM_L6_V2())
-        kb.seed(store)
-        yield store
+    """A seeded store in this process, gone afterwards."""
+    store = kb.memory_collections()
+    blocking(kb.seed(store))
+    yield store
 
 
-def trace(
+async def trace(
     store: kb.Collections,
     recorded: str,
     vendor_name: str,
@@ -63,7 +85,7 @@ def trace(
     org_id: str,
 ) -> dict:
     """One agent's retrieval, every chunk ranked, against what it was given."""
-    got = kb.retrieve(
+    got = await kb.retrieve(
         store, vendor_name, industry, domain, kb.require_org(org_id), rank=None
     )
     out: dict[str, Any] = {
@@ -100,7 +122,7 @@ class TracingSource:
     ) -> str:
         recorded = await self.inner.rag_context(vendor_name, industry, domain, org_id)
         self.traces.append(
-            trace(self.store, recorded, vendor_name, industry, domain, org_id)
+            await trace(self.store, recorded, vendor_name, industry, domain, org_id)
         )
         return recorded
 

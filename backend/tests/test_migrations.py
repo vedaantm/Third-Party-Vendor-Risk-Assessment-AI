@@ -27,9 +27,10 @@ DECISION_TABLES = {"decisions"}  # 0006
 API_KEY_TABLES = {"api_keys"}  # 0007
 AUDIT_TABLES = {"audit_events"}  # 0008
 DIRECTORY_TABLES = {"companies"}  # 0009
+RAG_TABLES = {"knowledge_chunks", "evaluation_embeddings"}  # 0012
 TABLES = (BASELINE_TABLES | ONBOARDING_TABLES | DECISION_TABLES | API_KEY_TABLES | AUDIT_TABLES
-          | DIRECTORY_TABLES)
-HEAD = "0011"
+          | DIRECTORY_TABLES | RAG_TABLES)
+HEAD = "0012"
 
 
 def alembic_config(db_path: Path) -> Config:
