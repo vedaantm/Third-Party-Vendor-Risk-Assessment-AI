@@ -99,7 +99,19 @@ class LiveSource:
             thin = not [
                 c for c in found.get("certifications_found", []) if c != "CSA_STAR"
             ]
-            if found.get("sources_unavailable"):
+            # The cache keeps no injection check (ADR 0046): a result whose
+            # passages were flagged, or could not be checked, is discovered
+            # again each time, so every evaluation of the vendor is flagged
+            injection = found.get("injection") or {}
+            if injection.get("findings") or injection.get("status") == "unavailable":
+                log.info(
+                    "cert_cache.write_skipped",
+                    vendor=vendor.name,
+                    reason="injection_check",
+                    status=injection.get("status"),
+                    findings=len(injection.get("findings") or []),
+                )
+            elif found.get("sources_unavailable"):
                 log.info(
                     "cert_cache.write_skipped",
                     vendor=vendor.name,

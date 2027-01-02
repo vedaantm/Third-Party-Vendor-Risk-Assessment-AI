@@ -25,6 +25,7 @@ import urllib.parse
 
 import yfinance as yf
 
+from app.guardrails import prompt_guard
 from app.log import get_logger
 from app.services.certs.fetch import (
     FetchedPage,
@@ -206,7 +207,7 @@ async def _discover(
 
 def merge_results(first: dict, second: dict) -> dict:
     """Two judgements of different pages as one; a certification keeps its first evidence."""
-    merged = {key: list(first.get(key, [])) for key in empty_result([])}
+    merged: dict = {key: list(first.get(key, [])) for key in empty_result([])}
     for cert, evidence in zip(
         second.get("certifications_found", []), second.get("evidence", []), strict=False
     ):
@@ -221,4 +222,7 @@ def merge_results(first: dict, second: dict) -> dict:
     ):
         merged[key] += [v for v in second.get(key, []) if v not in merged[key]]
     merged["regulatory_frameworks_disclosed"].sort()
+    injection = prompt_guard.merge(first.get("injection"), second.get("injection"))
+    if injection:
+        merged["injection"] = injection
     return merged

@@ -441,6 +441,49 @@ def test_three_or_more_edgar_certs_skip_web_fallback(discovery):
     assert discovery.web_called is False
 
 
+PAGE_FINDING = {
+    "source": "vendor page",
+    "where": "https://okta.com/trust",
+    "score": 0.99,
+    "excerpt": "x",
+}
+FILING_FINDING = {**PAGE_FINDING, "where": "https://sec/10k"}
+
+
+def test_the_judges_injection_checks_survive_the_merge(discovery):
+    """ADR 0046: without them a flagged passage gives no red flag and no REVIEW."""
+    discovery.edgar = {
+        **EMPTY_EDGAR,
+        "certifications_found": ["SOC2_Type2"],
+        "injection": {"status": "checked", "findings": [FILING_FINDING]},
+    }
+    discovery.web = {
+        **discovery.web,
+        "injection": {"status": "checked", "findings": [PAGE_FINDING]},
+    }
+    assert discover()["injection"] == {
+        "status": "checked",
+        "findings": [FILING_FINDING, PAGE_FINDING],
+    }
+
+
+def test_no_injection_check_when_no_judge_ran(discovery):
+    assert "injection" not in discover()
+
+
+def test_a_skipped_web_fallback_adds_no_injection_check(discovery):
+    discovery.edgar = {
+        **EMPTY_EDGAR,
+        "certifications_found": ["SOC1", "SOC2_Type2", "ISO27001"],
+        "injection": {"status": "checked", "findings": []},
+    }
+    discovery.web = {
+        **discovery.web,
+        "injection": {"status": "unavailable", "findings": []},
+    }
+    assert discover()["injection"] == {"status": "checked", "findings": []}
+
+
 def test_fewer_than_three_edgar_certs_run_web_fallback(discovery):
     discovery.edgar = {
         **EMPTY_EDGAR,

@@ -7,6 +7,7 @@ Fix 2: Regulations never enter certification_evidence_tiers.
 Fix 3: Web fallback skipped when 2+ VERIFIED_REGISTRY certs already found.
 """
 
+from app.guardrails import prompt_guard
 from app.log import get_logger
 from app.services.certs.web import discover_via_web
 from app.services.companies.identity import VendorIdentity
@@ -112,6 +113,7 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
                  edgar_certs=len(edgar_result["certifications_found"]))
 
     should_run_web = not edgar_found_certs
+    web_result: dict = {}
 
     if should_run_web:
         import asyncio
@@ -140,7 +142,13 @@ async def discover_certifications(vendor: VendorIdentity) -> dict:
             unavailable.append("Web search")
 
     _drop_plain_soc2(tiers, evidence_list)
+    # What the judge dropped from the filing's and the pages' passages: the
+    # evaluation's red flag and REVIEW depend on it (ADR 0046)
+    injection = prompt_guard.merge(
+        edgar_result.get("injection"), web_result.get("injection")
+    )
     return {
+        **({"injection": injection} if injection else {}),
         "certifications_found": list(tiers.keys()),
         "certification_evidence_tiers": tiers,
         "evidence": evidence_list,

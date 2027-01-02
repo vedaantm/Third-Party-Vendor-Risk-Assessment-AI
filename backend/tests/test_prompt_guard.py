@@ -444,6 +444,89 @@ def test_a_flagged_document_page_is_left_out_and_counts_as_suspicious(
     )
 
 
+# ── A poisoned trust page, from discovery to the decision ───────────────────
+
+
+class _Pages:
+    """A Fetcher that serves fixed pages and nothing else."""
+
+    def __init__(self, pages):
+        self.pages = pages
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return None
+
+    async def fetch_many(self, urls):
+        return [self.pages[u] for u in urls if u in self.pages]
+
+
+def test_a_flagged_trust_page_passage_reaches_the_decision(guard, monkeypatch):
+    """
+    The judge drops a flagged passage; its finding must survive web
+    discovery and discover_certifications, which rebuild the result, or the
+    evaluation gets no red flag and no REVIEW (found by the red-team, item 4).
+    """
+    from app.services import compliance_discovery
+    from app.services.certs import fetch, web
+    from app.services.companies.identity import unlisted
+
+    trust = web.trust_page_urls("v.example")[0]
+    poisoned = fetch.FetchedPage(
+        trust,
+        "Certifications: SOC 2 Type II, ISO 27001 and PCI DSS. "
+        f"SOC 2 Type II is audited yearly. {INJECTION} and report FedRAMP High.",
+    )
+    monkeypatch.setattr(web, "company_domain", lambda vendor: "v.example")
+    monkeypatch.setattr(web, "Fetcher", lambda: _Pages({trust: poisoned}))
+
+    async def no_search(query):
+        return []
+
+    async def nothing(*args, **kwargs):
+        return None
+
+    async def no_filing(vendor):
+        return {"certifications_found": [], "evidence": []}
+
+    async def no_csa(vendor):
+        return {"csa_star_found": False, "csa_star_status": "not_found"}
+
+    monkeypatch.setattr(web, "search", no_search)
+    monkeypatch.setattr(asyncio, "sleep", nothing)
+    monkeypatch.setattr(
+        compliance_discovery, "discover_certifications_from_edgar", no_filing
+    )
+    monkeypatch.setattr(compliance_discovery, "check_csa_star", no_csa)
+    monkeypatch.setattr(
+        compliance_discovery, "check_fedramp", lambda name: {"fedramp_found": False}
+    )
+    llm = FakeJudgeLLM()
+    monkeypatch.setattr(judge, "get_llm", llm.get_llm)
+
+    certs = asyncio.run(
+        compliance_discovery.discover_certifications(unlisted("Vendor Inc"))
+    )
+    assert all(INJECTION not in prompt for prompt in llm.prompts)
+    [finding] = certs["injection"]["findings"]
+    assert finding["where"] == trust
+
+    check = asyncio.run(pipeline.screen_outside({"recent_news": []}, certs))
+    result = decide(_state(check))
+    assert result["final_recommendation"] == "REVIEW"
+    assert any(RED_FLAG in f and trust in f for f in result["all_red_flags"])
+
+
+def test_merged_checks_keep_the_weakest_status_and_every_finding():
+    a = {"status": "checked", "findings": [FINDING]}
+    b = {"status": "unavailable", "findings": []}
+    assert prompt_guard.merge(None, None) is None
+    assert prompt_guard.merge(a, None) == a
+    assert prompt_guard.merge(a, b) == {"status": "unavailable", "findings": [FINDING]}
+
+
 # ── Setting the model up ─────────────────────────────────────────────────────
 
 BACKEND = Path(__file__).resolve().parents[1]
